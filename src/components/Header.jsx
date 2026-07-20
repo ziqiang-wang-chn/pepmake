@@ -13,14 +13,14 @@ export default function Header({ currentRoute }) {
                         <circle cx="6" cy="12" r="4" className="logo-node" />
                         <line x1="9.5" y1="12" x2="14.5" y2="12" className="logo-bond" />
                         <circle cx="18" cy="12" r="3.5" className="logo-node-small" />
-                        <path d="M 6 8 A 6 6 0 0 1 18 8" class="logo-curve" fill="none" />
+                        <path d="M 6 8 A 6 6 0 0 1 18 8" className="logo-curve" fill="none" />
                     </svg>
-                    <span class="logo-text">PEPMAKE</span>
+                    <span className="logo-text">PEPMAKE</span>
                 </a>
                 <nav className="nav-menu">
-                    <a href="#/products" className={`nav-link ${isProducts ? 'active' : ''}`}>你的产品</a>
-                    <a href="#/custom" className={`nav-link ${isCustom ? 'active' : ''}`}>多肽定制</a>
-                    <a href={isHome ? "#assurance" : "#/#assurance"} className="nav-link">品质保障</a>
+                    <a href="#/products" className={`nav-link ${isProducts ? 'active' : ''}`}>Your Products</a>
+                    <a href="#/custom" className={`nav-link ${isCustom ? 'active' : ''}`}>Customization</a>
+                    <a href={isHome ? "#assurance" : "#/#assurance"} className="nav-link">Quality Assurance</a>
                 </nav>
             </div>
         </header>
