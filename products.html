@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你的多肽产品目录 | PEPMAKE</title>
+    <meta name="description" content="浏览符合你健康管理与实验室研究的成熟多肽产品。包括 Epitalon、BPC-157、GHK-Cu 以及前沿研发多肽。">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 头部导航栏 - 移除重复的启动定制按钮 -->
+    <header class="header">
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <svg class="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="6" cy="12" r="4" class="logo-node" />
+                    <line x1="9.5" y1="12" x2="14.5" y2="12" class="logo-bond" />
+                    <circle cx="18" cy="12" r="3.5" class="logo-node-small" />
+                    <path d="M 6 8 A 6 6 0 0 1 18 8" class="logo-curve" fill="none" />
+                </svg>
+                <span class="logo-text">PEPMAKE</span>
+            </a>
+            <nav class="nav-menu">
+                <a href="products.html" class="nav-link active">你的产品</a>
+                <a href="custom.html" class="nav-link">多肽定制</a>
+                <a href="index.html#assurance" class="nav-link">品质保障</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 产品页首屏 (Product Hero) -->
+    <section class="page-hero">
+        <div class="section-container">
+            <span class="badge">STANDARD CATALOG</span>
+            <h1 class="page-title">你的标准多肽产品目录</h1>
+            <p class="page-subtitle">
+                我们为你精心提炼出一系列经过HPLC验证的成熟活性多肽。纯度标准严格维持在 99% 以上，满足你从日常抗衰机能激活到实验项目精准验证的一切用途。
+            </p>
+        </div>
+    </section>
+
+    <!-- 产品网格浏览区 (Products Grid Section) -->
+    <section class="products-showcase">
+        <div class="section-container">
+            <div class="products-grid">
+                <!-- 产品 1: Epitalon -->
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        <img src="images/epitalon_vial.png" alt="细胞生机多肽 Epitalon" class="product-card-image">
+                    </div>
+                    <div class="product-header">
+                        <span class="product-purity">99.2% Purity</span>
+                        <span class="product-badge">细胞寿命与端粒</span>
+                    </div>
+                    <h3 class="product-name">细胞生机多肽 <span class="product-chemical">Epitalon</span></h3>
+                    <p class="product-slogan">“焕活你的端粒活性，重塑机体的年轻动力。”</p>
+                    <p class="product-desc">
+                        通过支持你染色体端粒长度的稳定维持，帮助你延缓细胞老化进程，优化你的深层睡眠结构，并辅助提升你机体的免疫御防表现。
+                    </p>
+                    
+                    <div class="product-actions-block">
+                        <!-- 主要作用标签 -->
+                        <div class="product-effect-tags">
+                            <span class="effect-tag">端粒酶激活</span>
+                            <span class="effect-tag">深层修护</span>
+                            <span class="effect-tag">细胞延衰</span>
+                        </div>
+                        
+                        <!-- 规格选择器 -->
+                        <div class="spec-selector-wrapper">
+                            <label class="spec-selector-label">选择你的规格:</label>
+                            <div class="spec-selector">
+                                <button type="button" class="spec-btn active" data-price="499" data-qty="10mg">10mg</button>
+                                <button type="button" class="spec-btn" data-price="1999" data-qty="50mg">50mg</button>
+                                <button type="button" class="spec-btn" data-price="3499" data-qty="100mg">100mg</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="product-price-row">
+                        <span class="price-label">当前规格参考:</span>
+                        <span class="price-val">￥<span class="price-number">499</span> <small class="price-unit">/ 10mg</small></span>
+                    </div>
+                    <div class="product-footer">
+                        <button class="btn btn-primary btn-card-action" data-product="细胞生机多肽 (Epitalon)" data-selected-qty="10mg">获取你的订购方案</button>
+                    </div>
+                </div>
+
+                <!-- 产品 2: BPC-157 -->
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        <img src="images/bpc157_vial.png" alt="机体自愈多肽 BPC-157" class="product-card-image">
+                    </div>
+                    <div class="product-header">
+                        <span class="product-purity">99.5% Purity</span>
+                        <span class="product-badge">自愈与修护</span>
+                    </div>
+                    <h3 class="product-name">机体自愈多肽 <span class="product-chemical">BPC-157</span></h3>
+                    <p class="product-slogan">“加速你的细胞自愈，缩短你的恢复周期。”</p>
+                    <p class="product-desc">
+                        专注于促进你的肌腱、韧带及组织粘膜部位的血管新生与细胞重建。无论是高强度运动后的机能复原，还是日常受损修护，它都能让你的身体快速重回巅峰。
+                    </p>
+                    
+                    <div class="product-actions-block">
+                        <!-- 主要作用标签 -->
+                        <div class="product-effect-tags">
+                            <span class="effect-tag">血管新生</span>
+                            <span class="effect-tag">运动复原</span>
+                            <span class="effect-tag">组织修复</span>
+                        </div>
+                        
+                        <!-- 规格选择器 -->
+                        <div class="spec-selector-wrapper">
+                            <label class="spec-selector-label">选择你的规格:</label>
+                            <div class="spec-selector">
+                                <button type="button" class="spec-btn active" data-price="599" data-qty="10mg">10mg</button>
+                                <button type="button" class="spec-btn" data-price="2399" data-qty="50mg">50mg</button>
+                                <button type="button" class="spec-btn" data-price="4199" data-qty="100mg">100mg</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="product-price-row">
+                        <span class="price-label">当前规格参考:</span>
+                        <span class="price-val">￥<span class="price-number">599</span> <small class="price-unit">/ 10mg</small></span>
+                    </div>
+                    <div class="product-footer">
+                        <button class="btn btn-primary btn-card-action" data-product="机体自愈多肽 (BPC-157)" data-selected-qty="10mg">获取你的订购方案</button>
+                    </div>
+                </div>
+
+                <!-- 产品 3: GHK-Cu -->
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        <img src="images/ghkcu_vial.png" alt="蓝铜胜肽 GHK-Cu" class="product-card-image">
+                    </div>
+                    <div class="product-header">
+                        <span class="product-purity">99.0% Purity</span>
+                        <span class="product-badge">胶原唤醒</span>
+                    </div>
+                    <h3 class="product-name">蓝铜胜肽 <span class="product-chemical">GHK-Cu</span></h3>
+                    <p class="product-slogan">“激发你的胶原新生，平滑你的肌肤岁月痕迹。”</p>
+                    <p class="product-desc">
+                        调节你皮肤深层的胶原蛋白与弹性纤维合成。修复你的表皮屏障功能，增强你肌肤对抗外界自由基损伤的天然抵御力，唤醒你的光泽与弹性。
+                    </p>
+                    
+                    <div class="product-actions-block">
+                        <!-- 主要作用标签 -->
+                        <div class="product-effect-tags">
+                            <span class="effect-tag">胶原刺激</span>
+                            <span class="effect-tag">紧致抗皱</span>
+                            <span class="effect-tag">屏障重建</span>
+                        </div>
+                        
+                        <!-- 规格选择器 -->
+                        <div class="spec-selector-wrapper">
+                            <label class="spec-selector-label">选择你的规格:</label>
+                            <div class="spec-selector">
+                                <button type="button" class="spec-btn active" data-price="1,299" data-qty="5g">5g</button>
+                                <button type="button" class="spec-btn" data-price="5,499" data-qty="25g">25g</button>
+                                <button type="button" class="spec-btn" data-price="18,999" data-qty="100g">100g</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="product-price-row">
+                        <span class="price-label">当前规格参考:</span>
+                        <span class="price-val">￥<span class="price-number">1,299</span> <small class="price-unit">/ 5g</small></span>
+                    </div>
+                    <div class="product-footer">
+                        <button class="btn btn-primary btn-card-action" data-product="蓝铜胜肽 (GHK-Cu)" data-selected-qty="5g">获取你的订购方案</button>
+                    </div>
+                </div>
+
+                <!-- 产品 4: 前沿研发多肽 -->
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        <img src="images/research_vial.png" alt="前沿研发多肽 Research Peptides" class="product-card-image">
+                    </div>
+                    <div class="product-header">
+                        <span class="product-purity">99.8% Purity</span>
+                        <span class="product-badge">现货库存</span>
+                    </div>
+                    <h3 class="product-name">前沿研发多肽库 <span class="product-chemical">Research Peptides</span></h3>
+                    <p class="product-slogan">“加速你的前沿探索：提供包括高纯度 GLP-1 等前沿研发多肽。”</p>
+                    <p class="product-desc">
+                        即时发货，保障你的实验室进度不受积压。包含 Semaglutide、Tirzepatide、Retatrutide 等热门多肽，以经过严格验证的超高纯度，助力你的项目验证。
+                    </p>
+                    
+                    <div class="product-actions-block">
+                        <!-- 主要作用标签 -->
+                        <div class="product-effect-tags">
+                            <span class="effect-tag">前沿研发</span>
+                            <span class="effect-tag">现货速发</span>
+                            <span class="effect-tag">高纯对照</span>
+                        </div>
+                        
+                        <!-- 规格选择器 -->
+                        <div class="spec-selector-wrapper">
+                            <label class="spec-selector-label">选择你的规格:</label>
+                            <div class="spec-selector">
+                                <button type="button" class="spec-btn active" data-price="680" data-qty="10mg">10mg</button>
+                                <button type="button" class="spec-btn" data-price="2680" data-qty="50mg">50mg</button>
+                                <button type="button" class="spec-btn" data-price="4680" data-qty="100mg">100mg</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="product-price-row">
+                        <span class="price-label">当前规格参考:</span>
+                        <span class="price-val">￥<span class="price-number">680</span> <small class="price-unit">/ 10mg</small></span>
+                    </div>
+                    <div class="product-footer">
+                        <button class="btn btn-primary btn-card-action" data-product="前沿研发多肽 (Research Peptides)" data-selected-qty="10mg">获取你的订购方案</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导流区 -->
+            <div class="product-bottom-cta">
+                <p>没有找到你专属的特殊多肽序列？</p>
+                <a href="custom.html" class="btn btn-secondary">进入定制多肽页面</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 产品专属询价/购买 弹窗 (Inquiry Modal) -->
+    <div id="inquiryModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div class="inquiry-header">
+                <span class="section-tag">REQUEST A SCHEME</span>
+                <h2 class="inquiry-title">获取你的订购方案</h2>
+                <p class="inquiry-desc">
+                    你正在针对 <strong id="modalProductName" class="text-accent"></strong> 进行规格咨询。请留下你的基本联系方式及你的具体数量、纯度要求，你的专属项目经理将在 24 小时内与你对接并发送报价。
+                </p>
+            </div>
+            
+            <form id="modalInquiryForm" class="inquiry-form">
+                <input type="hidden" id="modalProductInput" name="productName">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modalUserName" class="form-label">如何称呼你？</label>
+                        <input type="text" id="modalUserName" name="userName" class="form-input" placeholder="姓名 / 老师" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modalUserEmail" class="form-label">你的联系邮箱？</label>
+                        <input type="email" id="modalUserEmail" name="userEmail" class="form-input" placeholder="name@domain.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modalUserOrg" class="form-label">你代表的机构或企业 (选填)</label>
+                        <input type="text" id="modalUserOrg" name="userOrg" class="form-input" placeholder="研发机构 / 企业 / 个人项目">
+                    </div>
+                    <div class="form-group">
+                        <label for="modalQty" class="form-label">你期望的采购数量</label>
+                        <input type="text" id="modalQty" name="qty" class="form-input" placeholder="例如：10支 冻干粉 / 100g 散装" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modalDetails" class="form-label">你的具体说明与定制要求</label>
+                    <textarea id="modalDetails" name="details" class="form-textarea" rows="3" placeholder="例如：具体的应用方向、是否需要特定的分装规格、对 HPLC 检测报告的其他特别要求等..." required></textarea>
+                </div>
+                
+                <div class="form-footer">
+                    <button type="submit" class="btn btn-primary btn-submit">
+                        <span>提交你的采购咨询</span>
+                        <svg class="submit-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M1 8H15M15 8L8 1M15 8L8 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+            
+            <!-- 提交成功状态 -->
+            <div id="modalSuccess" class="submit-success-message hidden">
+                <div class="success-icon">✓</div>
+                <h3 class="success-title">你的方案申请已安全送达</h3>
+                <p class="success-desc">
+                    我们的团队正在为你核算多肽原料的仓储规格与发运安排。专属顾问将在 24 小时内将专属你的订购方案及 HPLC 样品报告发送至你的邮箱：<span id="modalSubmittedEmail" class="text-semibold"></span>。
+                </p>
+                <button type="button" class="btn btn-secondary modal-success-close">关闭窗口</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <div class="logo">
+                    <svg class="logo-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="6" cy="12" r="4" fill="#0d9488" />
+                        <line x1="9.5" y1="12" x2="14.5" y2="12" stroke="#0d9488" stroke-width="2" />
+                        <circle cx="18" cy="12" r="3.5" fill="#0ea5e9" />
+                    </svg>
+                    <span class="logo-text">PEPMAKE</span>
+                </div>
+                <p class="footer-copy-note">专注为你交付高纯度、高稳定性的肽类精品。</p>
+            </div>
+            
+            <div class="footer-links">
+                <div class="footer-link-group">
+                    <span class="footer-group-title">你的通道</span>
+                    <a href="products.html" class="footer-link">你的产品目录</a>
+                    <a href="custom.html" class="footer-link">你的多肽定制</a>
+                    <a href="index.html#assurance" class="footer-link">你的品质保障</a>
+                </div>
+                <div class="footer-link-group">
+                    <span class="footer-group-title">支持</span>
+                    <a href="mailto:support@pepmake.com" class="footer-link">support@pepmake.com</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-bottom-container">
+                <p class="copyright">&copy; 2026 PepMake. 保留你的所有权利。本站所示多肽产品主要用于项目研发和个人健康保障，请在专业人员指导下使用。</p>
+                <div class="footer-legal">
+                    <a href="#" class="legal-link">隐私政策</a>
+                    <a href="#" class="legal-link">服务条款</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
