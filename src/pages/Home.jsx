@@ -491,32 +491,51 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* Local Trust Network */}
+            {/* Local Trust Network / Regional Partners */}
             <section className="agents-section">
                 <div className="section-container">
                     <div className="section-header">
-                        <span className="section-tag">AGENTS</span>
-                        <h2 className="section-title">Global Agent Network</h2>
+                        <span className="section-tag">PARTNERS</span>
+                        <h2 className="section-title">Regional Partners Network</h2>
                         <p className="section-desc">
-                            Local representatives safeguarding delivery speed and compliance.
+                            Direct connection with regional partners to guarantee safe customs, technical usage support, and seamless B2B procurement.
                         </p>
                     </div>
 
                     <div className="agents-grid">
+                        
+                        {/* Carlos Ortiz */}
                         <div className="agent-card">
                             <div className="agent-header">
                                 <div className="agent-meta">
-                                    <span className="agent-country">Paraguay</span>
-                                    <h4 className="agent-name">Ing. Carlos Ortiz</h4>
-                                    <span className="agent-title">Latin America Director</span>
+                                    <div className="partner-status-row">
+                                        <span className="agent-country">Paraguay / LATAM</span>
+                                        <span className="partner-status-pulse" title="Active Online">
+                                            <span className="pulse-dot"></span>
+                                            <span className="pulse-text">Online</span>
+                                        </span>
+                                    </div>
+                                    <h4 className="agent-name">
+                                        Ing. Carlos Ortiz
+                                        <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
+                                    </h4>
+                                    <span className="agent-title">Latin America Regional Partner</span>
                                 </div>
                                 <div className="agent-avatar">
-                                    <span className="avatar-placeholder">CO</span>
+                                    <img src="/images/carlos_avatar.webp" alt="Ing. Carlos Ortiz" className="partner-img" loading="lazy" />
                                 </div>
                             </div>
+                            
                             <p className="agent-desc">
-                                Assuring duty-free customs clearance and local Spanish support.
+                                Securing zero-tariff customs routes, handling local logistics, and providing direct Spanish scientific advisory.
                             </p>
+                            
+                            <div className="partner-capabilities">
+                                <span className="cap-badge">🛡️ Customs Guarantee</span>
+                                <span className="cap-badge">📦 Local Dispatch</span>
+                                <span className="cap-badge">💬 Spanish Advisor</span>
+                            </div>
+                            
                             <div className="agent-contacts">
                                 <a href="https://wa.me/595900000000" target="_blank" rel="noopener noreferrer" className="btn-agent-whatsapp">
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
@@ -528,20 +547,38 @@ export default function Home() {
                             </div>
                         </div>
 
+                        {/* Sarah Jenkins */}
                         <div className="agent-card">
                             <div className="agent-header">
                                 <div className="agent-meta">
-                                    <span className="agent-country">United States</span>
-                                    <h4 className="agent-name">Dr. Sarah Jenkins</h4>
-                                    <span className="agent-title">North America Manager</span>
+                                    <div className="partner-status-row">
+                                        <span className="agent-country">United States / NA</span>
+                                        <span className="partner-status-pulse" title="Active Online">
+                                            <span className="pulse-dot"></span>
+                                            <span className="pulse-text">Online</span>
+                                        </span>
+                                    </div>
+                                    <h4 className="agent-name">
+                                        Dr. Sarah Jenkins
+                                        <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
+                                    </h4>
+                                    <span className="agent-title">North America Partner</span>
                                 </div>
                                 <div className="agent-avatar">
-                                    <span className="avatar-placeholder">SJ</span>
+                                    <img src="/images/sarah_avatar.webp" alt="Dr. Sarah Jenkins" className="partner-img" loading="lazy" />
                                 </div>
                             </div>
+                            
                             <p className="agent-desc">
-                                FDA clearance support and cold-chain shipping logistics via FedEx.
+                                Advising on FDA customs import declarations, managing corporate B2B procurement, and cold-chain transport setup.
                             </p>
+                            
+                            <div className="partner-capabilities">
+                                <span className="cap-badge">📄 FDA Compliance</span>
+                                <span className="cap-badge">💼 Corporate B2B</span>
+                                <span className="cap-badge">❄️ Cold-chain Lead</span>
+                            </div>
+                            
                             <div className="agent-contacts">
                                 <a href="https://wa.me/15550000000" target="_blank" rel="noopener noreferrer" className="btn-agent-whatsapp">
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
@@ -557,20 +594,38 @@ export default function Home() {
                             </div>
                         </div>
 
+                        {/* Oliver Brooks */}
                         <div className="agent-card">
                             <div className="agent-header">
                                 <div className="agent-meta">
-                                    <span className="agent-country">United Kingdom</span>
-                                    <h4 className="agent-name">Dr. Oliver Brooks</h4>
-                                    <span className="agent-title">Europe Regional Director</span>
+                                    <div className="partner-status-row">
+                                        <span className="agent-country">United Kingdom / EU</span>
+                                        <span className="partner-status-pulse" title="Active Online">
+                                            <span className="pulse-dot"></span>
+                                            <span className="pulse-text">Online</span>
+                                        </span>
+                                    </div>
+                                    <h4 className="agent-name">
+                                        Dr. Oliver Brooks
+                                        <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
+                                    </h4>
+                                    <span className="agent-title">Europe Regional Partner</span>
                                 </div>
                                 <div className="agent-avatar">
-                                    <span className="avatar-placeholder">OB</span>
+                                    <img src="/images/oliver_avatar.webp" alt="Dr. Oliver Brooks" className="partner-img" loading="lazy" />
                                 </div>
                             </div>
+                            
                             <p className="agent-desc">
-                                Procurement reimbursement alignment and GDPR compliance.
+                                Guiding custom peptide reconstitution and solubility, and direct regional after-sales dispute resolution.
                             </p>
+                            
+                            <div className="partner-capabilities">
+                                <span className="cap-badge">📖 Reconstitution Guide</span>
+                                <span className="cap-badge">🤝 Direct After-sales</span>
+                                <span className="cap-badge">🇪🇺 GDPR Secured</span>
+                            </div>
+                            
                             <div className="agent-contacts">
                                 <a href="https://wa.me/447000000000" target="_blank" rel="noopener noreferrer" className="btn-agent-whatsapp">
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
@@ -578,9 +633,10 @@ export default function Home() {
                                     </svg>
                                     <span>WhatsApp</span>
                                 </a>
-                                <a href="mailto:paraguay@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
+                                <a href="mailto:europe@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
                             </div>
                         </div>
+
                     </div>
                 </div>
             </section>
