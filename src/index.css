@@ -27,6 +27,10 @@
     --border-radius-lg: 24px;
 }
 
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
 body.dark-theme {
     --bg-primary: #0f172a;      /* Slate 900 */
     --bg-secondary: #1e293b;    /* Slate 800 */
@@ -611,6 +615,8 @@ img, svg {
     flex-direction: column;
     position: relative;
     transition: var(--transition-smooth);
+    max-width: 380px;
+    width: 100%;
 }
 
 .product-card:hover {

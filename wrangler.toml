@@ -1,0 +1,17 @@
+# Cloudflare Pages / Wrangler Configuration for PEPMAKE
+
+name = "pepmake"
+pages_build_output_dir = "dist"
+compatibility_date = "2024-03-28"
+
+# Cloudflare D1 Database (for orders, partners, and metrics persistent storage)
+[[d1_databases]]
+binding = "DB"
+database_name = "pepmake-db"
+database_id = "4b3eeaa4-7bb8-4ea7-8c36-7c9d20a7f10e"
+
+# Cloudflare R2 Object Storage (for quality COA reports & product verification assets)
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "pepmake-assets"
+preview_bucket_name = "pepmake-assets"

@@ -1,0 +1,2194 @@
+[
+  {
+    "id": "tirzepatide",
+    "name": "Tirzepatide",
+    "abbreviation": "TR",
+    "chemical": "Tirzepatide Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Tirzepatide validation.”",
+    "desc": "High stability Tirzepatide lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/tirzepatide.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 144,
+        "abbreviation": "TR"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 198,
+        "abbreviation": "TR"
+      },
+      {
+        "qty": "15mg*10vials",
+        "price": 252,
+        "abbreviation": "TR"
+      },
+      {
+        "qty": "20mg*10vials",
+        "price": 342,
+        "abbreviation": "TR"
+      },
+      {
+        "qty": "30mg*10vials",
+        "price": 450,
+        "abbreviation": "TR"
+      },
+      {
+        "qty": "40mg*10vials",
+        "price": 576,
+        "abbreviation": "TR"
+      },
+      {
+        "qty": "50mg*10vials",
+        "price": 720,
+        "abbreviation": "TR"
+      },
+      {
+        "qty": "60mg*10vials",
+        "price": 900,
+        "abbreviation": "TR"
+      },
+      {
+        "qty": "80mg*10vials",
+        "price": 1134,
+        "abbreviation": "TR"
+      },
+      {
+        "qty": "100mg*10vials",
+        "price": 1620,
+        "abbreviation": "TR",
+        "image": "/product/t100.webp"
+      },
+      {
+        "qty": "120mg*10vials",
+        "price": 1890,
+        "abbreviation": "TR"
+      }
+    ]
+  },
+  {
+    "id": "retatrutide",
+    "name": "Retatrutide",
+    "abbreviation": "RT",
+    "chemical": "Retatrutide Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Retatrutide validation.”",
+    "desc": "High stability Retatrutide lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 144,
+        "abbreviation": "RT"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 261,
+        "abbreviation": "RT"
+      },
+      {
+        "qty": "15mg*10vials",
+        "price": 360,
+        "abbreviation": "RT"
+      },
+      {
+        "qty": "20mg*10vials",
+        "price": 468,
+        "abbreviation": "RT",
+        "image": "/product/rt20.webp"
+      },
+      {
+        "qty": "30mg*10vials",
+        "price": 666,
+        "abbreviation": "RT"
+      },
+      {
+        "qty": "40mg*10vials",
+        "price": 846,
+        "abbreviation": "RT"
+      },
+      {
+        "qty": "50mg*10vials",
+        "price": 1026,
+        "abbreviation": "RT"
+      },
+      {
+        "qty": "60mg*10vials",
+        "price": 1206,
+        "abbreviation": "RT"
+      },
+      {
+        "qty": "80mg*10vials",
+        "price": 1530,
+        "abbreviation": "RT"
+      },
+      {
+        "qty": "100mg*10vials",
+        "price": 1863,
+        "abbreviation": "RT"
+      }
+    ]
+  },
+  {
+    "id": "aod9604",
+    "name": "AOD9604",
+    "abbreviation": "AOD",
+    "chemical": "AOD9604 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade AOD9604 validation.”",
+    "desc": "High stability AOD9604 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 171,
+        "abbreviation": "2AD"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 342,
+        "abbreviation": "5AD"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 666,
+        "abbreviation": "10AD"
+      }
+    ]
+  },
+  {
+    "id": "5-amino-1mq",
+    "name": "5-amino-1mq",
+    "abbreviation": "AM",
+    "chemical": "5-amino-1mq Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade 5-amino-1mq validation.”",
+    "desc": "High stability 5-amino-1mq lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/5-amino-1mq.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 72,
+        "abbreviation": "5AM"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 180,
+        "abbreviation": "10AM"
+      }
+    ]
+  },
+  {
+    "id": "ahk-cu",
+    "name": "AHK-CU",
+    "abbreviation": "AHK",
+    "chemical": "AHK-CU Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade AHK-CU validation.”",
+    "desc": "High stability AHK-CU lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "20mg*10vials",
+        "price": 108,
+        "abbreviation": "AU20"
+      },
+      {
+        "qty": "50mg*10vials",
+        "price": 153,
+        "abbreviation": "AU50"
+      },
+      {
+        "qty": "100mg*10vials",
+        "price": 234,
+        "abbreviation": "AU100"
+      }
+    ]
+  },
+  {
+    "id": "aicar",
+    "name": "AICAR",
+    "abbreviation": "AR",
+    "chemical": "AICAR Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade AICAR validation.”",
+    "desc": "High stability AICAR lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "50mg*10vials",
+        "price": 162,
+        "abbreviation": "AR50"
+      },
+      {
+        "qty": "100mg*10vials",
+        "price": 306,
+        "abbreviation": "AR100"
+      }
+    ]
+  },
+  {
+    "id": "adipotide",
+    "name": "Adipotide",
+    "abbreviation": "AP",
+    "chemical": "Adipotide Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Adipotide validation.”",
+    "desc": "High stability Adipotide lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 270,
+        "abbreviation": "AP2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 558,
+        "abbreviation": "AP5"
+      }
+    ]
+  },
+  {
+    "id": "ara290-cibinetide",
+    "name": "ARA290 (Cibinetide)",
+    "abbreviation": "ARA",
+    "chemical": "ARA290 (Cibinetide) Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade ARA290 (Cibinetide) validation.”",
+    "desc": "High stability ARA290 (Cibinetide) lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/ara290-cibinetide.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 288,
+        "abbreviation": "ARA10"
+      },
+      {
+        "qty": "16mg*10vials",
+        "price": 441,
+        "abbreviation": "ARA16"
+      }
+    ]
+  },
+  {
+    "id": "adamax",
+    "name": "Adamax",
+    "abbreviation": "AX",
+    "chemical": "Adamax Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Adamax validation.”",
+    "desc": "High stability Adamax lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/adamax.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 360,
+        "abbreviation": "AX5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 594,
+        "abbreviation": "AX10"
+      }
+    ]
+  },
+  {
+    "id": "tb-500",
+    "name": "TB-500",
+    "abbreviation": "BT",
+    "chemical": "TB-500 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade TB-500 validation.”",
+    "desc": "High stability TB-500 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 180,
+        "abbreviation": "BT2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 378,
+        "abbreviation": "BT5",
+        "image": "/product/tb5.webp"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 720,
+        "abbreviation": "BT10"
+      }
+    ]
+  },
+  {
+    "id": "bpc-157",
+    "name": "BPC-157",
+    "abbreviation": "BC",
+    "chemical": "BPC-157 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade BPC-157 validation.”",
+    "desc": "High stability BPC-157 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/bpc-157.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 90,
+        "abbreviation": "BC2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 144,
+        "abbreviation": "BC5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 216,
+        "abbreviation": "BC10"
+      }
+    ]
+  },
+  {
+    "id": "bpc-157-tb-500",
+    "name": "BPC-157 + TB-500",
+    "abbreviation": "BB",
+    "chemical": "BPC-157 + TB-500 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade BPC-157 + TB-500 validation.”",
+    "desc": "High stability BPC-157 + TB-500 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/bpc-5mg-tb-5mg.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 378,
+        "abbreviation": "BB10"
+      }
+    ]
+  },
+  {
+    "id": "bpc-157-tb-500-high-dose",
+    "name": "BPC-157 + TB-500 (High Dose)",
+    "abbreviation": "BB",
+    "chemical": "BPC-157 + TB-500 (High Dose) Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade BPC-157 + TB-500 (High Dose) validation.”",
+    "desc": "High stability BPC-157 + TB-500 (High Dose) lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/bpc-10mg-tb-10mg.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "20mg*10vials",
+        "price": 720,
+        "abbreviation": "BB20"
+      }
+    ]
+  },
+  {
+    "id": "glow-blend",
+    "name": "Glow Blend",
+    "abbreviation": "BBG",
+    "chemical": "Glow Blend Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Glow Blend validation.”",
+    "desc": "High stability Glow Blend lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/glow-tb10mg-bpc-15710mg-ghk50mg.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "70mg*10vials",
+        "price": 936,
+        "abbreviation": "BBG70"
+      }
+    ]
+  },
+  {
+    "id": "glow-combo-ghk-cu-tb-500-bpc-157-kpv",
+    "name": "Glow Combo (GHK-Cu + TB-500 + BPC-157 + KPV)",
+    "abbreviation": "KLW",
+    "chemical": "Glow Combo (GHK-Cu + TB-500 + BPC-157 + KPV) Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Glow Combo (GHK-Cu + TB-500 + BPC-157 + KPV) validation.”",
+    "desc": "High stability Glow Combo (GHK-Cu + TB-500 + BPC-157 + KPV) lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/cu50-tb10-bc10-kpv10.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "80mg*10vials",
+        "price": 990,
+        "abbreviation": "KLW80"
+      }
+    ]
+  },
+  {
+    "id": "ghk-cu",
+    "name": "GHK-CU",
+    "abbreviation": "CU",
+    "chemical": "GHK-CU Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade GHK-CU validation.”",
+    "desc": "High stability GHK-CU lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/ghk-cu.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "50mg*10vials",
+        "price": 135,
+        "abbreviation": "CU50"
+      },
+      {
+        "qty": "100mg*10vials",
+        "price": 153,
+        "abbreviation": "CU100"
+      }
+    ]
+  },
+  {
+    "id": "cagrilintide",
+    "name": "Cagrilintide",
+    "abbreviation": "CGL",
+    "chemical": "Cagrilintide Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Cagrilintide validation.”",
+    "desc": "High stability Cagrilintide lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 198,
+        "abbreviation": "CGL2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 414,
+        "abbreviation": "CGL5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 792,
+        "abbreviation": "CGL10"
+      }
+    ]
+  },
+  {
+    "id": "cjc-1295-no-dac",
+    "name": "CJC-1295 No DAC",
+    "abbreviation": "CND",
+    "chemical": "CJC-1295 No DAC Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade CJC-1295 No DAC validation.”",
+    "desc": "High stability CJC-1295 No DAC lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 144,
+        "abbreviation": "CND2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 252,
+        "abbreviation": "CND5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 495,
+        "abbreviation": "CND10"
+      }
+    ]
+  },
+  {
+    "id": "cjc-1295-with-dac",
+    "name": "CJC-1295 With DAC",
+    "abbreviation": "CD",
+    "chemical": "CJC-1295 With DAC Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade CJC-1295 With DAC validation.”",
+    "desc": "High stability CJC-1295 With DAC lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 432,
+        "abbreviation": "CD2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 864,
+        "abbreviation": "CD5",
+        "image": "/product/cd5.webp"
+      }
+    ]
+  },
+  {
+    "id": "cjc-1295-no-dac-ipamorelin",
+    "name": "CJC-1295 No DAC + Ipamorelin",
+    "abbreviation": "CP",
+    "chemical": "CJC-1295 No DAC + Ipamorelin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade CJC-1295 No DAC + Ipamorelin validation.”",
+    "desc": "High stability CJC-1295 No DAC + Ipamorelin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/cjc1295-without-dac-5mg-ipa5mg.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 342,
+        "abbreviation": "CP10"
+      }
+    ]
+  },
+  {
+    "id": "cagrilintide-semaglutide",
+    "name": "Cagrilintide + Semaglutide",
+    "abbreviation": "CS",
+    "chemical": "Cagrilintide + Semaglutide Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Cagrilintide + Semaglutide validation.”",
+    "desc": "High stability Cagrilintide + Semaglutide lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 702,
+        "abbreviation": "CS10"
+      }
+    ]
+  },
+  {
+    "id": "cartalax",
+    "name": "Cartalax",
+    "abbreviation": "CTL",
+    "chemical": "Cartalax Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Cartalax validation.”",
+    "desc": "High stability Cartalax lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "20mg*10vials",
+        "price": 324,
+        "abbreviation": "CTL20"
+      }
+    ]
+  },
+  {
+    "id": "cardiogen",
+    "name": "Cardiogen",
+    "abbreviation": "CA",
+    "chemical": "Cardiogen Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Cardiogen validation.”",
+    "desc": "High stability Cardiogen lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "20mg*10vials",
+        "price": 360,
+        "abbreviation": "CA20"
+      }
+    ]
+  },
+  {
+    "id": "cortagen",
+    "name": "Cortagen",
+    "abbreviation": "Cortagen",
+    "chemical": "Cortagen Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Cortagen validation.”",
+    "desc": "High stability Cortagen lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "20mg*10vials",
+        "price": 360,
+        "abbreviation": "Cortagen"
+      }
+    ]
+  },
+  {
+    "id": "crystagen",
+    "name": "Crystagen",
+    "abbreviation": "Crystagen",
+    "chemical": "Crystagen Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Crystagen validation.”",
+    "desc": "High stability Crystagen lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "20mg*10vials",
+        "price": 234,
+        "abbreviation": "Crystagen"
+      }
+    ]
+  },
+  {
+    "id": "dsip",
+    "name": "DSIP",
+    "abbreviation": "DS",
+    "chemical": "DSIP Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade DSIP validation.”",
+    "desc": "High stability DSIP lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 180,
+        "abbreviation": "DS5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 306,
+        "abbreviation": "DS10",
+        "image": "/product/ds10.webp"
+      },
+      {
+        "qty": "15mg*15vials",
+        "price": 387,
+        "abbreviation": "DS15"
+      }
+    ]
+  },
+  {
+    "id": "dermorphin",
+    "name": "Dermorphin",
+    "abbreviation": "DR",
+    "chemical": "Dermorphin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Dermorphin validation.”",
+    "desc": "High stability Dermorphin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 144,
+        "abbreviation": "DR2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 216,
+        "abbreviation": "DR5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 504,
+        "abbreviation": "DR10"
+      }
+    ]
+  },
+  {
+    "id": "epitalon",
+    "name": "Epitalon",
+    "abbreviation": "ET",
+    "chemical": "Epitalon Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Epitalon validation.”",
+    "desc": "High stability Epitalon lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 144,
+        "abbreviation": "ET10",
+        "image": "/product/epl10.webp"
+      },
+      {
+        "qty": "50mg*10vials",
+        "price": 612,
+        "abbreviation": "ET50",
+        "image": "/product/ep50.webp"
+      }
+    ]
+  },
+  {
+    "id": "foxo4-dri",
+    "name": "FOXO4-DRI",
+    "abbreviation": "F4",
+    "chemical": "FOXO4-DRI Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade FOXO4-DRI validation.”",
+    "desc": "High stability FOXO4-DRI lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 1314,
+        "abbreviation": "F410"
+      }
+    ]
+  },
+  {
+    "id": "hgh-fragment-176-191",
+    "name": "HGH Fragment 176-191",
+    "abbreviation": "FR",
+    "chemical": "HGH Fragment 176-191 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade HGH Fragment 176-191 validation.”",
+    "desc": "High stability HGH Fragment 176-191 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "1mg*10vials",
+        "price": 180,
+        "abbreviation": "FR1"
+      },
+      {
+        "qty": "2mg*10vials",
+        "price": 270,
+        "abbreviation": "FR2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 540,
+        "abbreviation": "FR5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 954,
+        "abbreviation": "FR10"
+      },
+      {
+        "qty": "12mg*10vials",
+        "price": 1080,
+        "abbreviation": "FR12"
+      },
+      {
+        "qty": "15mg*10vials",
+        "price": 1224,
+        "abbreviation": "FR15"
+      }
+    ]
+  },
+  {
+    "id": "mgf",
+    "name": "MGF",
+    "abbreviation": "FM",
+    "chemical": "MGF Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade MGF validation.”",
+    "desc": "High stability MGF lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 180,
+        "abbreviation": "FM2"
+      }
+    ]
+  },
+  {
+    "id": "peg-mgf",
+    "name": "PEG-MGF",
+    "abbreviation": "FMP",
+    "chemical": "PEG-MGF Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade PEG-MGF validation.”",
+    "desc": "High stability PEG-MGF lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 432,
+        "abbreviation": "FMP2"
+      }
+    ]
+  },
+  {
+    "id": "fst-344",
+    "name": "FST-344",
+    "abbreviation": "FST",
+    "chemical": "FST-344 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade FST-344 validation.”",
+    "desc": "High stability FST-344 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "1mg*10vials",
+        "price": 1278,
+        "abbreviation": "FST-344"
+      }
+    ]
+  },
+  {
+    "id": "frag-17-23",
+    "name": "Frag 17-23",
+    "abbreviation": "Frag",
+    "chemical": "Frag 17-23 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Frag 17-23 validation.”",
+    "desc": "High stability Frag 17-23 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 432,
+        "abbreviation": "Frag 17-23"
+      }
+    ]
+  },
+  {
+    "id": "ghrp-2",
+    "name": "GHRP-2",
+    "abbreviation": "GR",
+    "chemical": "GHRP-2 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade GHRP-2 validation.”",
+    "desc": "High stability GHRP-2 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 135,
+        "abbreviation": "GR2-5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 180,
+        "abbreviation": "GR2-10"
+      }
+    ]
+  },
+  {
+    "id": "ghrp-6",
+    "name": "GHRP-6",
+    "abbreviation": "GR",
+    "chemical": "GHRP-6 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade GHRP-6 validation.”",
+    "desc": "High stability GHRP-6 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 126,
+        "abbreviation": "GR6-5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 198,
+        "abbreviation": "GR6-10"
+      }
+    ]
+  },
+  {
+    "id": "glutathione",
+    "name": "Glutathione",
+    "abbreviation": "GTT",
+    "chemical": "Glutathione Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Glutathione validation.”",
+    "desc": "High stability Glutathione lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "600mg*10vials",
+        "price": 108,
+        "abbreviation": "GTT600"
+      },
+      {
+        "qty": "1500mg*10vials",
+        "price": 216,
+        "abbreviation": "GTT1500"
+      }
+    ]
+  },
+  {
+    "id": "hcg",
+    "name": "HCG",
+    "abbreviation": "G",
+    "chemical": "HCG Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade HCG validation.”",
+    "desc": "High stability HCG lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5000iu*10vials",
+        "price": 324,
+        "abbreviation": "G5K"
+      },
+      {
+        "qty": "10000iu*10vials",
+        "price": 576,
+        "abbreviation": "G10K"
+      }
+    ]
+  },
+  {
+    "id": "gonadorelin",
+    "name": "Gonadorelin",
+    "abbreviation": "GND",
+    "chemical": "Gonadorelin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Gonadorelin validation.”",
+    "desc": "High stability Gonadorelin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 108,
+        "abbreviation": "GND2"
+      }
+    ]
+  },
+  {
+    "id": "hmg",
+    "name": "HMG",
+    "abbreviation": "G",
+    "chemical": "HMG Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade HMG validation.”",
+    "desc": "High stability HMG lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "75iu*10vials",
+        "price": 270,
+        "abbreviation": "G75"
+      }
+    ]
+  },
+  {
+    "id": "hgh",
+    "name": "HGH",
+    "abbreviation": "H",
+    "chemical": "HGH Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade HGH validation.”",
+    "desc": "High stability HGH lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10iu*10vials",
+        "price": 171,
+        "abbreviation": "H10"
+      },
+      {
+        "qty": "15iu*10vials",
+        "price": 324,
+        "abbreviation": "H15"
+      },
+      {
+        "qty": "24iu*10vials",
+        "price": 468,
+        "abbreviation": "H24"
+      },
+      {
+        "qty": "36iu*10vials",
+        "price": 666,
+        "abbreviation": "H36"
+      }
+    ]
+  },
+  {
+    "id": "hexarelin",
+    "name": "Hexarelin",
+    "abbreviation": "HX",
+    "chemical": "Hexarelin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Hexarelin validation.”",
+    "desc": "High stability Hexarelin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 180,
+        "abbreviation": "HX2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 360,
+        "abbreviation": "HX5"
+      }
+    ]
+  },
+  {
+    "id": "humanin",
+    "name": "Humanin",
+    "abbreviation": "HU",
+    "chemical": "Humanin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Humanin validation.”",
+    "desc": "High stability Humanin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 1314,
+        "abbreviation": "HU10"
+      }
+    ]
+  },
+  {
+    "id": "igf-1-lr3",
+    "name": "IGF-1 LR3",
+    "abbreviation": "IG",
+    "chemical": "IGF-1 LR3 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade IGF-1 LR3 validation.”",
+    "desc": "High stability IGF-1 LR3 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "0.1mg*10vials",
+        "price": 126,
+        "abbreviation": "IG01"
+      },
+      {
+        "qty": "1mg*10vials",
+        "price": 900,
+        "abbreviation": "IG1"
+      }
+    ]
+  },
+  {
+    "id": "ipamorelin",
+    "name": "Ipamorelin",
+    "abbreviation": "IP",
+    "chemical": "Ipamorelin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Ipamorelin validation.”",
+    "desc": "High stability Ipamorelin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 90,
+        "abbreviation": "IP2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 153,
+        "abbreviation": "IP5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 243,
+        "abbreviation": "IP10",
+        "image": "/product/ip10.webp"
+      }
+    ]
+  },
+  {
+    "id": "kisspeptin-10",
+    "name": "Kisspeptin-10",
+    "abbreviation": "KS",
+    "chemical": "Kisspeptin-10 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Kisspeptin-10 validation.”",
+    "desc": "High stability Kisspeptin-10 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/kisspeptin-10.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 162,
+        "abbreviation": "KS5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 297,
+        "abbreviation": "KS10"
+      }
+    ]
+  },
+  {
+    "id": "kpv",
+    "name": "KPV",
+    "abbreviation": "KP",
+    "chemical": "KPV Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade KPV validation.”",
+    "desc": "High stability KPV lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 189,
+        "abbreviation": "KP10"
+      }
+    ]
+  },
+  {
+    "id": "mots-c",
+    "name": "MOTS-C",
+    "abbreviation": "MS",
+    "chemical": "MOTS-C Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade MOTS-C validation.”",
+    "desc": "High stability MOTS-C lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/mots-c.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 270,
+        "abbreviation": "MS10"
+      },
+      {
+        "qty": "20mg*20vials",
+        "price": 468,
+        "abbreviation": "MS20"
+      },
+      {
+        "qty": "40mg*10vials",
+        "price": 900,
+        "abbreviation": "MS40",
+        "image": "/product/ms40.webp"
+      }
+    ]
+  },
+  {
+    "id": "melanotan-i",
+    "name": "Melanotan I",
+    "abbreviation": "MT",
+    "chemical": "Melanotan I Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Melanotan I validation.”",
+    "desc": "High stability Melanotan I lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 216,
+        "abbreviation": "MT1"
+      }
+    ]
+  },
+  {
+    "id": "melanotan-ii",
+    "name": "Melanotan II",
+    "abbreviation": "ML",
+    "chemical": "Melanotan II Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Melanotan II validation.”",
+    "desc": "High stability Melanotan II lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 216,
+        "abbreviation": "ML10",
+        "image": "/product/mtl10.webp"
+      }
+    ]
+  },
+  {
+    "id": "mazdutide",
+    "name": "Mazdutide",
+    "abbreviation": "MDT",
+    "chemical": "Mazdutide Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Mazdutide validation.”",
+    "desc": "High stability Mazdutide lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 990,
+        "abbreviation": "MDT10"
+      }
+    ]
+  },
+  {
+    "id": "matrixyl",
+    "name": "Matrixyl ",
+    "abbreviation": "MX",
+    "chemical": "Matrixyl  Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Matrixyl  validation.”",
+    "desc": "High stability Matrixyl  lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 180,
+        "abbreviation": "MX10"
+      }
+    ]
+  },
+  {
+    "id": "nad",
+    "name": "NAD+",
+    "abbreviation": "NJ",
+    "chemical": "NAD+ Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade NAD+ validation.”",
+    "desc": "High stability NAD+ lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/nad.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "100mg*10vials",
+        "price": 126,
+        "abbreviation": "NJ100"
+      },
+      {
+        "qty": "500mg*10vials",
+        "price": 198,
+        "abbreviation": "NJ500"
+      },
+      {
+        "qty": "1000mg*10vials",
+        "price": 234,
+        "abbreviation": "NJ1000"
+      }
+    ]
+  },
+  {
+    "id": "oxytocin",
+    "name": "Oxytocin",
+    "abbreviation": "OT",
+    "chemical": "Oxytocin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Oxytocin validation.”",
+    "desc": "High stability Oxytocin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 90,
+        "abbreviation": "OT2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 180,
+        "abbreviation": "OT5"
+      }
+    ]
+  },
+  {
+    "id": "pt-141",
+    "name": "PT-141",
+    "abbreviation": "P",
+    "chemical": "PT-141 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade PT-141 validation.”",
+    "desc": "High stability PT-141 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 270,
+        "abbreviation": "P41",
+        "image": "/product/pt10.webp"
+      }
+    ]
+  },
+  {
+    "id": "pe-22-28",
+    "name": "PE-22-28",
+    "abbreviation": "PE",
+    "chemical": "PE-22-28 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade PE-22-28 validation.”",
+    "desc": "High stability PE-22-28 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 162,
+        "abbreviation": "PE5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 306,
+        "abbreviation": "PE10"
+      }
+    ]
+  },
+  {
+    "id": "pnc-27",
+    "name": "PNC-27",
+    "abbreviation": "PNC",
+    "chemical": "PNC-27 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade PNC-27 validation.”",
+    "desc": "High stability PNC-27 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 360,
+        "abbreviation": "PNC5"
+      }
+    ]
+  },
+  {
+    "id": "p21",
+    "name": "P21",
+    "abbreviation": "P21",
+    "chemical": "P21 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade P21 validation.”",
+    "desc": "High stability P21 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 1350,
+        "abbreviation": "P215"
+      }
+    ]
+  },
+  {
+    "id": "pinealon",
+    "name": "Pinealon",
+    "abbreviation": "Pin",
+    "chemical": "Pinealon Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Pinealon validation.”",
+    "desc": "High stability Pinealon lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 144,
+        "abbreviation": "Pin"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 261,
+        "abbreviation": "Pin"
+      }
+    ]
+  },
+  {
+    "id": "semaglutide",
+    "name": "Semaglutide",
+    "abbreviation": "SM",
+    "chemical": "Semaglutide Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Semaglutide validation.”",
+    "desc": "High stability Semaglutide lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 108,
+        "abbreviation": "SM"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 171,
+        "abbreviation": "SM",
+        "image": "/product/sm500.webp"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 234,
+        "abbreviation": "SM"
+      },
+      {
+        "qty": "15mg*10vials",
+        "price": 297,
+        "abbreviation": "SM"
+      },
+      {
+        "qty": "20mg*10vials",
+        "price": 360,
+        "abbreviation": "SM"
+      },
+      {
+        "qty": "30mg*10vials",
+        "price": 468,
+        "abbreviation": "SM"
+      }
+    ]
+  },
+  {
+    "id": "selank",
+    "name": "Selank",
+    "abbreviation": "SK",
+    "chemical": "Selank Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Selank validation.”",
+    "desc": "High stability Selank lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 126,
+        "abbreviation": "SK5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 198,
+        "abbreviation": "SK10"
+      }
+    ]
+  },
+  {
+    "id": "survodutide",
+    "name": "Survodutide",
+    "abbreviation": "SUR",
+    "chemical": "Survodutide Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Survodutide validation.”",
+    "desc": "High stability Survodutide lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 1314,
+        "abbreviation": "SUR10"
+      }
+    ]
+  },
+  {
+    "id": "sermorelin",
+    "name": "Sermorelin",
+    "abbreviation": "SMO",
+    "chemical": "Sermorelin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Sermorelin validation.”",
+    "desc": "High stability Sermorelin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 288,
+        "abbreviation": "SMO5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 558,
+        "abbreviation": "SMO10",
+        "image": "/product/smo10.webp"
+      }
+    ]
+  },
+  {
+    "id": "semax",
+    "name": "Semax",
+    "abbreviation": "XA",
+    "chemical": "Semax Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Semax validation.”",
+    "desc": "High stability Semax lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 126,
+        "abbreviation": "XA5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 198,
+        "abbreviation": "XA10"
+      }
+    ]
+  },
+  {
+    "id": "ss-31",
+    "name": "SS-31",
+    "abbreviation": "2S",
+    "chemical": "SS-31 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade SS-31 validation.”",
+    "desc": "High stability SS-31 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/ss31.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 342,
+        "abbreviation": "2S10"
+      },
+      {
+        "qty": "50mg*10vials",
+        "price": 1350,
+        "abbreviation": "2S50"
+      }
+    ]
+  },
+  {
+    "id": "tesamorelin",
+    "name": "Tesamorelin",
+    "abbreviation": "TSM",
+    "chemical": "Tesamorelin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Tesamorelin validation.”",
+    "desc": "High stability Tesamorelin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/product/tesamorelin.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "2mg*10vials",
+        "price": 216,
+        "abbreviation": "TSM2"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 432,
+        "abbreviation": "TSM5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 828,
+        "abbreviation": "TSM10"
+      }
+    ]
+  },
+  {
+    "id": "thymosin-alpha-1",
+    "name": "Thymosin alpha-1",
+    "abbreviation": "TA",
+    "chemical": "Thymosin alpha-1 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Thymosin alpha-1 validation.”",
+    "desc": "High stability Thymosin alpha-1 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 396,
+        "abbreviation": "TA5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 720,
+        "abbreviation": "TA10",
+        "image": "/product/ta10.webp"
+      }
+    ]
+  },
+  {
+    "id": "thymalin",
+    "name": "Thymalin",
+    "abbreviation": "TY",
+    "chemical": "Thymalin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Thymalin validation.”",
+    "desc": "High stability Thymalin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 252,
+        "abbreviation": "TY10"
+      }
+    ]
+  },
+  {
+    "id": "tesamorelin-ipamorelin",
+    "name": "Tesamorelin + Ipamorelin",
+    "abbreviation": "TI",
+    "chemical": "Tesamorelin + Ipamorelin Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Tesamorelin + Ipamorelin validation.”",
+    "desc": "High stability Tesamorelin + Ipamorelin lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "15mg*10vials",
+        "price": 648,
+        "abbreviation": "TI"
+      }
+    ]
+  },
+  {
+    "id": "snap-8",
+    "name": "Snap-8",
+    "abbreviation": "NP",
+    "chemical": "Snap-8 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Snap-8 validation.”",
+    "desc": "High stability Snap-8 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "10mg*10vials",
+        "price": 180,
+        "abbreviation": "NP8  10"
+      }
+    ]
+  },
+  {
+    "id": "vip",
+    "name": "VIP",
+    "abbreviation": "VIP",
+    "chemical": "VIP Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade VIP validation.”",
+    "desc": "High stability VIP lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "5mg*10vials",
+        "price": 198,
+        "abbreviation": "VIP5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 360,
+        "abbreviation": "VIP10"
+      }
+    ]
+  },
+  {
+    "id": "bac-water-wac",
+    "name": "BAC  water 无菌水WAC",
+    "abbreviation": "WA",
+    "chemical": "BAC  water 无菌水WAC Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade BAC  water 无菌水WAC validation.”",
+    "desc": "High stability BAC  water 无菌水WAC lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "3mg*10vials",
+        "price": 29,
+        "abbreviation": "WA3"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 32,
+        "abbreviation": "WA5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 38,
+        "abbreviation": "WA10"
+      }
+    ]
+  },
+  {
+    "id": "benzyl-alcohol-0-9",
+    "name": "Benzyl  Alcohol 0.9% 抑菌水    ",
+    "abbreviation": "BA",
+    "chemical": "Benzyl  Alcohol 0.9% 抑菌水     Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Benzyl  Alcohol 0.9% 抑菌水     validation.”",
+    "desc": "High stability Benzyl  Alcohol 0.9% 抑菌水     lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "3mg*10vials",
+        "price": 29,
+        "abbreviation": "BA3"
+      },
+      {
+        "qty": "5mg*10vials",
+        "price": 36,
+        "abbreviation": "BA5"
+      },
+      {
+        "qty": "10mg*10vials",
+        "price": 38,
+        "abbreviation": "BA10"
+      }
+    ]
+  },
+  {
+    "id": "asetic-acid-water-0-6-aa",
+    "name": "Asetic Acid water 0.6% 醋酸水AA",
+    "abbreviation": "AA",
+    "chemical": "Asetic Acid water 0.6% 醋酸水AA Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade Asetic Acid water 0.6% 醋酸水AA validation.”",
+    "desc": "High stability Asetic Acid water 0.6% 醋酸水AA lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "3mg*10vials",
+        "price": 31,
+        "abbreviation": "AA3"
+      },
+      {
+        "qty": "3mg*10vials",
+        "price": 38,
+        "abbreviation": "AA5"
+      },
+      {
+        "qty": "3mg*10vials",
+        "price": 43,
+        "abbreviation": "AA10"
+      }
+    ]
+  },
+  {
+    "id": "lc600",
+    "name": "LC600",
+    "abbreviation": "carnatine",
+    "chemical": "LC600 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade LC600 validation.”",
+    "desc": "High stability LC600 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "600mg*10vials",
+        "price": 360,
+        "abbreviation": "carnatine"
+      }
+    ]
+  },
+  {
+    "id": "lc1200",
+    "name": "LC1200",
+    "abbreviation": "carnatine",
+    "chemical": "LC1200 Research Compound",
+    "purity": ">99.0% Purity",
+    "badge": "In Stock",
+    "slogan": "“Premium grade LC1200 validation.”",
+    "desc": "High stability LC1200 lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.",
+    "image": "/images/research_vial.webp",
+    "tags": [
+      "Research",
+      "HPLC Verified",
+      "GMP Grade"
+    ],
+    "specs": [
+      {
+        "qty": "1200mg*10vials",
+        "price": 432,
+        "abbreviation": "carnatine"
+      }
+    ]
+  }
+]

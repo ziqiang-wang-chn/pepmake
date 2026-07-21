@@ -1,0 +1,792 @@
+import React, { useState, useRef, useEffect } from 'react';
+
+// List of supported countries with shipping risk zones
+const countriesList = [
+    { code: 'US', name: 'United States (美国)', zone: 'standard' },
+    { code: 'CA', name: 'Canada (加拿大)', zone: 'standard' },
+    { code: 'GB', name: 'United Kingdom (英国)', zone: 'standard' },
+    { code: 'AU', name: 'Australia (澳大利亚)', zone: 'high-risk' },
+    { code: 'DE', name: 'Germany (德国)', zone: 'high-risk' },
+    { code: 'SE', name: 'Sweden (瑞典)', zone: 'high-risk' },
+    { code: 'NO', name: 'Norway (挪威)', zone: 'high-risk' },
+    { code: 'NZ', name: 'New Zealand (新西兰)', zone: 'high-risk' },
+    { code: 'FR', name: 'France (法国)', zone: 'standard' },
+    { code: 'IT', name: 'Italy (意大利)', zone: 'standard' },
+    { code: 'ES', name: 'Spain (西班牙)', zone: 'standard' },
+    { code: 'NL', name: 'Netherlands (荷兰)', zone: 'standard' },
+    { code: 'CH', name: 'Switzerland (瑞士)', zone: 'standard' },
+    { code: 'JP', name: 'Japan (日本)', zone: 'standard' },
+    { code: 'KR', name: 'South Korea (韩国)', zone: 'standard' },
+    { code: 'FI', name: 'Finland (芬兰)', zone: 'high-risk' },
+    { code: 'DK', name: 'Denmark (丹麦)', zone: 'high-risk' },
+    { code: 'IE', name: 'Ireland (爱尔兰)', zone: 'standard' },
+    { code: 'PL', name: 'Poland (波兰)', zone: 'standard' },
+    { code: 'BE', name: 'Belgium (比利时)', zone: 'standard' },
+    { code: 'SG', name: 'Singapore (新加坡)', zone: 'standard' },
+    { code: 'MY', name: 'Malaysia (马来西亚)', zone: 'other' },
+    { code: 'TH', name: 'Thailand (泰国)', zone: 'other' },
+    { code: 'VN', name: 'Vietnam (越南)', zone: 'other' },
+    { code: 'IL', name: 'Israel (以色列)', zone: 'other' },
+    { code: 'BR', name: 'Brazil (巴西)', zone: 'high-risk' },
+    { code: 'MX', name: 'Mexico (墨西哥)', zone: 'other' },
+    { code: 'ZA', name: 'South Africa (南非)', zone: 'other' },
+    { code: 'OTHER', name: 'Other / International (Stealth Clearance)', zone: 'other' }
+];
+
+// Valid Referrer Codes & Names (For verification and lock security)
+const validReferrers = {
+    'SARAH20': 'Sarah Jenkins (Direct Partner)',
+    'CARLOS15': 'Carlos Mendez (Senior Agent)',
+    'OLIVER10': 'Oliver Hansen (Clinical Partner)',
+    'PPVIP': 'VIP Wholesaler Channel'
+};
+
+// Helper to check and retrieve a referrer's details (both static and dynamic custom codes)
+const verifyReferrerCode = (code) => {
+    const upper = (code || '').toUpperCase().trim();
+    if (!upper) return null;
+    
+    if (validReferrers[upper]) {
+        return {
+            mainCode: upper,
+            ownerName: validReferrers[upper]
+        };
+    }
+    
+    const partners = {
+        'SARAH20': 'Sarah Jenkins (Direct Partner)',
+        'CARLOS15': 'Carlos Mendez (Senior Agent)',
+        'OLIVER10': 'Oliver Hansen (Clinical Partner)'
+    };
+    
+    for (const partner of Object.keys(partners)) {
+        const storedRaw = localStorage.getItem(`pepmake_partner_codes_${partner}`);
+        const storedCodes = storedRaw ? JSON.parse(storedRaw) : [];
+        if (storedCodes.includes(upper)) {
+            return {
+                mainCode: partner,
+                ownerName: `${partners[partner]} (Code: ${upper})`
+            };
+        }
+    }
+    
+    // Fallback prefix matching (e.g. SARAH20-REDDIT)
+    for (const partner of Object.keys(partners)) {
+        if (upper.startsWith(`${partner}-`)) {
+            return {
+                mainCode: partner,
+                ownerName: `${partners[partner]} (Campaign: ${upper})`
+            };
+        }
+    }
+    
+    return null;
+};
+
+// Helper to generate CAT No
+const getCatNo = (item) => {
+    const abbr = item.abbreviation || 'PEPM';
+    if (/\d+$/.test(abbr)) {
+        return abbr;
+    }
+    const specStr = item.spec || '';
+    const match = specStr.match(/(\d+(\.\d+)?)/);
+    const num = match ? match[1] : '';
+    return `${abbr}${num}`;
+};
+
+// Helper to determine product unit weight
+const getUnitWeight = (item) => {
+    const cat = getCatNo(item);
+    if (cat === 'BA3') return 0.15;
+    if (cat === 'BA10') return 0.26;
+    return 0.12; // Standard peptide kit (0.12 kg) / "粉"
+};
+
+export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, showToast }) {
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [phone, setPhone] = useState('');
+    const [address, setAddress] = useState('');
+    const [postcode, setPostcode] = useState('');
+    const [notes, setNotes] = useState('');
+    const [isSubmitted, setIsSubmitted] = useState(false);
+    const [orderId, setOrderId] = useState('');
+    const [ruoAccepted, setRuoAccepted] = useState(false);
+    const [isLoadingPayment, setIsLoadingPayment] = useState(false);
+
+    // Referral states
+    const [referrerCode] = useState(() => {
+        return localStorage.getItem('pepmake_ref') || '';
+    });
+    const [isRefPreFilled] = useState(() => {
+        return !!localStorage.getItem('pepmake_ref');
+    });
+
+    // Logged in partner credit offset states & helpers
+    const [loggedPartner] = useState(() => {
+        return localStorage.getItem('pepmake_partner_logged') || '';
+    });
+    const [useCredit, setUseCredit] = useState(false);
+
+    const getPartnerBalance = (code) => {
+        if (!code) return 0;
+        const partnerBalances = {
+            'SARAH20': { earned: 1560, deductions: 850 },
+            'CARLOS15': { earned: 2130, deductions: 200 },
+            'OLIVER10': { earned: 5120, deductions: 800 }
+        };
+        const base = partnerBalances[code] || { earned: 0, deductions: 0 };
+        
+        const storedOrdersRaw = localStorage.getItem(`pepmake_affiliate_orders_${code}`);
+        const storedOrders = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
+        const dynamicEarned = storedOrders.filter(o => o.status === 'Completed').reduce((sum, o) => sum + o.commission, 0);
+        
+        const storedDeductionsRaw = localStorage.getItem(`pepmake_affiliate_deductions_${code}`);
+        const storedDeductions = storedDeductionsRaw ? JSON.parse(storedDeductionsRaw) : [];
+        const dynamicDeducted = storedDeductions.reduce((sum, d) => sum + d.amount, 0);
+        
+        return (base.earned + dynamicEarned) - (base.deductions + dynamicDeducted);
+    };
+
+    const partnerBalance = getPartnerBalance(loggedPartner);
+
+    // Searchable dropdown state
+    const [countrySearch, setCountrySearch] = useState('');
+    const [selectedCountry, setSelectedCountry] = useState(null);
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const dropdownRef = useRef(null);
+
+    // Responsive summary state for mobile
+    const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+    const [isSummaryExpanded, setIsSummaryExpanded] = useState(false);
+
+    // Calculate total weight
+    const totalWeight = cart.reduce((sum, item) => {
+        const weight = getUnitWeight(item);
+        return sum + (weight * item.qty);
+    }, 0);
+
+    // Calculate shipping fee dynamically
+    const getShippingFee = () => {
+        if (!selectedCountry) return null;
+        
+        const zone = selectedCountry.zone;
+        let base = 25;
+        let extraRate = 10;
+
+        if (zone === 'high-risk') {
+            base = 45; // Stealth clearance base shipping
+            extraRate = 15;
+        } else if (zone === 'other') {
+            base = 35;
+            extraRate = 12;
+        }
+
+        if (totalWeight <= 0.5) {
+            return base;
+        } else {
+            const extraWeight = totalWeight - 0.5;
+            const steps = Math.ceil(extraWeight / 0.5);
+            return base + (steps * extraRate);
+        }
+    };
+
+    const shippingFee = getShippingFee();
+    const subtotalWithShipping = shippingFee !== null ? cartTotalPrice + shippingFee : cartTotalPrice;
+    const creditOffset = useCredit ? Math.min(partnerBalance, subtotalWithShipping) : 0;
+    const finalTotal = subtotalWithShipping - creditOffset;
+
+    // Filter countries based on search term
+    const filteredCountries = countriesList.filter(c => 
+        c.name.toLowerCase().includes(countrySearch.toLowerCase()) ||
+        c.code.toLowerCase().includes(countrySearch.toLowerCase())
+    );
+
+    // Track responsive layout changes
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth <= 768);
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    // Show toast notification when country is selected and shipping calculated
+    useEffect(() => {
+        if (selectedCountry) {
+            const fee = getShippingFee();
+            if (fee !== null) {
+                showToast(`Shipping calculated for ${selectedCountry.name.split(' (')[0]}: $${fee.toFixed(2)}`);
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedCountry]);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setIsDropdownOpen(false);
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
+    // Handle Oxapay redirect success checks
+    useEffect(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const status = urlParams.get('status');
+        const orderIdParam = urlParams.get('orderId');
+        
+        let hashStatus = '';
+        let hashOrderId = '';
+        if (window.location.hash.includes('?')) {
+            const hashParams = new URLSearchParams(window.location.hash.split('?')[1]);
+            hashStatus = hashParams.get('status');
+            hashOrderId = hashParams.get('orderId');
+        }
+        
+        if (status === 'success' || hashStatus === 'success') {
+            setOrderId(orderIdParam || hashOrderId || 'PM-PAYMENT');
+            setIsSubmitted(true);
+            clearCart();
+            showToast("Cryptocurrency payment received successfully!");
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const handleFormSubmit = async (e) => {
+        e.preventDefault();
+        if (!selectedCountry) {
+            showToast("Please select your shipping destination from the list!");
+            return;
+        }
+        if (!ruoAccepted) {
+            showToast("You must accept the Research Use Only agreement before submitting!");
+            return;
+        }
+        const randId = 'PM-' + Math.floor(100000 + Math.random() * 900000);
+        
+        // Write order details to affiliate database dynamically if referrer code is verified
+        const verifiedRef = verifyReferrerCode(referrerCode);
+        if (verifiedRef) {
+            const ownerCode = verifiedRef.mainCode;
+            const storedOrdersRaw = localStorage.getItem(`pepmake_affiliate_orders_${ownerCode}`);
+            const storedOrders = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
+            const newOrder = {
+                id: randId,
+                customerName: name,
+                customerPhone: phone,
+                date: new Date().toISOString().split('T')[0],
+                weight: totalWeight,
+                total: finalTotal,
+                commission: finalTotal * 0.10, // 10% standard commission allocation
+                status: 'Payment Pending'
+            };
+            localStorage.setItem(`pepmake_affiliate_orders_${ownerCode}`, JSON.stringify([newOrder, ...storedOrders]));
+        }
+
+        // Write deduction entry if logged partner offsets price with their balance
+        if (useCredit && loggedPartner && creditOffset > 0) {
+            const storedDeductionsRaw = localStorage.getItem(`pepmake_affiliate_deductions_${loggedPartner}`);
+            const storedDeductions = storedDeductionsRaw ? JSON.parse(storedDeductionsRaw) : [];
+            const newDeduction = {
+                id: randId,
+                date: new Date().toISOString().split('T')[0],
+                amount: creditOffset,
+                method: 'Commission Offset',
+                status: 'Applied'
+            };
+            localStorage.setItem(`pepmake_affiliate_deductions_${loggedPartner}`, JSON.stringify([newDeduction, ...storedDeductions]));
+        }
+
+        // If order total is 0 (due to full store credit offset), submit instantly
+        if (finalTotal <= 0) {
+            setOrderId(randId);
+            setIsSubmitted(true);
+            clearCart();
+            showToast("Order fully paid with store credit!");
+            return;
+        }
+
+        // Request secure crypto checkout from OxaPay
+        setIsLoadingPayment(true);
+        try {
+            const response = await fetch('https://api.oxapay.com/merchants/request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    merchant: '2SCO4L-ZCCDI4-N1QJ3Q-WB2MYQ',
+                    amount: finalTotal.toFixed(2),
+                    currency: 'USD',
+                    orderId: randId,
+                    description: `Order ${randId} - PEPMAKE`,
+                    returnUrl: `${window.location.origin}/#/checkout?status=success&orderId=${randId}&amount=${finalTotal.toFixed(2)}`
+                })
+            });
+            const data = await response.json();
+            setIsLoadingPayment(false);
+            if (data && data.result === 100 && data.payLink) {
+                clearCart();
+                window.location.href = data.payLink;
+            } else {
+                console.error("Oxapay Request Failed:", data);
+                // Fallback to manual checkout dialog
+                setOrderId(randId);
+                setIsSubmitted(true);
+                clearCart();
+            }
+        } catch (err) {
+            console.error("Oxapay fetch error:", err);
+            setIsLoadingPayment(false);
+            // Fallback to manual checkout dialog
+            setOrderId(randId);
+            setIsSubmitted(true);
+            clearCart();
+        }
+    };
+
+    if (isSubmitted) {
+        return (
+            <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
+                <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
+                    <div className="success-card-panel" style={{ padding: '40px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
+                        <div className="success-icon" style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', margin: '0 auto 24px auto' }}>✓</div>
+                        <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>Inquiry Submitted Successfully</h2>
+                        <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '24px' }}>
+                            Your quote inquiry reference ID is <strong style={{ color: 'var(--text-primary)' }}>{orderId}</strong>. We have logged your weight parameters (<strong style={{ color: 'var(--text-primary)' }}>{totalWeight.toFixed(2)} kg</strong>) and will send the proforma invoice with customs/freight matching to <span className="text-semibold" style={{ color: 'var(--text-primary)' }}>{email}</span> shortly.
+                        </p>
+                        <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
+                            <a href="#/products" className="btn btn-primary">Browse More Peptides</a>
+                            <a href="#/" className="btn btn-outline">Back to Home</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
+    return (
+        <section className="checkout-page-section" style={{ padding: '30px 0' }}>
+            {/* Injecting CSS classes directly for clean styling and responsive layout */}
+            <style dangerouslySetInnerHTML={{__html: `
+                .checkout-flex-container {
+                    display: flex;
+                    gap: 32px;
+                    max-width: 1100px;
+                    margin: 0 auto;
+                    align-items: flex-start;
+                }
+                .checkout-left-form {
+                    flex: 1.3;
+                    width: 100%;
+                }
+                .checkout-right-summary {
+                    flex: 0.9;
+                    position: sticky;
+                    top: 90px;
+                    width: 100%;
+                }
+                @media (max-width: 768px) {
+                    .checkout-flex-container {
+                        flex-direction: column-reverse;
+                        gap: 24px;
+                    }
+                    .checkout-right-summary {
+                        position: static;
+                    }
+                }
+            `}} />
+
+            <div className="section-container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 16px' }}>
+                <h1 className="page-title" style={{ marginBottom: '24px', fontSize: isMobile ? '1.5rem' : '2rem' }}>Checkout & Customs Quota</h1>
+
+                {cart.length === 0 ? (
+                    <div style={{ padding: '60px 20px', textAlign: 'center', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)' }}>
+                        <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🛒</div>
+                        <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>Your quote list is empty</h3>
+                        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>Choose peptide specifications from our catalogue to calculate your shipping quote.</p>
+                        <a href="#/products" className="btn btn-primary">Browse Catalogue</a>
+                    </div>
+                ) : (
+                    <div className="checkout-flex-container">
+                        
+                        {/* LEFT COLUMN: Shipping Form */}
+                        <div className="checkout-left-form">
+                            <div className="checkout-form-panel" style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', padding: isMobile ? '20px' : '32px', boxShadow: 'var(--shadow-sm)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px' }}>
+                                    <span style={{ width: '4px', height: '18px', backgroundColor: 'var(--primary-color)', borderRadius: '2px', display: 'inline-block' }}></span>
+                                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>Shipping Address & Contact Information</h3>
+                                </div>
+
+                                <form className="inquiry-form" onSubmit={handleFormSubmit}>
+                                    <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                                        <div className="form-group">
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Full Name / Institution Name</label>
+                                            <input 
+                                                type="text" 
+                                                className="form-input" 
+                                                placeholder="E.g., Dr. Jane Smith or Lab Name" 
+                                                value={name}
+                                                onChange={(e) => setName(e.target.value)}
+                                                required 
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Email Address</label>
+                                            <input 
+                                                type="email" 
+                                                className="form-input" 
+                                                placeholder="E.g., jane@laboratory.com" 
+                                                value={email}
+                                                onChange={(e) => setEmail(e.target.value)}
+                                                required 
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                                        <div className="form-group">
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Phone Number</label>
+                                            <input 
+                                                type="tel" 
+                                                className="form-input" 
+                                                placeholder="E.g., +1 (555) 0199" 
+                                                value={phone}
+                                                onChange={(e) => setPhone(e.target.value)}
+                                                required 
+                                            />
+                                        </div>
+
+                                        {/* Searchable Country Selector Dropdown */}
+                                        <div className="form-group" style={{ position: 'relative' }} ref={dropdownRef}>
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Destination Country (Searchable)</label>
+                                            <div 
+                                                className="search-country-input-wrap"
+                                                style={{ position: 'relative', display: 'flex', alignItems: 'center' }}
+                                            >
+                                                <input 
+                                                    type="text" 
+                                                    className="form-input" 
+                                                    placeholder="Type to search country..." 
+                                                    value={isDropdownOpen ? countrySearch : (selectedCountry ? selectedCountry.name.split(' (')[0] : '')}
+                                                    onChange={(e) => {
+                                                        setCountrySearch(e.target.value);
+                                                        if (!isDropdownOpen) setIsDropdownOpen(true);
+                                                    }}
+                                                    onFocus={() => {
+                                                        setIsDropdownOpen(true);
+                                                        setCountrySearch('');
+                                                    }}
+                                                    required 
+                                                />
+                                                {selectedCountry && (
+                                                    <button 
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setSelectedCountry(null);
+                                                            setCountrySearch('');
+                                                        }}
+                                                        style={{ position: 'absolute', right: '12px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.1rem' }}
+                                                    >
+                                                        &times;
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            {isDropdownOpen && (
+                                                <div 
+                                                    className="country-dropdown-popup"
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: '100%',
+                                                        left: 0,
+                                                        right: 0,
+                                                        zIndex: 100,
+                                                        backgroundColor: 'var(--bg-secondary)',
+                                                        border: '1px solid var(--border-color)',
+                                                        borderRadius: 'var(--border-radius-md)',
+                                                        boxShadow: 'var(--shadow-md)',
+                                                        maxHeight: '220px',
+                                                        overflowY: 'auto',
+                                                        marginTop: '4px'
+                                                    }}
+                                                >
+                                                    {filteredCountries.length === 0 ? (
+                                                        <div style={{ padding: '12px', fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+                                                            No matching country found
+                                                        </div>
+                                                    ) : (
+                                                        filteredCountries.map((c) => (
+                                                            <div 
+                                                                key={c.code}
+                                                                onClick={() => {
+                                                                    setSelectedCountry(c);
+                                                                    setIsDropdownOpen(false);
+                                                                }}
+                                                                style={{
+                                                                    padding: '10px 14px',
+                                                                    fontSize: '0.9rem',
+                                                                    cursor: 'pointer',
+                                                                    borderBottom: '1px solid var(--border-color)',
+                                                                    backgroundColor: selectedCountry?.code === c.code ? 'rgba(16, 185, 129, 0.08)' : 'transparent',
+                                                                    transition: 'background-color 0.2s'
+                                                                }}
+                                                                onMouseEnter={(e) => e.target.style.backgroundColor = 'var(--bg-hover)'}
+                                                                onMouseLeave={(e) => e.target.style.backgroundColor = selectedCountry?.code === c.code ? 'rgba(16, 185, 129, 0.08)' : 'transparent'}
+                                                            >
+                                                                {c.name.split(' (')[0]} {c.zone === 'high-risk' && <span style={{ float: 'right', fontSize: '0.75rem', color: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Stealth Clearance</span>}
+                                                            </div>
+                                                        ))
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                                        <div className="form-group">
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Postal / Zip Code</label>
+                                            <input 
+                                                type="text" 
+                                                className="form-input" 
+                                                placeholder="E.g., 90210" 
+                                                value={postcode}
+                                                onChange={(e) => setPostcode(e.target.value)}
+                                                required 
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Detailed Delivery Address</label>
+                                            <input 
+                                                type="text" 
+                                                className="form-input" 
+                                                placeholder="Street Address, Suite, City, State/Province" 
+                                                value={address}
+                                                onChange={(e) => setAddress(e.target.value)}
+                                                required 
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Row 4: Referral Code (Rendered & Locked ONLY if referred by link) */}
+                                    {isRefPreFilled && (
+                                        <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px', alignItems: 'center' }}>
+                                            <div className="form-group">
+                                                <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Referral Partner</label>
+                                                <div style={{ position: 'relative' }}>
+                                                    <input 
+                                                        type="text" 
+                                                        className="form-input" 
+                                                        value={referrerCode}
+                                                        disabled={true}
+                                                        style={{ 
+                                                            paddingRight: '40px',
+                                                            backgroundColor: 'rgba(255,255,255,0.03)',
+                                                            cursor: 'not-allowed'
+                                                        }}
+                                                    />
+                                                    <span style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#10b981', fontSize: '1rem' }} title="Referred by partner (Locked)">
+                                                        🔒
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div style={{ fontSize: '0.85rem', marginTop: isMobile ? '0px' : '20px' }}>
+                                                {verifyReferrerCode(referrerCode) ? (
+                                                    <span style={{ color: '#10b981', fontWeight: 600 }}>
+                                                        ✓ Referrer Verified: {verifyReferrerCode(referrerCode).ownerName}
+                                                    </span>
+                                                ) : (
+                                                    <span style={{ color: '#ef4444', fontWeight: 600 }}>
+                                                        ⚠ Invalid Referrer Code
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Special Instructions Textarea */}
+                                    <div className="form-group" style={{ marginBottom: '24px' }}>
+                                        <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Special Delivery Instructions (Optional)</label>
+                                        <textarea 
+                                            className="form-input" 
+                                            rows="3" 
+                                            placeholder="E.g., Stealth packaging requests, split deliveries, custom labeling declarations, etc." 
+                                            value={notes}
+                                            onChange={(e) => setNotes(e.target.value)}
+                                        ></textarea>
+                                    </div>
+
+                                    {/* RUO Disclaimer Checkbox */}
+                                    <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                                        <input 
+                                            type="checkbox" 
+                                            id="ruo-checkbox"
+                                            checked={ruoAccepted}
+                                            onChange={(e) => setRuoAccepted(e.target.checked)}
+                                            style={{ marginTop: '4px', cursor: 'pointer', width: '16px', height: '16px' }}
+                                            required 
+                                        />
+                                        <label htmlFor="ruo-checkbox" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4', cursor: 'pointer', userSelect: 'none' }}>
+                                            I confirm that all items in this order are strictly for <strong style={{ color: 'var(--text-primary)' }}>laboratory research use only</strong> and are not intended for human consumption, clinical diagnostic trials, or any therapeutic purposes. I agree to comply with all biological safety guidelines.
+                                        </label>
+                                    </div>
+
+                                    {/* Centered Submit Button */}
+                                    <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', width: '100%' }}>
+                                        <button 
+                                            type="submit" 
+                                            className="btn btn-primary" 
+                                            disabled={isLoadingPayment}
+                                            style={{ 
+                                                width: '100%', 
+                                                maxWidth: '360px', 
+                                                height: '52px', 
+                                                fontSize: '0.95rem', 
+                                                display: 'flex', 
+                                                alignItems: 'center', 
+                                                justifyContent: 'center',
+                                                cursor: isLoadingPayment ? 'not-allowed' : 'pointer',
+                                                opacity: isLoadingPayment ? 0.75 : 1
+                                            }}
+                                        >
+                                            {isLoadingPayment ? (
+                                                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    <span className="spinner-border" style={{ display: 'inline-block', width: '14px', height: '14px', border: '2px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
+                                                    Generating Crypto Invoice...
+                                                </span>
+                                            ) : (
+                                                "Submit & Pay with Crypto"
+                                            )}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        {/* RIGHT COLUMN: Sticky Order Summary & Price Breakdown */}
+                        <div className="checkout-right-summary">
+                            <div className="checkout-table-panel" style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
+                                <div 
+                                    className="summary-header"
+                                    onClick={() => isMobile && setIsSummaryExpanded(!isSummaryExpanded)}
+                                    style={{ 
+                                        display: 'flex', 
+                                        justifyContent: 'space-between', 
+                                        alignItems: 'center', 
+                                        borderBottom: '1px solid var(--border-color)', 
+                                        paddingBottom: '16px', 
+                                        marginBottom: '16px',
+                                        cursor: isMobile ? 'pointer' : 'default' 
+                                    }}
+                                >
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <span style={{ width: '4px', height: '18px', backgroundColor: '#10b981', borderRadius: '2px', display: 'inline-block' }}></span>
+                                        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>
+                                            {isMobile ? 'Show Order Summary' : 'Quote Details'}
+                                        </h3>
+                                    </div>
+                                    {isMobile && (
+                                        <span style={{ fontSize: '0.85rem', color: '#10b981', fontWeight: 600 }}>
+                                            ${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })} {isSummaryExpanded ? '▴' : '▾'}
+                                        </span>
+                                    )}
+                                </div>
+
+                                {/* Render items: Always show on desktop, Collapsible on Mobile */}
+                                {(!isMobile || isSummaryExpanded) && (
+                                    <div className="summary-items-list" style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '20px' }}>
+                                        {cart.map((item, index) => (
+                                            <div key={index} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', borderBottom: '1px solid var(--border-color-light, rgba(255,255,255,0.05))' }}>
+                                                <div style={{ paddingRight: '12px' }}>
+                                                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{item.name}</div>
+                                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                                        <span style={{ fontFamily: 'monospace', fontWeight: 600, backgroundColor: 'rgba(16, 185, 129, 0.08)', color: '#10b981', padding: '1px 5px', borderRadius: '3px' }}>
+                                                            {getCatNo(item)}
+                                                        </span>
+                                                        <span>{item.spec}</span>
+                                                        <span>{getUnitWeight(item).toFixed(2)} kg</span>
+                                                    </div>
+                                                </div>
+                                                <div style={{ textAlign: 'right', minWidth: '80px' }}>
+                                                    <div style={{ fontWeight: 700, color: '#10b981', fontSize: '0.9rem' }}>
+                                                        ${(item.price * item.qty).toFixed(2)}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                                                        {item.qty} &times; ${item.price}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {/* Bill Totals Breakdown Panel */}
+                                <div className="table-footer-summary" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                                        <span>Total Weight:</span>
+                                        <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{totalWeight.toFixed(2)} kg</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                                        <span>Estimated Shipping:</span>
+                                        {shippingFee !== null ? (
+                                            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                                                ${shippingFee.toFixed(2)} {selectedCountry?.zone === 'high-risk' && <small style={{ color: '#ef4444', fontWeight: 500, display: 'block', textAlign: 'right' }}>(Stealth Clearance line)</small>}
+                                            </span>
+                                        ) : (
+                                            <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'right', maxWidth: '200px' }}>
+                                                [Please select country to calculate shipping]
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {/* Partner Credit Offset Options */}
+                                    {loggedPartner && partnerBalance > 0 && (
+                                        <div style={{ 
+                                            margin: '6px 0',
+                                            padding: '12px', 
+                                            backgroundColor: 'rgba(16, 185, 129, 0.05)', 
+                                            border: '1px dashed rgba(16, 185, 129, 0.3)', 
+                                            borderRadius: 'var(--border-radius-md)'
+                                        }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <label htmlFor="apply-credit-cb" style={{ fontSize: '0.85rem', color: '#10b981', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                    🎁 Offset with Store Credit (${partnerBalance.toFixed(2)})
+                                                </label>
+                                                <input 
+                                                    type="checkbox" 
+                                                    id="apply-credit-cb"
+                                                    checked={useCredit} 
+                                                    onChange={(e) => setUseCredit(e.target.checked)} 
+                                                    style={{ cursor: 'pointer', width: '16px', height: '16px' }}
+                                                />
+                                            </div>
+                                            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                                                Deduct order amount using earned commission.
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {useCredit && creditOffset > 0 && (
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#10b981', fontWeight: 600 }}>
+                                            <span>Store Credit Applied:</span>
+                                            <span>-${creditOffset.toFixed(2)}</span>
+                                        </div>
+                                    )}
+
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px', borderTop: '1px dashed var(--border-color)', paddingTop: '16px' }}>
+                                        <span>Total Price:</span>
+                                        <span style={{ color: '#10b981' }}>${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                )}
+            </div>
+        </section>
+    );
+}

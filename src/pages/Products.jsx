@@ -1,80 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import InquiryModal from '../components/InquiryModal';
 
-const productData = [
-    {
-        id: 'epitalon',
-        name: 'Epitalon',
-        chemical: 'Cellular Vitality Peptide',
-        purity: '99.2% Purity',
-        badge: 'Telomeres',
-        slogan: '“Awaken your telomere activity.”',
-        desc: 'Supports telomere length stability, optimizes sleep cycles, and promotes cellular longevity.',
-        image: '/images/epitalon_vial.webp',
-        tags: ['Telomeres', 'Deep Repair', 'Regeneration'],
-        specs: [
-            { qty: '10mg', price: '499' },
-            { qty: '50mg', price: '1999' },
-            { qty: '100mg', price: '3499' }
-        ]
-    },
-    {
-        id: 'bpc157',
-        name: 'BPC-157',
-        chemical: 'Tissue Recovery Peptide',
-        purity: '99.5% Purity',
-        badge: 'Self-Repair',
-        slogan: '“Accelerate cellular self-healing.”',
-        desc: 'Promotes angiogenesis and tissue repair. Accelerates ligament, tendon, and muscle recovery.',
-        image: '/images/bpc157_vial.webp',
-        tags: ['Angiogenesis', 'Recovery', 'Repair'],
-        specs: [
-            { qty: '10mg', price: '599' },
-            { qty: '50mg', price: '2399' },
-            { qty: '100mg', price: '4199' }
-        ]
-    },
-    {
-        id: 'ghkcu',
-        name: 'GHK-Cu',
-        chemical: 'Copper Peptide',
-        purity: '99.0% Purity',
-        badge: 'Collagen',
-        slogan: '“Stimulate collagen synthesis.”',
-        desc: 'Regulates collagen and elastin synthesis. Rebuilds epidermal barrier and smooths fine lines.',
-        image: '/images/ghkcu_vial.webp',
-        tags: ['Collagen', 'Anti-Wrinkle', 'Barrier'],
-        specs: [
-            { qty: '5g', price: '1,299' },
-            { qty: '25g', price: '5,499' },
-            { qty: '100g', price: '18,999' }
-        ]
-    },
-    {
-        id: 'research',
-        name: 'Research Peptides',
-        chemical: 'Frontier Peptide Library',
-        purity: '99.8% Purity',
-        badge: 'In Stock',
-        slogan: '“Accelerate frontier discoveries.”',
-        desc: 'Ready-to-ship reference standards (Semaglutide, Tirzepatide, Retatrutide) for project validation.',
-        image: '/images/research_vial.webp',
-        tags: ['Frontier R&D', 'Ready to Ship', 'Reference'],
-        specs: [
-            { qty: '10mg', price: '680' },
-            { qty: '50mg', price: '2680' },
-            { qty: '100mg', price: '4680' }
-        ]
-    }
-];
-
 export default function Products({ addToCart, showToast, checkoutNow }) {
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [selectedSpecs, setSelectedSpecs] = useState({
         epitalon: 0,
         bpc157: 0,
         ghkcu: 0,
         research: 0
     });
+
+    useEffect(() => {
+        fetch('/data/products.json')
+            .then(res => res.json())
+            .then(data => {
+                setProducts(data);
+                setLoading(false);
+            })
+            .catch(err => {
+                console.error("Failed to load products data:", err);
+                setLoading(false);
+            });
+    }, []);
 
     const [searchTerm, setSearchTerm] = useState('');
     const [activeDetailId, setActiveDetailId] = useState(null);
@@ -119,7 +67,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                 const productQuery = params.get('product');
                 
                 if (productQuery) {
-                    const match = productData.find(
+                    const match = products.find(
                         p => p.name.toLowerCase() === productQuery.toLowerCase() || 
                              p.id.toLowerCase() === productQuery.toLowerCase()
                     );
@@ -135,16 +83,26 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         checkHashParams();
         window.addEventListener('hashchange', checkHashParams);
         return () => window.removeEventListener('hashchange', checkHashParams);
-    }, [selectedSpecs]);
+    }, [selectedSpecs, products]);
 
-    const activeProduct = productData.find(p => p.id === activeDetailId);
+    if (loading) {
+        return (
+            <div style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
+                <div className="pulse-dot" style={{ width: '12px', height: '12px' }}></div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Loading catalog database…</span>
+            </div>
+        );
+    }
+
+    const activeProduct = products.find(p => p.id === activeDetailId);
 
     // Fuzzy filtering for products based on search term
-    const filteredProducts = productData.filter(prod => {
+    const filteredProducts = products.filter(prod => {
         const query = searchTerm.toLowerCase().trim();
         if (!query) return true;
         return (
             prod.name.toLowerCase().includes(query) ||
+            (prod.abbreviation && prod.abbreviation.toLowerCase().includes(query)) ||
             prod.chemical.toLowerCase().includes(query) ||
             prod.badge.toLowerCase().includes(query) ||
             prod.tags.some(tag => tag.toLowerCase().includes(query))
@@ -169,7 +127,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                         
                         <div className="detail-layout">
                             <div className="detail-image-box">
-                                <img src={activeProduct.image} alt={activeProduct.name} className="detail-main-image" loading="lazy" />
+                                <img src={activeSpec.image || activeProduct.image} alt={activeProduct.name} className="detail-main-image" loading="lazy" />
                             </div>
                             
                             <div className="detail-content-box">
@@ -210,9 +168,9 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                 </div>
 
                                 <div className="detail-price-panel">
-                                    <span className="price-label">Reference Cost:</span>
+                                    <span className="price-label">Price:</span>
                                     <span className="price-val">
-                                        ￥<span className="price-number">{activeSpec.price}</span> <small className="price-unit">/ {activeSpec.qty}</small>
+                                        $<span className="price-number">{activeSpec.price}</span> <small className="price-unit">/ {activeSpec.qty}</small>
                                     </span>
                                 </div>
 
@@ -314,7 +272,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                             style={{ cursor: 'pointer' }}
                                             title="Click to view details"
                                         >
-                                            <img src={prod.image} alt={`${prod.name} ${prod.chemical}`} className="product-card-image" loading="lazy" />
+                                            <img src={activeSpec.image || prod.image} alt={`${prod.name} ${prod.chemical}`} className="product-card-image" loading="lazy" />
                                         </div>
                                         <div className="product-header">
                                             <span className="product-purity">{prod.purity}</span>
@@ -344,32 +302,31 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                 </div>
                                             </div>
                                         </div>
-                                        
-                                        <div className="product-price-row compact-price">
-                                            <span className="price-label">Price:</span>
-                                            <span className="price-val">
-                                                ￥<span className="price-number">{activeSpec.price}</span> <small className="price-unit">/ {activeSpec.qty}</small>
-                                            </span>
-                                        </div>
-                                        
-                                        <div className="product-footer compact-footer" style={{ display: 'flex', gap: '8px' }}>
-                                            <button 
-                                                type="button"
-                                                className="btn btn-primary" 
-                                                style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
-                                                onClick={() => addToCart(prod, activeSpec)}
-                                            >
-                                                Add
-                                            </button>
-                                            <button 
-                                                type="button"
-                                                className="btn btn-secondary" 
-                                                style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
-                                                onClick={() => setActiveDetailId(prod.id)}
-                                            >
-                                                Details
-                                            </button>
-                                        </div>
+                                                                       <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '6px' }}>
+                                             <span className="price-label">Price:</span>
+                                             <span className="price-val">
+                                                 $<span className="price-number">{activeSpec.price}</span> <small className="price-unit">/ {activeSpec.qty}</small>
+                                             </span>
+                                         </div>
+                                         
+                                         <div className="product-footer compact-footer" style={{ display: 'flex', gap: '8px' }}>
+                                             <button 
+                                                 type="button"
+                                                 className="btn btn-primary" 
+                                                 style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
+                                                 onClick={() => addToCart(prod, activeSpec)}
+                                             >
+                                                 Add
+                                             </button>
+                                             <button 
+                                                 type="button"
+                                                 className="btn btn-secondary" 
+                                                 style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
+                                                 onClick={() => setActiveDetailId(prod.id)}
+                                             >
+                                                 Details
+                                             </button>
+                                         </div>
                                     </div>
                                 );
                             })}

@@ -7,10 +7,35 @@ const Custom = lazy(() => import('./pages/Custom'));
 const Quality = lazy(() => import('./pages/Quality'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Faq = lazy(() => import('./pages/Faq'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const Affiliate = lazy(() => import('./pages/Affiliate'));
+const Terms = lazy(() => import('./pages/Terms'));
 
 function App() {
     const [currentRoute, setCurrentRoute] = useState(window.location.hash || '#/');
     
+    // Parse referral code if present in query or hash parameters
+    useEffect(() => {
+        const getRefFromUrl = () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            let refCode = urlParams.get('ref');
+            
+            if (!refCode && window.location.hash.includes('?')) {
+                const hashQuery = window.location.hash.split('?')[1];
+                const hashParams = new URLSearchParams(hashQuery);
+                refCode = hashParams.get('ref');
+            }
+            
+            if (refCode) {
+                localStorage.setItem('pepmake_ref', refCode.toUpperCase().trim());
+            }
+        };
+        
+        getRefFromUrl();
+        window.addEventListener('hashchange', getRefFromUrl);
+        return () => window.removeEventListener('hashchange', getRefFromUrl);
+    }, []);
+
     // Theme State
     const [theme, setTheme] = useState(() => {
         return localStorage.getItem('pepmake_theme') || 'light';
@@ -178,9 +203,10 @@ function App() {
                     name: product.name,
                     chemical: product.chemical,
                     spec: selectedSpec.qty,
-                    price: parseFloat(selectedSpec.price.replace(/,/g, '')),
+                    price: typeof selectedSpec.price === 'string' ? parseFloat(selectedSpec.price.replace(/,/g, '')) : Number(selectedSpec.price),
                     qty: quantity,
-                    image: product.image
+                    image: product.image,
+                    abbreviation: selectedSpec.abbreviation || product.abbreviation || 'PEPM'
                 }];
             }
         });
@@ -233,11 +259,12 @@ function App() {
             name: product.name,
             chemical: product.chemical,
             spec: selectedSpec.qty,
-            price: parseFloat(selectedSpec.price.replace(/,/g, '')),
+            price: typeof selectedSpec.price === 'string' ? parseFloat(selectedSpec.price.replace(/,/g, '')) : Number(selectedSpec.price),
             qty: 1,
-            image: product.image
+            image: product.image,
+            abbreviation: selectedSpec.abbreviation || product.abbreviation || 'PEPM'
         }]);
-        setIsCheckoutOpen(true);
+        window.location.hash = '#/checkout';
     };
 
     const renderPage = () => {
@@ -251,6 +278,12 @@ function App() {
             return <Contact />;
         } else if (cleanPath === '#/faq') {
             return <Faq />;
+        } else if (cleanPath === '#/checkout' || cleanPath === '#/quota') {
+            return <Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} showToast={showToast} />;
+        } else if (cleanPath === '#/affiliate' || cleanPath === '#/partner') {
+            return <Affiliate showToast={showToast} />;
+        } else if (cleanPath === '#/terms') {
+            return <Terms />;
         } else {
             return <Home />;
         }
@@ -302,7 +335,7 @@ function App() {
                                             <h4 className="cart-item-name">{item.name}</h4>
                                             <span className="cart-item-spec">{item.chemical} ({item.spec})</span>
                                             <div className="cart-item-price-row">
-                                                <span className="cart-item-price">￥{(item.price * item.qty).toLocaleString()}</span>
+                                                <span className="cart-item-price">${(item.price * item.qty).toLocaleString()}</span>
                                             </div>
                                             <div className="cart-item-qty-adjuster">
                                                 <button type="button" className="qty-btn" onClick={() => updateCartQty(idx, -1)}>-</button>
@@ -321,7 +354,7 @@ function App() {
                         <div className="cart-drawer-footer">
                             <div className="cart-total-row">
                                 <span className="total-lbl">Total Amount:</span>
-                                <span className="total-val">￥{cartTotalPrice.toLocaleString()}</span>
+                                <span className="total-val">${cartTotalPrice.toLocaleString()}</span>
                             </div>
                             <div className="checkout-btn-wrap" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginTop: '8px' }}>
                                 <button 
@@ -330,7 +363,7 @@ function App() {
                                     style={{ width: '100%', maxWidth: '320px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
                                     onClick={() => {
                                         setIsCartOpen(false);
-                                        setIsCheckoutOpen(true);
+                                        window.location.hash = '#/checkout';
                                     }}
                                 >
                                     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%' }}>

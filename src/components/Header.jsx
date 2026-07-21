@@ -7,6 +7,7 @@ export default function Header({ currentRoute, cartCount = 0, onCartClick, theme
     const isCustom = currentRoute.startsWith('#/custom');
     const isQuality = currentRoute.startsWith('#/quality');
     const isFaq = currentRoute.startsWith('#/faq');
+    const isContact = currentRoute.startsWith('#/contact');
 
     const handleLinkClick = () => {
         setIsMobileOpen(false);
@@ -50,6 +51,7 @@ export default function Header({ currentRoute, cartCount = 0, onCartClick, theme
                         <a href="#/custom" className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>Customization</a>
                         <a href="#/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>COAs</a>
                         <a href="#/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>FAQ</a>
+                        <a href="#/contact" className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>Contact</a>
                     </nav>
 
                     <div className="header-actions">
