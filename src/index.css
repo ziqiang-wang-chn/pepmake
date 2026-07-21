@@ -3631,7 +3631,13 @@ body.dark-theme .estimator-results-box {
     justify-content: center;
     cursor: pointer;
     z-index: 999;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
     transition: var(--transition-smooth);
+}
+
+.floating-cart-fab:focus-visible {
+    box-shadow: 0 4px 20px rgba(13, 148, 136, 0.4), 0 0 0 3px rgba(13, 148, 136, 0.3);
 }
 
 .floating-cart-fab:hover {
@@ -3690,7 +3696,13 @@ body.is-mobile-device .floating-cart-fab {
     justify-content: center !important;
     cursor: pointer !important;
     z-index: 99999 !important;
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
     transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.floating-cart-fab:focus-visible {
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.3);
 }
 
 body.is-mobile-device .floating-cart-fab:active {
@@ -3822,9 +3834,15 @@ body.is-mobile-device .btn-cart-nav {
         justify-content: center !important;
         cursor: pointer !important;
         z-index: 99999 !important;
+        outline: none !important;
+        -webkit-tap-highlight-color: transparent !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
-    
+
+    .floating-cart-fab:focus-visible {
+        box-shadow: 0 8px 24px rgba(13, 148, 136, 0.5), 0 0 0 3px rgba(13, 148, 136, 0.3) !important;
+    }
+
     .floating-cart-fab:active {
         transform: scale(0.9) !important;
     }
