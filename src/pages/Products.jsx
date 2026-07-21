@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import InquiryModal from '../components/InquiryModal';
 
 export default function Products({ addToCart, showToast, checkoutNow }) {
@@ -12,10 +12,14 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
     });
 
     useEffect(() => {
-        fetch('/data/products.json')
+        fetch('/api/products')
             .then(res => res.json())
             .then(data => {
-                setProducts(data);
+                if (data.success) {
+                    setProducts(data.products);
+                } else {
+                    console.error('Failed to load products:', data.error);
+                }
                 setLoading(false);
             })
             .catch(err => {
@@ -26,9 +30,22 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
     const [searchTerm, setSearchTerm] = useState('');
     const [activeDetailId, setActiveDetailId] = useState(null);
+    const savedScrollY = useRef(0);  // Saves scroll position before entering detail view
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [modalProduct, setModalProduct] = useState('');
     const [modalQty, setModalQty] = useState('');
+
+    // Restore scroll position after catalog re-renders when closing detail view
+    useEffect(() => {
+        if (activeDetailId === null && savedScrollY.current > 0) {
+            const y = savedScrollY.current;
+            const timer = setTimeout(() => {
+                window.scrollTo({ top: y, behavior: 'instant' });
+            }, 0);
+            return () => clearTimeout(timer);
+        }
+    }, [activeDetailId]);
+
 
     const handleSpecChange = (productId, index) => {
         setSelectedSpecs(prev => ({
@@ -37,25 +54,23 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         }));
     };
 
+    // Open detail view, saving current scroll position first
+    const openDetail = (productId) => {
+        savedScrollY.current = window.scrollY;
+        setActiveDetailId(productId);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
+    // Close detail view — scroll restore handled by useEffect above
+    const closeDetail = () => {
+        setActiveDetailId(null);
+    };
+
+
     const handleInquiryClick = (product, selectedQty) => {
         setModalProduct(`${product.name} (${product.chemical})`);
         setModalQty(selectedQty);
         setIsModalOpen(true);
-    };
-
-    const handleGenerateInvite = () => {
-        const mockRefCode = `REF${Math.floor(10000 + Math.random() * 90000)}`;
-        const referralUrl = `${window.location.origin}/#/products?ref=${mockRefCode}`;
-        
-        navigator.clipboard.writeText(referralUrl)
-            .then(() => {
-                if (showToast) {
-                    showToast(`Invite link copied to clipboard! Code: ${mockRefCode}`);
-                }
-            })
-            .catch(() => {
-                alert(`Invite URL: ${referralUrl}`);
-            });
     };
 
     useEffect(() => {
@@ -120,7 +135,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                         <button 
                             type="button" 
                             className="btn btn-secondary btn-back"
-                            onClick={() => setActiveDetailId(null)}
+                            onClick={() => closeDetail()}
                         >
                             ← Back to Catalog
                         </button>
@@ -195,12 +210,39 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                         </svg>
                                         Buy Now
                                     </button>
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         className="btn btn-secondary"
                                         onClick={() => handleInquiryClick(activeProduct, activeSpec.qty)}
                                     >
                                         Get Inquiry Quote
+                                    </button>
+                                </div>
+
+                                {/* Share product with referral code */}
+                                <div style={{ marginTop: '20px', padding: '16px', backgroundColor: 'rgba(16, 185, 129, 0.03)', borderRadius: 'var(--border-radius-md)', border: '1px dashed rgba(16, 185, 129, 0.2)', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#10b981' }}>🔗 Share & Earn</span>
+                                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                                        {localStorage.getItem('pepmake_partner_logged')
+                                            ? 'Share this product with your referral code.'
+                                            : 'Become a partner to earn commission.'}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm btn-primary"
+                                        style={{ marginLeft: 'auto' }}
+                                        onClick={() => {
+                                            const partnerCode = localStorage.getItem('pepmake_partner_logged') || '';
+                                            if (partnerCode) {
+                                                const link = `${window.location.origin}/#/products?ref=${partnerCode}&product=${activeProduct.id}`;
+                                                navigator.clipboard.writeText(link);
+                                                if (showToast) showToast(`Product link with your code ${partnerCode} copied!`);
+                                            } else {
+                                                window.location.hash = '#/signup';
+                                            }
+                                        }}
+                                    >
+                                        {localStorage.getItem('pepmake_partner_logged') ? '📋 Copy Product Link' : '✨ Join & Share'}
                                     </button>
                                 </div>
                             </div>
@@ -233,24 +275,21 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             <section className="products-showcase">
                 <div className="section-container">
                     
-                    {/* Catalog Search & Referral Toolbar */}
+                    {/* Catalog Search Toolbar */}
                     <div className="catalog-toolbar">
                         <div className="search-bar-wrapper">
                             <svg className="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
-                            <input 
-                                type="text" 
-                                className="catalog-search-input" 
-                                placeholder="Search by name, code, category..." 
+                            <input
+                                type="text"
+                                className="catalog-search-input"
+                                placeholder="Search by name, code, category..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
-                        <button type="button" className="btn btn-secondary btn-generate-ref" onClick={handleGenerateInvite}>
-                            🔗 Generate Invite Link
-                        </button>
                     </div>
 
                     {filteredProducts.length === 0 ? (
@@ -268,7 +307,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                     <div key={prod.id} className="product-card compact-card">
                                         <div 
                                             className="product-image-wrapper compact-image-wrapper" 
-                                            onClick={() => setActiveDetailId(prod.id)}
+                                            onClick={() => openDetail(prod.id)}
                                             style={{ cursor: 'pointer' }}
                                             title="Click to view details"
                                         >
@@ -280,7 +319,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                         </div>
                                         <h3 
                                             className="product-name compact-title"
-                                            onClick={() => setActiveDetailId(prod.id)}
+                                            onClick={() => openDetail(prod.id)}
                                             style={{ cursor: 'pointer' }}
                                         >
                                             {prod.name} <span className="product-chemical">{prod.chemical}</span>
@@ -322,7 +361,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                  type="button"
                                                  className="btn btn-secondary" 
                                                  style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
-                                                 onClick={() => setActiveDetailId(prod.id)}
+                                                 onClick={() => openDetail(prod.id)}
                                              >
                                                  Details
                                              </button>

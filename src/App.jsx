@@ -10,6 +10,7 @@ const Faq = lazy(() => import('./pages/Faq'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const Affiliate = lazy(() => import('./pages/Affiliate'));
 const Terms = lazy(() => import('./pages/Terms'));
+const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
 
 function App() {
     const [currentRoute, setCurrentRoute] = useState(window.location.hash || '#/');
@@ -282,6 +283,8 @@ function App() {
             return <Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} showToast={showToast} />;
         } else if (cleanPath === '#/affiliate' || cleanPath === '#/partner') {
             return <Affiliate showToast={showToast} />;
+        } else if (cleanPath === '#/signup' || cleanPath === '#/join') {
+            return <PartnerSignup showToast={showToast} />;
         } else if (cleanPath === '#/terms') {
             return <Terms />;
         } else {

@@ -33,55 +33,8 @@ const countriesList = [
     { code: 'OTHER', name: 'Other / International (Stealth Clearance)', zone: 'other' }
 ];
 
-// Valid Referrer Codes & Names (For verification and lock security)
-const validReferrers = {
-    'SARAH20': 'Sarah Jenkins (Direct Partner)',
-    'CARLOS15': 'Carlos Mendez (Senior Agent)',
-    'OLIVER10': 'Oliver Hansen (Clinical Partner)',
-    'PPVIP': 'VIP Wholesaler Channel'
-};
-
-// Helper to check and retrieve a referrer's details (both static and dynamic custom codes)
-const verifyReferrerCode = (code) => {
-    const upper = (code || '').toUpperCase().trim();
-    if (!upper) return null;
-    
-    if (validReferrers[upper]) {
-        return {
-            mainCode: upper,
-            ownerName: validReferrers[upper]
-        };
-    }
-    
-    const partners = {
-        'SARAH20': 'Sarah Jenkins (Direct Partner)',
-        'CARLOS15': 'Carlos Mendez (Senior Agent)',
-        'OLIVER10': 'Oliver Hansen (Clinical Partner)'
-    };
-    
-    for (const partner of Object.keys(partners)) {
-        const storedRaw = localStorage.getItem(`pepmake_partner_codes_${partner}`);
-        const storedCodes = storedRaw ? JSON.parse(storedRaw) : [];
-        if (storedCodes.includes(upper)) {
-            return {
-                mainCode: partner,
-                ownerName: `${partners[partner]} (Code: ${upper})`
-            };
-        }
-    }
-    
-    // Fallback prefix matching (e.g. SARAH20-REDDIT)
-    for (const partner of Object.keys(partners)) {
-        if (upper.startsWith(`${partner}-`)) {
-            return {
-                mainCode: partner,
-                ownerName: `${partners[partner]} (Campaign: ${upper})`
-            };
-        }
-    }
-    
-    return null;
-};
+// Removed static validReferrers and verifyReferrerCode
+// Promo validation is now handled dynamically via backend API
 
 // Helper to generate CAT No
 const getCatNo = (item) => {
@@ -116,40 +69,73 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const [isLoadingPayment, setIsLoadingPayment] = useState(false);
 
     // Referral states
-    const [referrerCode] = useState(() => {
+    const [referrerCode, setReferrerCode] = useState(() => {
         return localStorage.getItem('pepmake_ref') || '';
     });
     const [isRefPreFilled] = useState(() => {
         return !!localStorage.getItem('pepmake_ref');
     });
+    const [appliedPromo, setAppliedPromo] = useState(null);
+    const [promoError, setPromoError] = useState('');
+    const [isValidatingPromo, setIsValidatingPromo] = useState(false);
+
+    // Validate Promo Code dynamically
+    useEffect(() => {
+        const validateCode = async () => {
+            const codeToTest = referrerCode.trim();
+            if (!codeToTest) {
+                setAppliedPromo(null);
+                setPromoError('');
+                return;
+            }
+            setIsValidatingPromo(true);
+            try {
+                const res = await fetch(`/api/checkout/validate-code?code=${encodeURIComponent(codeToTest)}`);
+                const data = await res.json();
+                if (data.success && data.valid) {
+                    setAppliedPromo(data);
+                    setPromoError('');
+                } else {
+                    setAppliedPromo(null);
+                    setPromoError(data.error || 'Invalid promo code');
+                }
+            } catch (err) {
+                setAppliedPromo(null);
+                setPromoError(''); // Don't show network error loudly on typing
+            } finally {
+                setIsValidatingPromo(false);
+            }
+        };
+
+        const timer = setTimeout(validateCode, 500); // Debounce
+        return () => clearTimeout(timer);
+    }, [referrerCode]);
 
     // Logged in partner credit offset states & helpers
     const [loggedPartner] = useState(() => {
         return localStorage.getItem('pepmake_partner_logged') || '';
     });
     const [useCredit, setUseCredit] = useState(false);
+    const [partnerBalance, setPartnerBalance] = useState(0); // From D1 API
+    const [partnerBalanceLoaded, setPartnerBalanceLoaded] = useState(false);
 
-    const getPartnerBalance = (code) => {
-        if (!code) return 0;
-        const partnerBalances = {
-            'SARAH20': { earned: 1560, deductions: 850 },
-            'CARLOS15': { earned: 2130, deductions: 200 },
-            'OLIVER10': { earned: 5120, deductions: 800 }
-        };
-        const base = partnerBalances[code] || { earned: 0, deductions: 0 };
-        
-        const storedOrdersRaw = localStorage.getItem(`pepmake_affiliate_orders_${code}`);
-        const storedOrders = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
-        const dynamicEarned = storedOrders.filter(o => o.status === 'Completed').reduce((sum, o) => sum + o.commission, 0);
-        
-        const storedDeductionsRaw = localStorage.getItem(`pepmake_affiliate_deductions_${code}`);
-        const storedDeductions = storedDeductionsRaw ? JSON.parse(storedDeductionsRaw) : [];
-        const dynamicDeducted = storedDeductions.reduce((sum, d) => sum + d.amount, 0);
-        
-        return (base.earned + dynamicEarned) - (base.deductions + dynamicDeducted);
-    };
-
-    const partnerBalance = getPartnerBalance(loggedPartner);
+    // Fetch real partner balance from D1 backend
+    useEffect(() => {
+        if (!loggedPartner) {
+            setPartnerBalance(0);
+            setPartnerBalanceLoaded(true);
+            return;
+        }
+        fetch(`/api/partner/dashboard?code=${encodeURIComponent(loggedPartner)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    setPartnerBalance(data.partner.availableBalance || 0);
+                }
+                setPartnerBalanceLoaded(true);
+            })
+            .catch(() => setPartnerBalanceLoaded(true));
+    }, [loggedPartner]);
 
     // Searchable dropdown state
     const [countrySearch, setCountrySearch] = useState('');
@@ -193,7 +179,12 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     };
 
     const shippingFee = getShippingFee();
-    const subtotalWithShipping = shippingFee !== null ? cartTotalPrice + shippingFee : cartTotalPrice;
+    
+    // Calculate discounts dynamically
+    const discountAmount = appliedPromo ? cartTotalPrice * appliedPromo.discountRate : 0;
+    const discountedSubtotal = cartTotalPrice - discountAmount;
+    
+    const subtotalWithShipping = shippingFee !== null ? discountedSubtotal + shippingFee : discountedSubtotal;
     const creditOffset = useCredit ? Math.min(partnerBalance, subtotalWithShipping) : 0;
     const finalTotal = subtotalWithShipping - creditOffset;
 
@@ -267,67 +258,72 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             showToast("You must accept the Research Use Only agreement before submitting!");
             return;
         }
-        const randId = 'PM-' + Math.floor(100000 + Math.random() * 900000);
-        
-        // Write order details to affiliate database dynamically if referrer code is verified
-        const verifiedRef = verifyReferrerCode(referrerCode);
-        if (verifiedRef) {
-            const ownerCode = verifiedRef.mainCode;
-            const storedOrdersRaw = localStorage.getItem(`pepmake_affiliate_orders_${ownerCode}`);
-            const storedOrders = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
-            const newOrder = {
-                id: randId,
-                customerName: name,
-                customerPhone: phone,
-                date: new Date().toISOString().split('T')[0],
-                weight: totalWeight,
-                total: finalTotal,
-                commission: finalTotal * 0.10, // 10% standard commission allocation
-                status: 'Payment Pending'
-            };
-            localStorage.setItem(`pepmake_affiliate_orders_${ownerCode}`, JSON.stringify([newOrder, ...storedOrders]));
-        }
 
-        // Write deduction entry if logged partner offsets price with their balance
-        if (useCredit && loggedPartner && creditOffset > 0) {
-            const storedDeductionsRaw = localStorage.getItem(`pepmake_affiliate_deductions_${loggedPartner}`);
-            const storedDeductions = storedDeductionsRaw ? JSON.parse(storedDeductionsRaw) : [];
-            const newDeduction = {
-                id: randId,
-                date: new Date().toISOString().split('T')[0],
-                amount: creditOffset,
-                method: 'Commission Offset',
-                status: 'Applied'
-            };
-            localStorage.setItem(`pepmake_affiliate_deductions_${loggedPartner}`, JSON.stringify([newDeduction, ...storedDeductions]));
-        }
-
-        // If order total is 0 (due to full store credit offset), submit instantly
-        if (finalTotal <= 0) {
-            setOrderId(randId);
-            setIsSubmitted(true);
-            clearCart();
-            showToast("Order fully paid with store credit!");
-            return;
-        }
-
-        // Request secure crypto checkout from OxaPay
         setIsLoadingPayment(true);
+
+        // Submit order to backend
         try {
+            const payload = {
+                customerName: name,
+                customerEmail: email,
+                customerPhone: phone,
+                shippingCountry: selectedCountry.code,
+                shippingAddress: address,
+                postalCode: postcode,
+                items: cart,
+                promoCode: appliedPromo && appliedPromo.valid ? appliedPromo.campaignCode : null,
+                partnerLoggedCode: loggedPartner || null,  // For self-referral prevention
+                useCredit: useCredit,
+                creditAmount: useCredit ? Math.min(partnerBalance, subtotalWithShipping) : 0
+            };
+
+            const submitRes = await fetch('/api/checkout/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const submitData = await submitRes.json();
+
+            if (!submitData.success) {
+                showToast(submitData.error || "Failed to submit order.");
+                setIsLoadingPayment(false);
+                return;
+            }
+
+            // Warn if self-referral detected (own code → discount applies but no commission earned)
+            if (submitData.isSelfReferral) {
+                showToast("⚠️ Using your own referral code — discount applied, but no self-commission earned.");
+            }
+
+            const randId = submitData.orderNumber;
+            const backendTotal = submitData.finalTotal;
+
+            // If order total is 0 (e.g. 100% discount, though rare), submit instantly
+            if (backendTotal <= 0) {
+                setOrderId(randId);
+                setIsSubmitted(true);
+                clearCart();
+                showToast("Order fully covered by discount/credit!");
+                setIsLoadingPayment(false);
+                return;
+            }
+
+            // Request secure crypto checkout from OxaPay
             const response = await fetch('https://api.oxapay.com/merchants/request', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     merchant: '2SCO4L-ZCCDI4-N1QJ3Q-WB2MYQ',
-                    amount: finalTotal.toFixed(2),
+                    amount: backendTotal.toFixed(2),
                     currency: 'USD',
                     orderId: randId,
                     description: `Order ${randId} - PEPMAKE`,
-                    returnUrl: `${window.location.origin}/#/checkout?status=success&orderId=${randId}&amount=${finalTotal.toFixed(2)}`
+                    returnUrl: `${window.location.origin}/#/checkout?status=success&orderId=${randId}&amount=${backendTotal.toFixed(2)}`
                 })
             });
             const data = await response.json();
             setIsLoadingPayment(false);
+            
             if (data && data.result === 100 && data.payLink) {
                 clearCart();
                 window.location.href = data.payLink;
@@ -339,16 +335,22 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 clearCart();
             }
         } catch (err) {
-            console.error("Oxapay fetch error:", err);
+            console.error("Checkout submit error:", err);
             setIsLoadingPayment(false);
-            // Fallback to manual checkout dialog
-            setOrderId(randId);
-            setIsSubmitted(true);
-            clearCart();
+            showToast("An error occurred during checkout.");
         }
     };
 
     if (isSubmitted) {
+        const customerRef = localStorage.getItem('pepmake_ref') || '';
+        const isPartnerLogged = !!localStorage.getItem('pepmake_partner_logged');
+        const shareLink = customerRef
+            ? `${window.location.origin}/#/products?ref=${customerRef}`
+            : `${window.location.origin}/#/signup`;
+        const whatsappMsg = customerRef
+            ? encodeURIComponent(`Check out PEPMAKE — premium peptides, 99%+ purity. Use my code ${customerRef} for a discount! 👨‍🔬 ${shareLink}`)
+            : '';
+
         return (
             <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
                 <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
@@ -358,6 +360,53 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                         <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '24px' }}>
                             Your quote inquiry reference ID is <strong style={{ color: 'var(--text-primary)' }}>{orderId}</strong>. We have logged your weight parameters (<strong style={{ color: 'var(--text-primary)' }}>{totalWeight.toFixed(2)} kg</strong>) and will send the proforma invoice with customs/freight matching to <span className="text-semibold" style={{ color: 'var(--text-primary)' }}>{email}</span> shortly.
                         </p>
+
+                        {/* Referral sharing section */}
+                        {customerRef && (
+                            <div style={{ margin: '0 0 28px 0', padding: '24px', backgroundColor: 'rgba(16, 185, 129, 0.04)', borderRadius: 'var(--border-radius-md)', border: '1px dashed rgba(16, 185, 129, 0.3)' }}>
+                                <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#10b981', marginBottom: '8px' }}>
+                                    🎁 Share & Earn
+                                </h4>
+                                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px', lineHeight: '1.5' }}>
+                                    Your referral code <strong style={{ fontFamily: 'monospace', color: '#10b981' }}>{customerRef}</strong> is active.
+                                    Share it with colleagues — they get a discount, and you earn rewards on future orders.
+                                </p>
+                                <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary btn-sm"
+                                        onClick={() => {
+                                            navigator.clipboard.writeText(shareLink);
+                                            showToast('Referral link copied!');
+                                        }}
+                                    >
+                                        📋 Copy Referral Link
+                                    </button>
+                                    {whatsappMsg && (
+                                        <a
+                                            href={`https://wa.me/?text=${whatsappMsg}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="btn btn-secondary btn-sm"
+                                            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                                        >
+                                            💬 Share via WhatsApp
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Become a partner nudge (if not already partner and no ref) */}
+                        {!customerRef && !isPartnerLogged && (
+                            <div style={{ margin: '0 0 28px 0', padding: '20px', backgroundColor: 'rgba(14, 165, 233, 0.04)', borderRadius: 'var(--border-radius-md)', border: '1px dashed rgba(14, 165, 233, 0.2)' }}>
+                                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+                                    💡 Love our products? <strong>Become a partner</strong> — refer friends and earn commission on every order.
+                                </p>
+                                <a href="#/signup" className="btn btn-primary btn-sm">Join Partner Program</a>
+                            </div>
+                        )}
+
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
                             <a href="#/products" className="btn btn-primary">Browse More Peptides</a>
                             <a href="#/" className="btn btn-outline">Back to Home</a>
@@ -571,41 +620,50 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                         </div>
                                     </div>
 
-                                    {/* Row 4: Referral Code (Rendered & Locked ONLY if referred by link) */}
-                                    {isRefPreFilled && (
-                                        <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px', alignItems: 'center' }}>
-                                            <div className="form-group">
-                                                <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Referral Partner</label>
-                                                <div style={{ position: 'relative' }}>
-                                                    <input 
-                                                        type="text" 
-                                                        className="form-input" 
-                                                        value={referrerCode}
-                                                        disabled={true}
-                                                        style={{ 
-                                                            paddingRight: '40px',
-                                                            backgroundColor: 'rgba(255,255,255,0.03)',
-                                                            cursor: 'not-allowed'
-                                                        }}
-                                                    />
+                                    {/* Row 4: Referral Code */}
+                                    <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px', alignItems: 'center' }}>
+                                        <div className="form-group">
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Referral / Promo Code</label>
+                                            <div style={{ position: 'relative' }}>
+                                                <input 
+                                                    type="text" 
+                                                    className="form-input" 
+                                                    placeholder="Enter promo code"
+                                                    value={referrerCode}
+                                                    onChange={(e) => setReferrerCode(e.target.value.toUpperCase())}
+                                                    disabled={isRefPreFilled}
+                                                    style={{ 
+                                                        paddingRight: '40px',
+                                                        backgroundColor: isRefPreFilled ? 'rgba(255,255,255,0.03)' : undefined,
+                                                        cursor: isRefPreFilled ? 'not-allowed' : 'text',
+                                                        fontFamily: 'monospace'
+                                                    }}
+                                                />
+                                                {isRefPreFilled && (
                                                     <span style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#10b981', fontSize: '1rem' }} title="Referred by partner (Locked)">
                                                         🔒
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <div style={{ fontSize: '0.85rem', marginTop: isMobile ? '0px' : '20px' }}>
-                                                {verifyReferrerCode(referrerCode) ? (
-                                                    <span style={{ color: '#10b981', fontWeight: 600 }}>
-                                                        ✓ Referrer Verified: {verifyReferrerCode(referrerCode).ownerName}
-                                                    </span>
-                                                ) : (
-                                                    <span style={{ color: '#ef4444', fontWeight: 600 }}>
-                                                        ⚠ Invalid Referrer Code
                                                     </span>
                                                 )}
                                             </div>
                                         </div>
-                                    )}
+                                        <div style={{ fontSize: '0.85rem', marginTop: isMobile ? '0px' : '20px' }}>
+                                            {isValidatingPromo ? (
+                                                <span style={{ color: 'var(--text-secondary)' }}>Validating...</span>
+                                            ) : appliedPromo ? (
+                                                <span style={{ color: '#10b981', fontWeight: 600 }}>
+                                                    ✓ Verified: {Math.round(appliedPromo.discountRate * 100)}% Off ({appliedPromo.partnerName})
+                                                </span>
+                                            ) : promoError ? (
+                                                <span style={{ color: '#ef4444', fontWeight: 600 }}>
+                                                    ⚠ {promoError}
+                                                </span>
+                                            ) : referrerCode ? (
+                                                <span style={{ color: '#ef4444', fontWeight: 600 }}>
+                                                    ⚠ Invalid Code
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                    </div>
 
                                     {/* Special Instructions Textarea */}
                                     <div className="form-group" style={{ marginBottom: '24px' }}>
@@ -726,6 +784,16 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                 {/* Bill Totals Breakdown Panel */}
                                 <div className="table-footer-summary" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                                        <span>Cart Subtotal:</span>
+                                        <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>${cartTotalPrice.toFixed(2)}</span>
+                                    </div>
+                                    {appliedPromo && discountAmount > 0 && (
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#10b981' }}>
+                                            <span>Promo Discount ({Math.round(appliedPromo.discountRate * 100)}%):</span>
+                                            <span style={{ fontWeight: 600 }}>-${discountAmount.toFixed(2)}</span>
+                                        </div>
+                                    )}
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                                         <span>Total Weight:</span>
                                         <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{totalWeight.toFixed(2)} kg</span>
                                     </div>
@@ -742,29 +810,37 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                         )}
                                     </div>
 
-                                    {/* Partner Credit Offset Options */}
-                                    {loggedPartner && partnerBalance > 0 && (
-                                        <div style={{ 
+                                    {/* Partner Credit Offset Options — balance from D1 */}
+                                    {loggedPartner && (
+                                        <div style={{
                                             margin: '6px 0',
-                                            padding: '12px', 
-                                            backgroundColor: 'rgba(16, 185, 129, 0.05)', 
-                                            border: '1px dashed rgba(16, 185, 129, 0.3)', 
+                                            padding: '12px',
+                                            backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                                            border: '1px dashed rgba(16, 185, 129, 0.3)',
                                             borderRadius: 'var(--border-radius-md)'
                                         }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                                 <label htmlFor="apply-credit-cb" style={{ fontSize: '0.85rem', color: '#10b981', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                    🎁 Offset with Store Credit (${partnerBalance.toFixed(2)})
+                                                    🎁 Offset with Store Credit
+                                                    {partnerBalanceLoaded ? (
+                                                        <span>({partnerBalance > 0 ? `$${partnerBalance.toFixed(2)}` : 'No balance'})</span>
+                                                    ) : (
+                                                        <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>Loading from D1...</span>
+                                                    )}
                                                 </label>
-                                                <input 
-                                                    type="checkbox" 
+                                                <input
+                                                    type="checkbox"
                                                     id="apply-credit-cb"
-                                                    checked={useCredit} 
-                                                    onChange={(e) => setUseCredit(e.target.checked)} 
-                                                    style={{ cursor: 'pointer', width: '16px', height: '16px' }}
+                                                    checked={useCredit}
+                                                    onChange={(e) => setUseCredit(e.target.checked)}
+                                                    disabled={!partnerBalanceLoaded || partnerBalance <= 0}
+                                                    style={{ cursor: partnerBalance > 0 ? 'pointer' : 'not-allowed', width: '16px', height: '16px' }}
                                                 />
                                             </div>
                                             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                                                Deduct order amount using earned commission.
+                                                {partnerBalanceLoaded
+                                                    ? (partnerBalance > 0 ? 'Deduct order using your earned commissions.' : 'Earn commissions first by referring customers.')
+                                                    : 'Syncing balance from database...'}
                                             </div>
                                         </div>
                                     )}
