@@ -1,7 +1,62 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+
+const processSteps = [
+    {
+        title: "Solid-phase Synthesis",
+        subtitle: "Fmoc chain assembly & cleavage",
+        desc: "Fmoc synthesis → TFA cleavage → Crude washing → Analytical HPLC check.",
+        features: ["Fmoc solid-phase synthesis", "TFA cleavage & crude washing"]
+    },
+    {
+        title: "Prep-HPLC Purification",
+        subtitle: "Preparative column separation",
+        desc: "C18 column separation → Pure fraction collection → Purity re-test → Desalting concentration.",
+        features: ["C18 RP chromatography", "High-purity fractions collection"]
+    },
+    {
+        title: "Sterile Filtration & Filling",
+        subtitle: "0.22μm filtration & laminar filling",
+        desc: "Lyoprotectant reconstitution → 0.1μm endotoxin filtration + 0.22μm sterile filtration → Class 100 filling.",
+        features: ["0.22μm sterile membrane", "Class 100 laminar flow filling"]
+    },
+    {
+        title: "Vacuum Lyophilization",
+        subtitle: "Cryogenic freeze-drying & stoppering",
+        desc: "Cryogenic pre-freezing → Primary sublimation drying → Secondary desorption drying → Vacuum nitrogen stoppering.",
+        features: ["Cryogenic sublimation drying", "Vacuum in-situ stoppering"]
+    },
+    {
+        title: "Final QC & Sealing",
+        subtitle: "Aluminum sealing & QC release",
+        desc: "Aluminum cap crimping → Full QC testing (Purity / Moisture / Endotoxin / Bio-burden) → Sterile light inspection.",
+        features: ["Aluminum cap crimping", "Full endotoxin & purity check"]
+    }
+];
+
+const standardCards = [
+    { image: "/chejian/chejian-2.webp" },
+    { image: "/chejian/chejian-3.webp" },
+    { image: "/chejian/chejian-4.webp" }
+];
 
 export default function Home() {
+    const [activeStep, setActiveStep] = useState(0);
+    const [activeSlide, setActiveSlide] = useState(0);
     const chartRef = useRef(null);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setActiveStep((prev) => (prev + 1) % processSteps.length);
+        }, 6000);
+        return () => clearInterval(interval);
+    }, []);
+
+    useEffect(() => {
+        const slideInterval = setInterval(() => {
+            setActiveSlide((prev) => (prev + 1) % standardCards.length);
+        }, 4000);
+        return () => clearInterval(slideInterval);
+    }, []);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -23,7 +78,6 @@ export default function Home() {
         return () => observer.disconnect();
     }, []);
 
-    // Smooth scroll to #assurance if matching hash route
     useEffect(() => {
         if (window.location.hash.includes('assurance')) {
             setTimeout(() => {
@@ -34,6 +88,119 @@ export default function Home() {
             }, 100);
         }
     }, []);
+
+    const renderActiveSVG = () => {
+        if (activeStep === 0) {
+            // Synthesis
+            return (
+                <svg className="process-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                    <g className="spps-animation">
+                        <circle cx="70" cy="100" r="28" fill="#1e293b" stroke="#334155" strokeWidth="2" />
+                        <text x="70" y="104" textAnchor="middle" fill="#94a3b8" fontSize="10" fontWeight="bold">RESIN</text>
+                        <line x1="98" y1="100" x2="140" y2="100" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="3 3" />
+                        <g className="chain-beads">
+                            <circle cx="150" cy="100" r="12" fill="#ffffff" stroke="#0ea5e9" strokeWidth="2" />
+                            <text x="150" y="104" textAnchor="middle" fill="#0ea5e9" fontSize="10" fontWeight="bold">P</text>
+                            <line x1="162" y1="100" x2="188" y2="100" stroke="#cbd5e1" strokeWidth="2" />
+                            <circle cx="200" cy="100" r="12" fill="#ffffff" stroke="#0d9488" strokeWidth="2" />
+                            <text x="200" y="104" textAnchor="middle" fill="#0d9488" fontSize="10" fontWeight="bold">E</text>
+                        </g>
+                        <g className="incoming-bead">
+                            <circle cx="260" cy="70" r="12" fill="#ffffff" stroke="#0ea5e9" strokeWidth="2" className="spps-incoming-circle" />
+                            <text x="260" y="74" textAnchor="middle" fill="#0ea5e9" fontSize="10" fontWeight="bold" className="spps-incoming-text">P</text>
+                            <line x1="248" y1="78" x2="220" y2="92" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="2 2" className="spps-incoming-line" />
+                        </g>
+                    </g>
+                </svg>
+            );
+        } else if (activeStep === 1) {
+            // Purification
+            return (
+                <svg className="process-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                    <g className="hplc-column-animation">
+                        <rect x="70" y="40" width="160" height="40" rx="4" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
+                        <line x1="70" y1="60" x2="230" y2="60" stroke="#f1f5f9" strokeWidth="36" strokeLinecap="round" opacity="0.3" />
+                        <text x="150" y="64" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="bold" letterSpacing="0.05em">C18 STATIONARY PHASE</text>
+                        <path d="M 40 60 L 70 60" stroke="#94a3b8" strokeWidth="2.5" />
+                        <path d="M 230 60 L 260 60 L 260 130" fill="none" stroke="#0d9488" strokeWidth="2.5" className="hplc-outflow" />
+                        <circle cx="100" cy="50" r="4" fill="#ef4444" className="hplc-impurity-1" />
+                        <circle cx="130" cy="70" r="4" fill="#94a3b8" className="hplc-impurity-2" />
+                        <circle cx="180" cy="55" r="5" fill="#0d9488" className="hplc-pure-1" />
+                        <circle cx="210" cy="62" r="5" fill="#0d9488" className="hplc-pure-2" />
+                        <rect x="240" y="130" width="40" height="45" rx="3" fill="#ffffff" stroke="#334155" strokeWidth="2" />
+                        <path d="M 240 150 L 280 150 L 280 175 L 240 175 Z" fill="rgba(13, 148, 136, 0.1)" />
+                        <text x="260" y="145" textAnchor="middle" fill="#0d9488" fontSize="8" fontWeight="bold">99%+</text>
+                    </g>
+                </svg>
+            );
+        } else if (activeStep === 2) {
+            // Sterile filtration & filling
+            return (
+                <svg className="process-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                    <g className="sterile-fill-animation">
+                        <line x1="80" y1="20" x2="80" y2="180" stroke="#0ea5e9" strokeWidth="1" strokeDasharray="4 4" opacity="0.3" />
+                        <line x1="120" y1="20" x2="120" y2="180" stroke="#0ea5e9" strokeWidth="1" strokeDasharray="4 4" opacity="0.3" />
+                        <line x1="180" y1="20" x2="180" y2="180" stroke="#0ea5e9" strokeWidth="1" strokeDasharray="4 4" opacity="0.3" />
+                        <line x1="220" y1="20" x2="220" y2="180" stroke="#0ea5e9" strokeWidth="1" strokeDasharray="4 4" opacity="0.3" />
+
+                        <rect x="142" y="30" width="16" height="40" fill="#334155" rx="1" />
+                        <line x1="150" y1="70" x2="150" y2="80" stroke="#cbd5e1" strokeWidth="3" />
+
+                        <circle cx="150" cy="85" r="4.5" fill="#0ea5e9" className="filling-droplet" />
+
+                        <rect x="130" y="120" width="40" height="50" rx="3" fill="#ffffff" stroke="#334155" strokeWidth="2" />
+                        <path d="M 131 150 L 169 150 L 169 169 L 131 169 Z" fill="rgba(14, 165, 233, 0.15)" />
+                        <text x="150" y="145" textAnchor="middle" fill="#0ea5e9" fontSize="8" fontWeight="bold">STERILE</text>
+                    </g>
+                </svg>
+            );
+        } else if (activeStep === 3) {
+            // Vacuum Lyophilization
+            return (
+                <svg className="process-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                    <g className="lyo-chamber-animation">
+                        <rect x="80" y="25" width="140" height="150" rx="8" fill="none" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="4 4" />
+
+                        <rect x="130" y="100" width="40" height="60" rx="4" fill="#ffffff" stroke="#334155" strokeWidth="2" />
+                        <path d="M 132 145 C 140 142, 160 142, 168 145 L 168 158 L 132 158 Z" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1" />
+
+                        <circle cx="140" cy="122" r="2.5" fill="#0ea5e9" className="lyo-sublime-1" />
+                        <circle cx="160" cy="117" r="2.5" fill="#0ea5e9" className="lyo-sublime-2" />
+                        <circle cx="150" cy="100" r="2.5" fill="#0ea5e9" className="lyo-sublime-3" />
+
+                        <rect x="134" y="65" width="32" height="12" rx="2" fill="#64748b" className="lyo-stopper" />
+
+                        <text x="95" y="45" fill="#ef4444" fontSize="8" fontWeight="bold">VACUUM: &lt;0.05mbar</text>
+                    </g>
+                </svg>
+            );
+        } else {
+            // Quality release, capped vial, and checklist
+            return (
+                <svg className="process-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                    <g className="final-qc-animation">
+                        <rect x="90" y="80" width="40" height="70" rx="4" fill="#ffffff" stroke="#334155" strokeWidth="2" />
+                        <rect x="93" y="70" width="34" height="12" rx="2" fill="#94a3b8" stroke="#64748b" strokeWidth="1" />
+                        <line x1="93" y1="76" x2="127" y2="76" stroke="#475569" strokeWidth="1" />
+
+                        <rect x="160" y="55" width="100" height="90" rx="6" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+
+                        <circle cx="178" cy="75" r="5" fill="none" stroke="#cbd5e1" strokeWidth="1.5" />
+                        <path d="M 174 75 L 177 78 L 182 72" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" className="qc-check-tick-1" />
+                        <text x="192" y="78" fill="#64748b" fontSize="8" fontWeight="bold">Purity &gt; 99%</text>
+
+                        <circle cx="178" cy="100" r="5" fill="none" stroke="#cbd5e1" strokeWidth="1.5" />
+                        <path d="M 174 100 L 177 103 L 182 97" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" className="qc-check-tick-2" />
+                        <text x="192" y="103" fill="#64748b" fontSize="8" fontWeight="bold">Endotoxin Free</text>
+
+                        <circle cx="178" cy="125" r="5" fill="none" stroke="#cbd5e1" strokeWidth="1.5" />
+                        <path d="M 174 125 L 177 128 L 182 122" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" className="qc-check-tick-3" />
+                        <text x="192" y="128" fill="#64748b" fontSize="8" fontWeight="bold">Sealed Release</text>
+                    </g>
+                </svg>
+            );
+        }
+    };
 
     return (
         <>
@@ -46,44 +213,44 @@ export default function Home() {
                 <div className="hero-container-wide">
                     <div className="hero-grid">
                         <div className="hero-content">
-                            <span className="badge">PRESCRIPTION & DISCOVERY</span>
+                            <span className="badge">PEPTIDE SALES & CUSTOM SYNTHESIS</span>
                             <h1 className="hero-title">
-                                Unlock Your Cellular Potential<br />
-                                <span className="text-accent">Accelerate Your R&D and Application</span>
+                                Unlock Cellular Potential,<br />
+                                <span className="text-accent">Accelerate R&D</span>
                             </h1>
                             <p className="hero-subtitle">
-                                Whether for your vitality and health, or for your laboratory's breakthrough R&D, you deserve peptide support of uncompromised purity (99%+). PepMake starts from your objectives, providing precise peptides matching your strict standards.
+                                Premium peptides of uncompromised purity (99%+). Engineered for health preservation and breakthrough R&D.
                             </p>
                             <div className="hero-actions">
-                                <a href="#/products" className="btn btn-primary">Browse Your Peptide Products</a>
-                                <a href="#/custom" className="btn btn-secondary">Start Your Custom Synthesis</a>
+                                <a href="#/products" className="btn btn-primary">Browse Peptides</a>
+                                <a href="#/custom" className="btn btn-secondary">Custom Synthesis</a>
                             </div>
                             <div className="hero-features">
                                 <div className="hero-feature-item">
                                     <span className="feature-num">99%+</span>
-                                    <span className="feature-label">Highest purity committed for you</span>
+                                    <span className="feature-label">Purity committed</span>
                                 </div>
                                 <div className="hero-feature-item">
                                     <span className="feature-num">HPLC</span>
-                                    <span className="feature-label">Analysis report attached for you</span>
+                                    <span className="feature-label">Report attached</span>
                                 </div>
                                 <div className="hero-feature-item">
                                     <span className="feature-num">24h</span>
-                                    <span className="feature-label">Dedicated assessment within 24h response</span>
+                                    <span className="feature-label">Assessment response</span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Right Column: 3D Orbit SVG Molecule (spells out P-E-P-M-A-K-E) */}
+                        {/* Right Column: 3D Orbit SVG Molecule */}
                         <div className="hero-visual">
                             <svg className="floating-peptide" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
-                                    <filter id="glow-teal" x="-30%" y="-30%" width="160%" height="160%">
-                                        <feGaussianBlur stdDeviation="8" result="blur" />
+                                    <filter id="glow-teal" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feGaussianBlur stdDeviation="4" result="blur" />
                                         <feComposite in="SourceGraphic" in2="blur" operator="over" />
                                     </filter>
-                                    <filter id="glow-blue" x="-30%" y="-30%" width="160%" height="160%">
-                                        <feGaussianBlur stdDeviation="10" result="blur" />
+                                    <filter id="glow-blue" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feGaussianBlur stdDeviation="4" result="blur" />
                                         <feComposite in="SourceGraphic" in2="blur" operator="over" />
                                     </filter>
                                 </defs>
@@ -125,22 +292,19 @@ export default function Home() {
                 <div className="section-container">
                     <div className="assurance-grid">
                         <div className="assurance-content">
-                            <span className="section-tag">QUALITY GUARANTEE</span>
-                            <h2 className="section-title">Your High Standards, Deserve Zero Margins for Error</h2>
+                            <span className="section-tag">QUALITY</span>
+                            <h2 className="section-title">Purity Without Compromise</h2>
                             <p className="assurance-text">
-                                Every single vial of peptide you receive must possess an indisputable guarantee of purity. This is why we match every single order of yours with a dedicated HPLC (High-Performance Liquid Chromatography) and MS (Mass Spectrometry) analysis report.
-                            </p>
-                            <p className="assurance-text">
-                                No blind faith needed; your standards are verified by raw data. On the right-hand chromatography panel, you can hover or touch to inspect how we detect and ensure your customized peak purity performance of 99.82%.
+                                Every batch is verified by analytical HPLC and MS, ensuring qualified release with a dedicated purity certificate.
                             </p>
                             <div className="assurance-points">
                                 <div className="point-item">
                                     <span className="point-icon">✓</span>
-                                    <span><strong>Your unique monoclonal purity test</strong>: ensuring no impurities interfere with your project.</span>
+                                    <span>Monoclonal purity check</span>
                                 </div>
                                 <div className="point-item">
                                     <span className="point-icon">✓</span>
-                                    <span><strong>Your precise molecular weight calibration</strong>: mass spectrometry matching down to structural scale.</span>
+                                    <span>MS mass verification</span>
                                 </div>
                             </div>
                         </div>
@@ -148,7 +312,7 @@ export default function Home() {
                         <div ref={chartRef} className="assurance-chart-container">
                             <div className="chart-header">
                                 <div className="chart-title-group">
-                                    <span className="chart-title">Your Peptide Quality Analysis Spectrum (HPLC-UV 220nm)</span>
+                                    <span className="chart-title">Peptide quality analysis spectrum (HPLC-UV 220nm)</span>
                                     <span className="chart-subtitle">Batch Code: PM-2026-07 (Passed)</span>
                                 </div>
                                 <div className="chart-status">Verified 99.82%</div>
@@ -205,14 +369,14 @@ export default function Home() {
                             <div className="chart-footer">
                                 <div className="spec-detail">
                                     <span className="spec-label">Instrument:</span>
-                                    <span className="spec-val">Agilent 1260 Infinity II</span>
+                                    <span className="spec-val">Agilent 1260</span>
                                 </div>
                                 <div className="spec-detail">
-                                    <span className="spec-label">Column Type:</span>
+                                    <span className="spec-label">Column:</span>
                                     <span className="spec-val">C18 Reverse-Phase</span>
                                 </div>
                                 <div className="spec-detail">
-                                    <span className="spec-label">Your Batch Status:</span>
+                                    <span className="spec-label">Batch:</span>
                                     <span className="spec-val text-success">Qualified</span>
                                 </div>
                             </div>
@@ -221,124 +385,107 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* Identify Challenges Section */}
-            <section className="challenges-section">
+            {/* Visualized Synthesis & QC Process Section */}
+            <section className="synthesis-process-section">
                 <div className="section-container">
                     <div className="section-header">
-                        <span className="section-tag">IDENTIFY YOUR CHALLENGES</span>
-                        <h2 className="section-title">Identify Your R&D and Health Challenges</h2>
+                        <span className="section-tag">WORKFLOW</span>
+                        <h2 className="section-title">Visualized Process</h2>
                         <p className="section-desc">
-                            Select your current physiological state or experimental bottlenecks, hover or touch cards to unlock your custom diagnostic prescriptions.
+                            Scientific freeze-dried powder production workflow.
                         </p>
                     </div>
 
-                    <div className="challenges-grid">
-                        {/* Card 1 */}
-                        <div className="challenge-card">
-                            <div className="card-inner">
-                                <div className="card-front">
-                                    <div className="card-badge">PHYSIOLOGICAL / Your Health</div>
-                                    <h4 className="challenge-text">Extended Recovery Cycles</h4>
-                                    <p className="challenge-sub">Delayed muscle recovery and soreness after intense work or exercise, keeping your energy from returning to its peak.</p>
-                                    <span className="hover-tip">Hover for Prescription →</span>
-                                </div>
-                                <div className="card-back">
-                                    <div className="prescription-badge">DIAGNOSIS / Your Prescription</div>
-                                    <h4 className="prescription-title">BPC-157 (机体自愈多肽)</h4>
-                                    <p className="prescription-text">Targeted recovery for your ligaments, tendons, and mucosal tissues. Accelerating cellular rebuilding, letting you safely regain high energy.</p>
-                                    <a href="#/products?product=BPC-157" className="btn btn-sm btn-primary prescription-btn">Get Your Recovery Scheme</a>
-                                </div>
+                    <div className="process-interactive-box">
+                        <div className="process-stepper-scrubber">
+                            <div className="scrubber-track-line">
+                                <div
+                                    className="scrubber-active-line"
+                                    style={{ width: `${(activeStep / (processSteps.length - 1)) * 100}%` }}
+                                ></div>
+                            </div>
+                            <div className="scrubber-nodes-row">
+                                {processSteps.map((step, idx) => (
+                                    <button
+                                        key={idx}
+                                        type="button"
+                                        className={`scrubber-node-btn ${activeStep === idx ? 'active' : ''}`}
+                                        onClick={() => setActiveStep(idx)}
+                                        onMouseEnter={() => setActiveStep(idx)}
+                                    >
+                                        <span className="node-index-number">{idx + 1}</span>
+                                        <span className="node-bubble-title">{step.title}</span>
+                                    </button>
+                                ))}
                             </div>
                         </div>
 
-                        {/* Card 2 */}
-                        <div className="challenge-card">
-                            <div className="card-inner">
-                                <div className="card-front">
-                                    <div className="card-badge">PHYSIOLOGICAL / Your Health</div>
-                                    <h4 className="challenge-text">Decaying Cellular Vitality</h4>
-                                    <p className="challenge-sub">Fragmented sleep and morning fatigue, indicating a drop in cellular regeneration and baseline vitality.</p>
-                                    <span className="hover-tip">Hover for Prescription →</span>
+                        <div className="process-details-panel">
+                            <div className="process-info-card">
+                                <span className="process-card-step">PHASE 0{activeStep + 1}</span>
+                                <h3 className="process-card-title">{processSteps[activeStep].title}</h3>
+                                <h5 className="process-card-subtitle">{processSteps[activeStep].subtitle}</h5>
+                                <p className="process-card-desc">{processSteps[activeStep].desc}</p>
+
+                                <div className="process-card-features">
+                                    {processSteps[activeStep].features.map((f, idx) => (
+                                        <span key={idx} className="proc-feat-tag">✓ {f}</span>
+                                    ))}
                                 </div>
-                                <div className="card-back">
-                                    <div className="prescription-badge">DIAGNOSIS / Your Prescription</div>
-                                    <h4 className="prescription-title">Epitalon (细胞生机多肽)</h4>
-                                    <p className="prescription-text">Support for maintaining telomere length. Restoring circadian deep sleep rhythms and awakening long-term cellular vitality.</p>
-                                    <a href="#/products?product=Epitalon" className="btn btn-sm btn-primary prescription-btn">Get Your Vitality Scheme</a>
+                            </div>
+
+                            <div className="process-graphics-card">
+                                <div className="graphic-canvas-wrapper">
+                                    {renderActiveSVG()}
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </section>
 
-                        {/* Card 3 */}
-                        <div className="challenge-card">
-                            <div className="card-inner">
-                                <div className="card-front">
-                                    <div className="card-badge">PHYSIOLOGICAL / Your Health</div>
-                                    <h4 className="challenge-text">Weak Skin Barrier & Aging Signs</h4>
-                                    <p className="challenge-sub">Fragile epidermal barrier vulnerable to UV rays and free radical damage, leading to loss of elasticity and wrinkles.</p>
-                                    <span className="hover-tip">Hover for Prescription →</span>
+            {/* Sterile Cleanroom & Quality Standards Grid - Display ONLY images */}
+            <section className="cleanroom-standards-section">
+                <div className="section-container">
+                    <div className="section-header">
+                        <span className="section-tag">STANDARDS</span>
+                        <h2 className="section-title">Sterile Cleanroom & Standards</h2>
+                    </div>
+
+                    {/* Desktop Grid (visible on PC) */}
+                    <div className="standards-grid desktop-only-grid">
+                        {standardCards.map((card, idx) => (
+                            <div key={idx} className="standard-card">
+                                <div className="standard-card-image-wrapper">
+                                    <img src={card.image} alt="Cleanroom Facility" className="standard-card-image" loading="lazy" />
                                 </div>
-                                <div className="card-back">
-                                    <div className="prescription-badge">DIAGNOSIS / Your Prescription</div>
-                                    <h4 className="prescription-title">GHK-Cu (蓝铜胜肽)</h4>
-                                    <p className="prescription-text">Stimulating subcutaneous collagen synthesis and elastic fibers. Smoothing wrinkles and rebuilding a firm skin barrier.</p>
-                                    <a href="#/products?product=GHK-Cu" className="btn btn-sm btn-primary prescription-btn">Get Your Skin Scheme</a>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Mobile Carousel (visible on Mobile) */}
+                    <div className="standards-mobile-carousel">
+                        <div className="carousel-slide-wrapper">
+                            <div className="standard-card">
+                                <div className="standard-card-image-wrapper">
+                                    <img
+                                        src={standardCards[activeSlide].image}
+                                        alt="Cleanroom Facility"
+                                        className="standard-card-image"
+                                        loading="lazy"
+                                    />
                                 </div>
                             </div>
                         </div>
-
-                        {/* Card 4 */}
-                        <div className="challenge-card">
-                            <div className="card-inner">
-                                <div className="card-front">
-                                    <div className="card-badge">ACADEMIC / Your Project</div>
-                                    <h4 className="challenge-text">Academic Purity Limitations</h4>
-                                    <p className="challenge-sub">Your academic papers or frontier research demand high-precision data, but standard peptide purity fluctuations compromise results.</p>
-                                    <span className="hover-tip">Hover for Prescription →</span>
-                                </div>
-                                <div className="card-back">
-                                    <div className="prescription-badge">DIAGNOSIS / Your Prescription</div>
-                                    <h4 className="prescription-title">High-Purity Custom Synthesis</h4>
-                                    <p className="prescription-text">Monoclonal preparative HPLC purification based on your academic specifications, delivering 99.8%+ purity to eliminate impurities.</p>
-                                    <a href="#/custom" className="btn btn-sm btn-primary prescription-btn">Customize Your Peptide</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Card 5 */}
-                        <div className="challenge-card">
-                            <div className="card-inner">
-                                <div className="card-front">
-                                    <div className="card-badge">RESEARCH / Your Assays</div>
-                                    <h4 className="challenge-text">Frontier Peptide Shortages</h4>
-                                    <p className="challenge-sub">Hot frontier peptides out of stock locally, causing long import lead times that delay your critical research progress.</p>
-                                    <span className="hover-tip">Hover for Prescription →</span>
-                                </div>
-                                <div className="card-back">
-                                    <div className="prescription-badge">DIAGNOSIS / Your Prescription</div>
-                                    <h4 className="prescription-title">Frontier Peptide Catalog</h4>
-                                    <p className="prescription-text">Instantly available high-purity stock of Semaglutide, Tirzepatide, etc., guaranteeing rapid dispatch for you.</p>
-                                    <a href="#/products" className="btn btn-sm btn-primary prescription-btn">Browse Your Catalog</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Card 6 */}
-                        <div className="challenge-card">
-                            <div className="card-inner">
-                                <div className="card-front">
-                                    <div className="card-badge">RESEARCH / Your Assays</div>
-                                    <h4 className="challenge-text">Scale-Up Quality Bottlenecks</h4>
-                                    <p className="challenge-sub">Transitioning from milligram to gram or kilogram scales introduces impurities and synthesis bottlenecks, lacking compliance.</p>
-                                    <span className="hover-tip">Hover for Prescription →</span>
-                                </div>
-                                <div className="card-back">
-                                    <div className="prescription-badge">DIAGNOSIS / Your Prescription</div>
-                                    <h4 className="prescription-title">Bulk Raw Material Production</h4>
-                                    <p className="prescription-text">One-stop scale-up development and salt conversion. Meeting your custom industrial and compliance specifications.</p>
-                                    <a href="#/custom" className="btn btn-sm btn-primary prescription-btn">Start Your Scale Assessment</a>
-                                </div>
-                            </div>
+                        <div className="carousel-dots">
+                            {standardCards.map((_, idx) => (
+                                <button
+                                    key={idx}
+                                    type="button"
+                                    className={`carousel-dot ${activeSlide === idx ? 'active' : ''}`}
+                                    onClick={() => setActiveSlide(idx)}
+                                ></button>
+                            ))}
                         </div>
                     </div>
                 </div>
@@ -348,10 +495,10 @@ export default function Home() {
             <section className="agents-section">
                 <div className="section-container">
                     <div className="section-header">
-                        <span className="section-tag">LOCAL TRUST</span>
-                        <h2 className="section-title">Your Exclusive Local Protection & Contact Network</h2>
+                        <span className="section-tag">AGENTS</span>
+                        <h2 className="section-title">Global Agent Network</h2>
                         <p className="section-desc">
-                            Wherever you conduct biological research or implement health management, our local representatives safeguard your delivery speed and compliance.
+                            Local representatives safeguarding delivery speed and compliance.
                         </p>
                     </div>
 
@@ -359,23 +506,23 @@ export default function Home() {
                         <div className="agent-card">
                             <div className="agent-header">
                                 <div className="agent-meta">
-                                    <span className="agent-country">Paraguay / Latin America</span>
+                                    <span className="agent-country">Paraguay</span>
                                     <h4 className="agent-name">Ing. Carlos Ortiz</h4>
-                                    <span className="agent-title">Latin American Channel Director</span>
+                                    <span className="agent-title">Latin America Director</span>
                                 </div>
                                 <div className="agent-avatar">
                                     <span className="avatar-placeholder">CO</span>
                                 </div>
                             </div>
                             <p className="agent-desc">
-                                “Dedicated to securing duty-free custom clearance processes across Latin America, and providing localized technical support in Spanish.”
+                                Assuring duty-free customs clearance and local Spanish support.
                             </p>
                             <div className="agent-contacts">
                                 <a href="https://wa.me/595900000000" target="_blank" rel="noopener noreferrer" className="btn-agent-whatsapp">
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
                                     </svg>
-                                    <span>Chat via WhatsApp</span>
+                                    <span>WhatsApp</span>
                                 </a>
                                 <a href="mailto:paraguay@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
                             </div>
@@ -384,23 +531,23 @@ export default function Home() {
                         <div className="agent-card">
                             <div className="agent-header">
                                 <div className="agent-meta">
-                                    <span className="agent-country">United States / North America</span>
+                                    <span className="agent-country">United States</span>
                                     <h4 className="agent-name">Dr. Sarah Jenkins</h4>
-                                    <span className="agent-title">North American Project Manager</span>
+                                    <span className="agent-title">North America Manager</span>
                                 </div>
                                 <div className="agent-avatar">
                                     <span className="avatar-placeholder">SJ</span>
                                 </div>
                             </div>
                             <p className="agent-desc">
-                                “Handling FDA clearance protocols, USD wire transfer accounts, and cold-chain shipping logistics via FedEx for your rapid delivery.”
+                                FDA clearance support and cold-chain shipping logistics via FedEx.
                             </p>
                             <div className="agent-contacts">
                                 <a href="https://wa.me/15550000000" target="_blank" rel="noopener noreferrer" className="btn-agent-whatsapp">
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
                                     </svg>
-                                    <span>Chat via WhatsApp</span>
+                                    <span>WhatsApp</span>
                                 </a>
                                 <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="btn-agent-social" title="LinkedIn">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
@@ -413,29 +560,25 @@ export default function Home() {
                         <div className="agent-card">
                             <div className="agent-header">
                                 <div className="agent-meta">
-                                    <span className="agent-country">United Kingdom / Europe</span>
+                                    <span className="agent-country">United Kingdom</span>
                                     <h4 className="agent-name">Dr. Oliver Brooks</h4>
-                                    <span className="agent-title">European Regional Director</span>
+                                    <span className="agent-title">Europe Regional Director</span>
                                 </div>
                                 <div className="agent-avatar">
                                     <span className="avatar-placeholder">OB</span>
                                 </div>
                             </div>
                             <p className="agent-desc">
-                                “Ensuring smooth procurement reimbursement flows matching UK/EU research universities, while keeping data security fully GDPR compliant.”
+                                Procurement reimbursement alignment and GDPR compliance.
                             </p>
                             <div className="agent-contacts">
                                 <a href="https://wa.me/447000000000" target="_blank" rel="noopener noreferrer" className="btn-agent-whatsapp">
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
                                     </svg>
-                                    <span>Chat via WhatsApp</span>
+                                    <span>WhatsApp</span>
                                 </a>
-                                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="btn-agent-social" title="LinkedIn">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                                    </svg>
-                                </a>
+                                <a href="mailto:paraguay@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
                             </div>
                         </div>
                     </div>

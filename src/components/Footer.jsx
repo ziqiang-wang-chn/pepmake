@@ -1,7 +1,6 @@
 import React from 'react';
 
-export default function Footer({ currentRoute }) {
-    const isHome = currentRoute === '#/' || currentRoute === '';
+export default function Footer() {
     
     return (
         <footer className="footer">
@@ -15,28 +14,30 @@ export default function Footer({ currentRoute }) {
                         </svg>
                         <span className="logo-text">PEPMAKE</span>
                     </div>
-                    <p className="footer-copy-note">Dedicated to delivering high-purity, high-stability premium peptides for you.</p>
+                    <p className="footer-copy-note">High-purity, high-stability premium peptides.</p>
                 </div>
                 
                 <div className="footer-links">
                     <div className="footer-link-group">
-                        <span className="footer-group-title">Your Channels</span>
-                        <a href="#/products" className="footer-link">Your Products</a>
+                        <span className="footer-group-title">Links</span>
+                        <a href="#/products" className="footer-link">Products</a>
                         <a href="#/custom" className="footer-link">Customization</a>
-                        <a href={isHome ? "#assurance" : "#/#assurance"} className="footer-link">Quality Assurance</a>
+                        <a href="#/quality" className="footer-link">Quality Assurance</a>
+                        <a href="#/faq" className="footer-link">FAQ</a>
                     </div>
                     <div className="footer-link-group">
-                        <span className="footer-group-title">Support</span>
-                        <a href="mailto:support@pepmake.com" className="footer-link">support@pepmake.com</a>
+                        <span className="footer-group-title">Support & Contact</span>
+                        <a href="#/contact" className="footer-link" style={{ fontWeight: '700', color: 'var(--accent-color)' }}>➔ Go to Support Center</a>
+                        <a href="mailto:support@pepmake.com" className="footer-link">📧 support@pepmake.com</a>
                     </div>
                 </div>
             </div>
             <div className="footer-bottom">
                 <div className="footer-bottom-container">
-                    <p className="copyright">&copy; 2026 PepMake. All your rights reserved. The peptide products shown on this site are primarily intended for project R&D and personal health preservation. Please use under professional guidance.</p>
+                    <p className="copyright">&copy; 2026 PepMake. R&D use only. Reconstitute under professional guidance.</p>
                     <div className="footer-legal">
-                        <a href="#" className="legal-link">Privacy Policy</a>
-                        <a href="#" className="legal-link">Terms of Service</a>
+                        <a href="#" className="legal-link">Privacy</a>
+                        <a href="#" className="legal-link">Terms</a>
                     </div>
                 </div>
             </div>

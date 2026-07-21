@@ -1,0 +1,297 @@
+import React, { useState } from 'react';
+
+const coaData = {
+    epitalon: {
+        name: "Epitalon",
+        formula: "C14H22N4O9",
+        mw: "390.35 g/mol",
+        cas: "307297-39-8",
+        batch: "PM-EPI-202607",
+        purity: "99.24%",
+        date: "July 12, 2026",
+        tests: [
+            { item: "Appearance", standard: "White Lyophilized Powder", result: "Conforms" },
+            { item: "Identity (by ESI-MS)", standard: "Matches theoretical MW (390.35 ± 1)", result: "Conforms (390.31)" },
+            { item: "Purity (by HPLC)", standard: "≥ 99.0%", result: "99.24% (HPLC Area)" },
+            { item: "Water Content (Karl Fischer)", standard: "≤ 5.0%", result: "1.2%" },
+            { item: "Endotoxin (LAL method)", standard: "≤ 0.1 EU/mg", result: "0.03 EU/mg (Passed)" },
+            { item: "Acetate Content", standard: "≤ 15.0%", result: "6.8%" }
+        ],
+        hplcPeak: { rt: "12.45 min", area: "99.24%" }
+    },
+    bpc157: {
+        name: "BPC-157",
+        formula: "C62H98N16O22",
+        mw: "1419.56 g/mol",
+        cas: "137525-51-0",
+        batch: "PM-BPC-202607",
+        purity: "99.51%",
+        date: "July 15, 2026",
+        tests: [
+            { item: "Appearance", standard: "White Lyophilized Powder", result: "Conforms" },
+            { item: "Identity (by ESI-MS)", standard: "Matches theoretical MW (1419.56 ± 2)", result: "Conforms (1419.51)" },
+            { item: "Purity (by HPLC)", standard: "≥ 99.0%", result: "99.51% (HPLC Area)" },
+            { item: "Water Content (Karl Fischer)", standard: "≤ 5.0%", result: "0.9%" },
+            { item: "Endotoxin (LAL method)", standard: "≤ 0.1 EU/mg", result: "0.02 EU/mg (Passed)" },
+            { item: "TFA Content", standard: "≤ 1.0% (TFA-free converted)", result: "0.15% (Passed)" }
+        ],
+        hplcPeak: { rt: "14.12 min", area: "99.51%" }
+    },
+    ghkcu: {
+        name: "GHK-Cu (Copper Peptide)",
+        formula: "C14H22CuN6O4",
+        mw: "401.91 g/mol",
+        cas: "89030-95-5",
+        batch: "PM-GHK-202607",
+        purity: "99.05%",
+        date: "July 10, 2026",
+        tests: [
+            { item: "Appearance", standard: "Blue Lyophilized Powder", result: "Conforms (Deep Blue)" },
+            { item: "Identity (by ESI-MS)", standard: "Matches theoretical MW (401.91)", result: "Conforms" },
+            { item: "Purity (by HPLC)", standard: "≥ 98.0%", result: "99.05% (HPLC Area)" },
+            { item: "Copper Content (AAS)", standard: "14.0% - 17.0%", result: "15.4%" },
+            { item: "Water Content (Karl Fischer)", standard: "≤ 8.0%", result: "4.1%" },
+            { item: "Endotoxin (LAL method)", standard: "≤ 0.2 EU/mg", result: "0.05 EU/mg (Passed)" }
+        ],
+        hplcPeak: { rt: "8.92 min", area: "99.05%" }
+    },
+    research: {
+        name: "GLP-1 Reference Standard (Semaglutide)",
+        formula: "C187H291N45O59",
+        mw: "4113.58 g/mol",
+        cas: "910463-68-2",
+        batch: "PM-GLP-202607",
+        purity: "99.82%",
+        date: "July 18, 2026",
+        tests: [
+            { item: "Appearance", standard: "White Lyophilized Powder", result: "Conforms" },
+            { item: "Identity (by ESI-MS)", standard: "Matches theoretical MW (4113.58 ± 4)", result: "Conforms (4113.48)" },
+            { item: "Purity (by HPLC)", standard: "≥ 99.5%", result: "99.82% (HPLC Area)" },
+            { item: "Water Content (Karl Fischer)", standard: "≤ 5.0%", result: "0.6%" },
+            { item: "Endotoxin (LAL method)", standard: "≤ 0.05 EU/mg", result: "0.01 EU/mg (Passed)" },
+            { item: "Purity Release Status", standard: "Reference release standard", result: "Passed" }
+        ],
+        hplcPeak: { rt: "16.82 min", area: "99.82%" }
+    }
+};
+
+export default function Quality() {
+    const [selectedId, setSelectedId] = useState('epitalon');
+    const [batchQuery, setBatchQuery] = useState('');
+
+    // Filter active batches based on search query
+    const filteredKeys = Object.keys(coaData).filter(key => {
+        const query = batchQuery.toLowerCase().trim();
+        if (!query) return true;
+        const c = coaData[key];
+        return c.name.toLowerCase().includes(query) || c.batch.toLowerCase().includes(query);
+    });
+
+    const activeId = filteredKeys.includes(selectedId) ? selectedId : (filteredKeys[0] || null);
+    const coa = activeId ? coaData[activeId] : null;
+
+    return (
+        <>
+            <section className="page-hero">
+                <div className="section-container">
+                    <span className="badge">QUALITY SYSTEM</span>
+                    <h1 className="page-title">Certificates of Analysis (COA)</h1>
+                    <p className="page-subtitle">
+                        Verify and download certified HPLC and Mass Spectrometry validation reports for our release batches.
+                    </p>
+                </div>
+            </section>
+
+            <section className="coa-showcase-section">
+                <div className="section-container">
+                    
+                    {/* Batch Search Verification Bar */}
+                    <div className="catalog-toolbar" style={{ marginBottom: '32px' }}>
+                        <div className="search-bar-wrapper" style={{ maxWidth: '100%' }}>
+                            <svg className="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input 
+                                type="text" 
+                                className="catalog-search-input" 
+                                placeholder="Verify Batch Number or Product Name (e.g. PM-EPI-202607, Epitalon)..." 
+                                value={batchQuery}
+                                onChange={(e) => setBatchQuery(e.target.value)}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Mobile Only Dropdown Selector (takes place of sidebar menu links on mobile) */}
+                    <div className="coa-mobile-selector" style={{ marginBottom: '24px' }}>
+                        <label className="form-label" style={{ marginBottom: '8px', fontSize: '0.85rem', fontWeight: 600, display: 'block' }}>Select Active Peptide Batch</label>
+                        <select 
+                            className="form-input"
+                            value={activeId || ''} 
+                            onChange={(e) => setSelectedId(e.target.value)}
+                            style={{ width: '100%', height: '48px', cursor: 'pointer' }}
+                        >
+                            {filteredKeys.map(key => (
+                                <option key={key} value={key}>
+                                    {coaData[key].name} ({coaData[key].batch})
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="coa-layout-grid">
+                        
+                        {/* Left Side: Product Selection Sidebar */}
+                        <div className="coa-sidebar">
+                            <h3 className="sidebar-group-title">Select Active Batch</h3>
+                            {filteredKeys.length === 0 ? (
+                                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>No matching batches found.</p>
+                            ) : (
+                                <div className="coa-menu-links">
+                                    {filteredKeys.map((key) => (
+                                        <button 
+                                            key={key}
+                                            type="button" 
+                                            className={`coa-menu-btn ${activeId === key ? 'active' : ''}`}
+                                            onClick={() => setSelectedId(key)}
+                                        >
+                                            <span className="coa-menu-name">{coaData[key].name.split(' ')[0]}</span>
+                                            <span className="coa-menu-batch">{coaData[key].batch}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Right Side: Certificate Panel */}
+                        <div className="coa-sheet-panel">
+                            {coa ? (
+                                <div className="coa-paper-frame">
+                                    <div className="coa-watermark">PEPMAKE PASSED</div>
+                                    
+                                    <div className="coa-sheet-header">
+                                        <div className="coa-title-block">
+                                            <h2>CERTIFICATE OF ANALYSIS</h2>
+                                            <span className="coa-subtitle">PepMake Quality Assurance Laboratory</span>
+                                        </div>
+                                        <div className="coa-stamp-pass">RELEASED</div>
+                                    </div>
+
+                                    <div className="coa-metadata-grid">
+                                        <div className="coa-meta-item">
+                                            <span className="coa-lbl">Product Name:</span>
+                                            <span className="coa-val text-bold">{coa.name}</span>
+                                        </div>
+                                        <div className="coa-meta-item">
+                                            <span className="coa-lbl">Batch Number:</span>
+                                            <span className="coa-val">{coa.batch}</span>
+                                        </div>
+                                        <div className="coa-meta-item">
+                                            <span className="coa-lbl">CAS Number:</span>
+                                            <span className="coa-val">{coa.cas}</span>
+                                        </div>
+                                        <div className="coa-meta-item">
+                                            <span className="coa-lbl">Analysis Date:</span>
+                                            <span className="coa-val">{coa.date}</span>
+                                        </div>
+                                        <div className="coa-meta-item">
+                                            <span className="coa-lbl">Molecular Formula:</span>
+                                            <span className="coa-val">{coa.formula}</span>
+                                        </div>
+                                        <div className="coa-meta-item">
+                                            <span className="coa-lbl">Molecular Weight:</span>
+                                            <span className="coa-val">{coa.mw}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="coa-swipe-hint">Swipe left/right to view full tests ➔</div>
+                                    <div className="coa-table-wrapper" style={{ overflowX: 'auto' }}>
+                                        <table className="coa-data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Test Item</th>
+                                                    <th>Specification Standard</th>
+                                                    <th>Analytical Result</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {coa.tests.map((test, index) => (
+                                                    <tr key={index}>
+                                                        <td className="text-semibold">{test.item}</td>
+                                                        <td>{test.standard}</td>
+                                                        <td className="text-success text-bold">{test.result}</td>
+                                                        <td className="text-success">Conforms</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    {/* HPLC Chromatrogram section inside COA */}
+                                    <div className="coa-chromatogram-block">
+                                        <h4 className="chrom-title">High-Performance Liquid Chromatography (HPLC) Profile</h4>
+                                        <div className="coa-chart-box">
+                                            <svg className="coa-hplc-svg" viewBox="0 0 500 150" style={{ overflow: 'visible' }}>
+                                                <defs>
+                                                    <filter id="peak-glow" x="-30%" y="-30%" width="160%" height="160%">
+                                                        <feGaussianBlur stdDeviation="3.5" result="blur" />
+                                                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                                    </filter>
+                                                    <linearGradient id="hplc-gradient" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" stopColor="#0d9488" stopOpacity="0.22" />
+                                                        <stop offset="100%" stopColor="#0d9488" stopOpacity="0.0" />
+                                                    </linearGradient>
+                                                </defs>
+                                                
+                                                <line x1="30" y1="10" x2="30" y2="130" stroke="var(--border-color)" strokeWidth="1" />
+                                                <line x1="30" y1="130" x2="470" y2="130" stroke="var(--border-color)" strokeWidth="1" />
+                                                
+                                                {/* Gradient Area under curve */}
+                                                <path d="M 30 130 L 100 130 L 140 130 L 180 130 L 210 130 L 230 128 L 246 122 L 250 20 L 254 120 L 265 130 L 310 130 L 370 130 L 470 130 Z" fill="url(#hplc-gradient)" />
+                                                
+                                                {/* Main Line path */}
+                                                <path d="M 30 130 L 100 130 L 140 130 L 180 130 L 210 130 L 230 128 L 246 122 L 250 20 L 254 120 L 265 130 L 310 130 L 370 130 L 470 130" fill="none" stroke="#0d9488" strokeWidth="2.5" />
+                                                
+                                                {/* Pulse Peak circles */}
+                                                <circle cx="250" cy="20" r="9" fill="#0d9488" opacity="0.18" filter="url(#peak-glow)" />
+                                                <circle cx="250" cy="20" r="3.5" fill="#0d9488" />
+                                                
+                                                <text x="256" y="32" fill="var(--text-primary)" fontSize="8.5" fontWeight="bold">Peak: {coa.purity} (RT: {coa.hplcPeak.rt})</text>
+                                                
+                                                <text x="20" y="15" fill="var(--text-light)" fontSize="7.5" textAnchor="end">mAU</text>
+                                                <text x="470" y="142" fill="var(--text-light)" fontSize="7.5" textAnchor="end">Retention Time (min)</text>
+                                            </svg>
+                                        </div>
+                                    </div>
+
+                                    <div className="coa-sheet-footer">
+                                        <div className="coa-signature-block">
+                                            <span className="sig-title">Approved by Lab Director:</span>
+                                            <span className="sig-handwritten">Dr. Alan Chen</span>
+                                            <span className="sig-date">QA Release Dept.</span>
+                                        </div>
+                                        <button 
+                                            type="button" 
+                                            className="btn btn-secondary btn-sm btn-download-coa"
+                                            onClick={() => alert(`COA for batch ${coa.batch} downloaded. (Simulation)`)}
+                                        >
+                                            📥 Download PDF COA
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="coa-empty-search" style={{ textAlign: 'center', padding: '60px 20px', backgroundColor: 'var(--bg-primary)', border: '1px dashed var(--border-color)', borderRadius: 'var(--border-radius-md)' }}>
+                                    <span style={{ fontSize: '3rem', display: 'block', marginBottom: '16px' }}>🔬</span>
+                                    <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>No Certificate Matches Search</h4>
+                                    <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Could not find a batch labeled with your query. Please enter a valid batch (e.g. PM-EPI-202607) or select from the list.</p>
+                                </div>
+                            )}
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </>
+    );
+}
