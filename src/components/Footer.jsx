@@ -22,7 +22,7 @@ export default function Footer() {
                         <span className="footer-group-title">Links</span>
                         <a href="#/products" className="footer-link">Products</a>
                         <a href="#/custom" className="footer-link">Customization</a>
-                        <a href="#/quality" className="footer-link">Quality Assurance</a>
+                        <a href="#/quality" className="footer-link">COAs</a>
                         <a href="#/faq" className="footer-link">FAQ</a>
                     </div>
                     <div className="footer-link-group">

@@ -48,7 +48,7 @@ export default function Header({ currentRoute, cartCount = 0, onCartClick, theme
                         </div>
                         <a href="#/products" className={`nav-link ${isProducts ? 'active' : ''}`} onClick={handleLinkClick}>Products</a>
                         <a href="#/custom" className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>Customization</a>
-                        <a href="#/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>Quality Assurance</a>
+                        <a href="#/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>COAs</a>
                         <a href="#/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>FAQ</a>
                     </nav>
 
