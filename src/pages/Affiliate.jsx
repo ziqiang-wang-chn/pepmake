@@ -1,55 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
-// Hardcoded base seed stats and orders for the three referrers
-const referrerSeedData = {
-    'SARAH20': {
-        name: 'Sarah Jenkins',
-        role: 'Direct Partner',
-        clicks: 142,
-        baseOrders: [
-            { id: 'PM-892104', date: '2026-07-18', weight: 0.72, total: 11400, commission: 1140.00, status: 'Completed', customerName: 'Dr. Alan Turing', customerPhone: '+15550101' },
-            { id: 'PM-821092', date: '2026-07-19', weight: 0.36, total: 4200, commission: 420.00, status: 'Completed', customerName: 'Prof. Richard Feynman', customerPhone: '+15550102' },
-            { id: 'PM-798102', date: '2026-07-20', weight: 1.20, total: 21500, commission: 2150.00, status: 'Payment Pending', customerName: 'Dr. Rosalind Franklin', customerPhone: '+15550103' }
-        ],
-        deductions: [
-            { id: 'PM-DED-1029', date: '2026-07-01', amount: 500.00, method: 'Commission Offset', status: 'Applied' },
-            { id: 'PM-DED-0892', date: '2026-06-01', amount: 350.00, method: 'Commission Offset', status: 'Applied' }
-        ]
-    },
-    'CARLOS15': {
-        name: 'Carlos Mendez',
-        role: 'Senior Agent',
-        clicks: 98,
-        baseOrders: [
-            { id: 'PM-841209', date: '2026-07-15', weight: 0.48, total: 6800, commission: 680.00, status: 'Completed', customerName: 'Dr. Albert Einstein', customerPhone: '+15550201' },
-            { id: 'PM-811902', date: '2026-07-17', weight: 0.96, total: 14500, commission: 1450.00, status: 'Completed', customerName: 'Dr. Marie Curie', customerPhone: '+15550202' }
-        ],
-        deductions: [
-            { id: 'PM-DED-0918', date: '2026-07-05', amount: 200.00, method: 'Commission Offset', status: 'Applied' }
-        ]
-    },
-    'OLIVER10': {
-        name: 'Oliver Hansen',
-        role: 'Clinical Partner',
-        clicks: 185,
-        baseOrders: [
-            { id: 'PM-876291', date: '2026-07-10', weight: 1.44, total: 28900, commission: 2890.00, status: 'Completed', customerName: 'Dr. Gregor Mendel', customerPhone: '+15550301' },
-            { id: 'PM-832104', date: '2026-07-12', weight: 0.60, total: 9500, commission: 950.00, status: 'Completed', customerName: 'Dr. Louis Pasteur', customerPhone: '+15550302' },
-            { id: 'PM-810982', date: '2026-07-16', weight: 0.84, total: 12800, commission: 1280.00, status: 'Completed', customerName: 'Dr. Alexander Fleming', customerPhone: '+15550303' }
-        ],
-        deductions: [
-            { id: 'PM-DED-0982', date: '2026-07-01', amount: 420.00, method: 'Commission Offset', status: 'Applied' },
-            { id: 'PM-DED-0811', date: '2026-06-01', amount: 380.00, method: 'Commission Offset', status: 'Applied' }
-        ]
-    }
-};
-
-// Affiliate Credential Database (Username and Password logins)
-const partnerCredentials = {
-    'sarah@pepmake.com': { password: 'sarah123', partnerCode: 'SARAH20' },
-    'carlos@pepmake.com': { password: 'carlos123', partnerCode: 'CARLOS15' },
-    'oliver@pepmake.com': { password: 'oliver123', partnerCode: 'OLIVER10' }
-};
+// All partner data is now sourced from Cloudflare D1 via API.
+// No hardcoded credentials or seed data remain in the frontend.
 
 export default function Affiliate({ showToast }) {
     const [loginEmail, setLoginEmail] = useState('');
@@ -64,54 +16,80 @@ export default function Affiliate({ showToast }) {
     const [phoneSearch, setPhoneSearch] = useState('');
     const [customCodes, setCustomCodes] = useState([]);
     const [newCodeSuffix, setNewCodeSuffix] = useState('');
+    
+    // New states for Custom Ratio model
+    const [discountRate, setDiscountRate] = useState(10); // 0-20 (integer percent)
+    const commissionRate = 20 - discountRate;
+    const [validityType, setValidityType] = useState('permanent'); // permanent, time-bound, one-time
+    const [validUntil, setValidUntil] = useState('');
+    const [usageLimit, setUsageLimit] = useState('');
+
+    const [dashboardLoading, setDashboardLoading] = useState(false);
 
     const activeTabState = useState('dashboard');
     const activeTab = activeTabState[0];
     const setActiveTab = activeTabState[1];
 
+    // Load dashboard data from D1 via API whenever partnerCode changes
     useEffect(() => {
-        if (partnerCode && referrerSeedData[partnerCode]) {
-            const data = referrerSeedData[partnerCode];
-            setPartnerInfo(data);
-            setClicks(data.clicks);
-            
-            // Fetch any real orders created in Checkout during this session
-            const storedOrdersRaw = localStorage.getItem(`pepmake_affiliate_orders_${partnerCode}`);
-            const storedOrders = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
-            
-            // Merge seed orders and actual user-submitted orders
-            const mergedOrders = [...storedOrders, ...data.baseOrders];
-            setOrders(mergedOrders);
-
-            // Fetch any real deductions created in Checkout during this session
-            const storedDeductionsRaw = localStorage.getItem(`pepmake_affiliate_deductions_${partnerCode}`);
-            const storedDeductions = storedDeductionsRaw ? JSON.parse(storedDeductionsRaw) : [];
-            const mergedDeductions = [...storedDeductions, ...data.deductions];
-            setDeductions(mergedDeductions);
-
-            // Load generated referral codes list (default is their main partner code)
-            const storedCodesRaw = localStorage.getItem(`pepmake_partner_codes_${partnerCode}`);
-            const storedCodes = storedCodesRaw ? JSON.parse(storedCodesRaw) : [partnerCode];
-            setCustomCodes(storedCodes);
-        } else {
+        if (!partnerCode) {
             setPartnerInfo(null);
             setOrders([]);
             setDeductions([]);
             setClicks(0);
             setCustomCodes([]);
+            return;
         }
+        setDashboardLoading(true);
+        fetch(`/api/partner/dashboard?code=${encodeURIComponent(partnerCode)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    setPartnerInfo(data.partner);
+                    setClicks(data.partner.totalClicks);
+                    setOrders(data.orders);
+                    setDeductions(data.deductions);
+                    // customCodes now uses the API /api/partner/codes endpoint instead, but we can clear it here.
+                    fetchCodes(data.partner.mainCode);
+                } else {
+                    // Token expired or partner removed, force logout
+                    localStorage.removeItem('pepmake_partner_logged');
+                    setPartnerCode('');
+                    showToast('Session expired. Please log in again.');
+                }
+            })
+            .catch(() => showToast('Failed to load dashboard. Please check your connection.'))
+            .finally(() => setDashboardLoading(false));
     }, [partnerCode]);
 
-    const handleLogin = (e) => {
+    const fetchCodes = (code) => {
+        fetch(`/api/partner/codes?mainCode=${encodeURIComponent(code)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    setCustomCodes(data.codes);
+                }
+            });
+    };
+
+    const handleLogin = async (e) => {
         e.preventDefault();
-        const email = loginEmail.toLowerCase().trim();
-        const creds = partnerCredentials[email];
-        if (creds && creds.password === loginPassword) {
-            localStorage.setItem('pepmake_partner_logged', creds.partnerCode);
-            setPartnerCode(creds.partnerCode);
-            showToast(`Welcome back, ${referrerSeedData[creds.partnerCode].name}!`);
-        } else {
-            showToast("Invalid Email or Password. Access Denied.");
+        try {
+            const res = await fetch('/api/partner/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
+            });
+            const data = await res.json();
+            if (data.success) {
+                localStorage.setItem('pepmake_partner_logged', data.partner.mainCode);
+                setPartnerCode(data.partner.mainCode);
+                showToast(`Welcome back, ${data.partner.name}!`);
+            } else {
+                showToast(data.error || 'Invalid Email or Password. Access Denied.');
+            }
+        } catch {
+            showToast('Login failed. Please check your connection.');
         }
     };
 
@@ -123,23 +101,49 @@ export default function Affiliate({ showToast }) {
         showToast("Logged out successfully.");
     };
 
-    const handleGenerateCode = (e) => {
+    const handleGenerateCode = async (e) => {
         e.preventDefault();
-        const cleanSuffix = newCodeSuffix.toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
+        const cleanSuffix = newCodeSuffix.toUpperCase().replace(/[^A-Z0-9-]/g, '').trim();
         if (!cleanSuffix) {
-            showToast("Suffix can only contain letters and numbers!");
+            showToast('Suffix can only contain letters, numbers and hyphens!');
             return;
         }
-        const generatedCode = `${partnerCode}-${cleanSuffix}`;
-        if (customCodes.includes(generatedCode)) {
-            showToast("This referral code already exists!");
+
+        if (validityType === 'time-bound' && !validUntil) {
+            showToast('Please select a valid expiration date.');
             return;
         }
-        const updatedCodes = [...customCodes, generatedCode];
-        setCustomCodes(updatedCodes);
-        localStorage.setItem(`pepmake_partner_codes_${partnerCode}`, JSON.stringify(updatedCodes));
-        setNewCodeSuffix('');
-        showToast(`Referral code ${generatedCode} generated!`);
+
+        try {
+            const payload = {
+                mainCode: partnerCode,
+                suffix: cleanSuffix,
+                discountRate: discountRate / 100,
+                commissionRate: commissionRate / 100,
+                validityType,
+                validUntil: validityType === 'time-bound' ? validUntil : null,
+                usageLimit: validityType === 'one-time' ? 1 : (usageLimit ? parseInt(usageLimit) : null)
+            };
+
+            const res = await fetch('/api/partner/codes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (data.success) {
+                setNewCodeSuffix('');
+                setValidityType('permanent');
+                setValidUntil('');
+                setUsageLimit('');
+                showToast(`New referral code generated: ${data.campaignCode}`);
+                fetchCodes(partnerCode); // Refresh table
+            } else {
+                showToast(data.error || 'Failed to generate code.');
+            }
+        } catch {
+            showToast('Failed to generate code. Please check your connection.');
+        }
     };
 
     const copyReferralLink = (codeToCopy = partnerCode) => {
@@ -220,9 +224,6 @@ export default function Affiliate({ showToast }) {
                         <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '4px' }}>Track your clinical referrals, parcel weight calculations, and pending payouts.</p>
                     </div>
                     <div style={{ display: 'flex', gap: '12px' }}>
-                        <button onClick={copyReferralLink} className="btn btn-outline" style={{ height: '40px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            🔗 Copy Referral Link
-                        </button>
                         <button onClick={handleLogout} className="btn btn-secondary" style={{ height: '40px', fontSize: '0.85rem' }}>
                             Logout
                         </button>
@@ -424,35 +425,87 @@ export default function Affiliate({ showToast }) {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                         {/* Link Generator Form */}
                         <div style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
-                            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>Generate New Referral Code</h3>
-                            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>Create custom codes for different tracking channels (e.g. Reddit, TikTok, Forums).</p>
+                            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>Generate Custom Promo Code</h3>
+                            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>Configure your margin split (Max 20% total) and usage limits to create powerful marketing campaigns.</p>
                             
-                            <form onSubmit={handleGenerateCode} style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                                <div style={{ flex: '1', minWidth: '220px' }}>
-                                    <label className="form-label" style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
-                                        Campaign Suffix (Letters and numbers only)
+                            <form onSubmit={handleGenerateCode} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                
+                                {/* 20% Slider */}
+                                <div>
+                                    <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                                        <span>Margin Allocation (Total 20%)</span>
+                                        <span style={{ color: 'var(--text-secondary)' }}>{discountRate}% Discount / {commissionRate}% Commission</span>
                                     </label>
-                                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                                        <span style={{ padding: '10px 14px', backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRight: 'none', borderRadius: 'var(--border-radius-sm) 0 0 var(--border-radius-sm)', fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 600, fontFamily: 'monospace' }}>
-                                            {partnerCode}-
-                                        </span>
-                                        <input 
-                                            type="text" 
-                                            className="form-input" 
-                                            placeholder="E.g., REDDIT, TIKTOK"
-                                            value={newCodeSuffix}
-                                            onChange={(e) => setNewCodeSuffix(e.target.value)}
-                                            style={{ 
-                                                borderRadius: '0 var(--border-radius-sm) var(--border-radius-sm) 0',
-                                                fontFamily: 'monospace',
-                                                textTransform: 'uppercase'
-                                            }}
-                                            required 
-                                        />
+                                    <input 
+                                        type="range" 
+                                        min="0" max="20" step="1" 
+                                        value={discountRate} 
+                                        onChange={(e) => setDiscountRate(parseInt(e.target.value))}
+                                        style={{ width: '100%', cursor: 'pointer', accentColor: '#10b981' }} 
+                                    />
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '8px', fontWeight: 600 }}>
+                                        <span>Customer gets {discountRate}% Off</span>
+                                        <span>You earn {commissionRate}% Comm</span>
                                     </div>
                                 </div>
-                                <button type="submit" className="btn btn-primary" style={{ height: '44px', padding: '0 24px', fontSize: '0.9rem' }}>
-                                    Generate Campaign Code
+
+                                <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                                    {/* Suffix */}
+                                    <div style={{ flex: '1', minWidth: '200px' }}>
+                                        <label className="form-label" style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
+                                            Campaign Suffix
+                                        </label>
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                            <span style={{ padding: '10px 14px', backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRight: 'none', borderRadius: 'var(--border-radius-sm) 0 0 var(--border-radius-sm)', fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 600, fontFamily: 'monospace' }}>
+                                                {partnerCode}-
+                                            </span>
+                                            <input 
+                                                type="text" 
+                                                className="form-input" 
+                                                placeholder="e.g. VIP, BLACKFRIDAY"
+                                                value={newCodeSuffix}
+                                                onChange={(e) => setNewCodeSuffix(e.target.value)}
+                                                style={{ borderRadius: '0 var(--border-radius-sm) var(--border-radius-sm) 0', fontFamily: 'monospace', textTransform: 'uppercase' }}
+                                                required 
+                                            />
+                                        </div>
+                                    </div>
+                                    
+                                    {/* Validity Type */}
+                                    <div style={{ flex: '1', minWidth: '200px' }}>
+                                        <label className="form-label" style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
+                                            Validity Type
+                                        </label>
+                                        <select 
+                                            className="form-input" 
+                                            value={validityType} 
+                                            onChange={(e) => setValidityType(e.target.value)}
+                                        >
+                                            <option value="permanent">Permanent (Unlimited)</option>
+                                            <option value="time-bound">Time-Bound (Flash Sale)</option>
+                                            <option value="one-time">One-Time Use (Exclusive)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {/* Conditional Fields */}
+                                <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                                    {validityType === 'time-bound' && (
+                                        <div style={{ flex: '1', minWidth: '200px' }}>
+                                            <label className="form-label" style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '6px' }}>Valid Until</label>
+                                            <input type="datetime-local" className="form-input" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} required />
+                                        </div>
+                                    )}
+                                    {validityType === 'permanent' && (
+                                        <div style={{ flex: '1', minWidth: '200px' }}>
+                                            <label className="form-label" style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '6px' }}>Usage Limit (Optional)</label>
+                                            <input type="number" className="form-input" placeholder="Leave empty for unlimited" value={usageLimit} onChange={(e) => setUsageLimit(e.target.value)} />
+                                        </div>
+                                    )}
+                                </div>
+
+                                <button type="submit" className="btn btn-primary" style={{ height: '44px', width: '100%', fontSize: '0.95rem', marginTop: '8px' }}>
+                                    Generate Code
                                 </button>
                             </form>
                         </div>
@@ -462,29 +515,44 @@ export default function Affiliate({ showToast }) {
                             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '700px' }}>
                                 <thead>
                                     <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase' }}>
-                                        <th style={{ padding: '12px 8px' }}>Referral Code</th>
-                                        <th style={{ padding: '12px 8px' }}>Tracking Link</th>
+                                        <th style={{ padding: '12px 8px' }}>Promo Code</th>
+                                        <th style={{ padding: '12px 8px' }}>Split (Discount / Comm)</th>
+                                        <th style={{ padding: '12px 8px' }}>Validity</th>
+                                        <th style={{ padding: '12px 8px' }}>Usage</th>
                                         <th style={{ padding: '12px 8px', textAlign: 'right' }}>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {customCodes.map((code, idx) => (
-                                        <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '0.9rem' }}>
-                                            <td style={{ padding: '14px 8px', fontWeight: 600, fontFamily: 'monospace', color: '#10b981' }}>{code}</td>
-                                            <td style={{ padding: '14px 8px', fontFamily: 'monospace', color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
-                                                {`${window.location.origin}${window.location.pathname}#/checkout?ref=${code}`}
-                                            </td>
-                                            <td style={{ padding: '14px 8px', textAlign: 'right' }}>
-                                                <button 
-                                                    onClick={() => copyReferralLink(code)} 
-                                                    className="btn btn-sm btn-outline" 
-                                                    style={{ fontSize: '0.75rem', padding: '4px 10px', height: '28px' }}
-                                                >
-                                                    Copy Link
-                                                </button>
-                                            </td>
+                                    {customCodes.length === 0 ? (
+                                        <tr>
+                                            <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>No custom codes generated yet.</td>
                                         </tr>
-                                    ))}
+                                    ) : (
+                                        customCodes.map((code, idx) => (
+                                            <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '0.9rem' }}>
+                                                <td style={{ padding: '14px 8px', fontWeight: 600, fontFamily: 'monospace', color: '#10b981' }}>{code.campaign_code}</td>
+                                                <td style={{ padding: '14px 8px', fontSize: '0.85rem' }}>
+                                                    <span style={{ color: 'var(--text-primary)' }}>{Math.round(code.customer_discount_rate * 100)}%</span> / <span style={{ color: '#f59e0b', fontWeight: 600 }}>{Math.round(code.partner_commission_rate * 100)}%</span>
+                                                </td>
+                                                <td style={{ padding: '14px 8px', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                                                    <div style={{ textTransform: 'capitalize' }}>{code.validity_type}</div>
+                                                    {code.valid_until && <div style={{ fontSize: '0.75rem', marginTop: '2px' }}>Until: {new Date(code.valid_until).toLocaleString()}</div>}
+                                                </td>
+                                                <td style={{ padding: '14px 8px', fontSize: '0.85rem' }}>
+                                                    {code.usage_count} / {code.usage_limit || '∞'}
+                                                </td>
+                                                <td style={{ padding: '14px 8px', textAlign: 'right' }}>
+                                                    <button 
+                                                        onClick={() => copyReferralLink(code.campaign_code)} 
+                                                        className="btn btn-sm btn-outline" 
+                                                        style={{ fontSize: '0.75rem', padding: '4px 10px', height: '28px' }}
+                                                    >
+                                                        Copy Link
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
                                 </tbody>
                             </table>
                         </div>
