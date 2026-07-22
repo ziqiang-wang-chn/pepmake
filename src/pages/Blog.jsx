@@ -632,21 +632,23 @@ export default function Blog() {
                 /* VIEW 2: ARTICLES CATALOG LIST VIEW */
                 <div>
                     {/* Main Container */}
-                    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px 20px 80px 20px' }}>
-                        {/* Search Input Bar (Request 5: 优化 Research 页面搜索) */}
-                        <div style={{ maxWidth: '600px', margin: '0 auto 20px auto', position: 'relative' }}>
+                    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '80px 20px 80px 20px' }}>
+                        {/* Search Input Bar (Unified Search Bar System) */}
+                        <div className="unified-search-wrapper">
+                            <span className="unified-search-icon">🔍</span>
                             <input 
                                 type="text" 
+                                className="unified-search-input"
                                 value={searchQuery} 
                                 onChange={(e) => setSearchQuery(e.target.value)} 
-                                placeholder="🔍 Search articles by peptide name, topic, or keyword..."
-                                style={{ width: '100%', padding: '12px 40px 12px 18px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
+                                placeholder="Search by peptide name, topic, author, or keyword (e.g. Retatrutide, Dr. Marcus Vance, HPLC)..."
                             />
                             {searchQuery && (
                                 <button
                                     type="button"
+                                    className="unified-search-clear"
                                     onClick={() => setSearchQuery('')}
-                                    style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '1.1rem' }}
+                                    aria-label="Clear article search"
                                 >
                                     ✕
                                 </button>
@@ -669,6 +671,13 @@ export default function Blog() {
                                     {cat}
                                 </button>
                             ))}
+                        </div>
+
+                        {/* Search Result Count */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
+                            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                                {searchQuery ? `Found ${filteredArticles.length} article${filteredArticles.length !== 1 ? 's' : ''}` : `${filteredArticles.length} research article${filteredArticles.length !== 1 ? 's' : ''}`}
+                            </span>
                         </div>
 
                         {/* Articles Grid Cards */}

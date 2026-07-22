@@ -253,34 +253,40 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
     return (
         <>
-            <section className="products-showcase" style={{ paddingTop: '20px' }}>
+            <section className="products-showcase" style={{ paddingTop: '80px' }}>
                 <div className="section-container">
                     
-                    {/* Catalog Search Toolbar */}
-                    <div className="catalog-toolbar" style={{ marginBottom: '24px' }}>
-                        <div className="search-bar-wrapper" style={{ width: '100%', position: 'relative' }}>
-                            <svg className="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', opacity: 0.6 }}>
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                            <input
-                                type="text"
-                                className="catalog-search-input"
-                                placeholder="🔍 Search peptide by name or abbreviation (e.g. BPC-157, Semaglutide, RET, SEMA)..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                style={{ width: '100%', padding: '14px 44px 14px 46px', fontSize: '0.95rem', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)', boxSizing: 'border-box' }}
-                            />
-                            {searchTerm && (
-                                <button
-                                    type="button"
-                                    onClick={() => setSearchTerm('')}
-                                    style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '1.1rem' }}
-                                >
-                                    ✕
-                                </button>
-                            )}
-                        </div>
+                    {/* Catalog Search Toolbar (Unified Search Bar System) */}
+                    <div className="unified-search-wrapper">
+                        <span className="unified-search-icon">🔍</span>
+                        <input
+                            type="text"
+                            className="unified-search-input"
+                            placeholder="Search by peptide name, abbreviation, chemical, or tag (e.g. BPC-157, RET, SEMA, Epitalon)..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                        {searchTerm && (
+                            <button
+                                type="button"
+                                className="unified-search-clear"
+                                onClick={() => setSearchTerm('')}
+                                aria-label="Clear search"
+                            >
+                                ✕
+                            </button>
+                        )}
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
+                        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                            {searchTerm ? `Found ${filteredProducts.length} product${filteredProducts.length !== 1 ? 's' : ''} matching "${searchTerm}"` : `${filteredProducts.length} products available`}
+                        </span>
+                        {searchTerm && (
+                            <button type="button" onClick={() => setSearchTerm('')} className="btn btn-sm btn-outline" style={{ fontSize: '0.78rem' }}>
+                                ✕ Clear Search
+                            </button>
+                        )}
                     </div>
 
                     {filteredProducts.length === 0 ? (

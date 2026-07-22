@@ -86,6 +86,7 @@ body.dark-theme {
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 72px; /* Offset for fixed header */
     font-size: 16px;
     -webkit-tap-highlight-color: transparent;
     overflow-x: hidden;
@@ -4256,12 +4257,21 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
         padding: 16px !important;
         gap: 16px !important;
     }
+    .process-stepper-scrubber {
+        margin-bottom: 16px !important;
+        padding: 0 10px !important;
+    }
+    .scrubber-track-line {
+        left: 36px !important;
+        right: 36px !important;
+    }
     .process-details-panel {
         grid-template-columns: 1fr !important;
-        gap: 14px !important;
+        padding-top: 16px !important;
+        gap: 10px !important;
     }
     .process-graphics-card {
-        min-height: 180px !important;
+        min-height: 150px !important;
         padding: 10px !important;
     }
     .process-svg {
@@ -4297,34 +4307,61 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
         padding: 16px !important;
     }
 
-    /* Request 4: Footer mobile optimization (居中对齐，杜绝纯左对齐) */
-    .footer-grid {
-        grid-template-columns: 1fr !important;
-        text-align: center !important;
-        gap: 20px !important;
+    /* Footer mobile: polished two-column link layout + centered brand */
+    .footer-container {
+        flex-direction: column !important;
+        gap: 28px !important;
+        padding-bottom: 32px !important;
     }
-    .footer-brand, .footer-col {
+    .footer-brand {
+        text-align: center !important;
+        max-width: 100% !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
+    }
+    .footer-copy-note {
         text-align: center !important;
+        font-size: 0.82rem !important;
+        margin-top: 8px !important;
     }
     .footer-links {
-        align-items: center !important;
-        text-align: center !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 20px !important;
+        width: 100% !important;
         padding: 0 !important;
     }
-    .footer-links li, .footer-links a {
-        text-align: center !important;
+    .footer-link-group {
+        gap: 10px !important;
+    }
+    .footer-group-title {
+        font-size: 0.7rem !important;
+        letter-spacing: 0.12em !important;
+        margin-bottom: 4px !important;
+    }
+    .footer-link {
+        font-size: 0.82rem !important;
+        padding: 4px 0 !important;
     }
     .footer-bottom {
-        flex-direction: column !important;
-        gap: 12px !important;
-        text-align: center !important;
-        align-items: center !important;
+        padding-top: 24px !important;
     }
-    .footer-bottom-links {
-        justify-content: center !important;
+    .footer-bottom-container {
+        flex-direction: column !important;
+        gap: 10px !important;
+        align-items: center !important;
+        text-align: center !important;
+    }
+    .copyright {
+        font-size: 0.7rem !important;
+        text-align: center !important;
+    }
+    .footer-legal {
+        gap: 16px !important;
+    }
+    .legal-link {
+        font-size: 0.7rem !important;
     }
 
     /* Request 5: 所有页面上方部分比如 PeptideCatalog 内容区域都去掉 */
@@ -4441,6 +4478,89 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
   }
 }
 
+/* Fix Header Navbar Overlap on all top page sections */
+.customizer-section, 
+.products-showcase, 
+.coa-showcase-section, 
+.faq-section, 
+.blog-main-container, 
+.contact-section, 
+.about-section {
+    padding-top: 95px !important;
+}
+
+@media (max-width: 768px) {
+    .customizer-section, 
+    .products-showcase, 
+    .coa-showcase-section, 
+    .faq-section, 
+    .blog-main-container, 
+    .contact-section, 
+    .about-section {
+        padding-top: 85px !important;
+    }
+}
+
+/* Unified Premium Search Bar System across Products, COAs, Research & FAQ */
+.unified-search-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto 24px auto;
+}
+
+.unified-search-input {
+    width: 100% !important;
+    padding: 14px 44px 14px 46px !important;
+    font-size: 0.95rem !important;
+    border-radius: var(--border-radius-md) !important;
+    border: 1px solid var(--border-color) !important;
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    box-shadow: var(--shadow-sm) !important;
+    box-sizing: border-box !important;
+    outline: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.unified-search-input:focus {
+    border-color: var(--accent-color) !important;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
+    background-color: var(--bg-primary) !important;
+}
+
+.unified-search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.1rem;
+    opacity: 0.65;
+    pointer-events: none;
+    line-height: 1;
+}
+
+.unified-search-clear {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.unified-search-clear:hover {
+    color: var(--text-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -4448,4 +4568,3 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
     transition-duration: 0.01ms !important;
   }
 }
-

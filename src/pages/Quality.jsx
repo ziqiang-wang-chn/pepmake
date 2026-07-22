@@ -92,24 +92,29 @@ export default function Quality() {
 
     return (
         <>
-            <section className="coa-showcase-section" style={{ paddingTop: '20px' }}>
+            <section className="coa-showcase-section" style={{ paddingTop: '80px' }}>
                 <div className="section-container">
                     
-                    {/* Batch Search Verification Bar */}
-                    <div className="catalog-toolbar" style={{ marginBottom: '24px' }}>
-                        <div className="search-bar-wrapper" style={{ maxWidth: '100%' }}>
-                            <svg className="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                            <input 
-                                type="text" 
-                                className="catalog-search-input" 
-                                placeholder="Verify Batch Number or Product Name (e.g. PM-EPI-202607, Epitalon)..." 
-                                value={batchQuery}
-                                onChange={(e) => setBatchQuery(e.target.value)}
-                            />
-                        </div>
+                    {/* Batch Search Verification Bar (Unified Search Bar System) */}
+                    <div className="unified-search-wrapper">
+                        <span className="unified-search-icon">🔍</span>
+                        <input
+                            type="text"
+                            className="unified-search-input"
+                            placeholder="Verify Batch Number or Product Name (e.g. PM-EPI-202607, Epitalon)..."
+                            value={batchQuery}
+                            onChange={(e) => setBatchQuery(e.target.value)}
+                        />
+                        {batchQuery && (
+                            <button
+                                type="button"
+                                className="unified-search-clear"
+                                onClick={() => setBatchQuery('')}
+                                aria-label="Clear batch search"
+                            >
+                                ✕
+                            </button>
+                        )}
                     </div>
 
                     {/* Mobile Batch Selection Pills (Request 4: 替换粗糙的下拉选择器) */}
@@ -155,17 +160,72 @@ export default function Quality() {
                                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>No matching batches found.</p>
                             ) : (
                                 <div className="coa-menu-links">
-                                    {filteredKeys.map((key) => (
-                                        <button 
-                                            key={key}
-                                            type="button" 
-                                            className={`coa-menu-btn ${activeId === key ? 'active' : ''}`}
-                                            onClick={() => setSelectedId(key)}
-                                        >
-                                            <span className="coa-menu-name">{coaData[key].name.split(' ')[0]}</span>
-                                            <span className="coa-menu-batch">{coaData[key].batch}</span>
-                                        </button>
-                                    ))}
+                                    {filteredKeys.map((key) => {
+                                        const isActive = activeId === key;
+                                        const purity = parseFloat(coaData[key].purity) || 0;
+                                        const purityColor = purity >= 99.5 ? '#10b981' : purity >= 99.0 ? '#0ea5e9' : '#f59e0b';
+                                        return (
+                                            <button
+                                                key={key}
+                                                type="button"
+                                                onClick={() => setSelectedId(key)}
+                                                style={{
+                                                    display: 'flex',
+                                                    flexDirection: 'column',
+                                                    alignItems: 'flex-start',
+                                                    width: '100%',
+                                                    padding: '14px 16px',
+                                                    marginBottom: '10px',
+                                                    borderRadius: '10px',
+                                                    border: isActive ? '2px solid var(--accent-color)' : '1px solid var(--border-color)',
+                                                    backgroundColor: isActive ? 'rgba(13,148,136,0.08)' : 'var(--bg-secondary)',
+                                                    cursor: 'pointer',
+                                                    transition: 'all 0.2s ease',
+                                                    textAlign: 'left',
+                                                    boxShadow: isActive ? '0 2px 12px rgba(13,148,136,0.12)' : 'none',
+                                                    position: 'relative'
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    if (!isActive) {
+                                                        e.currentTarget.style.borderColor = 'var(--accent-color)';
+                                                        e.currentTarget.style.backgroundColor = 'rgba(13,148,136,0.04)';
+                                                    }
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    if (!isActive) {
+                                                        e.currentTarget.style.borderColor = 'var(--border-color)';
+                                                        e.currentTarget.style.backgroundColor = 'var(--bg-secondary)';
+                                                    }
+                                                }}
+                                            >
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '6px' }}>
+                                                    <span style={{ fontWeight: 700, fontSize: '0.92rem', color: isActive ? 'var(--accent-color)' : 'var(--text-primary)' }}>
+                                                        {coaData[key].name}
+                                                    </span>
+                                                    <span style={{
+                                                        fontSize: '0.7rem',
+                                                        fontWeight: 700,
+                                                        padding: '2px 8px',
+                                                        borderRadius: '12px',
+                                                        backgroundColor: purityColor,
+                                                        color: '#ffffff',
+                                                        whiteSpace: 'nowrap'
+                                                    }}>
+                                                        {coaData[key].purity}
+                                                    </span>
+                                                </div>
+                                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                                                    <span>Batch: {coaData[key].batch}</span>
+                                                    <span>{coaData[key].date}</span>
+                                                </div>
+                                                {isActive && (
+                                                    <span style={{ position: 'absolute', top: '-1px', right: '-1px', width: '0', height: '0', borderStyle: 'solid', borderWidth: '0 20px 20px 0', borderColor: 'transparent var(--accent-color) transparent transparent' }}>
+                                                        <span style={{ position: 'absolute', top: '1px', right: '-19px', fontSize: '9px', color: '#fff' }}>✓</span>
+                                                    </span>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>

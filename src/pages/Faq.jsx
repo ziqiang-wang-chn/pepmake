@@ -80,39 +80,36 @@ export default function Faq() {
 
     return (
         <>
-            <section className="faq-section" style={{ padding: '20px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>
+            <section className="faq-section" style={{ padding: '80px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container" style={{ maxWidth: '800px' }}>
                     
-                    {/* Live FAQ Search Input Bar (Request 11) */}
-                    <div className="faq-search-wrapper" style={{ marginBottom: '24px', position: 'relative' }}>
+                    {/* Live FAQ Search Input Bar (Unified Search Bar System) */}
+                    <div className="unified-search-wrapper">
+                        <span className="unified-search-icon">🔍</span>
                         <input
                             type="text"
-                            className="form-input"
-                            placeholder="🔍 Search FAQ by keyword, topic, or question..."
+                            className="unified-search-input"
+                            placeholder="Search FAQ — e.g. storage, shipping, payment, purity, reconstitution..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            style={{
-                                width: '100%',
-                                padding: '14px 20px 14px 44px',
-                                fontSize: '0.95rem',
-                                borderRadius: 'var(--border-radius-md)',
-                                border: '1px solid var(--border-color)',
-                                backgroundColor: 'var(--bg-secondary)',
-                                color: 'var(--text-primary)',
-                                boxShadow: 'var(--shadow-sm)'
-                            }}
                         />
-                        <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', fontSize: '1.1rem', opacity: 0.6 }}>🔍</span>
                         {searchTerm && (
                             <button
                                 type="button"
+                                className="unified-search-clear"
                                 onClick={() => setSearchTerm('')}
-                                style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '1.1rem' }}
+                                aria-label="Clear FAQ search"
                             >
                                 ✕
                             </button>
                         )}
                     </div>
+
+                    {searchTerm && (
+                        <div style={{ marginBottom: '16px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                            Found {filteredFaqs.length} answer{filteredFaqs.length !== 1 ? 's' : ''} for "{searchTerm}"
+                        </div>
+                    )}
 
                     {filteredFaqs.length === 0 ? (
                         <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
