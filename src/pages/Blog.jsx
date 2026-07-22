@@ -380,9 +380,83 @@ function SimpleMarkdownRenderer({ content }) {
 }
 
 export default function Blog() {
+    const [articles, setArticles] = useState(ARTICLES_DATABASE);
+    const [loadingArticles, setLoadingArticles] = useState(false);
     const [selectedSlug, setSelectedSlug] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
+
+    // Fetch articles dynamically from Cloudflare D1 API (/api/articles)
+    useEffect(() => {
+        const fetchD1Articles = async () => {
+            setLoadingArticles(true);
+            try {
+                const res = await fetch('/api/articles');
+                const data = await res.json();
+                if (data.success && data.articles && data.articles.length > 0) {
+                    // Map DB column names if necessary
+                    const formatted = data.articles.map(a => ({
+                        id: a.slug,
+                        slug: a.slug,
+                        title: a.title,
+                        excerpt: a.excerpt,
+                        content: a.content || '',
+                        category: a.category || 'Peptide Science',
+                        author: a.author || 'PEPMAKE Researcher',
+                        authorRole: a.author_role || 'Biochemist',
+                        publishedAt: a.published_at || new Date().toISOString().split('T')[0],
+                        readTime: a.read_time || '5 min read',
+                        tags: Array.isArray(a.tags) ? a.tags : (a.tags ? a.tags.split(',') : []),
+                        image: a.cover_image || 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80'
+                    }));
+                    setArticles(formatted);
+                }
+            } catch (e) {
+                console.warn('[Blog] D1 API fetch failed, using fallback articles:', e);
+            } finally {
+                setLoadingArticles(false);
+            }
+        };
+        fetchD1Articles();
+    }, []);
+
+    // Fetch specific full article content when selecting a slug
+    useEffect(() => {
+        if (!selectedSlug) return;
+        const fetchSingleArticle = async () => {
+            try {
+                const res = await fetch(`/api/articles?slug=${encodeURIComponent(selectedSlug)}`);
+                const data = await res.json();
+                if (data.success && data.article && data.article.content) {
+                    const a = data.article;
+                    setArticles(prev => {
+                        const exists = prev.some(item => item.slug === a.slug);
+                        const updatedItem = {
+                            id: a.slug,
+                            slug: a.slug,
+                            title: a.title,
+                            excerpt: a.excerpt,
+                            content: a.content,
+                            category: a.category || 'Peptide Science',
+                            author: a.author,
+                            authorRole: a.author_role,
+                            publishedAt: a.published_at,
+                            readTime: a.read_time,
+                            tags: Array.isArray(a.tags) ? a.tags : (a.tags ? a.tags.split(',') : []),
+                            image: a.cover_image
+                        };
+                        if (exists) {
+                            return prev.map(item => item.slug === a.slug ? { ...item, ...updatedItem } : item);
+                        }
+                        return [...prev, updatedItem];
+                    });
+                }
+            } catch (e) {
+                console.warn('[Blog] Single article fetch failed:', e);
+            }
+        };
+        fetchSingleArticle();
+    }, [selectedSlug]);
 
     // Parse URL slug parameter on mount / hash change
     useEffect(() => {
@@ -403,7 +477,7 @@ export default function Blog() {
 
     // --- SEO INJECTION EFFECT (Dynamic Title, Meta Tags & JSON-LD Structured Data) ---
     useEffect(() => {
-        const activeArticle = ARTICLES_DATABASE.find(a => a.slug === selectedSlug);
+        const activeArticle = articles.find(a => a.slug === selectedSlug);
 
         if (activeArticle) {
             // 1. Update Document Title
@@ -474,14 +548,14 @@ export default function Blog() {
         }
 
         window.scrollTo(0, 0);
-    }, [selectedSlug]);
+    }, [selectedSlug, articles]);
 
-    const activeArticle = ARTICLES_DATABASE.find(a => a.slug === selectedSlug);
+    const activeArticle = articles.find(a => a.slug === selectedSlug);
 
     // Filter articles for Catalog List View
     const categories = ['All', 'GLP-1 & Weight Loss', 'Recovery & Healing', 'Anti-Aging & Longevity'];
 
-    const filteredArticles = ARTICLES_DATABASE.filter(art => {
+    const filteredArticles = articles.filter(art => {
         const matchesCat = selectedCategory === 'All' || art.category === selectedCategory;
         const matchesSearch = art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                               art.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||

@@ -140,6 +140,25 @@ CREATE TABLE IF NOT EXISTS shipping_rates (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 8. Articles CMS Table (Markdown Research Publications & Blog Posts)
+CREATE TABLE IF NOT EXISTS articles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    excerpt TEXT NOT NULL,
+    content TEXT NOT NULL,                     -- Markdown format content
+    category TEXT NOT NULL DEFAULT 'Peptide Science',
+    author TEXT NOT NULL,
+    author_role TEXT,
+    published_at TEXT DEFAULT (DATE('now')),
+    read_time TEXT DEFAULT '5 min read',
+    tags TEXT,                                 -- Comma separated tags e.g. "Retatrutide, HPLC, Quality"
+    cover_image TEXT,
+    is_published INTEGER DEFAULT 1,
+    views_count INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 索引策略 (Indices for Query Optimization)
 CREATE INDEX IF NOT EXISTS idx_partners_code ON partners(main_code);
 CREATE INDEX IF NOT EXISTS idx_partners_email ON partners(email);
@@ -156,3 +175,5 @@ CREATE INDEX IF NOT EXISTS idx_deductions_partner ON partner_deductions(partner_
 CREATE INDEX IF NOT EXISTS idx_shipping_rates_cc ON shipping_rates(country_code);
 CREATE INDEX IF NOT EXISTS idx_clicks_partner ON traffic_clicks(partner_id);
 CREATE INDEX IF NOT EXISTS idx_clicks_code ON traffic_clicks(campaign_code);
+CREATE INDEX IF NOT EXISTS idx_articles_slug ON articles(slug);
+CREATE INDEX IF NOT EXISTS idx_articles_cat ON articles(category);
