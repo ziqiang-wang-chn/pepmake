@@ -631,31 +631,18 @@ export default function Blog() {
 
                 /* VIEW 2: ARTICLES CATALOG LIST VIEW */
                 <div>
-                    {/* Hero Banner */}
-                    <section style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)', padding: '20px 20px 10px 20px', textAlign: 'center' }}>
-                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-                            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', color: 'var(--text-primary)', marginTop: 0, marginBottom: '8px' }}>
-                                Peptide Research & Analytical Guides
-                            </h1>
-                            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.5, marginBottom: '16px' }}>
-                                Discover comprehensive scientific publications, HPLC chromatography analysis, peptide synthesis protocols, and biochemical safety standards.
-                            </p>
-
-                            {/* Search Input Bar */}
-                            <div style={{ maxWidth: '500px', margin: '0 auto', display: 'flex', gap: '10px' }}>
-                                <input 
-                                    type="text" 
-                                    value={searchQuery} 
-                                    onChange={(e) => setSearchQuery(e.target.value)} 
-                                    placeholder="🔍 Search articles by peptide name, topic, or keyword..."
-                                    style={{ flex: 1, padding: '12px 18px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none' }}
-                                />
-                            </div>
+                    {/* Main Container */}
+                    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px 20px 80px 20px' }}>
+                        {/* Search Input Bar */}
+                        <div style={{ maxWidth: '600px', margin: '0 auto 20px auto' }}>
+                            <input 
+                                type="text" 
+                                value={searchQuery} 
+                                onChange={(e) => setSearchQuery(e.target.value)} 
+                                placeholder="🔍 Search articles by peptide name, topic, or keyword..."
+                                style={{ width: '100%', padding: '12px 18px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
+                            />
                         </div>
-                    </section>
-
-                    {/* Filter Tabs & Main Grid */}
-                    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '30px 20px 80px 20px' }}>
                         {/* Category Pills */}
                         <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '20px', marginBottom: '20px' }}>
                             {categories.map(cat => (

@@ -25,17 +25,7 @@ export default function Custom() {
 
     return (
         <>
-            {/* Reduced height page hero without badge (Request 6) */}
-            <section className="page-hero" style={{ padding: '20px 20px 10px 20px' }}>
-                <div className="section-container">
-                    <h1 className="page-title" style={{ fontSize: '1.75rem', marginBottom: '6px' }}>Peptide Customization</h1>
-                    <p className="page-subtitle" style={{ marginBottom: '10px' }}>
-                        Sterile, GMP-compliant custom peptide synthesis tailored to your exact experimental or commercial specifications.
-                    </p>
-                </div>
-            </section>
-
-            <section className="customizer-section" style={{ paddingTop: '10px' }}>
+            <section className="customizer-section" style={{ paddingTop: '20px' }}>
                 <div className="section-container">
                     {/* TOP SECTION: Custom Quote Request Form (Request 8: 放到最上面) */}
                     <div className="customizer-form-card" style={{ maxWidth: '800px', margin: '0 auto 40px auto', padding: '24px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-primary)' }}>

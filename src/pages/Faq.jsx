@@ -80,16 +80,6 @@ export default function Faq() {
 
     return (
         <>
-            {/* Reduced height page hero without badge (Request 6) */}
-            <section className="page-hero" style={{ padding: '20px 20px 10px 20px' }}>
-                <div className="section-container">
-                    <h1 className="page-title" style={{ fontSize: '1.75rem', marginBottom: '6px' }}>Frequently Asked Questions</h1>
-                    <p className="page-subtitle" style={{ marginBottom: '10px' }}>
-                        Answers to technical, logistics, and ordering questions regarding PepMake custom synthesis and delivery.
-                    </p>
-                </div>
-            </section>
-
             <section className="faq-section" style={{ padding: '20px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container" style={{ maxWidth: '800px' }}>
                     

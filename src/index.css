@@ -4187,7 +4187,44 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
         padding: 20px !important;
     }
 
-    /* Request 2 & 3: Process section text overlap fix & hide tags on mobile */
+    /* Request 1: 手机端首页 hero 区域 动态分子链 取消掉 (PC保留) */
+    .hero-bg-shapes, .hero-graphics, .hero-visual, .molecule-canvas, .hero-bg-shapes .shape {
+        display: none !important;
+    }
+
+    /* Request 2 & 3: Process section text overlap fix & compact design */
+    .synthesis-process-section {
+        padding: 30px 16px !important;
+    }
+    .process-interactive-box {
+        padding: 16px !important;
+        gap: 16px !important;
+    }
+    .process-details-panel {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+    .process-graphics-card {
+        min-height: 180px !important;
+        padding: 10px !important;
+    }
+    .process-svg {
+        max-height: 170px !important;
+    }
+    .node-bubble-title {
+        display: none !important;
+    }
+    .scrubber-node-btn {
+        padding: 0 !important;
+        width: 36px !important;
+        height: 36px !important;
+        justify-content: center !important;
+        border-radius: 50% !important;
+    }
+    .scrubber-nodes-row {
+        justify-content: space-between !important;
+        padding: 0 10px !important;
+    }
     .process-card-step {
         text-align: center !important;
         display: flex !important;
@@ -4204,32 +4241,38 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
         padding: 16px !important;
     }
 
-    /* Request 5: Footer mobile optimization */
+    /* Request 4: Footer mobile optimization (居中对齐，杜绝纯左对齐) */
     .footer-grid {
         grid-template-columns: 1fr !important;
         text-align: center !important;
-        gap: 24px !important;
+        gap: 20px !important;
     }
     .footer-brand, .footer-col {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
+        text-align: center !important;
     }
     .footer-links {
         align-items: center !important;
+        text-align: center !important;
+        padding: 0 !important;
+    }
+    .footer-links li, .footer-links a {
+        text-align: center !important;
     }
     .footer-bottom {
         flex-direction: column !important;
         gap: 12px !important;
         text-align: center !important;
+        align-items: center !important;
+    }
+    .footer-bottom-links {
+        justify-content: center !important;
     }
 
-    /* Request 6: Reduce hero top spacing across all pages */
+    /* Request 5: 所有页面上方部分比如 PeptideCatalog 内容区域都去掉 */
     .page-hero, .products-hero, .quality-hero, .faq-hero, .custom-hero, .about-hero, .blog-hero {
-        padding: 24px 16px 20px 16px !important;
-    }
-    .page-hero .section-tag, .products-hero .section-tag, .quality-hero .section-tag, 
-    .faq-hero .section-tag, .custom-hero .section-tag, .about-hero .section-tag, .blog-hero .section-tag {
         display: none !important;
     }
 

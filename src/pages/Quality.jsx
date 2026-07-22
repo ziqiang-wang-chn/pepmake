@@ -92,17 +92,7 @@ export default function Quality() {
 
     return (
         <>
-            {/* Reduced height page hero without badge (Request 6) */}
-            <section className="page-hero" style={{ padding: '20px 20px 10px 20px' }}>
-                <div className="section-container">
-                    <h1 className="page-title" style={{ fontSize: '1.75rem', marginBottom: '6px' }}>Certificates of Analysis (COA)</h1>
-                    <p className="page-subtitle" style={{ marginBottom: '10px' }}>
-                        Verify and download certified HPLC and Mass Spectrometry validation reports for our release batches.
-                    </p>
-                </div>
-            </section>
-
-            <section className="coa-showcase-section">
+            <section className="coa-showcase-section" style={{ paddingTop: '20px' }}>
                 <div className="section-container">
                     
                     {/* Batch Search Verification Bar */}
