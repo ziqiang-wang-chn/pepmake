@@ -76,6 +76,7 @@ body.dark-theme {
 html {
     scroll-behavior: smooth;
     font-size: 16px;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -86,6 +87,12 @@ body {
     letter-spacing: -0.011em;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+}
+
+/* Eliminate 300ms Mobile Tap Delay & Enable Fast Touch Response */
+a, button, input, select, textarea, [role="button"], .nav-link, .btn, .product-card {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 h1, h2, h3, h4 {
