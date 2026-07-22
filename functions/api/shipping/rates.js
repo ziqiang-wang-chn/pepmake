@@ -51,14 +51,9 @@ export async function onRequestGet({ request, env }) {
             };
         }
 
-        // 3. Calculate Shipping Fee based on Base Weight & Incremental Unit Rules
+        // 3. Calculate Shipping Fee strictly based on Base Weight & Extra Weight Rules (Free shipping disabled)
         let shippingFee = 0;
-        const threshold = rateRule.free_shipping_threshold || 300.0;
-        const isFreeShipping = subtotal >= threshold;
-
-        if (isFreeShipping) {
-            shippingFee = 0.0;
-        } else if (weight <= rateRule.base_weight) {
+        if (weight <= rateRule.base_weight) {
             shippingFee = rateRule.base_price;
         } else {
             const extraWeight = weight - rateRule.base_weight;
@@ -74,9 +69,9 @@ export async function onRequestGet({ request, env }) {
             weight,
             subtotal,
             shippingFee: calculatedFee,
-            isFreeShipping,
-            freeShippingThreshold: threshold,
-            amountNeededForFreeShipping: isFreeShipping ? 0 : parseFloat(Math.max(0, threshold - subtotal).toFixed(2)),
+            isFreeShipping: false,
+            freeShippingThreshold: null,
+            amountNeededForFreeShipping: null,
             rule: {
                 countryName: rateRule.country_name,
                 channelName: rateRule.channel_name,

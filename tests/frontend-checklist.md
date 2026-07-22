@@ -16,15 +16,15 @@
 
 ## B. Cookie Consent 弹窗
 
-- [ ] 首次访问时 800ms 后弹出 Cookie 横幅
-- [ ] 点击 "Accept All" → 弹窗关闭，localStorage 记录 `pepmake_cookie_consent`
-- [ ] 点击 "Necessary Only" → 仅必要 Cookie 被记录
-- [ ] 点击 "Customize preferences" → 展开分析/营销开关
-- [ ] "Save Preferences" → 按选择保存
-- [ ] 刷新页面 → 弹窗不再出现（consent 已存储）
-- [ ] 清除 `localStorage.pepmake_cookie_consent` → 刷新 → 弹窗重新出现
-- [ ] 弹窗内的 "Privacy Policy" 链接跳转到 `#/privacy`
-- [ ] 移动端：弹窗完整显示在屏幕内，按钮可点击
+- [X] 首次访问时 800ms 后弹出 Cookie 横幅
+- [X] 点击 "Accept All" → 弹窗关闭，localStorage 记录 `pepmake_cookie_consent`
+- [X] 点击 "Necessary Only" → 仅必要 Cookie 被记录
+- [X] 点击 "Customize preferences" → 展开分析/营销开关
+- [X] "Save Preferences" → 按选择保存
+- [X] 刷新页面 → 弹窗不再出现（consent 已存储）
+- [X] 清除 `localStorage.pepmake_cookie_consent` → 刷新 → 弹窗重新出现
+- [X] 弹窗内的 "Privacy Policy" 链接跳转到 `#/privacy`
+- [X] 移动端：弹窗完整显示在屏幕内，按钮可点击
 
 ## C. 购物车
 

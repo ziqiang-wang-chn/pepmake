@@ -139,10 +139,7 @@ export async function onRequestPost({ request, env }) {
             ).first();
         }
 
-        const freeThreshold = rateRule?.free_shipping_threshold || 300.0;
-        if (baseSubtotal >= freeThreshold) {
-            shippingFee = 0.0;
-        } else if (rateRule) {
+        if (rateRule) {
             if (totalWeight <= rateRule.base_weight) {
                 shippingFee = rateRule.base_price;
             } else {
@@ -151,7 +148,7 @@ export async function onRequestPost({ request, env }) {
                 shippingFee = rateRule.base_price + (extraUnits * rateRule.extra_price);
             }
         } else {
-            shippingFee = shippingCountry === 'US' ? 15.0 : 25.0;
+            shippingFee = shippingCountry === 'US' ? 48.0 : 71.0;
         }
         shippingFee = parseFloat(shippingFee.toFixed(2));
 
