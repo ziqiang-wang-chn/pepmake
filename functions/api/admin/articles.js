@@ -6,12 +6,12 @@
  */
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
-import { verifyAdminToken } from '../../_utils/admin-auth.js';
+import { authenticateAdmin } from '../../_utils/admin-auth.js';
 
 export async function onRequestGet({ request, env }) {
-    const authResult = await verifyAdminToken(request, env);
-    if (!authResult.valid) {
-        return errorResponse(authResult.reason || 'Unauthorized Admin Access', 401);
+    const auth = await authenticateAdmin(request, env);
+    if (!auth.authenticated) {
+        return errorResponse(auth.error || 'Unauthorized Admin Access', 401);
     }
 
     try {
@@ -32,9 +32,9 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-    const authResult = await verifyAdminToken(request, env);
-    if (!authResult.valid) {
-        return errorResponse(authResult.reason || 'Unauthorized Admin Access', 401);
+    const auth = await authenticateAdmin(request, env);
+    if (!auth.authenticated) {
+        return errorResponse(auth.error || 'Unauthorized Admin Access', 401);
     }
 
     try {
