@@ -28,6 +28,15 @@
 
     --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.04);
     --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+
+    /* Strict Z-Index Architectural Stacking Order */
+    --z-header: 1000;
+    --z-fab: 9000;
+    --z-drawer-backdrop: 9998;
+    --z-drawer: 9999;
+    --z-modal-backdrop: 10000;
+    --z-modal: 10001;
+    --z-toast: 10002;
 }
 
 @keyframes spin {
@@ -38,13 +47,15 @@ body.dark-theme {
     --bg-primary: #0f172a;      /* Slate 900 */
     --bg-secondary: #1e293b;    /* Slate 800 */
     --bg-tertiary: #0f172a;
-    
+
     --text-primary: #f8fafc;    /* Slate 50 */
     --text-secondary: #cbd5e1;  /* Slate 300 */
     --text-muted: #94a3b8;      /* Slate 400 */
     --text-light: #64748b;      /* Slate 500 */
-    
+
+    --accent-color: #2dd4bf;    /* Teal 400 — lightened for WCAG AA contrast on dark bg */
     --accent-light: #1e293b;
+    --accent-blue: #38bdf8;     /* Sky 400 — lightened for dark bg contrast */
     --border-color: #334155;    /* Slate 700 */
     --border-light: rgba(248, 250, 252, 0.1);
 }
@@ -77,6 +88,7 @@ html {
     scroll-behavior: smooth;
     font-size: 16px;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
 }
 
 body {
@@ -85,14 +97,34 @@ body {
     font-family: var(--font-body);
     line-height: 1.6;
     letter-spacing: -0.011em;
-    overflow-x: hidden;
+    overflow-wrap: break-word;
+    word-break: break-word;
     -webkit-font-smoothing: antialiased;
 }
 
-/* Eliminate 300ms Mobile Tap Delay & Enable Fast Touch Response */
-a, button, input, select, textarea, [role="button"], .nav-link, .btn, .product-card {
+/* Eliminate 300ms Mobile Tap Delay & Enable Fast Touch Response — all interactive elements */
+a, button, input, select, textarea, [role="button"],
+.nav-link, .btn, .product-card, .spec-btn, .qty-btn,
+.scrubber-node-btn, .coa-menu-btn, .carousel-dot,
+.country-option, .faq-question-btn, .agent-card, .coa-passed-badge {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS Safari Form Elements Reset (Prevents auto-zoom on focus if font-size < 16px) */
+@media screen and (max-width: 768px) {
+    input, select, textarea {
+        font-size: 16px !important;
+        -webkit-appearance: none;
+        appearance: none;
+        border-radius: var(--border-radius-sm);
+    }
+}
+
+/* Responsive Media Reset */
+img, video, canvas, svg {
+    max-width: 100%;
+    height: auto;
 }
 
 h1, h2, h3, h4 {
@@ -1149,6 +1181,10 @@ img, svg {
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
     transition: var(--transition-smooth);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .agent-card:hover .cap-badge {
@@ -1282,6 +1318,8 @@ img, svg {
     color: var(--text-primary);
     transition: var(--transition-smooth);
     width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 .form-input:focus, .form-textarea:focus {
@@ -1289,6 +1327,12 @@ img, svg {
     border-color: var(--accent-color);
     background-color: var(--bg-primary);
     box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.3);
+}
+
+.country-option:focus-visible {
+    background-color: var(--bg-hover, rgba(13, 148, 136, 0.08));
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
 }
 
 .form-textarea {
@@ -2454,7 +2498,9 @@ img, svg {
     top: 0;
     left: 0;
     width: 100vw;
+    width: 100dvw;
     height: 100vh;
+    height: 100dvh;
     background-color: rgba(15, 23, 42, 0.4);
     backdrop-filter: blur(4px);
     z-index: 1000;
@@ -3722,7 +3768,7 @@ body.is-mobile-device .floating-cart-fab {
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
-    z-index: 99999 !important;
+    z-index: 9990 !important;
     outline: none !important;
     -webkit-tap-highlight-color: transparent !important;
     transition: transform 0.2s ease, box-shadow 0.2s ease !important;
@@ -3778,10 +3824,11 @@ body.is-mobile-device .nav-menu {
     flex-direction: column !important;
     position: fixed !important;
     top: 0 !important;
-    right: -300px !important; /* Slide off-screen by default */
+    right: 0 !important;
     width: 285px !important;
     height: 100vh !important;
     height: 100dvh !important;
+    transform: translateX(100%) !important; /* GPU-composited — off-screen by default */
     background-color: var(--bg-primary) !important;
     border-left: 3px solid var(--accent-color) !important; /* Elegant cyan edge border */
     border-bottom: none !important;
@@ -3789,11 +3836,11 @@ body.is-mobile-device .nav-menu {
     gap: 20px !important;
     z-index: 9999 !important;
     box-shadow: -10px 0 30px rgba(15, 23, 42, 0.2) !important;
-    transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 body.is-mobile-device .nav-menu.active {
-    right: 0 !important; /* Pull drawer into viewport */
+    transform: translateX(0) !important; /* Slide into view — GPU-accelerated */
 }
 
 body.is-mobile-device .nav-link {
@@ -3860,7 +3907,7 @@ body.is-mobile-device .btn-cart-nav {
         align-items: center !important;
         justify-content: center !important;
         cursor: pointer !important;
-        z-index: 99999 !important;
+        z-index: 9990 !important;
         outline: none !important;
         -webkit-tap-highlight-color: transparent !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease !important;
@@ -3916,10 +3963,11 @@ body.is-mobile-device .btn-cart-nav {
         flex-direction: column !important;
         position: fixed !important;
         top: 0 !important;
-        right: -300px !important;
+        right: 0 !important;
         width: 285px !important;
         height: 100vh !important;
         height: 100dvh !important;
+        transform: translateX(100%) !important; /* GPU-composited — off-screen */
         background-color: var(--bg-primary) !important;
         border-left: 3px solid var(--accent-color) !important;
         border-bottom: none !important;
@@ -3927,11 +3975,11 @@ body.is-mobile-device .btn-cart-nav {
         gap: 20px !important;
         z-index: 9999 !important;
         box-shadow: -10px 0 30px rgba(15, 23, 42, 0.2) !important;
-        transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
-    
+
     .nav-menu.active {
-        right: 0 !important;
+        transform: translateX(0) !important; /* Slide into view — GPU-accelerated */
     }
     
     .nav-link {
@@ -4187,8 +4235,16 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
         padding: 20px !important;
     }
 
-    /* Request 1: 手机端首页 hero 区域 动态分子链 取消掉 (PC保留) */
-    .hero-bg-shapes, .hero-graphics, .hero-visual, .molecule-canvas, .hero-bg-shapes .shape {
+    /* Mobile: shrink hero visual instead of hiding (keep on tablets) */
+    .hero-visual {
+        display: flex !important;
+    }
+    .floating-peptide {
+        max-width: 180px !important;
+        transform: scale(0.8) !important;
+        transform-origin: center center !important;
+    }
+    .hero-bg-shapes .shape {
         display: none !important;
     }
 
@@ -4296,6 +4352,93 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
         height: 160px !important;
         object-fit: cover !important;
     }
+}
+
+@media (max-width: 480px) {
+    .hero-visual {
+        display: none !important;
+    }
+}
+
+/* ===== Mobile Touch Safety: Disable :hover sticky behavior ===== */
+/* On touch devices, :hover sticks after first tap, requiring a second tap.
+   We reset non-essential hover transforms/shadows for touch, and keep
+   the full :hover behavior only for pointer-based (mouse/trackpad) devices. */
+
+@media (hover: none) and (pointer: coarse) {
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .btn-outline:hover,
+  .btn-nav:hover,
+  .btn-agent-whatsapp:hover,
+  .btn-agent-social:hover,
+  .btn-agent-email:hover,
+  .btn-selector:hover,
+  .btn-card-action:hover,
+  .btn-menu-toggle-mobile:hover,
+  .btn-theme-toggle:hover,
+  .btn-cart-nav:hover,
+  .product-card:hover,
+  .agent-card:hover,
+  .challenge-card:hover .card-inner,
+  .standard-card:hover,
+  .footer-link:hover,
+  .legal-link:hover,
+  .nav-link:hover,
+  .spec-btn:hover,
+  .qty-btn:hover,
+  .cart-remove-btn:hover,
+  .coa-menu-btn:hover,
+  .contact-channel-card:hover,
+  .coa-passed-badge:hover,
+  .cap-badge:hover,
+  .scrubber-node-btn:hover .node-index-number {
+    transform: none !important;
+    box-shadow: inherit !important;
+    border-color: var(--border-color) !important;
+    background-color: inherit !important;
+  }
+
+  /* Keep color changes on touch (they don't cause double-tap) */
+  .footer-link:hover,
+  .legal-link:hover,
+  .nav-link:hover {
+    color: inherit !important;
+  }
+
+  /* Keep .nav-link.active visible */
+  .nav-link.active {
+    color: var(--accent-color) !important;
+  }
+
+  /* Disable card hover lifts on touch */
+  .product-card:hover,
+  .agent-card:hover,
+  .standard-card:hover {
+    transform: translateY(0) !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+  }
+}
+
+/* Touch devices: replace hover animations with instant :active feedback */
+@media (hover: none) and (pointer: coarse) {
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-outline:active {
+    transform: scale(0.97) !important;
+    transition: transform 0.1s ease !important;
+  }
+
+  .spec-btn:active {
+    border-color: var(--accent-color) !important;
+    background-color: rgba(13, 148, 136, 0.05) !important;
+  }
+
+  .product-card:active,
+  .agent-card:active {
+    transform: scale(0.98) !important;
+    transition: transform 0.1s ease !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

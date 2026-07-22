@@ -37,7 +37,7 @@ export default function InquiryModal({ isOpen, onClose, productName, selectedQty
     return (
         <div className="modal active" onClick={(e) => e.target.classList.contains('modal') && handleClose()}>
             <div className="modal-content">
-                <button className="modal-close" onClick={handleClose}>&times;</button>
+                <button className="modal-close" onClick={handleClose} aria-label="Close inquiry form">&times;</button>
                 
                 {!isSubmitted ? (
                     <>

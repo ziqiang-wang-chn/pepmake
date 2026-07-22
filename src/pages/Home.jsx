@@ -419,7 +419,7 @@ export default function Home() {
                                         type="button"
                                         className={`scrubber-node-btn ${activeStep === idx ? 'active' : ''}`}
                                         onClick={() => setActiveStep(idx)}
-                                        onMouseEnter={() => setActiveStep(idx)}
+                                        onMouseEnter={() => setActiveStep(idx)} onTouchStart={() => setActiveStep(idx)} onFocus={() => setActiveStep(idx)}
                                     >
                                         <span className="node-index-number">{idx + 1}</span>
                                         <span className="node-bubble-title">{step.title}</span>

@@ -635,12 +635,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                                     required 
                                                 />
                                                 {selectedCountry && (
-                                                    <button 
+                                                    <button
                                                         type="button"
                                                         onClick={() => {
                                                             setSelectedCountry(null);
                                                             setCountrySearch('');
                                                         }}
+                                                        aria-label="Clear country selection"
                                                         style={{ position: 'absolute', right: '12px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.1rem' }}
                                                     >
                                                         &times;
@@ -686,8 +687,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                                                     backgroundColor: selectedCountry?.code === c.code ? 'rgba(16, 185, 129, 0.08)' : 'transparent',
                                                                     transition: 'background-color 0.2s'
                                                                 }}
-                                                                onMouseEnter={(e) => e.target.style.backgroundColor = 'var(--bg-hover)'}
-                                                                onMouseLeave={(e) => e.target.style.backgroundColor = selectedCountry?.code === c.code ? 'rgba(16, 185, 129, 0.08)' : 'transparent'}
+                                                                className="country-option"
+                                                                tabIndex={0}
+                                                                role="option"
                                                             >
                                                                 {c.name.split(' (')[0]} {c.zone === 'high-risk' && <span style={{ float: 'right', fontSize: '0.75rem', color: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Stealth Clearance</span>}
                                                             </div>

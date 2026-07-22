@@ -431,7 +431,7 @@ function App() {
                 <div className="cart-drawer" onClick={(e) => e.stopPropagation()}>
                     <div className="cart-drawer-header">
                         <h3 className="cart-drawer-title">Shopping Cart ({totalCartItems})</h3>
-                        <button className="cart-drawer-close" onClick={() => setIsCartOpen(false)}>&times;</button>
+                        <button className="cart-drawer-close" onClick={() => setIsCartOpen(false)} aria-label="Close shopping cart">&times;</button>
                     </div>
 
                     <div className="cart-drawer-body">
@@ -500,7 +500,7 @@ function App() {
             {isCheckoutOpen && (
                 <div className="modal active" onClick={(e) => e.target.classList.contains('modal') && closeCheckoutFlow()}>
                     <div className="modal-content checkout-modal-content">
-                        <button className="modal-close" onClick={closeCheckoutFlow}>&times;</button>
+                        <button className="modal-close" onClick={closeCheckoutFlow} aria-label="Close checkout">&times;</button>
 
                         {!isOrderSubmitted ? (
                             <>
@@ -627,7 +627,7 @@ function App() {
                     onTouchStart={handleTouchStart}
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
-                    onMouseEnter={resetFabIdleTimer}
+                    onMouseEnter={resetFabIdleTimer} onTouchStart={resetFabIdleTimer} onFocus={resetFabIdleTimer}
                     style={{
                         left: fabPos.x !== null ? `${fabPos.x}px` : 'auto',
                         top: fabPos.y !== null ? `${fabPos.y}px` : 'auto',

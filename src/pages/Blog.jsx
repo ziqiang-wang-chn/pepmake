@@ -633,15 +633,24 @@ export default function Blog() {
                 <div>
                     {/* Main Container */}
                     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px 20px 80px 20px' }}>
-                        {/* Search Input Bar */}
-                        <div style={{ maxWidth: '600px', margin: '0 auto 20px auto' }}>
+                        {/* Search Input Bar (Request 5: 优化 Research 页面搜索) */}
+                        <div style={{ maxWidth: '600px', margin: '0 auto 20px auto', position: 'relative' }}>
                             <input 
                                 type="text" 
                                 value={searchQuery} 
                                 onChange={(e) => setSearchQuery(e.target.value)} 
                                 placeholder="🔍 Search articles by peptide name, topic, or keyword..."
-                                style={{ width: '100%', padding: '12px 18px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
+                                style={{ width: '100%', padding: '12px 40px 12px 18px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
                             />
+                            {searchQuery && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSearchQuery('')}
+                                    style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '1.1rem' }}
+                                >
+                                    ✕
+                                </button>
+                            )}
                         </div>
                         {/* Category Pills */}
                         <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '20px', marginBottom: '20px' }}>

@@ -112,21 +112,38 @@ export default function Quality() {
                         </div>
                     </div>
 
-                    {/* Mobile Only Dropdown Selector (takes place of sidebar menu links on mobile) */}
-                    <div className="coa-mobile-selector" style={{ marginBottom: '24px' }}>
-                        <label className="form-label" style={{ marginBottom: '8px', fontSize: '0.85rem', fontWeight: 600, display: 'block' }}>Select Active Peptide Batch</label>
-                        <select 
-                            className="form-input"
-                            value={activeId || ''} 
-                            onChange={(e) => setSelectedId(e.target.value)}
-                            style={{ width: '100%', height: '48px', cursor: 'pointer' }}
-                        >
-                            {filteredKeys.map(key => (
-                                <option key={key} value={key}>
-                                    {coaData[key].name} ({coaData[key].batch})
-                                </option>
-                            ))}
-                        </select>
+                    {/* Mobile Batch Selection Pills (Request 4: 替换粗糙的下拉选择器) */}
+                    <div className="coa-mobile-selector" style={{ marginBottom: '20px' }}>
+                        <label className="form-label" style={{ marginBottom: '8px', fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
+                            🧪 Select Batch to Inspect Certificate:
+                        </label>
+                        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', WebkitOverflowScrolling: 'touch' }}>
+                            {filteredKeys.map(key => {
+                                const isSelected = activeId === key;
+                                return (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        onClick={() => setSelectedId(key)}
+                                        style={{
+                                            padding: '10px 16px',
+                                            borderRadius: 'var(--border-radius-sm)',
+                                            border: isSelected ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
+                                            backgroundColor: isSelected ? 'var(--accent-color)' : 'var(--bg-secondary)',
+                                            color: isSelected ? '#ffffff' : 'var(--text-primary)',
+                                            fontWeight: 700,
+                                            fontSize: '0.85rem',
+                                            whiteSpace: 'nowrap',
+                                            cursor: 'pointer',
+                                            boxShadow: isSelected ? '0 4px 12px rgba(13, 148, 136, 0.25)' : 'none',
+                                            transition: 'all 0.2s ease'
+                                        }}
+                                    >
+                                        {coaData[key].name.split(' ')[0]} <span style={{ opacity: 0.8, fontSize: '0.75rem', marginLeft: '4px' }}>({coaData[key].batch})</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
                     <div className="coa-layout-grid">
