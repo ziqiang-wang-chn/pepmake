@@ -23,6 +23,7 @@ export default function Footer() {
                         <a href="#/products" className="footer-link">Products</a>
                         <a href="#/custom" className="footer-link">Customization</a>
                         <a href="#/quality" className="footer-link">COAs</a>
+                        <a href="#/blog" className="footer-link">Research Articles</a>
                         <a href="#/faq" className="footer-link">FAQ</a>
                     </div>
                     <div className="footer-link-group">

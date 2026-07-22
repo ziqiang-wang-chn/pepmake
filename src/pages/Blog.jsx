@@ -1,0 +1,674 @@
+import React, { useState, useEffect } from 'react';
+
+// --- SAMPLE HIGH-QUALITY RESEARCH ARTICLES DATA ---
+const ARTICLES_DATABASE = [
+    {
+        id: 'retatrutide-triple-agonist-guide',
+        slug: 'retatrutide-triple-agonist-guide',
+        title: 'Retatrutide (GIP/GLP-1/Glucagon Triple Agonist): Mechanism of Action & Synthesis Protocol',
+        excerpt: 'An in-depth scientific breakdown of Retatrutide triple-receptor agonist chemistry, HPLC purity verification, metabolic study protocols, and stability characteristics.',
+        category: 'GLP-1 & Weight Loss',
+        author: 'Dr. Marcus Vance, Chief Peptide Chemist',
+        authorRole: 'Ph.D. Bio-Organic Chemistry',
+        publishedAt: '2026-07-15',
+        readTime: '7 min read',
+        tags: ['Retatrutide', 'Triple Agonist', 'HPLC Quality', 'Peptide Synthesis'],
+        image: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80',
+        content: `# Retatrutide (GIP/GLP-1/Glucagon Triple Agonist): Mechanism of Action & Synthesis Quality Analysis
+
+> **Notice for Researchers**: This document is published for laboratory study, bio-chemical research, and analytical purity evaluation purposes only.
+
+---
+
+## 1. Executive Summary & Receptor Affinity
+
+**Retatrutide** (LY3437943) represents a breakthrough in next-generation multi-target metabolic research peptides. Unlike single-target GLP-1 mono-agonists or dual GIP/GLP-1 co-agonists, Retatrutide engages **three distinct metabolic receptors simultaneously**:
+
+1. **GIP (Glucose-Dependent Insulinotropic Polypeptide)**: Enhances nutrient-stimulated insulin response and lipid homeostasis.
+2. **GLP-1 (Glucagon-Like Peptide-1)**: Regulates appetite signaling and gastric emptying kinetics.
+3. **Glucagon Receptor (GCGR)**: Promotes hepatic energy expenditure, thermogenesis, and lipolysis acceleration.
+
+| Receptor Target | Relative Affinity (vs Native Ligand) | Primary Physiological Target |
+| :--- | :--- | :--- |
+| **GIP Receptor** | 8.9x Higher Potency | Adipose & Insulin Homeostasis |
+| **GLP-1 Receptor** | 1.2x Equivalent Potency | Central Appetite Regulation |
+| **Glucagon (GCGR)** | 0.4x Balanced Potency | Hepatic Energy Expenditure |
+
+---
+
+## 2. Solid-Phase Peptide Synthesis (SPPS) & Purity Control
+
+At **PEPMAKE Research Labs**, Retatrutide sequence chain assembly is executed using automated **Fmoc/tBu Solid-Phase Peptide Synthesis (SPPS)** on high-loading Rink Amide resin to ensure optimal amino acid coupling efficiency.
+
+### Key Quality Verification Standards:
+- **Mass Spectrometry (ESI-MS)**: Verifies exact molecular weight ($M_r = 4731.42 \text{ g/mol}$).
+- **High-Performance Liquid Chromatography (HPLC)**: Validates chromatographic purity exceeding **99.5%**.
+- **Endotoxin Testing (LAL Assay)**: Confirms $< 0.05 \text{ EU/mg}$ bacterial endotoxin thresholds.
+
+\`\`\`bash
+# Analytical HPLC Gradient Method Parameters
+Mobile Phase A: 0.1% Trifluoroacetic Acid (TFA) in Ultrapure H2O
+Mobile Phase B: 0.1% TFA in Acetonitrile (HPLC Grade)
+Gradient Flow Rate: 1.0 mL/min across C18 Reversed-Phase Column (4.6 x 250 mm)
+Detection Wavelength: UV 220 nm / 280 nm
+\`\`\`
+
+---
+
+## 3. Laboratory Handling & Reconstitution Guidelines
+
+To maintain peptide tertiary structure integrity and prevent monomeric aggregation:
+
+> [!IMPORTANT]
+> Always allow the lyophilized vial to equilibrate to ambient temperature ($20^\circ\text{C}-25^\circ\text{C}$) for 30 minutes before inserting the syringe needle to prevent moisture condensation.
+
+1. **Reconstitution Diluent**: Use Sterile Bacteriostatic Water ($0.9\% \text{ Benzyl Alcohol}$).
+2. **Reconstitution Motion**: Gently swirl the vial down the glass wall; **never shake vigorously** as shear stress induces protein denaturation.
+3. **Storage Range**: 
+   - Lyophilized Powder: $-20^\circ\text{C}$ (Stable for up to 36 months).
+   - Reconstituted Liquid: $2^\circ\text{C}-8^\circ\text{C}$ (Stable for 28 days).
+
+---
+
+## 4. Conclusion & Ordering Verification
+
+PEPMAKE provides batch-specific **HPLC Chromatograms and Mass Spec Certificate of Analysis (COA)** for every batch of Retatrutide.
+
+*For inquiries regarding custom bulk synthesis or analytical validation reports, please consult our [COA Verification Portal](#/quality).*`
+    },
+    {
+        id: 'bpc-157-tb-500-synergistic-repair-protocol',
+        slug: 'bpc-157-tb-500-synergistic-repair-protocol',
+        title: 'Synergistic Cellular Repair: Comparative Study on BPC-157 Pentapeptide & TB-500',
+        excerpt: 'A comprehensive comparative analysis of Body Protection Compound BPC-157 and Thymosin Beta-4 (TB-500) in extracellular matrix remodeling and tissue recovery.',
+        category: 'Recovery & Healing',
+        author: 'Elena Rostova, Senior Biochemist',
+        authorRole: 'Cell Biology Research Lead',
+        publishedAt: '2026-07-10',
+        readTime: '9 min read',
+        tags: ['BPC-157', 'TB-500', 'Tissue Regeneration', 'Angiogenesis'],
+        image: 'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1200&q=80',
+        content: `# Synergistic Cellular Repair: Comparative Study on BPC-157 Pentapeptide & TB-500
+
+> **Scientific Insight**: Combined administration of BPC-157 and TB-500 exhibits complementary bio-signaling pathways in ligament, tendon, and endothelial tissue repair models.
+
+---
+
+## 1. Mechanistic Overview of BPC-157 & TB-500
+
+Both **BPC-157** (Body Protection Compound-157) and **TB-500** (Thymosin Beta-4 active fragment LKKTETQ) are widely studied for tissue repair acceleration, yet operate through distinct physiological mechanisms:
+
+### BPC-157 (Pentadecapeptide)
+- **Primary Pathway**: Upregulation of **VEGFR2** (Vascular Endothelial Growth Factor Receptor 2) and activation of the **FAK-Paxillin** signaling pathway.
+- **Key Function**: Accelerates granulation tissue formation, collagen deposition (Type I & Type III), and gastrointestinal mucosal lining protection.
+
+### TB-500 (Thymosin Beta-4 Fragment)
+- **Primary Pathway**: G-actin sequestration and cell motility regulation via actin polymerization.
+- **Key Function**: Promotes cell migration to damaged tissue sites, reduces inflammation markers (TNF-alpha), and inhibits fibrotic scar tissue formation.
+
+---
+
+## 2. Comparative Matrix
+
+| Characteristic | BPC-157 Pentapeptide | TB-500 (Thymosin Beta-4) |
+| :--- | :--- | :--- |
+| **Amino Acid Length** | 15 Amino Acids | 43 Amino Acids (Full) / 4 Fragment |
+| **Primary Focus** | Angiogenesis & Tendon Insertion | Actin Polymerization & Cell Migration |
+| **Solubility Profile** | Highly Water Soluble ($>10 \text{ mg/mL}$) | Water Soluble |
+| **Ideal Storage** | $2^\circ\text{C}-8^\circ\text{C}$ Reconstituted | $-20^\circ\text{C}$ Long Term |
+
+---
+
+## 3. Laboratory Synthesis & Purity Protocols
+
+\`\`\`javascript
+// Sample Mass Spectrometry Peak Identification Routine
+function verifyPeptideIdentity(sampleMass, theoreticalMass) {
+    const delta = Math.abs(sampleMass - theoreticalMass);
+    const ppmTolerance = (delta / theoreticalMass) * 1e6;
+    return {
+        isMatch: ppmTolerance <= 10.0,
+        ppmError: ppmTolerance.toFixed(2)
+    };
+}
+\`\`\`
+
+> [!TIP]
+> High-purity BPC-157 should exhibit a single sharp HPLC peak at UV 214nm without trailing degradation products.
+
+---
+
+## 4. Reconstitution and Research Applications
+
+When preparing BPC-157 and TB-500 in dual laboratory protocols, researchers should ensure proper pH buffering ($pH 6.8 - 7.4$) to prevent peptide precipitation.`
+    },
+    {
+        id: 'epitalon-anti-aging-telomerase-activation',
+        slug: 'epitalon-anti-aging-telomerase-activation',
+        title: 'Epitalon (Tetrapeptide): Telomerase Activation & Pineal Gland Regulation',
+        excerpt: 'Evaluating the synthetic tetrapeptide Epitalon (Ala-Glu-Asp-Gly) in telomere elongation, melatonin secretion, and bio-gerontological cellular studies.',
+        category: 'Anti-Aging & Longevity',
+        author: 'Dr. Henrik Lindqvist',
+        authorRole: 'Molecular Biologist',
+        publishedAt: '2026-06-28',
+        readTime: '6 min read',
+        tags: ['Epitalon', 'Telomerase', 'Anti-Aging', 'Peptide Science'],
+        image: 'https://images.unsplash.com/photo-1507668077129-56e32842fceb?auto=format&fit=crop&w=1200&q=80',
+        content: `# Epitalon (Tetrapeptide): Telomerase Activation & Pineal Gland Regulation
+
+> **Abstract**: Epitalon (Epithalon) is a synthetic tetrapeptide (Ala-Glu-Asp-Gly) modeled after pineal gland bio-extracts, demonstrated to induce telomerase activity in human somatic cells.
+
+---
+
+## 1. Introduction & Structure
+
+Epitalon consists of four amino acids arranged in the sequence **L-Alanyl-L-alpha-glutamyl-L-alpha-aspartyl-glycine**.
+
+- **Formula**: $\\text{C}_{14}\\text{H}_{22}\\text{N}_4\\text{O}_9$
+- **Molecular Weight**: $390.35 \\text{ g/mol}$
+- **Purity Standard**: $> 99.1\\%$ (HPLC certified)
+
+---
+
+## 2. Key Bio-Activity Highlights
+
+1. **Telomerase Gene Expression**: Triggers hTERT catalytic subunit synthesis, leading to telomere cap maintenance.
+2. **Pineal Melatonin Synthesis**: Restores nocturnal melatonin secretion curves in aging models.
+3. **Chromatin De-condensation**: Promotes ribosomal gene reactivation and protein synthesis efficiency.
+
+> [!NOTE]
+> All PEPMAKE Epitalon batches undergo rigorous dual-column HPLC and ESI-MS verification before vacuum lyophilization.`
+    }
+];
+
+// --- LIGHTWEIGHT MARKDOWN RENDERER ---
+function SimpleMarkdownRenderer({ content }) {
+    if (!content) return null;
+
+    // Convert markdown string to JSX elements safely
+    const lines = content.split('\n');
+    const elements = [];
+    let inCodeBlock = false;
+    let codeBuffer = [];
+    let codeLanguage = '';
+    let inTable = false;
+    let tableRows = [];
+
+    const parseInline = (text) => {
+        if (!text) return '';
+        
+        // Process bold **text**
+        let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        // Process italic *text*
+        formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        // Process inline code `code`
+        formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+        // Process math $E=mc^2$
+        formatted = formatted.replace(/\$(.*?)\$/g, '<span class="inline-math">$1</span>');
+        // Process links [Text](URL)
+        formatted = formatted.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="markdown-link" target="_blank" rel="noopener">$1</a>');
+
+        return <span dangerouslySetInnerHTML={{ __html: formatted }} />;
+    };
+
+    const flushTable = (key) => {
+        if (tableRows.length === 0) return null;
+
+        const headerRow = tableRows[0];
+        const bodyRows = tableRows.slice(2); // Skip separator row
+
+        const parseCells = (rowStr) => {
+            return rowStr.split('|').slice(1, -1).map(c => c.trim());
+        };
+
+        const headers = parseCells(headerRow);
+
+        const tableNode = (
+            <div key={key} className="markdown-table-wrapper" style={{ overflowX: 'auto', margin: '24px 0' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                    <thead>
+                        <tr style={{ background: 'var(--bg-tertiary)', borderBottom: '2px solid var(--border-color)' }}>
+                            {headers.map((h, i) => (
+                                <th key={i} style={{ padding: '12px 16px', textAlign: 'left', color: 'var(--text-primary)', fontWeight: 700 }}>
+                                    {parseInline(h)}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {bodyRows.map((r, ri) => {
+                            const cells = parseCells(r);
+                            return (
+                                <tr key={ri} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                                    {cells.map((c, ci) => (
+                                        <td key={ci} style={{ padding: '10px 16px' }}>
+                                            {parseInline(c)}
+                                        </td>
+                                    ))}
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+        );
+
+        tableRows = [];
+        inTable = false;
+        return tableNode;
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        // Code block toggle
+        if (line.trim().startsWith('```')) {
+            if (inCodeBlock) {
+                // End of code block
+                elements.push(
+                    <div key={`code-${i}`} style={{ background: '#0f172a', color: '#e2e8f0', padding: '18px 20px', borderRadius: '8px', margin: '20px 0', overflowX: 'auto', fontFamily: 'monospace', fontSize: '0.88rem', border: '1px solid #1e293b' }}>
+                        {codeLanguage && <div style={{ fontSize: '0.75rem', color: '#0ea5e9', fontWeight: 700, marginBottom: '8px', textTransform: 'uppercase' }}>{codeLanguage}</div>}
+                        <pre style={{ margin: 0 }}><code>{codeBuffer.join('\n')}</code></pre>
+                    </div>
+                );
+                codeBuffer = [];
+                inCodeBlock = false;
+            } else {
+                inCodeBlock = true;
+                codeLanguage = line.trim().replace('```', '');
+            }
+            continue;
+        }
+
+        if (inCodeBlock) {
+            codeBuffer.push(line);
+            continue;
+        }
+
+        // Table lines
+        if (line.trim().startsWith('|')) {
+            inTable = true;
+            tableRows.push(line.trim());
+            if (i === lines.length - 1 || !lines[i + 1].trim().startsWith('|')) {
+                const tableEl = flushTable(`table-${i}`);
+                if (tableEl) elements.push(tableEl);
+            }
+            continue;
+        } else if (inTable) {
+            const tableEl = flushTable(`table-${i}`);
+            if (tableEl) elements.push(tableEl);
+        }
+
+        const trimmed = line.trim();
+
+        // Horizontal rule
+        if (trimmed === '---' || trimmed === '***') {
+            elements.push(<hr key={`hr-${i}`} style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '30px 0' }} />);
+            continue;
+        }
+
+        // Headings
+        if (trimmed.startsWith('# ')) {
+            elements.push(<h1 key={`h1-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '2rem', marginTop: '36px', marginBottom: '16px', lineHeight: 1.25 }}>{parseInline(trimmed.substring(2))}</h1>);
+            continue;
+        }
+        if (trimmed.startsWith('## ')) {
+            elements.push(<h2 key={`h2-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '1.45rem', marginTop: '30px', marginBottom: '14px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>{parseInline(trimmed.substring(3))}</h2>);
+            continue;
+        }
+        if (trimmed.startsWith('### ')) {
+            elements.push(<h3 key={`h3-${i}`} style={{ color: 'var(--accent-color)', fontFamily: 'var(--font-heading)', fontSize: '1.2rem', marginTop: '24px', marginBottom: '10px' }}>{parseInline(trimmed.substring(4))}</h3>);
+            continue;
+        }
+
+        // Blockquotes & Alerts
+        if (trimmed.startsWith('> ')) {
+            const quoteContent = trimmed.substring(2);
+            let alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--accent-color)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-secondary)' };
+            
+            if (quoteContent.includes('[!IMPORTANT]')) {
+                alertStyle = { background: 'rgba(239, 68, 68, 0.08)', borderLeft: '4px solid #ef4444', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
+            } else if (quoteContent.includes('[!TIP]')) {
+                alertStyle = { background: 'rgba(13, 148, 136, 0.08)', borderLeft: '4px solid #0d9488', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
+            } else if (quoteContent.includes('[!NOTE]')) {
+                alertStyle = { background: 'rgba(14, 165, 233, 0.08)', borderLeft: '4px solid #0ea5e9', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
+            }
+
+            elements.push(
+                <blockquote key={`bq-${i}`} style={alertStyle}>
+                    {parseInline(quoteContent.replace(/\[!(IMPORTANT|TIP|NOTE|WARNING)\]/g, ''))}
+                </blockquote>
+            );
+            continue;
+        }
+
+        // Bullet lists
+        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+            elements.push(
+                <li key={`li-${i}`} style={{ margin: '6px 0 6px 20px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                    {parseInline(trimmed.substring(2))}
+                </li>
+            );
+            continue;
+        }
+
+        // Numbered lists
+        if (/^\d+\.\s/.test(trimmed)) {
+            const contentStr = trimmed.replace(/^\d+\.\s/, '');
+            elements.push(
+                <li key={`nli-${i}`} style={{ margin: '6px 0 6px 20px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                    {parseInline(contentStr)}
+                </li>
+            );
+            continue;
+        }
+
+        // Empty lines
+        if (trimmed === '') {
+            continue;
+        }
+
+        // Regular paragraphs
+        elements.push(
+            <p key={`p-${i}`} style={{ color: 'var(--text-secondary)', lineHeight: 1.75, margin: '14px 0', fontSize: '1rem' }}>
+                {parseInline(trimmed)}
+            </p>
+        );
+    }
+
+    return <div>{elements}</div>;
+}
+
+export default function Blog() {
+    const [selectedSlug, setSelectedSlug] = useState(null);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedCategory, setSelectedCategory] = useState('All');
+
+    // Parse URL slug parameter on mount / hash change
+    useEffect(() => {
+        const handleHashChange = () => {
+            const hash = window.location.hash;
+            if (hash.includes('?slug=')) {
+                const slug = hash.split('?slug=')[1]?.split('&')[0];
+                setSelectedSlug(slug || null);
+            } else {
+                setSelectedSlug(null);
+            }
+        };
+
+        handleHashChange();
+        window.addEventListener('hashchange', handleHashChange);
+        return () => window.removeEventListener('hashchange', handleHashChange);
+    }, []);
+
+    // --- SEO INJECTION EFFECT (Dynamic Title, Meta Tags & JSON-LD Structured Data) ---
+    useEffect(() => {
+        const activeArticle = ARTICLES_DATABASE.find(a => a.slug === selectedSlug);
+
+        if (activeArticle) {
+            // 1. Update Document Title
+            document.title = `${activeArticle.title} | PEPMAKE Scientific Research`;
+
+            // 2. Helper to set/update Meta Tag
+            const updateMetaTag = (attrName, attrValue, content) => {
+                let element = document.querySelector(`meta[${attrName}="${attrValue}"]`);
+                if (!element) {
+                    element = document.createElement('meta');
+                    element.setAttribute(attrName, attrValue);
+                    document.head.appendChild(element);
+                }
+                element.setAttribute('content', content);
+            };
+
+            updateMetaTag('name', 'description', activeArticle.excerpt);
+            updateMetaTag('name', 'keywords', activeArticle.tags.join(', ') + ', peptide research, HPLC purity');
+            updateMetaTag('property', 'og:title', activeArticle.title);
+            updateMetaTag('property', 'og:description', activeArticle.excerpt);
+            updateMetaTag('property', 'og:image', activeArticle.image);
+            updateMetaTag('property', 'og:type', 'article');
+            updateMetaTag('name', 'twitter:card', 'summary_large_image');
+            updateMetaTag('name', 'twitter:title', activeArticle.title);
+
+            // 3. Inject Google/Bing JSON-LD Article Schema
+            let scriptJsonLd = document.getElementById('jsonld-article-schema');
+            if (!scriptJsonLd) {
+                scriptJsonLd = document.createElement('script');
+                scriptJsonLd.id = 'jsonld-article-schema';
+                scriptJsonLd.type = 'application/ld+json';
+                document.head.appendChild(scriptJsonLd);
+            }
+
+            const schemaData = {
+                '@context': 'https://schema.org',
+                '@type': 'BlogPosting',
+                'headline': activeArticle.title,
+                'description': activeArticle.excerpt,
+                'image': [activeArticle.image],
+                'datePublished': activeArticle.publishedAt,
+                'author': {
+                    '@type': 'Person',
+                    'name': activeArticle.author,
+                    'jobTitle': activeArticle.authorRole
+                },
+                'publisher': {
+                    '@type': 'Organization',
+                    'name': 'PEPMAKE Research Labs',
+                    'logo': {
+                        '@type': 'ImageObject',
+                        'url': 'https://pepmake.com/logo.png'
+                    }
+                }
+            };
+
+            scriptJsonLd.textContent = JSON.stringify(schemaData);
+
+        } else {
+            // Default SEO for Articles Catalog List
+            document.title = 'Scientific Articles & Peptide Research Library | PEPMAKE';
+            
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc) metaDesc.setAttribute('content', 'Explore peer-reviewed peptide research articles, HPLC analytical methodologies, synthesis protocols, and biochemical studies published by PEPMAKE.');
+
+            const scriptJsonLd = document.getElementById('jsonld-article-schema');
+            if (scriptJsonLd) scriptJsonLd.remove();
+        }
+
+        window.scrollTo(0, 0);
+    }, [selectedSlug]);
+
+    const activeArticle = ARTICLES_DATABASE.find(a => a.slug === selectedSlug);
+
+    // Filter articles for Catalog List View
+    const categories = ['All', 'GLP-1 & Weight Loss', 'Recovery & Healing', 'Anti-Aging & Longevity'];
+
+    const filteredArticles = ARTICLES_DATABASE.filter(art => {
+        const matchesCat = selectedCategory === 'All' || art.category === selectedCategory;
+        const matchesSearch = art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              art.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              art.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+        return matchesCat && matchesSearch;
+    });
+
+    return (
+        <div style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh', paddingBottom: '80px' }}>
+            
+            {/* VIEW 1: ARTICLE DETAIL VIEW (MARKDOWN RENDERER) */}
+            {activeArticle ? (
+                <div style={{ maxWidth: '900px', margin: '0 auto', padding: '40px 20px' }}>
+                    {/* Navigation Breadcrumb */}
+                    <div style={{ marginBottom: '30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <a 
+                            href="#/blog" 
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.9rem' }}
+                        >
+                            ← Back to Research Library
+                        </a>
+                        <span style={{ fontSize: '0.8rem', background: 'var(--bg-tertiary)', padding: '4px 12px', borderRadius: '12px', color: 'var(--text-secondary)' }}>
+                            {activeArticle.category}
+                        </span>
+                    </div>
+
+                    {/* Article Header & Metadata */}
+                    <header style={{ marginBottom: '36px' }}>
+                        <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.4rem', lineHeight: 1.25, color: 'var(--text-primary)', marginBottom: '20px' }}>
+                            {activeArticle.title}
+                        </h1>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', color: 'var(--text-secondary)', fontSize: '0.88rem', flexWrap: 'wrap', borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
+                            <div>
+                                <strong>{activeArticle.author}</strong> <span style={{ color: 'var(--text-muted)' }}>({activeArticle.authorRole})</span>
+                            </div>
+                            <div>•</div>
+                            <time dateTime={activeArticle.publishedAt}>📅 {activeArticle.publishedAt}</time>
+                            <div>•</div>
+                            <span>⏱️ {activeArticle.readTime}</span>
+                        </div>
+                    </header>
+
+                    {/* Article Cover Hero Image */}
+                    <div style={{ marginBottom: '40px', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-md)' }}>
+                        <img 
+                            src={activeArticle.image} 
+                            alt={activeArticle.title} 
+                            style={{ width: '100%', maxHeight: '420px', objectFit: 'cover', display: 'block' }}
+                        />
+                    </div>
+
+                    {/* Article Markdown Main Content */}
+                    <article className="markdown-article-body" style={{ background: 'var(--bg-secondary)', padding: '36px', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+                        <SimpleMarkdownRenderer content={activeArticle.content} />
+                    </article>
+
+                    {/* Article Tags Footer */}
+                    <div style={{ marginTop: '30px', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <strong style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Tags:</strong>
+                        {activeArticle.tags.map((t, idx) => (
+                            <span key={idx} style={{ background: 'var(--bg-tertiary)', color: 'var(--accent-color)', padding: '4px 10px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: 600 }}>
+                                #{t}
+                            </span>
+                        ))}
+                    </div>
+
+                    {/* CTA Box to Products */}
+                    <div style={{ marginTop: '50px', background: 'var(--accent-light)', border: '1px solid var(--border-color)', padding: '30px', borderRadius: 'var(--border-radius-md)', textAlign: 'center' }}>
+                        <h3 style={{ color: 'var(--accent-color)', margin: '0 0 10px 0', fontFamily: 'var(--font-heading)' }}>
+                            Looking for Certified Research Peptides?
+                        </h3>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '20px', maxWidth: '600px', margin: '0 auto 20px auto' }}>
+                            All PEPMAKE compounds are synthesis-verified by independent third-party HPLC & ESI-MS testing with guaranteed ≥99% purity.
+                        </p>
+                        <a href="#/products" style={{ display: 'inline-block', padding: '12px 28px', background: 'var(--accent-color)', color: '#ffffff', textDecoration: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, fontSize: '0.9rem', boxShadow: 'var(--shadow-sm)' }}>
+                            View Product Catalog →
+                        </a>
+                    </div>
+                </div>
+            ) : (
+
+                /* VIEW 2: ARTICLES CATALOG LIST VIEW */
+                <div>
+                    {/* Hero Banner */}
+                    <section style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)', padding: '60px 20px', textAlign: 'center' }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+                            <span style={{ color: 'var(--accent-color)', fontWeight: 800, textTransform: 'uppercase', fontSize: '0.8rem', letterSpacing: '1px' }}>
+                                PEPMAKE SCIENTIFIC PUBLICATIONS
+                            </span>
+                            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.5rem', color: 'var(--text-primary)', marginTop: '10px', marginBottom: '16px' }}>
+                                Peptide Research & Analytical Guides
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '30px' }}>
+                                Discover comprehensive scientific publications, HPLC chromatography analysis, peptide synthesis protocols, and biochemical safety standards.
+                            </p>
+
+                            {/* Search Input Bar */}
+                            <div style={{ maxWidth: '500px', margin: '0 auto', display: 'flex', gap: '10px' }}>
+                                <input 
+                                    type="text" 
+                                    value={searchQuery} 
+                                    onChange={(e) => setSearchQuery(e.target.value)} 
+                                    placeholder="🔍 Search articles by peptide name, topic, or keyword..."
+                                    style={{ flex: 1, padding: '12px 18px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none' }}
+                                />
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Filter Tabs & Main Grid */}
+                    <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px' }}>
+                        {/* Categories Tab Bar */}
+                        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '40px' }}>
+                            {categories.map(cat => (
+                                <button
+                                    key={cat}
+                                    onClick={() => setSelectedCategory(cat)}
+                                    style={{
+                                        padding: '8px 20px', borderRadius: '20px', border: '1px solid var(--border-color)',
+                                        background: selectedCategory === cat ? 'var(--accent-color)' : 'var(--bg-secondary)',
+                                        color: selectedCategory === cat ? '#ffffff' : 'var(--text-secondary)',
+                                        fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-smooth)'
+                                    }}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Articles Grid Cards */}
+                        {filteredArticles.length === 0 ? (
+                            <div style={{ textAlign: 'center', padding: '60px', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', color: 'var(--text-muted)' }}>
+                                No research articles found matching your criteria.
+                            </div>
+                        ) : (
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '30px' }}>
+                                {filteredArticles.map(art => (
+                                    <article 
+                                        key={art.id} 
+                                        style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', transition: 'transform 0.2s ease, box-shadow 0.2s ease' }}
+                                    >
+                                        <div style={{ height: '200px', overflow: 'hidden', position: 'relative' }}>
+                                            <img 
+                                                src={art.image} 
+                                                alt={art.title} 
+                                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                            />
+                                            <span style={{ position: 'absolute', top: '12px', left: '12px', background: 'rgba(15, 23, 42, 0.85)', backdropFilter: 'blur(4px)', color: 'var(--accent-color)', fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', borderRadius: '12px' }}>
+                                                {art.category}
+                                            </span>
+                                        </div>
+
+                                        <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                                            <div>
+                                                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                                                    {art.publishedAt} • {art.readTime}
+                                                </div>
+                                                <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', color: 'var(--text-primary)', margin: '0 0 10px 0', lineHeight: 1.35 }}>
+                                                    <a href={`#/blog?slug=${art.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                                                        {art.title}
+                                                    </a>
+                                                </h2>
+                                                <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6, margin: '0 0 20px 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                                                    {art.excerpt}
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>By {art.author.split(',')[0]}</span>
+                                                    <a 
+                                                        href={`#/blog?slug=${art.slug}`} 
+                                                        style={{ color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.85rem' }}
+                                                    >
+                                                        Read Full Article →
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                </div>
+            )}
+        </div>
+    );
+}

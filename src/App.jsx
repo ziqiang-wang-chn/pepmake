@@ -14,6 +14,7 @@ const Terms = lazy(() => import('./pages/Terms'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
 const Admin = lazy(() => import('./pages/Admin'));
+const Blog = lazy(() => import('./pages/Blog'));
 
 function App() {
     const [currentRoute, setCurrentRoute] = useState(window.location.hash || '#/');
@@ -335,6 +336,8 @@ function App() {
             return <Privacy />;
         } else if (cleanPath === '#/admin') {
             return <Admin />;
+        } else if (cleanPath === '#/blog' || cleanPath === '#/articles' || cleanPath === '#/article') {
+            return <Blog />;
         } else {
             return <Home />;
         }
