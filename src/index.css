@@ -4561,10 +4561,31 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
     color: var(--text-primary);
 }
 
+/* Page Transition Keyframes (GPU-Accelerated Smooth Fade-In + Subtle Slide) */
+@keyframes pageFadeInUp {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.page-transition-wrapper {
+    animation: pageFadeInUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: opacity, transform;
+    min-height: 75vh;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .page-transition-wrapper {
+    animation: none !important;
   }
 }

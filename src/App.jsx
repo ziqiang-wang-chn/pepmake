@@ -67,6 +67,11 @@ function App() {
         getRefFromUrl();
     }, [location.search]);
 
+    // Scroll to top on route change to prevent landing at bottom of new page
+    useEffect(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }, [location.pathname]);
+
     // Theme State
     const [theme, setTheme] = useState(() => {
         return localStorage.getItem('pepmake_theme') || 'light';
@@ -396,29 +401,31 @@ function App() {
                 isMobile={isMobile}
             />
 
-            <main>
-                <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/products" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                        <Route path="/products/:productId" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                        <Route path="/custom" element={<Custom />} />
-                        <Route path="/quality" element={<Quality />} />
-                        <Route path="/contact" element={<Contact />} />
-                        <Route path="/faq" element={<Faq />} />
-                        <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} showToast={showToast} />} />
-                        <Route path="/affiliate" element={<Affiliate showToast={showToast} />} />
-                        <Route path="/signup" element={<PartnerSignup showToast={showToast} />} />
-                        <Route path="/terms" element={<Terms />} />
-                        <Route path="/privacy" element={<Privacy />} />
-                        <Route path="/admin" element={<Admin />} />
-                        <Route path="/blog" element={<Blog />} />
-                        <Route path="/blog/:slug" element={<Blog />} />
-                        <Route path="/about" element={<About />} />
-                        {/* Catch-all: redirect unknown paths to home */}
-                        <Route path="*" element={<Home />} />
-                    </Routes>
-                </Suspense>
+            <main style={{ minHeight: '80vh' }}>
+                <div key={location.pathname} className="page-transition-wrapper">
+                    <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/products" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                            <Route path="/products/:productId" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                            <Route path="/custom" element={<Custom />} />
+                            <Route path="/quality" element={<Quality />} />
+                            <Route path="/contact" element={<Contact />} />
+                            <Route path="/faq" element={<Faq />} />
+                            <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} showToast={showToast} />} />
+                            <Route path="/affiliate" element={<Affiliate showToast={showToast} />} />
+                            <Route path="/signup" element={<PartnerSignup showToast={showToast} />} />
+                            <Route path="/terms" element={<Terms />} />
+                            <Route path="/privacy" element={<Privacy />} />
+                            <Route path="/admin" element={<Admin />} />
+                            <Route path="/blog" element={<Blog />} />
+                            <Route path="/blog/:slug" element={<Blog />} />
+                            <Route path="/about" element={<About />} />
+                            {/* Catch-all: redirect unknown paths to home */}
+                            <Route path="*" element={<Home />} />
+                        </Routes>
+                    </Suspense>
+                </div>
             </main>
 
             <Footer />
