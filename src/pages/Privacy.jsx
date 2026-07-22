@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 export default function Privacy() {
     return (
@@ -171,9 +172,9 @@ export default function Privacy() {
                         © {new Date().getFullYear()} PEPMAKE. All rights reserved.
                     </p>
                     <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', marginTop: '8px' }}>
-                        <a href="#/privacy" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Privacy Policy</a>
-                        <a href="#/terms" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Terms of Service</a>
-                        <a href="#/contact" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Contact Us</a>
+                        <Link to="/privacy" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Privacy Policy</Link>
+                        <Link to="/terms" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Terms of Service</Link>
+                        <Link to="/contact" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Contact Us</Link>
                     </div>
                 </div>
             </div>

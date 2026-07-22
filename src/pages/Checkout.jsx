@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 
 // List of supported countries with shipping risk zones
 const countriesList = [
@@ -57,6 +58,7 @@ const getUnitWeight = (item) => {
 };
 
 export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, showToast }) {
+    const [searchParams] = useSearchParams();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
@@ -231,18 +233,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
 
     // Handle Oxapay redirect success checks & email pay-button links (?orderId=PM-xxx&action=pay)
     useEffect(() => {
-        const urlParams = new URLSearchParams(window.location.search);
-        let status = urlParams.get('status');
-        let orderIdParam = urlParams.get('orderId');
-        let actionParam = urlParams.get('action');
+        let status = searchParams.get('status');
+        let orderIdParam = searchParams.get('orderId');
+        let actionParam = searchParams.get('action');
 
-        if (window.location.hash.includes('?')) {
-            const hashParams = new URLSearchParams(window.location.hash.split('?')[1]);
-            status = status || hashParams.get('status');
-            orderIdParam = orderIdParam || hashParams.get('orderId');
-            actionParam = actionParam || hashParams.get('action');
-        }
-        
         if (status === 'success') {
             setOrderId(orderIdParam || 'PM-PAYMENT');
             setIsSubmitted(true);
@@ -271,7 +265,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [searchParams]);
 
     const handleFormSubmit = async (e) => {
         e.preventDefault();
@@ -371,8 +365,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         const customerRef = localStorage.getItem('pepmake_ref') || '';
         const isPartnerLogged = !!localStorage.getItem('pepmake_partner_logged');
         const shareLink = customerRef
-            ? `${window.location.origin}/#/products?ref=${customerRef}`
-            : `${window.location.origin}/#/signup`;
+            ? `${window.location.origin}/products?ref=${customerRef}`
+            : `${window.location.origin}/signup`;
         const whatsappMsg = customerRef
             ? encodeURIComponent(`Check out PEPMAKE — premium peptides, 99%+ purity. Use my code ${customerRef} for a discount! 👨‍🔬 ${shareLink}`)
             : '';
@@ -429,13 +423,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
                                     💡 Love our products? <strong>Become a partner</strong> — refer friends and earn commission on every order.
                                 </p>
-                                <a href="#/signup" className="btn btn-primary btn-sm">Join Partner Program</a>
+                                <Link to="/signup" className="btn btn-primary btn-sm">Join Partner Program</Link>
                             </div>
                         )}
 
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
-                            <a href="#/products" className="btn btn-primary">Browse More Peptides</a>
-                            <a href="#/" className="btn btn-outline">Back to Home</a>
+                            <Link to="/products" className="btn btn-primary">Browse More Peptides</Link>
+                            <Link to="/" className="btn btn-outline">Back to Home</Link>
                         </div>
                     </div>
                 </div>
@@ -566,7 +560,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                         <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🛒</div>
                         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>Your quote list is empty</h3>
                         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>Choose peptide specifications from our catalogue to calculate your shipping quote.</p>
-                        <a href="#/products" className="btn btn-primary">Browse Catalogue</a>
+                        <Link to="/products" className="btn btn-primary">Browse Catalogue</Link>
                     </div>
                 ) : (
                     <div className="checkout-flex-container">

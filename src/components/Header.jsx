@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
-export default function Header({ currentRoute, cartCount = 0, onCartClick, theme, onThemeToggle }) {
+export default function Header({ currentPath, cartCount = 0, onCartClick, theme, onThemeToggle }) {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
-    
-    const isProducts = currentRoute.startsWith('#/products');
-    const isCustom = currentRoute.startsWith('#/custom');
-    const isQuality = currentRoute.startsWith('#/quality');
-    const isBlog = currentRoute.startsWith('#/blog') || currentRoute.startsWith('#/article');
-    const isFaq = currentRoute.startsWith('#/faq');
-    const isContact = currentRoute.startsWith('#/contact');
+
+    const isProducts = currentPath.startsWith('/products');
+    const isCustom = currentPath.startsWith('/custom');
+    const isQuality = currentPath.startsWith('/quality');
+    const isBlog = currentPath.startsWith('/blog');
+    const isFaq = currentPath.startsWith('/faq');
+    const isContact = currentPath.startsWith('/contact');
 
     const handleLinkClick = () => {
         setIsMobileOpen(false);
@@ -19,13 +20,13 @@ export default function Header({ currentRoute, cartCount = 0, onCartClick, theme
             <header className="header">
                 {/* Backdrop overlay inside header to share stacking context */}
                 {isMobileOpen && (
-                    <div 
-                        className="mobile-menu-backdrop" 
+                    <div
+                        className="mobile-menu-backdrop"
                         onClick={() => setIsMobileOpen(false)}
                     />
                 )}
                 <div className="header-container">
-                    <a href="#/" className="logo" onClick={handleLinkClick}>
+                    <Link to="/" className="logo" onClick={handleLinkClick}>
                         <svg className="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="6" cy="12" r="4" className="logo-node" />
                             <line x1="9.5" y1="12" x2="14.5" y2="12" className="logo-bond" />
@@ -33,32 +34,33 @@ export default function Header({ currentRoute, cartCount = 0, onCartClick, theme
                             <path d="M 6 8 A 6 6 0 0 1 18 8" className="logo-curve" fill="none" />
                         </svg>
                         <span className="logo-text">PEPMAKE</span>
-                    </a>
-                    
+                    </Link>
+
                     {/* Drawer Navigation Menu sliding from right */}
                     <nav className={`nav-menu ${isMobileOpen ? 'active' : ''}`}>
                         {/* Close button inside mobile drawer */}
                         <div className="drawer-close-row" style={{ display: 'none', justifyContent: 'flex-end', width: '100%', marginBottom: '20px' }}>
-                            <button 
-                                type="button" 
+                            <button
+                                type="button"
                                 className="btn-drawer-close"
                                 onClick={() => setIsMobileOpen(false)}
-                                style={{ background: 'none', border: 'none', fontSize: '2rem', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0 }}
+                                aria-label="Close navigation menu"
+                                style={{ background: 'none', border: 'none', fontSize: '2rem', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0, minWidth: '44px', minHeight: '44px' }}
                             >
                                 &times;
                             </button>
                         </div>
-                        <a href="#/products" className={`nav-link ${isProducts ? 'active' : ''}`} onClick={handleLinkClick}>Products</a>
-                        <a href="#/custom" className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>Customization</a>
-                        <a href="#/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>COAs</a>
-                        <a href="#/blog" className={`nav-link ${isBlog ? 'active' : ''}`} onClick={handleLinkClick}>Research</a>
-                        <a href="#/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>FAQ</a>
-                        <a href="#/contact" className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>Contact</a>
+                        <Link to="/products" className={`nav-link ${isProducts ? 'active' : ''}`} onClick={handleLinkClick}>Products</Link>
+                        <Link to="/custom" className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>Customization</Link>
+                        <Link to="/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>COAs</Link>
+                        <Link to="/blog" className={`nav-link ${isBlog ? 'active' : ''}`} onClick={handleLinkClick}>Research</Link>
+                        <Link to="/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>FAQ</Link>
+                        <Link to="/contact" className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>Contact</Link>
                     </nav>
 
                     <div className="header-actions">
                         {/* Theme Switcher Button */}
-                        <button type="button" className="btn-theme-toggle" onClick={onThemeToggle} aria-label="Toggle Theme">
+                        <button type="button" className="btn-theme-toggle" onClick={onThemeToggle} aria-label="Toggle Theme" style={{ minWidth: '44px', minHeight: '44px' }}>
                             {theme === 'dark' ? (
                                 <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <circle cx="12" cy="12" r="5" />
@@ -79,7 +81,7 @@ export default function Header({ currentRoute, cartCount = 0, onCartClick, theme
                         </button>
 
                         {/* Cart Trigger Button */}
-                        <button type="button" className="btn-cart-nav" onClick={onCartClick} aria-label="Open Cart">
+                        <button type="button" className="btn-cart-nav" onClick={onCartClick} aria-label="Open Cart" style={{ minWidth: '44px', minHeight: '44px' }}>
                             <svg className="cart-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <circle cx="9" cy="21" r="1" />
                                 <circle cx="20" cy="21" r="1" />
@@ -89,11 +91,12 @@ export default function Header({ currentRoute, cartCount = 0, onCartClick, theme
                         </button>
 
                         {/* Mobile Hamburger Menu Toggle Button */}
-                        <button 
-                            type="button" 
-                            className="btn-menu-toggle-mobile" 
-                            onClick={() => setIsMobileOpen(!isMobileOpen)} 
+                        <button
+                            type="button"
+                            className="btn-menu-toggle-mobile"
+                            onClick={() => setIsMobileOpen(!isMobileOpen)}
                             aria-label="Toggle Navigation Menu"
+                            style={{ minWidth: '44px', minHeight: '44px' }}
                         >
                             {isMobileOpen ? (
                                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">

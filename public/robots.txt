@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Exclude transactional and admin pages from crawling
+Disallow: /checkout
+Disallow: /admin
+
+# Sitemap location
+Sitemap: https://pepmake.pages.dev/sitemap.xml

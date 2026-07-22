@@ -1,0 +1,3 @@
+# Cloudflare Pages SPA Fallback
+# All paths that don't match a static file route to index.html
+/*    /index.html   200

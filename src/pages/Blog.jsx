@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 
 // --- SAMPLE HIGH-QUALITY RESEARCH ARTICLES DATA ---
 const ARTICLES_DATABASE = [
@@ -74,7 +75,7 @@ To maintain peptide tertiary structure integrity and prevent monomeric aggregati
 
 PEPMAKE provides batch-specific **HPLC Chromatograms and Mass Spec Certificate of Analysis (COA)** for every batch of Retatrutide.
 
-*For inquiries regarding custom bulk synthesis or analytical validation reports, please consult our [COA Verification Portal](#/quality).*`
+*For inquiries regarding custom bulk synthesis or analytical validation reports, please consult our [COA Verification Portal](/quality).*`
     },
     {
         id: 'bpc-157-tb-500-synergistic-repair-protocol',
@@ -380,6 +381,7 @@ function SimpleMarkdownRenderer({ content }) {
 }
 
 export default function Blog() {
+    const [searchParams] = useSearchParams();
     const [articles, setArticles] = useState(ARTICLES_DATABASE);
     const [loadingArticles, setLoadingArticles] = useState(false);
     const [selectedSlug, setSelectedSlug] = useState(null);
@@ -458,22 +460,11 @@ export default function Blog() {
         fetchSingleArticle();
     }, [selectedSlug]);
 
-    // Parse URL slug parameter on mount / hash change
+    // Parse URL slug parameter on mount / URL change
     useEffect(() => {
-        const handleHashChange = () => {
-            const hash = window.location.hash;
-            if (hash.includes('?slug=')) {
-                const slug = hash.split('?slug=')[1]?.split('&')[0];
-                setSelectedSlug(slug || null);
-            } else {
-                setSelectedSlug(null);
-            }
-        };
-
-        handleHashChange();
-        window.addEventListener('hashchange', handleHashChange);
-        return () => window.removeEventListener('hashchange', handleHashChange);
-    }, []);
+        const slug = searchParams.get('slug');
+        setSelectedSlug(slug || null);
+    }, [searchParams]);
 
     // --- SEO INJECTION EFFECT (Dynamic Title, Meta Tags & JSON-LD Structured Data) ---
     useEffect(() => {
@@ -529,7 +520,7 @@ export default function Blog() {
                     'name': 'PEPMAKE Research Labs',
                     'logo': {
                         '@type': 'ImageObject',
-                        'url': 'https://pepmake.com/logo.png'
+                        'url': 'https://pepmake.pages.dev/favicon.svg'
                     }
                 }
             };
@@ -571,12 +562,12 @@ export default function Blog() {
                 <div style={{ maxWidth: '900px', margin: '0 auto', padding: '40px 20px' }}>
                     {/* Navigation Breadcrumb */}
                     <div style={{ marginBottom: '30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <a 
-                            href="#/blog" 
+                        <Link
+                            to="/blog"
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.9rem' }}
                         >
                             ← Back to Research Library
-                        </a>
+                        </Link>
                         <span style={{ fontSize: '0.8rem', background: 'var(--bg-tertiary)', padding: '4px 12px', borderRadius: '12px', color: 'var(--text-secondary)' }}>
                             {activeArticle.category}
                         </span>
@@ -631,9 +622,9 @@ export default function Blog() {
                         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '20px', maxWidth: '600px', margin: '0 auto 20px auto' }}>
                             All PEPMAKE compounds are synthesis-verified by independent third-party HPLC & ESI-MS testing with guaranteed ≥99% purity.
                         </p>
-                        <a href="#/products" style={{ display: 'inline-block', padding: '12px 28px', background: 'var(--accent-color)', color: '#ffffff', textDecoration: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, fontSize: '0.9rem', boxShadow: 'var(--shadow-sm)' }}>
-                            View Product Catalog →
-                        </a>
+                        <Link to="/products" style={{ display: 'inline-block', padding: '12px 28px', background: 'var(--accent-color)', color: '#ffffff', textDecoration: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, fontSize: '0.9rem', boxShadow: 'var(--shadow-sm)' }}>
+                            View Product Catalog &rarr;
+                        </Link>
                     </div>
                 </div>
             ) : (
@@ -715,9 +706,9 @@ export default function Blog() {
                                                     {art.publishedAt} • {art.readTime}
                                                 </div>
                                                 <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', color: 'var(--text-primary)', margin: '0 0 10px 0', lineHeight: 1.35 }}>
-                                                    <a href={`#/blog?slug=${art.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                                                    <Link to={`/blog?slug=${art.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                                                         {art.title}
-                                                    </a>
+                                                    </Link>
                                                 </h2>
                                                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6, margin: '0 0 20px 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                                                     {art.excerpt}
@@ -727,12 +718,12 @@ export default function Blog() {
                                             <div>
                                                 <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                                     <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>By {art.author.split(',')[0]}</span>
-                                                    <a 
-                                                        href={`#/blog?slug=${art.slug}`} 
+                                                    <Link
+                                                        to={`/blog?slug=${art.slug}`}
                                                         style={{ color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.85rem' }}
                                                     >
-                                                        Read Full Article →
-                                                    </a>
+                                                        Read Full Article &rarr;
+                                                    </Link>
                                                 </div>
                                             </div>
                                         </div>

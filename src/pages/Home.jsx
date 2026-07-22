@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 
 const processSteps = [
     {
@@ -204,6 +206,12 @@ export default function Home() {
 
     return (
         <>
+            <Helmet>
+                <title>PEPMAKE | Premium Peptides &amp; Custom Synthesis — Research-Grade Quality</title>
+                <meta name="description" content="Premium research peptides of uncompromised purity (99%+). HPLC &amp; Mass Spectrometry verified. Custom synthesis, GMP-grade lyophilized powders. Serving researchers worldwide." />
+                <meta name="keywords" content="peptides, BPC-157, TB-500, Semaglutide, Tirzepatide, custom peptide synthesis, research peptides, HPLC verified" />
+                <link rel="canonical" href="https://pepmake.pages.dev/" />
+            </Helmet>
             {/* Hero Section */}
             <section className="hero">
                 <div className="hero-bg-shapes">
@@ -222,8 +230,8 @@ export default function Home() {
                                 Premium peptides of uncompromised purity (99%+). Engineered for health preservation and breakthrough R&D.
                             </p>
                             <div className="hero-actions">
-                                <a href="#/products" className="btn btn-primary">Browse Peptides</a>
-                                <a href="#/custom" className="btn btn-secondary">Custom Synthesis</a>
+                                <Link to="/products" className="btn btn-primary">Browse Peptides</Link>
+                                <Link to="/custom" className="btn btn-secondary">Custom Synthesis</Link>
                             </div>
                             <div className="hero-features">
                                 <div className="hero-feature-item">
@@ -537,11 +545,12 @@ export default function Home() {
                             </div>
                             
                             <div className="agent-contacts">
-                                <a href="https://wa.me/595900000000" target="_blank" rel="noopener noreferrer" className="btn-agent-whatsapp">
+                                {/* TODO: Add real WhatsApp number for Paraguay/LATAM partner */}
+                                <a href="/contact" className="btn-agent-whatsapp" onClick={(e) => { e.preventDefault(); window.location.href = '/contact'; }}>
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
                                     </svg>
-                                    <span>WhatsApp</span>
+                                    <span>Contact</span>
                                 </a>
                                 <a href="mailto:paraguay@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
                             </div>
@@ -580,11 +589,12 @@ export default function Home() {
                             </div>
                             
                             <div className="agent-contacts">
-                                <a href="https://wa.me/15550000000" target="_blank" rel="noopener noreferrer" className="btn-agent-whatsapp">
+{/* TODO: Add real WhatsApp number for USA/NA partner */}
+                                <a href="/contact" className="btn-agent-whatsapp" onClick={(e) => { e.preventDefault(); window.location.href = '/contact'; }}>
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
                                     </svg>
-                                    <span>WhatsApp</span>
+                                    <span>Contact</span>
                                 </a>
                                 <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="btn-agent-social" title="LinkedIn">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
@@ -627,11 +637,12 @@ export default function Home() {
                             </div>
                             
                             <div className="agent-contacts">
-                                <a href="https://wa.me/447000000000" target="_blank" rel="noopener noreferrer" className="btn-agent-whatsapp">
+{/* TODO: Add real WhatsApp number for UK/EU partner */}
+                                <a href="/contact" className="btn-agent-whatsapp" onClick={(e) => { e.preventDefault(); window.location.href = '/contact'; }}>
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
                                     </svg>
-                                    <span>WhatsApp</span>
+                                    <span>Contact</span>
                                 </a>
                                 <a href="mailto:europe@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
                             </div>

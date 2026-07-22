@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import InquiryModal from '../components/InquiryModal';
 
 export default function Products({ addToCart, showToast, checkoutNow }) {
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedSpecs, setSelectedSpecs] = useState({
@@ -74,31 +77,19 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
     };
 
     useEffect(() => {
-        const checkHashParams = () => {
-            const hash = window.location.hash;
-            if (hash.includes('?')) {
-                const queryString = hash.split('?')[1];
-                const params = new URLSearchParams(queryString);
-                const productQuery = params.get('product');
-                
-                if (productQuery) {
-                    const match = products.find(
-                        p => p.name.toLowerCase() === productQuery.toLowerCase() || 
-                             p.id.toLowerCase() === productQuery.toLowerCase()
-                    );
-                    if (match) {
-                        const currentSpecIndex = selectedSpecs[match.id] || 0;
-                        const defaultQty = match.specs[currentSpecIndex].qty;
-                        handleInquiryClick(match, defaultQty);
-                    }
-                }
+        const productQuery = searchParams.get('product');
+        if (productQuery) {
+            const match = products.find(
+                p => p.name.toLowerCase() === productQuery.toLowerCase() ||
+                     p.id.toLowerCase() === productQuery.toLowerCase()
+            );
+            if (match) {
+                const currentSpecIndex = selectedSpecs[match.id] || 0;
+                const defaultQty = match.specs[currentSpecIndex].qty;
+                handleInquiryClick(match, defaultQty);
             }
-        };
-
-        checkHashParams();
-        window.addEventListener('hashchange', checkHashParams);
-        return () => window.removeEventListener('hashchange', checkHashParams);
-    }, [selectedSpecs, products]);
+        }
+    }, [searchParams, selectedSpecs, products]);
 
     if (loading) {
         return (
@@ -234,11 +225,11 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                         onClick={() => {
                                             const partnerCode = localStorage.getItem('pepmake_partner_logged') || '';
                                             if (partnerCode) {
-                                                const link = `${window.location.origin}/#/products?ref=${partnerCode}&product=${activeProduct.id}`;
+                                                const link = `${window.location.origin}/products?ref=${partnerCode}&product=${activeProduct.id}`;
                                                 navigator.clipboard.writeText(link);
                                                 if (showToast) showToast(`Product link with your code ${partnerCode} copied!`);
                                             } else {
-                                                window.location.hash = '#/signup';
+                                                navigate('/signup');
                                             }
                                         }}
                                     >
@@ -315,7 +306,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                         </div>
                                         <div className="product-header">
                                             <span className="product-purity">{prod.purity}</span>
-                                            <a href="#/quality" className="coa-passed-badge" title="Click to verify Batch COA">✓ Passed COA</a>
+                                            <Link to="/quality" className="coa-passed-badge" title="Click to verify Batch COA">✓ Passed COA</Link>
                                         </div>
                                         <h3 
                                             className="product-name compact-title"
@@ -374,7 +365,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                     
                     <div className="product-bottom-cta">
                         <p>Need a custom peptide sequence?</p>
-                        <a href="#/custom" className="btn btn-secondary">Custom Synthesis</a>
+                        <Link to="/custom" className="btn btn-secondary">Custom Synthesis</Link>
                     </div>
                 </div>
             </section>

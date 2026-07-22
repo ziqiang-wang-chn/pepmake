@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export default function PartnerSignup({ showToast }) {
     const [name, setName] = useState('');
@@ -44,7 +45,7 @@ export default function PartnerSignup({ showToast }) {
 
     // Already signed up successfully — show referral information
     if (signupResult) {
-        const referralLink = `${window.location.origin}/#/checkout?ref=${signupResult.mainCode}`;
+        const referralLink = `${window.location.origin}/checkout?ref=${signupResult.mainCode}`;
         const whatsappMsg = encodeURIComponent(
             `Hi! Use my referral code ${signupResult.mainCode} at PEPMAKE to get ${Math.round(signupResult.discountRate * 100)}% off premium peptides. Check it out: ${referralLink}`
         );
@@ -90,9 +91,9 @@ export default function PartnerSignup({ showToast }) {
                             >
                                 💬 Share on WhatsApp
                             </a>
-                            <a href="#/affiliate" className="btn btn-outline" style={{ width: '100%', maxWidth: '320px' }}>
+                            <Link to="/affiliate" className="btn btn-outline" style={{ width: '100%', maxWidth: '320px' }}>
                                 → Go to Dashboard
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -163,7 +164,7 @@ export default function PartnerSignup({ showToast }) {
                         </button>
 
                         <p style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '16px' }}>
-                            Already a partner? <a href="#/affiliate" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Sign In</a>
+                            Already a partner? <Link to="/affiliate" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Sign In</Link>
                         </p>
                     </form>
                 </div>

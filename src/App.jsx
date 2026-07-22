@@ -1,8 +1,14 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy, useRef } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
+
+// Eager imports for critical path components
 import Home from './pages/Home';
+
+// Lazy-loaded page components (code-split per route)
 const Products = lazy(() => import('./pages/Products'));
 const Custom = lazy(() => import('./pages/Custom'));
 const Quality = lazy(() => import('./pages/Quality'));
@@ -15,22 +21,18 @@ const Privacy = lazy(() => import('./pages/Privacy'));
 const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Blog = lazy(() => import('./pages/Blog'));
+const About = lazy(() => import('./pages/About'));
 
 function App() {
-    const [currentRoute, setCurrentRoute] = useState(window.location.hash || '#/');
-    
-    // Parse referral code if present in query or hash parameters
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    // Parse referral code if present in URL search params
     useEffect(() => {
         const getRefFromUrl = () => {
             const urlParams = new URLSearchParams(window.location.search);
             let refCode = urlParams.get('ref');
-            
-            if (!refCode && window.location.hash.includes('?')) {
-                const hashQuery = window.location.hash.split('?')[1];
-                const hashParams = new URLSearchParams(hashQuery);
-                refCode = hashParams.get('ref');
-            }
-            
+
             if (refCode) {
                 const cleanCode = refCode.toUpperCase().trim().replace(/[^A-Z0-9-]/g, '').slice(0, 50);
                 if (cleanCode.length >= 2) {
@@ -41,13 +43,10 @@ function App() {
                             if (data.success && data.valid) {
                                 localStorage.setItem('pepmake_ref', cleanCode);
                             } else {
-                                // Invalid code — don't store
                                 localStorage.removeItem('pepmake_ref');
                             }
                         })
                         .catch(() => {
-                            // Network error — do NOT store unvalidated ref code
-                            // Validation will be re-attempted at checkout via the validate-code endpoint
                             console.warn('Unable to validate referral code — skipping');
                         });
                 }
@@ -64,11 +63,9 @@ function App() {
                 }
             }
         };
-        
+
         getRefFromUrl();
-        window.addEventListener('hashchange', getRefFromUrl);
-        return () => window.removeEventListener('hashchange', getRefFromUrl);
-    }, []);
+    }, [location.search]);
 
     // Theme State
     const [theme, setTheme] = useState(() => {
@@ -83,12 +80,11 @@ function App() {
     const toggleTheme = () => {
         setTheme(prev => prev === 'light' ? 'dark' : 'light');
     };
-    
+
     // Cart State — sessionStorage (cleared on tab close, prevents XSS persistence)
     const [cart, setCart] = useState(() => {
         try {
             const stored = sessionStorage.getItem('pepmake_cart');
-            // Fallback to localStorage for migration, then remove it
             const legacy = localStorage.getItem('pepmake_cart');
             if (!stored && legacy) {
                 const parsed = JSON.parse(legacy);
@@ -105,10 +101,10 @@ function App() {
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
     const [isOrderSubmitted, setIsOrderSubmitted] = useState(false);
     const [isCartBouncing, setIsCartBouncing] = useState(false);
-    
+
     // Toast Notification State
     const [toastMessage, setToastMessage] = useState(null);
-    
+
     // Checkout Form State
     const [checkoutName, setCheckoutName] = useState('');
     const [checkoutEmail, setCheckoutEmail] = useState('');
@@ -135,12 +131,12 @@ function App() {
     // Draggable FAB state with snap-to-edge
     const [fabPos, setFabPos] = useState({ x: null, y: null });
     const [isDragging, setIsDragging] = useState(false);
-    const dragStartRef = React.useRef({ offsetX: 0, offsetY: 0, startX: 0, startY: 0, moved: false });
+    const dragStartRef = useRef({ offsetX: 0, offsetY: 0, startX: 0, startY: 0, moved: false });
 
     const handleTouchStart = (e) => {
         const touch = e.touches[0];
         const rect = e.currentTarget.getBoundingClientRect();
-        
+
         dragStartRef.current = {
             offsetX: touch.clientX - rect.left,
             offsetY: touch.clientY - rect.top,
@@ -154,17 +150,17 @@ function App() {
     const handleTouchMove = (e) => {
         if (!isDragging) return;
         const touch = e.touches[0];
-        
+
         let newX = touch.clientX - dragStartRef.current.offsetX;
         let yCoord = touch.clientY - dragStartRef.current.offsetY;
-        
+
         const buttonSize = 60;
         newX = Math.max(10, Math.min(window.innerWidth - buttonSize - 10, newX));
         yCoord = Math.max(10, Math.min(window.innerHeight - buttonSize - 10, yCoord));
 
         const deltaX = newX - dragStartRef.current.startX;
         const deltaY = yCoord - dragStartRef.current.startY;
-        
+
         if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
             dragStartRef.current.moved = true;
         }
@@ -175,21 +171,21 @@ function App() {
     const handleTouchEnd = (e) => {
         if (!isDragging) return;
         setIsDragging(false);
-        
+
         const buttonSize = 60;
         const screenWidth = window.innerWidth;
         const currentX = fabPos.x !== null ? fabPos.x : screenWidth - 90;
         const currentY = fabPos.y !== null ? fabPos.y : window.innerHeight - 100;
-        
+
         let finalX = 20; // snap left
         if (currentX > (screenWidth - buttonSize) / 2) {
             finalX = screenWidth - buttonSize - 20; // snap right
         }
-        
+
         const minY = 80;
         const maxY = window.innerHeight - buttonSize - 20;
         const finalY = Math.max(minY, Math.min(maxY, currentY));
-        
+
         setFabPos({ x: finalX, y: finalY });
 
         // Prevent opening cart if dragging happened
@@ -201,25 +197,14 @@ function App() {
         }
     };
 
+    // Scroll to top on route change
     useEffect(() => {
-        const handleHashChange = () => {
-            setCurrentRoute(window.location.hash || '#/');
-            window.scrollTo({ top: 0, behavior: 'instant' });
-        };
-        window.addEventListener('hashchange', handleHashChange);
-        return () => window.removeEventListener('hashchange', handleHashChange);
-    }, []);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }, [location.pathname]);
 
     useEffect(() => {
         sessionStorage.setItem('pepmake_cart', JSON.stringify(cart));
     }, [cart]);
-
-    const getCleanPath = (hash) => {
-        const path = hash.split('?')[0];
-        return path || '#/';
-    };
-
-    const cleanPath = getCleanPath(currentRoute);
 
     // Toast Trigger
     const showToast = (msg) => {
@@ -256,10 +241,10 @@ function App() {
                 }];
             }
         });
-        
+
         setIsCartBouncing(true);
         setTimeout(() => setIsCartBouncing(false), 500);
-        
+
         showToast(`Added ${product.name} (${selectedSpec.qty}) to cart.`);
     };
 
@@ -310,59 +295,110 @@ function App() {
             image: product.image,
             abbreviation: selectedSpec.abbreviation || product.abbreviation || 'PEPM'
         }]);
-        window.location.hash = '#/checkout';
-    };
-
-    const renderPage = () => {
-        if (cleanPath === '#/products') {
-            return <Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />;
-        } else if (cleanPath === '#/custom') {
-            return <Custom />;
-        } else if (cleanPath === '#/quality') {
-            return <Quality />;
-        } else if (cleanPath === '#/contact') {
-            return <Contact />;
-        } else if (cleanPath === '#/faq') {
-            return <Faq />;
-        } else if (cleanPath === '#/checkout' || cleanPath === '#/quota') {
-            return <Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} showToast={showToast} />;
-        } else if (cleanPath === '#/affiliate' || cleanPath === '#/partner') {
-            return <Affiliate showToast={showToast} />;
-        } else if (cleanPath === '#/signup' || cleanPath === '#/join') {
-            return <PartnerSignup showToast={showToast} />;
-        } else if (cleanPath === '#/terms') {
-            return <Terms />;
-        } else if (cleanPath === '#/privacy') {
-            return <Privacy />;
-        } else if (cleanPath === '#/admin') {
-            return <Admin />;
-        } else if (cleanPath === '#/blog' || cleanPath === '#/articles' || cleanPath === '#/article') {
-            return <Blog />;
-        } else {
-            return <Home />;
-        }
+        navigate('/checkout');
     };
 
     const totalCartItems = cart.reduce((sum, item) => sum + item.qty, 0);
     const cartTotalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
+    // Detect active route for Header active state
+    const currentPath = location.pathname;
+
     return (
         <>
-            <Header 
-                currentRoute={currentRoute} 
-                cartCount={totalCartItems} 
-                onCartClick={() => setIsCartOpen(true)} 
+            <Helmet>
+                <title>PEPMAKE | Premium Peptides & Custom Synthesis</title>
+                <meta name="description" content="High-purity premium peptides (>99% purity) and custom synthesis services. HPLC & Mass Spectrometry verified quality." />
+                <meta name="keywords" content="peptides, BPC-157, TB-500, Semaglutide, Tirzepatide, custom peptide synthesis, research peptides" />
+                <link rel="canonical" href={`https://pepmake.pages.dev${location.pathname}`} />
+
+                {/* Open Graph */}
+                <meta property="og:type" content="website" />
+                <meta property="og:site_name" content="PEPMAKE" />
+                <meta property="og:title" content="PEPMAKE | Premium Peptides & Custom Synthesis" />
+                <meta property="og:description" content="High-purity premium peptides (>99% purity) and custom synthesis services. Certified HPLC & Mass Spectrometry analysis." />
+                <meta property="og:image" content="https://pepmake.pages.dev/r2/product/bpc-157.webp" />
+                <meta property="og:url" content={`https://pepmake.pages.dev${location.pathname}`} />
+
+                {/* Twitter Card */}
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="PEPMAKE | Premium Peptides & Custom Synthesis" />
+                <meta name="twitter:description" content="High-purity premium peptides (>99% purity) and custom synthesis services." />
+                <meta name="twitter:image" content="https://pepmake.pages.dev/r2/product/bpc-157.webp" />
+
+                {/* JSON-LD Organization + WebSite Schema */}
+                <script type="application/ld+json">
+                    {JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "Organization",
+                        "@id": "https://pepmake.pages.dev/#organization",
+                        "name": "PEPMAKE",
+                        "url": "https://pepmake.pages.dev",
+                        "logo": "https://pepmake.pages.dev/favicon.svg",
+                        "email": "support@pepmake.com",
+                        "description": "Premium research peptides (>99% purity) with HPLC & Mass Spectrometry verification. Custom synthesis, GMP-grade lyophilized powders.",
+                        "contactPoint": {
+                            "@type": "ContactPoint",
+                            "email": "support@pepmake.com",
+                            "contactType": "customer service",
+                            "availableLanguage": ["English", "Chinese"]
+                        }
+                    })}
+                </script>
+                <script type="application/ld+json">
+                    {JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "WebSite",
+                        "@id": "https://pepmake.pages.dev/#website",
+                        "name": "PEPMAKE",
+                        "url": "https://pepmake.pages.dev",
+                        "publisher": { "@id": "https://pepmake.pages.dev/#organization" },
+                        "potentialAction": {
+                            "@type": "SearchAction",
+                            "target": {
+                                "@type": "EntryPoint",
+                                "urlTemplate": "https://pepmake.pages.dev/products?search={search_term_string}"
+                            },
+                            "query-input": "required name=search_term_string"
+                        }
+                    })}
+                </script>
+            </Helmet>
+
+            <Header
+                currentPath={currentPath}
+                cartCount={totalCartItems}
+                onCartClick={() => setIsCartOpen(true)}
                 theme={theme}
                 onThemeToggle={toggleTheme}
                 isMobile={isMobile}
             />
-            
+
             <main>
                 <Suspense fallback={<div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Loading…</span></div>}>
-                    {renderPage()}
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/products" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                        <Route path="/products/:productId" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                        <Route path="/custom" element={<Custom />} />
+                        <Route path="/quality" element={<Quality />} />
+                        <Route path="/contact" element={<Contact />} />
+                        <Route path="/faq" element={<Faq />} />
+                        <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} showToast={showToast} />} />
+                        <Route path="/affiliate" element={<Affiliate showToast={showToast} />} />
+                        <Route path="/signup" element={<PartnerSignup showToast={showToast} />} />
+                        <Route path="/terms" element={<Terms />} />
+                        <Route path="/privacy" element={<Privacy />} />
+                        <Route path="/admin" element={<Admin />} />
+                        <Route path="/blog" element={<Blog />} />
+                        <Route path="/blog/:slug" element={<Blog />} />
+                        <Route path="/about" element={<About />} />
+                        {/* Catch-all: redirect unknown paths to home */}
+                        <Route path="*" element={<Home />} />
+                    </Routes>
                 </Suspense>
             </main>
-            
+
             <Footer />
 
             {/* GDPR / CCPA Cookie Consent Banner */}
@@ -381,13 +417,13 @@ function App() {
                             <div className="cart-empty-state">
                                 <span className="cart-empty-icon">🛒</span>
                                 <p>Your cart is empty.</p>
-                                <a href="#/products" className="btn btn-secondary btn-sm" onClick={() => setIsCartOpen(false)}>Browse Catalog</a>
+                                <a href="/products" className="btn btn-secondary btn-sm" onClick={(e) => { e.preventDefault(); setIsCartOpen(false); navigate('/products'); }}>Browse Catalog</a>
                             </div>
                         ) : (
                             <div className="cart-items-list">
                                 {cart.map((item, idx) => (
                                     <div key={idx} className="cart-item-row">
-                                        <img src={item.image} alt={item.name} className="cart-item-img" />
+                                        <img src={item.image} alt={item.name} className="cart-item-img" width="60" height="60" />
                                         <div className="cart-item-info">
                                             <h4 className="cart-item-name">{item.name}</h4>
                                             <span className="cart-item-spec">{item.chemical} ({item.spec})</span>
@@ -414,13 +450,13 @@ function App() {
                                 <span className="total-val">${cartTotalPrice.toLocaleString()}</span>
                             </div>
                             <div className="checkout-btn-wrap" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginTop: '8px' }}>
-                                <button 
-                                    type="button" 
-                                    className="btn btn-primary btn-checkout" 
+                                <button
+                                    type="button"
+                                    className="btn btn-primary btn-checkout"
                                     style={{ width: '100%', maxWidth: '320px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
                                     onClick={() => {
                                         setIsCartOpen(false);
-                                        window.location.hash = '#/checkout';
+                                        navigate('/checkout');
                                     }}
                                 >
                                     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%' }}>
@@ -443,7 +479,7 @@ function App() {
                 <div className="modal active" onClick={(e) => e.target.classList.contains('modal') && closeCheckoutFlow()}>
                     <div className="modal-content checkout-modal-content">
                         <button className="modal-close" onClick={closeCheckoutFlow}>&times;</button>
-                        
+
                         {!isOrderSubmitted ? (
                             <>
                                 <div className="inquiry-header">
@@ -471,24 +507,24 @@ function App() {
                                     <div className="form-row">
                                         <div className="form-group">
                                             <label className="form-label">Full Name</label>
-                                            <input 
-                                                type="text" 
-                                                className="form-input" 
-                                                placeholder="Recipient Name" 
+                                            <input
+                                                type="text"
+                                                className="form-input"
+                                                placeholder="Recipient Name"
                                                 value={checkoutName}
                                                 onChange={(e) => setCheckoutName(e.target.value)}
-                                                required 
+                                                required
                                             />
                                         </div>
                                         <div className="form-group">
                                             <label className="form-label">Email</label>
-                                            <input 
-                                                type="email" 
-                                                className="form-input" 
-                                                placeholder="name@domain.com" 
+                                            <input
+                                                type="email"
+                                                className="form-input"
+                                                placeholder="name@domain.com"
                                                 value={checkoutEmail}
                                                 onChange={(e) => setCheckoutEmail(e.target.value)}
-                                                required 
+                                                required
                                             />
                                         </div>
                                     </div>
@@ -496,37 +532,37 @@ function App() {
                                     <div className="form-row">
                                         <div className="form-group">
                                             <label className="form-label">Phone Number</label>
-                                            <input 
-                                                type="tel" 
-                                                className="form-input" 
-                                                placeholder="e.g., +1 (555) 0199" 
+                                            <input
+                                                type="tel"
+                                                className="form-input"
+                                                placeholder="e.g., +1 (555) 0199"
                                                 value={checkoutPhone}
                                                 onChange={(e) => setCheckoutPhone(e.target.value)}
-                                                required 
+                                                required
                                             />
                                         </div>
                                         <div className="form-group">
                                             <label className="form-label">Postal / Zip Code</label>
-                                            <input 
-                                                type="text" 
-                                                className="form-input" 
-                                                placeholder="e.g., 90210" 
+                                            <input
+                                                type="text"
+                                                className="form-input"
+                                                placeholder="e.g., 90210"
                                                 value={checkoutPostcode}
                                                 onChange={(e) => setCheckoutPostcode(e.target.value)}
-                                                required 
+                                                required
                                             />
                                         </div>
                                     </div>
 
                                     <div className="form-group">
                                         <label className="form-label">Delivery Address</label>
-                                        <input 
-                                            type="text" 
-                                            className="form-input" 
-                                            placeholder="Shipping details (Street, City, State, Country)" 
+                                        <input
+                                            type="text"
+                                            className="form-input"
+                                            placeholder="Shipping details (Street, City, State, Country)"
                                             value={checkoutAddress}
                                             onChange={(e) => setCheckoutAddress(e.target.value)}
-                                            required 
+                                            required
                                         />
                                     </div>
 
@@ -558,8 +594,8 @@ function App() {
                     <span className="toast-text-msg">{toastMessage}</span>
                 </div>
             )}
-            <button 
-                type="button" 
+            <button
+                type="button"
                 className={`floating-cart-fab ${isCartBouncing ? 'cart-bounce' : ''}`}
                 onClick={(e) => {
                     e.preventDefault();

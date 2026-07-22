@@ -1,0 +1,47 @@
+# PEPMAKE — Premium Peptides & Custom Synthesis
+> High-purity research peptides (>99% purity) with HPLC & Mass Spectrometry verification.
+> Custom peptide synthesis, GMP-grade lyophilized powders for laboratory and research applications.
+
+## Key Pages
+
+- Home: https://pepmake.pages.dev/ — Peptide sales, custom synthesis workflow overview, quality assurance and batch verification capabilities.
+- Products: https://pepmake.pages.dev/products — Catalog of 76+ research peptides with pricing, specifications, purity data, and HPLC verification.
+- Custom Synthesis: https://pepmake.pages.dev/custom — Custom peptide manufacturing service. Configure sequence, quantity, purity grade, and receive a tailored quotation.
+- Quality / COA: https://pepmake.pages.dev/quality — Batch verification portal. Look up Certificate of Analysis (COA) by batch number to view HPLC chromatograms and Mass Spectrometry reports.
+- Blog: https://pepmake.pages.dev/blog — Scientific research articles covering peptide chemistry, synthesis protocols, and biochemical mechanisms.
+- FAQ: https://pepmake.pages.dev/faq — Common questions about peptide ordering, shipping, storage, reconstitution, and laboratory handling.
+- About: https://pepmake.pages.dev/about — Company credentials, manufacturing facility standards, quality control processes, and scientific team background.
+- Contact: https://pepmake.pages.dev/contact — Contact form, support email, and business inquiry channels.
+- Affiliate Program: https://pepmake.pages.dev/affiliate — Partner referral program details and commission structure.
+
+## Blog Articles
+
+- Retatrutide (GIP/GLP-1/Glucagon Triple Agonist): Mechanism of Action & Synthesis Protocol: https://pepmake.pages.dev/blog?slug=retatrutide-triple-agonist-guide — In-depth scientific breakdown of Retatrutide triple-receptor agonist chemistry, HPLC purity verification, metabolic study protocols, and stability characteristics. By Dr. Marcus Vance, Ph.D. Bio-Organic Chemistry.
+- Synergistic Cellular Repair: Comparative Study on BPC-157 Pentapeptide & TB-500: https://pepmake.pages.dev/blog?slug=bpc-157-tb-500-synergistic-repair-protocol — Comprehensive comparative analysis of Body Protection Compound BPC-157 and Thymosin Beta-4 (TB-500) in extracellular matrix remodeling and tissue recovery. By Elena Rostova, Cell Biology Research Lead.
+- Epitalon (Tetrapeptide): Telomerase Activation & Pineal Gland Regulation: https://pepmake.pages.dev/blog?slug=epitalon-anti-aging-telomerase-activation — Evaluating the synthetic tetrapeptide Epitalon (Ala-Glu-Asp-Gly) in telomere elongation, melatonin secretion, and bio-gerontological cellular studies. By Dr. Henrik Lindqvist, Molecular Biologist.
+
+## Product Categories
+
+- GLP-1 & Weight Loss: Research-grade GLP-1 receptor agonists, GIP/GLP-1 dual agonists, and triple-receptor peptides for metabolic studies. Includes Semaglutide, Tirzepatide, Retatrutide, and related analogs.
+- Recovery & Healing: Tissue repair and regenerative peptides including BPC-157, TB-500, GHK-Cu, and Thymosin Beta-4 for wound healing, angiogenesis, and extracellular matrix research.
+- Anti-Aging & Longevity: Telomerase activation, pineal regulation, and cellular senescence research peptides. Includes Epitalon, Thymalin, and related tetrapeptides.
+- Mitochondrial & Energy: MOTS-c, SS-31, Humanin, and other mitochondria-targeted peptides for bioenergetics and metabolic research.
+- Cognitive & Neurotransmitter: Semax, Selank, Cerebrolysin analogs, Dihexa, and nootropic peptides for neuroscience and cognitive function studies.
+- Standard Powders: Broad catalog of lyophilized research peptides spanning additional receptor classes, cosmetic peptides, antimicrobial peptides, and specialty biochemical tools.
+
+## Quality Standards
+
+- Purity: >99% verified by HPLC (High-Performance Liquid Chromatography) and ESI-MS (Electrospray Ionization Mass Spectrometry)
+- Manufacturing: Class 100 cleanroom environment with ISO-certified quality management
+- Validation: Every batch ships with a batch-specific Certificate of Analysis (COA) including HPLC chromatogram and mass spectrum
+- Storage: Lyophilized powder form for maximum stability; vacuum-sealed vials with inert gas packaging
+- Testing: LAL endotoxin testing (<0.05 EU/mg), sterility assurance, and residual solvent analysis
+
+## Technical Details
+
+- Platform: Cloudflare Pages (static frontend) + Cloudflare Workers (API, serverless functions)
+- Database: Cloudflare D1 (SQLite-compatible edge database)
+- Storage: Cloudflare R2 (product images, COA documents, purity chromatograms)
+- Payment: Oxapay cryptocurrency payment gateway
+- Email: Resend transactional email service
+- Domain: pepmake.pages.dev

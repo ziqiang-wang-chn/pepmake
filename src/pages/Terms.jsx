@@ -1,29 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 export default function Terms() {
-    const [activeTab, setActiveTab] = useState('terms');
-
-    useEffect(() => {
-        // Parse tab from hash URL query params if any
-        const getTabFromUrl = () => {
-            const hash = window.location.hash;
-            if (hash.includes('?')) {
-                const query = hash.split('?')[1];
-                const params = new URLSearchParams(query);
-                const tab = params.get('tab');
-                if (tab && ['terms', 'privacy', 'ruo'].includes(tab)) {
-                    setActiveTab(tab);
-                }
-            }
-        };
-        getTabFromUrl();
-        window.addEventListener('hashchange', getTabFromUrl);
-        return () => window.removeEventListener('hashchange', getTabFromUrl);
-    }, []);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const tabFromParams = searchParams.get('tab');
+    const activeTab = tabFromParams && ['terms', 'privacy', 'ruo'].includes(tabFromParams) ? tabFromParams : 'terms';
 
     const handleTabChange = (tabName) => {
-        setActiveTab(tabName);
-        window.location.hash = `#/terms?tab=${tabName}`;
+        setSearchParams({ tab: tabName });
     };
 
     return (

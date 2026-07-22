@@ -274,7 +274,40 @@ export default function Quality() {
                                         <button 
                                             type="button" 
                                             className="btn btn-secondary btn-sm btn-download-coa"
-                                            onClick={() => alert(`COA for batch ${coa.batch} downloaded. (Simulation)`)}
+                                            onClick={() => {
+                                                // TODO: Integrate real PDF generation library (e.g., jsPDF, pdfmake) for production COA certificates with proper HPLC chromatogram rendering
+                                                const coaText = [
+                                                    `CERTIFICATE OF ANALYSIS`,
+                                                    `PepMake Quality Assurance Laboratory`,
+                                                    `=====================================`,
+                                                    ``,
+                                                    `Product: ${coa.name}`,
+                                                    `Batch: ${coa.batch}`,
+                                                    `CAS: ${coa.cas}`,
+                                                    `Molecular Formula: ${coa.formula}`,
+                                                    `Molecular Weight: ${coa.mw}`,
+                                                    `Purity: ${coa.purity}`,
+                                                    `Analysis Date: ${coa.date}`,
+                                                    ``,
+                                                    `Test Results:`,
+                                                    `-------------------------------------`,
+                                                    ...coa.tests.map(t => `${t.item}: ${t.result} (Standard: ${t.standard})`),
+                                                    `-------------------------------------`,
+                                                    ``,
+                                                    `HPLC Peak: RT ${coa.hplcPeak.rt}, Area ${coa.hplcPeak.area}`,
+                                                    ``,
+                                                    `Approved by: Dr. Alan Chen, QA Release Dept.`
+                                                ].join('\n');
+                                                const blob = new Blob([coaText], { type: 'text/plain;charset=utf-8' });
+                                                const url = URL.createObjectURL(blob);
+                                                const link = document.createElement('a');
+                                                link.href = url;
+                                                link.download = `COA_${coa.batch}_${coa.name.replace(/\s+/g, '_')}.txt`;
+                                                document.body.appendChild(link);
+                                                link.click();
+                                                document.body.removeChild(link);
+                                                URL.revokeObjectURL(url);
+                                            }}
                                         >
                                             📥 Download PDF COA
                                         </button>

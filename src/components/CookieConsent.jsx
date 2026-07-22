@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 
 /**
  * GDPR / CCPA Cookie Consent Banner
@@ -89,7 +90,7 @@ export default function CookieConsent() {
             }}>
                 {/* Header */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                    <span style={{ fontSize: '1.4rem' }}>🍪</span>
+                    <span style={{ fontSize: '1.4rem' }}>&#x1F6E1;&#xFE0F;</span>
                     <div>
                         <strong style={{ fontSize: '0.95rem' }}>Cookie Consent</strong>
                         <span style={{ color: 'var(--text-muted, #94a3b8)', fontSize: '0.78rem', marginLeft: '8px' }}>
@@ -102,9 +103,9 @@ export default function CookieConsent() {
                     We use cookies to enhance your browsing experience, analyze site traffic,
                     and personalize content. By clicking "Accept All", you consent to our use of
                     all cookies. Read our{' '}
-                    <a href="#/privacy" style={{ color: 'var(--accent-color, #10b981)', fontWeight: 600, textDecoration: 'underline' }}>
+                    <Link to="/privacy" style={{ color: 'var(--accent-color, #0d9488)', fontWeight: 600, textDecoration: 'underline' }}>
                         Privacy Policy
-                    </a>{' '}
+                    </Link>{' '}
                     for details.
                 </p>
 
@@ -120,7 +121,7 @@ export default function CookieConsent() {
                         gap: '12px',
                     }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', opacity: 0.6 }}>
-                            <input type="checkbox" checked disabled style={{ accentColor: '#10b981', width: '16px', height: '16px' }} />
+                            <input type="checkbox" checked disabled style={{ accentColor: '#0d9488', width: '16px', height: '16px' }} />
                             <div>
                                 <strong style={{ fontSize: '0.82rem' }}>Strictly Necessary</strong>
                                 <span style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.74rem' }}>
@@ -134,7 +135,7 @@ export default function CookieConsent() {
                                 type="checkbox"
                                 checked={preferences.analytics}
                                 onChange={(e) => setPreferences(p => ({ ...p, analytics: e.target.checked }))}
-                                style={{ accentColor: '#10b981', width: '16px', height: '16px' }}
+                                style={{ accentColor: '#0d9488', width: '16px', height: '16px' }}
                             />
                             <div>
                                 <strong style={{ fontSize: '0.82rem' }}>Analytics & Performance</strong>
@@ -149,7 +150,7 @@ export default function CookieConsent() {
                                 type="checkbox"
                                 checked={preferences.marketing}
                                 onChange={(e) => setPreferences(p => ({ ...p, marketing: e.target.checked }))}
-                                style={{ accentColor: '#10b981', width: '16px', height: '16px' }}
+                                style={{ accentColor: '#0d9488', width: '16px', height: '16px' }}
                             />
                             <div>
                                 <strong style={{ fontSize: '0.82rem' }}>Referral & Marketing</strong>
@@ -206,7 +207,7 @@ export default function CookieConsent() {
                                 onClick={handleSavePreferences}
                                 style={{
                                     padding: '9px 18px',
-                                    background: 'var(--accent-color, #10b981)',
+                                    background: 'var(--accent-color, #0d9488)',
                                     color: '#fff',
                                     border: 'none',
                                     borderRadius: '8px',
@@ -223,7 +224,7 @@ export default function CookieConsent() {
                                 onClick={handleAcceptAll}
                                 style={{
                                     padding: '9px 18px',
-                                    background: 'var(--accent-color, #10b981)',
+                                    background: 'var(--accent-color, #0d9488)',
                                     color: '#fff',
                                     border: 'none',
                                     borderRadius: '8px',
