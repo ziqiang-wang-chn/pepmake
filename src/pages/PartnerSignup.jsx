@@ -27,6 +27,9 @@ export default function PartnerSignup({ showToast }) {
 
             if (data.success) {
                 localStorage.setItem('pepmake_partner_logged', data.mainCode);
+                if (data.token) {
+                    localStorage.setItem('pepmake_partner_token', data.token);
+                }
                 setSignupResult(data);
                 if (showToast) showToast(`Welcome, ${data.partnerName}! Your referral code: ${data.mainCode}`);
             } else {

@@ -36,7 +36,7 @@ export default function Footer() {
                 <div className="footer-bottom-container">
                     <p className="copyright">&copy; 2026 PepMake. R&D use only. Reconstitute under professional guidance.</p>
                     <div className="footer-legal">
-                        <a href="#/terms?tab=privacy" className="legal-link">Privacy Policy</a>
+                        <a href="#/privacy" className="legal-link">Privacy Policy</a>
                         <a href="#/terms?tab=terms" className="legal-link">Terms of Service</a>
                         <a href="#/terms?tab=ruo" className="legal-link" style={{ color: '#ef4444' }}>RUO Disclaimer</a>
                     </div>

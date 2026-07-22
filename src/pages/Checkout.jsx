@@ -118,15 +118,21 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const [useCredit, setUseCredit] = useState(false);
     const [partnerBalance, setPartnerBalance] = useState(0); // From D1 API
     const [partnerBalanceLoaded, setPartnerBalanceLoaded] = useState(false);
+    const [redirectingModal, setRedirectingModal] = useState(null);
 
-    // Fetch real partner balance from D1 backend
+    // Fetch real partner balance from D1 backend (with JWT auth)
     useEffect(() => {
         if (!loggedPartner) {
             setPartnerBalance(0);
             setPartnerBalanceLoaded(true);
             return;
         }
-        fetch(`/api/partner/dashboard?code=${encodeURIComponent(loggedPartner)}`)
+        const token = localStorage.getItem('pepmake_partner_token');
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        fetch(`/api/partner/dashboard?code=${encodeURIComponent(loggedPartner)}`, { headers })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
@@ -147,38 +153,36 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
     const [isSummaryExpanded, setIsSummaryExpanded] = useState(false);
 
+    const [shippingInfo, setShippingInfo] = useState(null);
+
     // Calculate total weight
     const totalWeight = cart.reduce((sum, item) => {
         const weight = getUnitWeight(item);
         return sum + (weight * item.qty);
     }, 0);
 
-    // Calculate shipping fee dynamically
-    const getShippingFee = () => {
-        if (!selectedCountry) return null;
-        
-        const zone = selectedCountry.zone;
-        let base = 25;
-        let extraRate = 10;
-
-        if (zone === 'high-risk') {
-            base = 45; // Stealth clearance base shipping
-            extraRate = 15;
-        } else if (zone === 'other') {
-            base = 35;
-            extraRate = 12;
+    // Fetch dynamic shipping fee & rule breakdown from D1 API
+    useEffect(() => {
+        if (!selectedCountry) {
+            setShippingInfo(null);
+            return;
         }
 
-        if (totalWeight <= 0.5) {
-            return base;
-        } else {
-            const extraWeight = totalWeight - 0.5;
-            const steps = Math.ceil(extraWeight / 0.5);
-            return base + (steps * extraRate);
-        }
-    };
+        const countryCode = selectedCountry.code;
+        const discountAmt = appliedPromo ? cartTotalPrice * appliedPromo.discountRate : 0;
+        const subtotal = Math.max(0, cartTotalPrice - discountAmt);
 
-    const shippingFee = getShippingFee();
+        fetch(`/api/shipping/rates?country=${encodeURIComponent(countryCode)}&subtotal=${subtotal}&weight=${totalWeight}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    setShippingInfo(data);
+                }
+            })
+            .catch(err => console.error("Error loading shipping rates:", err));
+    }, [selectedCountry, cartTotalPrice, totalWeight, appliedPromo]);
+
+    const shippingFee = shippingInfo ? shippingInfo.shippingFee : (selectedCountry ? 15.0 : null);
     
     // Calculate discounts dynamically
     const discountAmount = appliedPromo ? cartTotalPrice * appliedPromo.discountRate : 0;
@@ -203,16 +207,16 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    // Show toast notification when country is selected and shipping calculated
+    // Show toast notification when shipping rate is loaded
     useEffect(() => {
-        if (selectedCountry) {
-            const fee = getShippingFee();
-            if (fee !== null) {
-                showToast(`Shipping calculated for ${selectedCountry.name.split(' (')[0]}: $${fee.toFixed(2)}`);
-            }
+        if (selectedCountry && shippingInfo) {
+            const feeMsg = shippingInfo.isFreeShipping 
+                ? `🎉 Free Shipping Applied for ${shippingInfo.rule.countryName}!`
+                : `Shipping calculated (${shippingInfo.rule.channelName}): $${shippingInfo.shippingFee.toFixed(2)}`;
+            showToast(feeMsg);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedCountry]);
+    }, [selectedCountry, shippingInfo?.shippingFee]);
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -225,25 +229,46 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    // Handle Oxapay redirect success checks
+    // Handle Oxapay redirect success checks & email pay-button links (?orderId=PM-xxx&action=pay)
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
-        const status = urlParams.get('status');
-        const orderIdParam = urlParams.get('orderId');
-        
-        let hashStatus = '';
-        let hashOrderId = '';
+        let status = urlParams.get('status');
+        let orderIdParam = urlParams.get('orderId');
+        let actionParam = urlParams.get('action');
+
         if (window.location.hash.includes('?')) {
             const hashParams = new URLSearchParams(window.location.hash.split('?')[1]);
-            hashStatus = hashParams.get('status');
-            hashOrderId = hashParams.get('orderId');
+            status = status || hashParams.get('status');
+            orderIdParam = orderIdParam || hashParams.get('orderId');
+            actionParam = actionParam || hashParams.get('action');
         }
         
-        if (status === 'success' || hashStatus === 'success') {
-            setOrderId(orderIdParam || hashOrderId || 'PM-PAYMENT');
+        if (status === 'success') {
+            setOrderId(orderIdParam || 'PM-PAYMENT');
             setIsSubmitted(true);
             clearCart();
             showToast("Cryptocurrency payment received successfully!");
+        } else if (orderIdParam && (actionParam === 'pay' || actionParam === 'repay')) {
+            // Unpaid order email link opened — fetch fresh pay link and auto-redirect
+            showToast(`Loading payment gateway for order ${orderIdParam}...`);
+            fetch(`/api/checkout/pay-link?orderId=${encodeURIComponent(orderIdParam)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.isPaid) {
+                        setOrderId(orderIdParam);
+                        setIsSubmitted(true);
+                        showToast(`Order ${orderIdParam} is already paid!`);
+                    } else if (data.payLink) {
+                        setPendingPayLink(data.payLink);
+                        setIsRedirecting(true);
+                    } else {
+                        showToast(data.error || "Unable to retrieve payment link.");
+                    }
+                })
+                .catch(err => {
+                    console.error("Pay link fetch error:", err);
+                    showToast("Failed to load payment link.");
+                });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -260,6 +285,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         }
 
         setIsLoadingPayment(true);
+        setRedirectingModal({
+            status: 'Securing order & generating crypto payment session...',
+            orderNumber: 'Securing...',
+            payLink: null
+        });
 
         // Submit order to backend
         try {
@@ -277,9 +307,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 creditAmount: useCredit ? Math.min(partnerBalance, subtotalWithShipping) : 0
             };
 
+            const token = localStorage.getItem('pepmake_partner_token');
+            const submitHeaders = { 'Content-Type': 'application/json' };
+            if (token) {
+                submitHeaders['Authorization'] = `Bearer ${token}`;
+            }
             const submitRes = await fetch('/api/checkout/submit', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: submitHeaders,
                 body: JSON.stringify(payload)
             });
             const submitData = await submitRes.json();
@@ -287,6 +322,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             if (!submitData.success) {
                 showToast(submitData.error || "Failed to submit order.");
                 setIsLoadingPayment(false);
+                setRedirectingModal(null);
                 return;
             }
 
@@ -298,45 +334,35 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             const randId = submitData.orderNumber;
             const backendTotal = submitData.finalTotal;
 
-            // If order total is 0 (e.g. 100% discount, though rare), submit instantly
-            if (backendTotal <= 0) {
+            // If order total is 0 or no payLink, complete order immediately
+            if (backendTotal <= 0 || !submitData.payLink) {
                 setOrderId(randId);
                 setIsSubmitted(true);
                 clearCart();
-                showToast("Order fully covered by discount/credit!");
                 setIsLoadingPayment(false);
+                setRedirectingModal(null);
+                showToast("Order submitted successfully!");
                 return;
             }
 
-            // Request secure crypto checkout from OxaPay
-            const response = await fetch('https://api.oxapay.com/merchants/request', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    merchant: '2SCO4L-ZCCDI4-N1QJ3Q-WB2MYQ',
-                    amount: backendTotal.toFixed(2),
-                    currency: 'USD',
-                    orderId: randId,
-                    description: `Order ${randId} - PEPMAKE`,
-                    returnUrl: `${window.location.origin}/#/checkout?status=success&orderId=${randId}&amount=${backendTotal.toFixed(2)}`
-                })
+            // Display friendly redirect modal with countdown & jump button
+            clearCart();
+            setRedirectingModal({
+                status: `Order ${randId} reserved! Redirecting to Oxapay Crypto Gateway...`,
+                orderNumber: randId,
+                finalTotal: backendTotal,
+                payLink: submitData.payLink
             });
-            const data = await response.json();
-            setIsLoadingPayment(false);
-            
-            if (data && data.result === 100 && data.payLink) {
-                clearCart();
-                window.location.href = data.payLink;
-            } else {
-                console.error("Oxapay Request Failed:", data);
-                // Fallback to manual checkout dialog
-                setOrderId(randId);
-                setIsSubmitted(true);
-                clearCart();
-            }
+
+            // Redirect automatically after a brief friendly confirmation display
+            setTimeout(() => {
+                window.location.href = submitData.payLink;
+            }, 800);
+
         } catch (err) {
             console.error("Checkout submit error:", err);
             setIsLoadingPayment(false);
+            setRedirectingModal(null);
             showToast("An error occurred during checkout.");
         }
     };
@@ -419,8 +445,91 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
 
     return (
         <section className="checkout-page-section" style={{ padding: '30px 0' }}>
-            {/* Injecting CSS classes directly for clean styling and responsive layout */}
-            <style dangerouslySetInnerHTML={{__html: `
+            {/* Friendly OxaPay Redirecting Overlay Modal */}
+            {redirectingModal && (
+                <div style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                    backdropFilter: 'blur(8px)',
+                    zIndex: 9999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '20px'
+                }}>
+                    <div style={{
+                        backgroundColor: 'var(--bg-secondary)',
+                        border: '1px solid var(--border-color)',
+                        borderRadius: 'var(--border-radius-lg)',
+                        padding: '36px 32px',
+                        maxWidth: '480px',
+                        width: '100%',
+                        textAlign: 'center',
+                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+                    }}>
+                        <div style={{
+                            width: '68px',
+                            height: '68px',
+                            borderRadius: '50%',
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            color: '#10b981',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '2.2rem',
+                            margin: '0 auto 20px auto'
+                        }}>
+                            🔒
+                        </div>
+                        
+                        <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                            Redirecting to Secure Payment
+                        </h3>
+
+                        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: '1.5' }}>
+                            {redirectingModal.status}
+                        </p>
+
+                        <div style={{ 
+                            backgroundColor: 'var(--bg-tertiary)', 
+                            padding: '14px 18px', 
+                            borderRadius: 'var(--border-radius-md)', 
+                            marginBottom: '24px',
+                            fontSize: '0.85rem',
+                            border: '1px solid var(--border-color)'
+                        }}>
+                            <div style={{ color: 'var(--text-muted)', marginBottom: '4px' }}>Order Reference:</div>
+                            <div style={{ color: '#10b981', fontWeight: 700, fontSize: '1.1rem', fontFamily: 'monospace' }}>{redirectingModal.orderNumber}</div>
+                            {redirectingModal.finalTotal && (
+                                <div style={{ color: 'var(--text-primary)', marginTop: '6px', fontWeight: 600 }}>
+                                    Amount Due: ${redirectingModal.finalTotal.toFixed(2)} USD
+                                </div>
+                            )}
+                        </div>
+
+                        {redirectingModal.payLink ? (
+                            <a 
+                                href={redirectingModal.payLink} 
+                                className="btn btn-primary" 
+                                style={{ width: '100%', height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '0.95rem', fontWeight: 600 }}
+                            >
+                                <span>Proceed to Oxapay Gateway Now</span> ↗
+                            </a>
+                        ) : (
+                            <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                <span>Generating payment portal link...</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* Responsive layout styles — rendered as safe text content, not dangerouslySetInnerHTML */}
+            <style>{`
                 .checkout-flex-container {
                     display: flex;
                     gap: 32px;
@@ -447,7 +556,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                         position: static;
                     }
                 }
-            `}} />
+            `}</style>
 
             <div className="section-container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 16px' }}>
                 <h1 className="page-title" style={{ marginBottom: '24px', fontSize: isMobile ? '1.5rem' : '2rem' }}>Checkout & Customs Quota</h1>
@@ -800,9 +909,16 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                                         <span>Estimated Shipping:</span>
                                         {shippingFee !== null ? (
-                                            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
-                                                ${shippingFee.toFixed(2)} {selectedCountry?.zone === 'high-risk' && <small style={{ color: '#ef4444', fontWeight: 500, display: 'block', textAlign: 'right' }}>(Stealth Clearance line)</small>}
-                                            </span>
+                                            <div style={{ textAlign: 'right' }}>
+                                                <span style={{ color: shippingInfo?.isFreeShipping ? '#10b981' : 'var(--text-primary)', fontWeight: 600 }}>
+                                                    {shippingInfo?.isFreeShipping ? 'FREE' : `$${shippingFee.toFixed(2)}`}
+                                                </span>
+                                                {shippingInfo?.rule && (
+                                                    <small style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem', marginTop: '2px' }}>
+                                                        {shippingInfo.rule.channelName} (${shippingInfo.rule.basePrice.toFixed(2)} / {shippingInfo.rule.baseWeight}kg + ${shippingInfo.rule.extraPrice.toFixed(2)} / {shippingInfo.rule.extraWeightUnit}kg)
+                                                    </small>
+                                                )}
+                                            </div>
                                         ) : (
                                             <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'right', maxWidth: '200px' }}>
                                                 [Please select country to calculate shipping]

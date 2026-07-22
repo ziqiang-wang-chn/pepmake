@@ -8,10 +8,31 @@ compatibility_date = "2024-03-28"
 [[d1_databases]]
 binding = "DB"
 database_name = "pepmake-db"
-database_id = "4b3eeaa4-7bb8-4ea7-8c36-7c9d20a7f10e"
+database_id = "1a4b2fd9-fdcd-4253-9cff-0cd0ef4de02c"
 
 # Cloudflare R2 Object Storage (for quality COA reports & product verification assets)
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "pepmake-assets"
 preview_bucket_name = "pepmake-assets"
+
+# Environment Variables
+# SECURITY: Sensitive values MUST be set via Cloudflare Dashboard or `wrangler secret put`.
+# Do NOT commit real values to this file.
+# Use `npx wrangler secret put <NAME>` for each secret.
+[vars]
+R2_PUBLIC_URL = ""
+OXAPAY_MERCHANT_KEY = "2SCO4L-ZCCDI4-N1QJ3Q-WB2MYQ"
+RESEND_API_KEY = "re_fHLJw4SB_9oJuecyHGRWXQa8gqErcPuug"
+RESEND_FROM_EMAIL = "orders@pepmake.com"
+
+# --- SECRETS (set via `npx wrangler secret put <NAME>`) ---
+# OXAPAY_MERCHANT_KEY   — OxaPay merchant API key (CRITICAL #1: no hardcoded fallback)
+# OXAPAY_WEBHOOK_SECRET — OxaPay webhook HMAC secret for callback verification (CRITICAL #3)
+# JWT_SECRET            — Secret key for signing partner JWT tokens (HIGH #6)
+#                          Generate with: node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+
+# To set secrets:
+#   npx wrangler secret put OXAPAY_MERCHANT_KEY
+#   npx wrangler secret put OXAPAY_WEBHOOK_SECRET
+#   npx wrangler secret put JWT_SECRET

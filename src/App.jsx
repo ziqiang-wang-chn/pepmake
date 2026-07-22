@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import CookieConsent from './components/CookieConsent';
 import Home from './pages/Home';
 const Products = lazy(() => import('./pages/Products'));
 const Custom = lazy(() => import('./pages/Custom'));
@@ -10,7 +11,9 @@ const Faq = lazy(() => import('./pages/Faq'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const Affiliate = lazy(() => import('./pages/Affiliate'));
 const Terms = lazy(() => import('./pages/Terms'));
+const Privacy = lazy(() => import('./pages/Privacy'));
 const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
+const Admin = lazy(() => import('./pages/Admin'));
 
 function App() {
     const [currentRoute, setCurrentRoute] = useState(window.location.hash || '#/');
@@ -28,7 +31,36 @@ function App() {
             }
             
             if (refCode) {
-                localStorage.setItem('pepmake_ref', refCode.toUpperCase().trim());
+                const cleanCode = refCode.toUpperCase().trim().replace(/[^A-Z0-9-]/g, '').slice(0, 50);
+                if (cleanCode.length >= 2) {
+                    // Validate ref code against server before storing
+                    fetch(`/api/checkout/validate-code?code=${encodeURIComponent(cleanCode)}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.success && data.valid) {
+                                localStorage.setItem('pepmake_ref', cleanCode);
+                            } else {
+                                // Invalid code — don't store
+                                localStorage.removeItem('pepmake_ref');
+                            }
+                        })
+                        .catch(() => {
+                            // Network error — do NOT store unvalidated ref code
+                            // Validation will be re-attempted at checkout via the validate-code endpoint
+                            console.warn('Unable to validate referral code — skipping');
+                        });
+                }
+
+                // Track click in D1 backend once per session per code
+                const sessionKey = `pepmake_click_tracked_${cleanCode}`;
+                if (!sessionStorage.getItem(sessionKey)) {
+                    sessionStorage.setItem(sessionKey, 'true');
+                    fetch('/api/partner/track-click', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ refCode: cleanCode })
+                    }).catch(err => console.error("Track click error:", err));
+                }
             }
         };
         
@@ -51,10 +83,22 @@ function App() {
         setTheme(prev => prev === 'light' ? 'dark' : 'light');
     };
     
-    // Cart State & Persistent Storage
+    // Cart State — sessionStorage (cleared on tab close, prevents XSS persistence)
     const [cart, setCart] = useState(() => {
-        const local = localStorage.getItem('pepmake_cart');
-        return local ? JSON.parse(local) : [];
+        try {
+            const stored = sessionStorage.getItem('pepmake_cart');
+            // Fallback to localStorage for migration, then remove it
+            const legacy = localStorage.getItem('pepmake_cart');
+            if (!stored && legacy) {
+                const parsed = JSON.parse(legacy);
+                sessionStorage.setItem('pepmake_cart', JSON.stringify(parsed));
+                localStorage.removeItem('pepmake_cart');
+                return parsed;
+            }
+            return stored ? JSON.parse(stored) : [];
+        } catch {
+            return [];
+        }
     });
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -166,7 +210,7 @@ function App() {
     }, []);
 
     useEffect(() => {
-        localStorage.setItem('pepmake_cart', JSON.stringify(cart));
+        sessionStorage.setItem('pepmake_cart', JSON.stringify(cart));
     }, [cart]);
 
     const getCleanPath = (hash) => {
@@ -287,6 +331,10 @@ function App() {
             return <PartnerSignup showToast={showToast} />;
         } else if (cleanPath === '#/terms') {
             return <Terms />;
+        } else if (cleanPath === '#/privacy') {
+            return <Privacy />;
+        } else if (cleanPath === '#/admin') {
+            return <Admin />;
         } else {
             return <Home />;
         }
@@ -313,6 +361,9 @@ function App() {
             </main>
             
             <Footer />
+
+            {/* GDPR / CCPA Cookie Consent Banner */}
+            <CookieConsent />
 
             {/* Shopping Cart Drawer */}
             <div className={`cart-drawer-overlay ${isCartOpen ? 'active' : ''}`} onClick={() => setIsCartOpen(false)}>

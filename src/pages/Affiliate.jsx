@@ -41,7 +41,12 @@ export default function Affiliate({ showToast }) {
             return;
         }
         setDashboardLoading(true);
-        fetch(`/api/partner/dashboard?code=${encodeURIComponent(partnerCode)}`)
+        const token = localStorage.getItem('pepmake_partner_token');
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        fetch(`/api/partner/dashboard?code=${encodeURIComponent(partnerCode)}`, { headers })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
@@ -82,6 +87,10 @@ export default function Affiliate({ showToast }) {
             });
             const data = await res.json();
             if (data.success) {
+                // Store JWT token (new) and mainCode (backward compat)
+                if (data.token) {
+                    localStorage.setItem('pepmake_partner_token', data.token);
+                }
                 localStorage.setItem('pepmake_partner_logged', data.partner.mainCode);
                 setPartnerCode(data.partner.mainCode);
                 showToast(`Welcome back, ${data.partner.name}!`);
@@ -95,6 +104,7 @@ export default function Affiliate({ showToast }) {
 
     const handleLogout = () => {
         localStorage.removeItem('pepmake_partner_logged');
+        localStorage.removeItem('pepmake_partner_token');
         setPartnerCode('');
         setLoginEmail('');
         setLoginPassword('');

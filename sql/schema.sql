@@ -1,0 +1,158 @@
+-- PEPMAKE - Database Schema (Cloudflare D1 / SQLite)
+-- Security-enhanced version with proper password hashing support.
+
+-- 1. 合伙人主表 (Partners)
+CREATE TABLE IF NOT EXISTS partners (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,          -- Format: "salt:hash" (PBKDF2-SHA256) or legacy plaintext
+    main_code TEXT NOT NULL UNIQUE,       -- E.g., 'SARAH20'
+    name TEXT NOT NULL,
+    role TEXT DEFAULT 'Representative',
+    social_platform TEXT DEFAULT '',      -- Partner's social platform
+    social_handle TEXT DEFAULT '',        -- Partner's social handle
+    clicks_base INTEGER DEFAULT 0,        -- Seed base clicks for simulation
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. 推广渠道子码表 (Partner Campaign Codes)
+CREATE TABLE IF NOT EXISTS partner_codes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    partner_id INTEGER NOT NULL,
+    campaign_code TEXT NOT NULL UNIQUE,   -- E.g., 'SARAH20-REDDIT'
+    campaign_name TEXT,                   -- Optional description
+    customer_discount_rate REAL NOT NULL DEFAULT 0.10,
+    partner_commission_rate REAL NOT NULL DEFAULT 0.10,
+    validity_type TEXT DEFAULT 'permanent', -- 'permanent', 'time-bound', 'one-time'
+    valid_until DATETIME,
+    usage_limit INTEGER,
+    usage_count INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE CASCADE
+);
+
+-- 3. 产品主表 (Products)
+CREATE TABLE IF NOT EXISTS products (
+    id TEXT PRIMARY KEY,                  -- E.g., 'bpc-157'
+    name TEXT NOT NULL,
+    abbreviation TEXT,                    -- E.g., 'BPC'
+    description TEXT,
+    category TEXT NOT NULL,               -- E.g., 'standard-powders'
+    purity TEXT,                          -- E.g., '99.2%'
+    purity_image TEXT,                    -- Verification COA report filename
+    tag TEXT,                             -- E.g., 'Best Seller'
+    is_powder BOOLEAN DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 4. 产品规格及定价表 (Product Specifications & Prices)
+CREATE TABLE IF NOT EXISTS product_specs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id TEXT NOT NULL,
+    specification TEXT NOT NULL,          -- E.g., '5mg', '10mg'
+    price REAL NOT NULL,
+    original_price REAL,
+    unit_weight REAL DEFAULT 0.12,        -- Unit shipping weight in kg
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+-- 5. 订单主表 (Orders)
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_number TEXT NOT NULL UNIQUE,     -- E.g., 'PM-A1B2C3D4' (crypto-random)
+    customer_name TEXT NOT NULL,
+    customer_email TEXT NOT NULL,
+    customer_phone TEXT NOT NULL,
+    shipping_country TEXT NOT NULL,
+    shipping_address TEXT NOT NULL,
+    postal_code TEXT NOT NULL,
+    total_weight REAL NOT NULL,
+    subtotal REAL NOT NULL,
+    shipping_fee REAL NOT NULL,
+    credit_offset REAL DEFAULT 0.0,       -- Applied commission credit offset
+    final_total REAL NOT NULL,            -- Actual amount client paid via OxaPay
+    partner_commission_amount REAL DEFAULT 0.0,
+    pay_link TEXT,                        -- OxaPay hosted checkout link
+    payment_id TEXT,                      -- OxaPay tracking ID
+    payment_status TEXT DEFAULT 'Pending', -- Pending, Paid, Failed, Shipped, Completed, Underpaid
+    carrier TEXT,                         -- E.g. 'FedEx Express', 'DHL Express', 'USPS'
+    tracking_number TEXT,                 -- E.g. '774899120034'
+    admin_notes TEXT,                     -- Internal remark notes by admin
+    referrer_code TEXT,                   -- The specific campaign_code used
+    partner_id INTEGER,                   -- Partner credited for this order
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE SET NULL,
+    FOREIGN KEY(referrer_code) REFERENCES partner_codes(campaign_code) ON DELETE SET NULL
+);
+
+-- 6. 订单明细表 (Order Items)
+CREATE TABLE IF NOT EXISTS order_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    spec_id INTEGER NOT NULL,
+    product_name TEXT NOT NULL,
+    specification TEXT NOT NULL,
+    unit_price REAL NOT NULL,
+    quantity INTEGER NOT NULL,
+    FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY(spec_id) REFERENCES product_specs(id) ON DELETE SET NULL
+);
+
+-- 7. 佣金抵扣记录表 (Partner Deductions)
+CREATE TABLE IF NOT EXISTS partner_deductions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    partner_id INTEGER NOT NULL,
+    order_id TEXT NOT NULL,               -- Links to orders.order_number
+    amount REAL NOT NULL,
+    method TEXT DEFAULT 'Commission Offset',
+    status TEXT DEFAULT 'Applied',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE CASCADE,
+    UNIQUE(partner_id, order_id)          -- Prevent double-deduction race condition
+);
+
+-- 8. 链接点击流量日志表 (Traffic Clicks)
+CREATE TABLE IF NOT EXISTS traffic_clicks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    partner_id INTEGER NOT NULL,
+    campaign_code TEXT NOT NULL,
+    visitor_ip TEXT,
+    user_agent TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE CASCADE,
+    FOREIGN KEY(campaign_code) REFERENCES partner_codes(campaign_code) ON DELETE CASCADE
+);
+
+-- 9. 各国物流渠道及首重/续重资费表 (Shipping Channels & Weight Rates)
+CREATE TABLE IF NOT EXISTS shipping_rates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    country_code TEXT NOT NULL,               -- E.g. 'US', 'CA', 'GB', 'DE', 'AU', 'DEFAULT'
+    country_name TEXT NOT NULL,               -- E.g. 'United States', 'Canada', 'Default Global'
+    channel_name TEXT NOT NULL,               -- E.g. 'Air Express', 'Stealth Cold Chain Line', 'Standard Direct Mail'
+    base_weight REAL NOT NULL DEFAULT 0.5,     -- 首重重量 (kg), 例如 0.5 kg
+    base_price REAL NOT NULL DEFAULT 15.0,     -- 首重价格 ($), 例如 $15.00
+    extra_weight_unit REAL NOT NULL DEFAULT 0.5,-- 续重单位 (kg), 例如 0.5 kg
+    extra_price REAL NOT NULL DEFAULT 5.0,     -- 续重单价 ($), 例如 $5.00/0.5kg
+    free_shipping_threshold REAL DEFAULT 300.0,-- 免邮费门槛 (折后小计达到该金额免邮)
+    estimated_days TEXT DEFAULT '3-5 Days',    -- 预计时效
+    is_active BOOLEAN DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 索引策略 (Indices for Query Optimization)
+CREATE INDEX IF NOT EXISTS idx_partners_code ON partners(main_code);
+CREATE INDEX IF NOT EXISTS idx_partners_email ON partners(email);
+CREATE INDEX IF NOT EXISTS idx_partner_codes_ref ON partner_codes(campaign_code);
+CREATE INDEX IF NOT EXISTS idx_partner_codes_owner ON partner_codes(partner_id);
+CREATE INDEX IF NOT EXISTS idx_product_specs_pid ON product_specs(product_id);
+CREATE INDEX IF NOT EXISTS idx_orders_num ON orders(order_number);
+CREATE INDEX IF NOT EXISTS idx_orders_partner ON orders(partner_id);
+CREATE INDEX IF NOT EXISTS idx_orders_ref ON orders(referrer_code);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(payment_status);
+CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id);
+CREATE INDEX IF NOT EXISTS idx_items_spec ON order_items(spec_id);
+CREATE INDEX IF NOT EXISTS idx_deductions_partner ON partner_deductions(partner_id);
+CREATE INDEX IF NOT EXISTS idx_shipping_rates_cc ON shipping_rates(country_code);
+CREATE INDEX IF NOT EXISTS idx_clicks_partner ON traffic_clicks(partner_id);
+CREATE INDEX IF NOT EXISTS idx_clicks_code ON traffic_clicks(campaign_code);

@@ -1,42 +1,161 @@
 /**
  * POST /api/checkout/submit
- * Processes a checkout order, applies promo code logic, and saves to database.
- * 
- * Body: {
- *   customerName, customerEmail, customerPhone, shippingCountry, shippingAddress, postalCode,
- *   items: [{ id, spec_id, price, quantity, name, spec }],
- *   promoCode
- * }
+ * Processes a checkout order with server-side price verification, promo code validation,
+ * and OxaPay payment link generation.
+ *
+ * SECURITY FIXES APPLIED:
+ * - CRITICAL #1: Removed hardcoded OxaPay API key fallback
+ * - CRITICAL #4: Rejects orders when DB price lookup fails (no client-price fallback)
+ * - HIGH #5: D1 batch transaction for atomic credit deduction
+ * - HIGH #7: Self-referral detected by email match, not client-supplied code
+ * - HIGH #8: crypto.randomUUID() for order numbers
+ * - HIGH #10: Input validation on all fields
+ * - MEDIUM #12: Generic error messages (no raw error leak)
+ * - MEDIUM #13: Conditional UPDATE for usage count race condition
  */
+
+import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import {
+    validateEmail, validatePhone, validateName,
+    validatePostalCode, validateCountryCode,
+    validateAddress, validateItems
+} from '../../_utils/validation.js';
+import { generateUUID } from '../../_utils/crypto.js';
+import { sendEmail, generateUniversalEmailHtml } from '../../_utils/email.js';
+
 export async function onRequestPost({ request, env }) {
     try {
         const body = await request.json();
-        const {
-            customerName, customerEmail, customerPhone,
-            shippingCountry, shippingAddress, postalCode,
-            items, promoCode, partnerLoggedCode,
-            useCredit, creditAmount
-        } = body;
 
-        if (!items || items.length === 0) {
-            return jsonResponse({ success: false, error: 'Cart is empty.' }, 400);
+        // ---- INPUT VALIDATION (HIGH #10) ----
+        const nameResult = validateName(body.customerName || '');
+        const emailResult = validateEmail(body.customerEmail || '');
+        const phoneResult = validatePhone(body.customerPhone || '');
+        const countryResult = validateCountryCode(body.shippingCountry || 'US');
+        const addressResult = validateAddress(body.shippingAddress || '');
+        const postalResult = validatePostalCode(body.postalCode || '00000');
+        const itemsResult = validateItems(body.items || []);
+
+        if (!nameResult.valid) return errorResponse(nameResult.error, 400);
+        if (!emailResult.valid) return errorResponse(emailResult.error, 400);
+        if (!phoneResult.valid) return errorResponse(phoneResult.error, 400);
+        if (!countryResult.valid) return errorResponse(countryResult.error, 400);
+        if (!addressResult.valid) return errorResponse(addressResult.error, 400);
+        if (!postalResult.valid) return errorResponse(postalResult.error, 400);
+        if (!itemsResult.valid) return errorResponse(itemsResult.error, 400);
+
+        const customerName = nameResult.value;
+        const customerEmail = emailResult.value;
+        const customerPhone = phoneResult.value;
+        const shippingCountry = countryResult.value;
+        const shippingAddress = addressResult.value;
+        const postalCode = postalResult.value;
+        const items = itemsResult.value;
+
+        // Sanitize promo code
+        let promoCode = null;
+        if (body.promoCode) {
+            const cleaned = body.promoCode.toUpperCase().trim().replace(/[^A-Z0-9-]/g, '');
+            if (cleaned.length >= 2 && cleaned.length <= 50) {
+                promoCode = cleaned;
+            }
         }
 
-        // 1. Calculate base subtotal and weight
+        const partnerLoggedCode = body.partnerLoggedCode || null;
+        const useCredit = !!body.useCredit;
+        const creditAmount = Math.max(0, parseFloat(body.creditAmount) || 0);
+
+        // ---- 1. SERVER-SIDE PRICE VERIFICATION (Anti-Tampering) ----
         let baseSubtotal = 0;
         let totalWeight = 0;
+        const verifiedItems = [];
 
         for (const item of items) {
-            baseSubtotal += (item.price * item.quantity);
-            totalWeight += 0.1 * item.quantity;
+            const quantity = item.quantity;
+            const specId = item.spec_id;
+            const specName = item.spec;
+            const productId = item.id;
+
+            let dbSpec = null;
+            if (specId > 0) {
+                dbSpec = await env.DB.prepare(
+                    `SELECT id, price, unit_weight, specification FROM product_specs WHERE id = ? LIMIT 1`
+                ).bind(specId).first();
+            }
+
+            if (!dbSpec && productId && specName) {
+                dbSpec = await env.DB.prepare(
+                    `SELECT id, price, unit_weight, specification FROM product_specs WHERE product_id = ? AND specification = ? LIMIT 1`
+                ).bind(productId, specName).first();
+            }
+
+            if (!dbSpec && productId) {
+                dbSpec = await env.DB.prepare(
+                    `SELECT id, price, unit_weight, specification FROM product_specs WHERE product_id = ? LIMIT 1`
+                ).bind(productId).first();
+            }
+
+            // CRITICAL FIX #4: Reject if no DB match — never fall back to client-supplied price
+            if (!dbSpec) {
+                return errorResponse(
+                    `Could not verify pricing for "${item.name}". Please refresh and try again.`,
+                    400,
+                    `Price lookup failed: product=${productId}, spec=${specName}, specId=${specId}`
+                );
+            }
+
+            const realPrice = dbSpec.price;
+            const realWeight = dbSpec.unit_weight || 0.12;
+
+            baseSubtotal += realPrice * quantity;
+            totalWeight += realWeight * quantity;
+
+            verifiedItems.push({
+                specId: dbSpec.id,
+                name: item.name,
+                specName: dbSpec.specification,
+                price: realPrice,
+                quantity,
+            });
         }
 
-        // 2. Determine Shipping Fee (mock logic)
-        let shippingFee = 25.0;
-        if (shippingCountry === 'US') shippingFee = 15.0;
-        if (baseSubtotal > 300) shippingFee = 0.0;
+        totalWeight = parseFloat(totalWeight.toFixed(2));
 
-        // 3. Verify Promo Code & Calculate Discount/Commission
+        // ---- 2. DYNAMIC SHIPPING FEE FROM D1 (shipping_rates) ----
+        let shippingFee = 0.0;
+        let rateRule = await env.DB.prepare(
+            `SELECT base_weight, base_price, extra_weight_unit, extra_price, free_shipping_threshold
+             FROM shipping_rates 
+             WHERE country_code = ? AND is_active = 1 
+             LIMIT 1`
+        ).bind(shippingCountry).first();
+
+        if (!rateRule) {
+            rateRule = await env.DB.prepare(
+                `SELECT base_weight, base_price, extra_weight_unit, extra_price, free_shipping_threshold
+                 FROM shipping_rates 
+                 WHERE country_code = 'DEFAULT' AND is_active = 1 
+                 LIMIT 1`
+            ).first();
+        }
+
+        const freeThreshold = rateRule?.free_shipping_threshold || 300.0;
+        if (baseSubtotal >= freeThreshold) {
+            shippingFee = 0.0;
+        } else if (rateRule) {
+            if (totalWeight <= rateRule.base_weight) {
+                shippingFee = rateRule.base_price;
+            } else {
+                const extraWeight = totalWeight - rateRule.base_weight;
+                const extraUnits = Math.ceil(extraWeight / rateRule.extra_weight_unit);
+                shippingFee = rateRule.base_price + (extraUnits * rateRule.extra_price);
+            }
+        } else {
+            shippingFee = shippingCountry === 'US' ? 15.0 : 25.0;
+        }
+        shippingFee = parseFloat(shippingFee.toFixed(2));
+
+        // ---- 3. PROMO CODE VERIFICATION ----
         let discountRate = 0;
         let commissionRate = 0;
         let partnerId = null;
@@ -44,24 +163,21 @@ export async function onRequestPost({ request, env }) {
         let isCustomCode = false;
 
         if (promoCode) {
-            const upperCode = promoCode.toUpperCase().trim();
-            
-            // Check partner_codes first
             const campaignData = await env.DB.prepare(`
-                SELECT c.*, p.main_code 
+                SELECT c.*, p.main_code, p.email as partner_email
                 FROM partner_codes c
                 JOIN partners p ON c.partner_id = p.id
                 WHERE c.campaign_code = ?
                 LIMIT 1
-            `).bind(upperCode).first();
+            `).bind(promoCode).first();
 
             if (campaignData) {
-                // Validity checks
                 let valid = true;
-                if (campaignData.validity_type === 'time-bound' && campaignData.valid_until && new Date() > new Date(campaignData.valid_until)) {
-                    valid = false;
+                if (campaignData.validity_type === 'time-bound' && campaignData.valid_until) {
+                    if (new Date() > new Date(campaignData.valid_until)) valid = false;
                 }
-                if ((campaignData.validity_type === 'one-time' || campaignData.usage_limit) && campaignData.usage_count >= (campaignData.usage_limit || 1)) {
+                if ((campaignData.validity_type === 'one-time' || campaignData.usage_limit) &&
+                    campaignData.usage_count >= (campaignData.usage_limit || 1)) {
                     valid = false;
                 }
 
@@ -73,10 +189,9 @@ export async function onRequestPost({ request, env }) {
                     isCustomCode = true;
                 }
             } else {
-                // Check partners master code
                 const masterPartner = await env.DB.prepare(`
-                    SELECT id, main_code FROM partners WHERE main_code = ? LIMIT 1
-                `).bind(upperCode).first();
+                    SELECT id, main_code, email FROM partners WHERE main_code = ? LIMIT 1
+                `).bind(promoCode).first();
 
                 if (masterPartner) {
                     discountRate = 0.10;
@@ -91,34 +206,33 @@ export async function onRequestPost({ request, env }) {
         const subtotalAfterDiscount = baseSubtotal - discountAmount;
         const finalTotal = subtotalAfterDiscount + shippingFee;
 
-        // Self-referral prevention: if the logged-in partner is using their own promo code,
-        // apply the customer discount but set commission to 0 (no earning on own orders).
+        // ---- 4. SELF-REFERRAL PREVENTION (CRITICAL FIX #7) ----
+        // Detect self-referral by comparing customer email to code owner's email.
+        // This CANNOT be bypassed by omitting partnerLoggedCode from the request.
         let partnerCommissionAmount = 0;
-        if (partnerId && partnerLoggedCode) {
-            // Check if the partner placing the order is the owner of the promo code
+        if (partnerId) {
             const codeOwner = await env.DB.prepare(
-                `SELECT main_code FROM partners WHERE id = ? LIMIT 1`
+                `SELECT email FROM partners WHERE id = ? LIMIT 1`
             ).bind(partnerId).first();
-            if (codeOwner && codeOwner.main_code !== partnerLoggedCode.toUpperCase().trim()) {
-                // Different partner — commission applies normally
+            if (codeOwner && codeOwner.email.toLowerCase() === customerEmail.toLowerCase()) {
+                // Self-referral detected → apply discount but ZERO commission
+                partnerCommissionAmount = 0;
+            } else {
                 partnerCommissionAmount = subtotalAfterDiscount * commissionRate;
             }
-            // Same partner → commission stays 0 (self-referral blocked)
-        } else if (partnerId) {
-            // No logged-in partner — commission applies normally
-            partnerCommissionAmount = subtotalAfterDiscount * commissionRate;
         }
 
-        // 4. Generate Order Number first (needed for deduction reference)
-        const orderNumber = `PM-${Date.now().toString().slice(-6)}${Math.floor(Math.random()*1000)}`;
+        // ---- 5. SECURE ORDER NUMBER (CRITICAL FIX #8) ----
+        const orderNumber = `PM-${generateUUID().slice(0, 8).toUpperCase()}`;
 
-        // 5. Handle partner credit offset — verify against D1, then record deduction
+        // ---- 6. PARTNER CREDIT OFFSET (HIGH FIX #5: atomic batch) ----
         let appliedCredit = 0;
-        let creditDeducted = false;
+        let partnerRecord = null;
         if (useCredit && creditAmount > 0 && partnerLoggedCode) {
-            const partnerRecord = await env.DB.prepare(
+            partnerRecord = await env.DB.prepare(
                 `SELECT id FROM partners WHERE main_code = ? LIMIT 1`
             ).bind(partnerLoggedCode.toUpperCase()).first();
+
             if (partnerRecord) {
                 const earnedRes = await env.DB.prepare(
                     `SELECT COALESCE(SUM(partner_commission_amount), 0) as total_earned
@@ -130,52 +244,153 @@ export async function onRequestPost({ request, env }) {
                 ).bind(partnerRecord.id).first();
                 const realBalance = (earnedRes.total_earned || 0) - (deductedRes.total_deducted || 0);
                 appliedCredit = Math.min(creditAmount, Math.max(0, realBalance));
-                if (appliedCredit > 0) {
-                    await env.DB.prepare(
-                        `INSERT INTO partner_deductions (partner_id, order_id, amount, method, status, created_at)
-                         VALUES (?, ?, ?, 'Store Credit Offset', 'Applied', datetime('now'))`
-                    ).bind(partnerRecord.id, orderNumber, appliedCredit).run();
-                    creditDeducted = true;
-                }
             }
         }
 
-        // Apply credit to final total
         const finalTotalAfterCredit = Math.max(0, finalTotal - appliedCredit);
 
-        // 6. Insert Order into D1
-        const insertOrderQuery = `
-            INSERT INTO orders (
-                order_number, customer_name, customer_email, customer_phone,
-                shipping_country, shipping_address, postal_code,
-                total_weight, subtotal, shipping_fee, final_total,
-                partner_commission_amount, referrer_code, partner_id,
-                payment_status
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')
-        `;
+        // Sanitize numeric values
+        const safeWeight = (typeof totalWeight === 'number' && !isNaN(totalWeight) && totalWeight > 0) ? totalWeight : 0.1;
+        const safeSubtotal = (typeof subtotalAfterDiscount === 'number' && !isNaN(subtotalAfterDiscount)) ? subtotalAfterDiscount : 0;
+        const safeShippingFee = (typeof shippingFee === 'number' && !isNaN(shippingFee)) ? shippingFee : 0;
+        const safeFinalTotal = (typeof finalTotalAfterCredit === 'number' && !isNaN(finalTotalAfterCredit)) ? finalTotalAfterCredit : 0;
+        const safeCommission = (typeof partnerCommissionAmount === 'number' && !isNaN(partnerCommissionAmount)) ? partnerCommissionAmount : 0;
 
-        const orderResult = await env.DB.prepare(insertOrderQuery).bind(
-            orderNumber, customerName, customerEmail, customerPhone,
-            shippingCountry, shippingAddress, postalCode,
-            totalWeight, subtotalAfterDiscount, shippingFee, finalTotalAfterCredit,
-            partnerCommissionAmount, campaignCode, partnerId
-        ).run();
-
-        const orderId = orderResult.meta.last_row_id;
-
-        // 6. Insert Order Items (skip full error handling for brevity in batch)
-        for (const item of items) {
-            await env.DB.prepare(`
-                INSERT INTO order_items (order_id, spec_id, product_name, specification, unit_price, quantity)
-                VALUES (?, ?, ?, ?, ?, ?)
-            `).bind(orderId, item.spec_id || 0, item.name, item.spec || 'Standard', item.price, item.quantity).run();
+        // Verify campaignCode for FK integrity
+        let validReferrerCode = null;
+        if (campaignCode) {
+            const codeCheck = await env.DB.prepare(
+                `SELECT campaign_code FROM partner_codes WHERE campaign_code = ? LIMIT 1`
+            ).bind(campaignCode).first();
+            if (codeCheck) validReferrerCode = codeCheck.campaign_code;
         }
 
-        // 7. Update usage count if it's a custom code
+        // ---- 7. ATOMIC BATCH: Deduction + Order Insert (HIGH FIX #5) ----
+        const batchStatements = [];
+
+        if (appliedCredit > 0 && partnerRecord) {
+            batchStatements.push(
+                env.DB.prepare(
+                    `INSERT INTO partner_deductions (partner_id, order_id, amount, method, status, created_at)
+                     VALUES (?, ?, ?, 'Store Credit Offset', 'Applied', datetime('now'))`
+                ).bind(partnerRecord.id, orderNumber, appliedCredit)
+            );
+        }
+
+        batchStatements.push(
+            env.DB.prepare(`
+                INSERT INTO orders (
+                    order_number, customer_name, customer_email, customer_phone,
+                    shipping_country, shipping_address, postal_code,
+                    total_weight, subtotal, shipping_fee, final_total,
+                    partner_commission_amount, referrer_code, partner_id,
+                    payment_status
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')
+            `).bind(
+                orderNumber, customerName, customerEmail, customerPhone,
+                shippingCountry, shippingAddress, postalCode,
+                safeWeight, safeSubtotal, safeShippingFee, safeFinalTotal,
+                safeCommission, validReferrerCode, partnerId || null
+            )
+        );
+
+        const batchResults = await env.DB.batch(batchStatements);
+        const orderInsertRes = batchResults[batchResults.length - 1];
+        const orderId = orderInsertRes.meta.last_row_id;
+
+        // ---- 8. ORDER ITEMS + USAGE COUNT (MEDIUM FIX #13: conditional UPDATE) ----
+        const itemStatements = verifiedItems.map(item =>
+            env.DB.prepare(`
+                INSERT INTO order_items (order_id, spec_id, product_name, specification, unit_price, quantity)
+                VALUES (?, ?, ?, ?, ?, ?)
+            `).bind(orderId, item.specId, item.name, item.specName, item.price, item.quantity)
+        );
+
         if (isCustomCode && campaignCode) {
-            await env.DB.prepare(`
-                UPDATE partner_codes SET usage_count = usage_count + 1 WHERE campaign_code = ?
-            `).bind(campaignCode).run();
+            // Conditional UPDATE — only increments if limit not yet reached
+            itemStatements.push(
+                env.DB.prepare(`
+                    UPDATE partner_codes
+                    SET usage_count = usage_count + 1
+                    WHERE campaign_code = ?
+                    AND (usage_limit IS NULL OR usage_count < usage_limit)
+                `).bind(campaignCode)
+            );
+        }
+
+        if (itemStatements.length > 0) {
+            await env.DB.batch(itemStatements);
+        }
+
+        // ---- 9. OXAPAY PAYMENT LINK (CRITICAL FIX #1: no hardcoded key) ----
+        let payLink = null;
+        if (finalTotalAfterCredit > 0) {
+            const merchantKey = env.OXAPAY_MERCHANT_KEY;
+            if (!merchantKey) {
+                console.error('[OXAPAY] OXAPAY_MERCHANT_KEY environment variable is not set');
+                return errorResponse('Payment service is temporarily unavailable. Please try again later.', 503);
+            }
+
+            try {
+                const origin = new URL(request.url).origin;
+                const oxaRes = await fetch('https://api.oxapay.com/merchants/request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        merchant: merchantKey,
+                        amount: finalTotalAfterCredit.toFixed(2),
+                        currency: 'USD',
+                        orderId: orderNumber,
+                        description: `Order ${orderNumber} - PEPMAKE`,
+                        returnUrl: `${origin}/#/checkout?status=success&orderId=${orderNumber}&amount=${finalTotalAfterCredit.toFixed(2)}`,
+                        callbackUrl: `${origin}/api/checkout/webhook`,
+                    })
+                });
+                const oxaData = await oxaRes.json();
+                if (oxaData && oxaData.result === 100 && oxaData.payLink) {
+                    payLink = oxaData.payLink;
+                    await env.DB.prepare(
+                        `UPDATE orders SET pay_link = ?, payment_id = ? WHERE order_number = ?`
+                    ).bind(payLink, oxaData.trackId || null, orderNumber).run();
+                } else {
+                    console.error('[OXAPAY] Failed to create payment:', JSON.stringify(oxaData));
+                }
+            } catch (oxaErr) {
+                console.error('[OXAPAY] Request error:', oxaErr.message);
+            }
+        }
+
+        // ---- 10. SEND ORDER CONFIRMATION EMAIL VIA RESEND ----
+        try {
+            const origin = new URL(request.url).origin;
+            const emailHtml = generateUniversalEmailHtml({
+                type: 'ORDER_CREATED',
+                title: `Order Confirmed - ${orderNumber}`,
+                subTitle: 'Your order has been placed. Complete your payment below.',
+                order: {
+                    orderNumber,
+                    customerName,
+                    shippingCountry,
+                    shippingAddress,
+                    postalCode,
+                    subtotal: safeSubtotal,
+                    shippingFee: safeShippingFee,
+                    creditApplied: appliedCredit,
+                    finalTotal: safeFinalTotal
+                },
+                items: verifiedItems,
+                actionUrl: payLink || `${origin}/#/checkout?orderId=${orderNumber}&action=pay`,
+                actionText: 'Pay Now via Crypto (OxaPay)'
+            });
+
+            sendEmail({
+                env,
+                to: customerEmail,
+                subject: `[PEPMAKE] Order Confirmation - ${orderNumber}`,
+                htmlText: emailHtml
+            }).catch(e => console.error('[RESEND] Background email error:', e));
+        } catch (emailErr) {
+            console.error('[RESEND] Email generation error:', emailErr);
         }
 
         return jsonResponse({
@@ -184,23 +399,16 @@ export async function onRequestPost({ request, env }) {
             finalTotal: finalTotalAfterCredit,
             creditApplied: appliedCredit,
             discountApplied: discountRate > 0,
-            isSelfReferral: partnerId && partnerLoggedCode && partnerCommissionAmount === 0 && discountRate > 0,
+            isSelfReferral: partnerId && partnerCommissionAmount === 0 && discountRate > 0,
+            payLink,
             message: appliedCredit > 0
                 ? `Order placed. $${appliedCredit.toFixed(2)} deducted from your store credit.`
                 : 'Order placed successfully.'
         });
 
     } catch (err) {
-        return jsonResponse({ success: false, error: err.message }, 500);
+        // MEDIUM FIX #12: Never expose raw error to client
+        console.error(`[CHECKOUT] Unexpected error: ${err.message}`, err.stack);
+        return errorResponse('An unexpected error occurred. Please try again.', 500, err.message);
     }
-}
-
-function jsonResponse(data, status = 200) {
-    return new Response(JSON.stringify(data), {
-        status,
-        headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-        },
-    });
 }
