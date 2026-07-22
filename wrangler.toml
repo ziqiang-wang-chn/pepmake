@@ -22,8 +22,6 @@ preview_bucket_name = "pepmake-assets"
 # Use `npx wrangler secret put <NAME>` for each secret.
 [vars]
 R2_PUBLIC_URL = ""
-OXAPAY_MERCHANT_KEY = "2SCO4L-ZCCDI4-N1QJ3Q-WB2MYQ"
-RESEND_API_KEY = "re_fHLJw4SB_9oJuecyHGRWXQa8gqErcPuug"
 RESEND_FROM_EMAIL = "orders@pepmake.com"
 
 # --- SECRETS (set via `npx wrangler secret put <NAME>`) ---
