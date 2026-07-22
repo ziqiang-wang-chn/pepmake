@@ -632,15 +632,12 @@ export default function Blog() {
                 /* VIEW 2: ARTICLES CATALOG LIST VIEW */
                 <div>
                     {/* Hero Banner */}
-                    <section style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)', padding: '60px 20px', textAlign: 'center' }}>
+                    <section style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)', padding: '20px 20px 10px 20px', textAlign: 'center' }}>
                         <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-                            <span style={{ color: 'var(--accent-color)', fontWeight: 800, textTransform: 'uppercase', fontSize: '0.8rem', letterSpacing: '1px' }}>
-                                PEPMAKE SCIENTIFIC PUBLICATIONS
-                            </span>
-                            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.5rem', color: 'var(--text-primary)', marginTop: '10px', marginBottom: '16px' }}>
+                            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', color: 'var(--text-primary)', marginTop: 0, marginBottom: '8px' }}>
                                 Peptide Research & Analytical Guides
                             </h1>
-                            <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '30px' }}>
+                            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.5, marginBottom: '16px' }}>
                                 Discover comprehensive scientific publications, HPLC chromatography analysis, peptide synthesis protocols, and biochemical safety standards.
                             </p>
 
@@ -658,18 +655,19 @@ export default function Blog() {
                     </section>
 
                     {/* Filter Tabs & Main Grid */}
-                    <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px' }}>
-                        {/* Categories Tab Bar */}
-                        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '40px' }}>
+                    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '30px 20px 80px 20px' }}>
+                        {/* Category Pills */}
+                        <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '20px', marginBottom: '20px' }}>
                             {categories.map(cat => (
                                 <button
                                     key={cat}
+                                    type="button"
                                     onClick={() => setSelectedCategory(cat)}
                                     style={{
-                                        padding: '8px 20px', borderRadius: '20px', border: '1px solid var(--border-color)',
+                                        padding: '8px 18px', borderRadius: '20px', border: '1px solid var(--border-color)',
                                         background: selectedCategory === cat ? 'var(--accent-color)' : 'var(--bg-secondary)',
                                         color: selectedCategory === cat ? '#ffffff' : 'var(--text-secondary)',
-                                        fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-smooth)'
+                                        fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-smooth)', whiteSpace: 'nowrap'
                                     }}
                                 >
                                     {cat}
@@ -683,7 +681,7 @@ export default function Blog() {
                                 No research articles found matching your criteria.
                             </div>
                         ) : (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '30px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
                                 {filteredArticles.map(art => (
                                     <article 
                                         key={art.id} 
@@ -731,7 +729,7 @@ export default function Blog() {
                                 ))}
                             </div>
                         )}
-                    </section>
+                    </div>
                 </div>
             )}
         </div>

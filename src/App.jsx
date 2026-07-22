@@ -133,7 +133,27 @@ function App() {
     const [isDragging, setIsDragging] = useState(false);
     const dragStartRef = useRef({ offsetX: 0, offsetY: 0, startX: 0, startY: 0, moved: false });
 
+    // 3-second Idle Auto-Collapse Timer for Mobile FAB
+    const [isFabIdle, setIsFabIdle] = useState(false);
+    const fabIdleTimerRef = useRef(null);
+
+    const resetFabIdleTimer = () => {
+        setIsFabIdle(false);
+        if (fabIdleTimerRef.current) clearTimeout(fabIdleTimerRef.current);
+        fabIdleTimerRef.current = setTimeout(() => {
+            setIsFabIdle(true);
+        }, 3000);
+    };
+
+    useEffect(() => {
+        resetFabIdleTimer();
+        return () => {
+            if (fabIdleTimerRef.current) clearTimeout(fabIdleTimerRef.current);
+        };
+    }, [location.pathname]);
+
     const handleTouchStart = (e) => {
+        resetFabIdleTimer();
         const touch = e.touches[0];
         const rect = e.currentTarget.getBoundingClientRect();
 
@@ -148,6 +168,7 @@ function App() {
     };
 
     const handleTouchMove = (e) => {
+        resetFabIdleTimer();
         if (!isDragging) return;
         const touch = e.touches[0];
 
@@ -169,6 +190,7 @@ function App() {
     };
 
     const handleTouchEnd = (e) => {
+        resetFabIdleTimer();
         if (!isDragging) return;
         setIsDragging(false);
 
@@ -375,7 +397,7 @@ function App() {
             />
 
             <main>
-                <Suspense fallback={<div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Loading…</span></div>}>
+                <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
                     <Routes>
                         <Route path="/" element={<Home />} />
                         <Route path="/products" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
@@ -594,32 +616,40 @@ function App() {
                     <span className="toast-text-msg">{toastMessage}</span>
                 </div>
             )}
-            <button
-                type="button"
-                className={`floating-cart-fab ${isCartBouncing ? 'cart-bounce' : ''}`}
-                onClick={(e) => {
-                    e.preventDefault();
-                }}
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-                onTouchEnd={handleTouchEnd}
-                style={{
-                    left: fabPos.x !== null ? `${fabPos.x}px` : 'auto',
-                    top: fabPos.y !== null ? `${fabPos.y}px` : 'auto',
-                    right: fabPos.x === null ? '30px' : 'auto',
-                    bottom: fabPos.y === null ? '30px' : 'auto',
-                    transition: isDragging ? 'none' : 'left 0.3s cubic-bezier(0.16, 1, 0.3, 1), top 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-                    touchAction: 'none'
-                }}
-                aria-label="Floating Cart Button"
-            >
-                <svg className="cart-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="9" cy="21" r="1" />
-                    <circle cx="20" cy="21" r="1" />
-                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                </svg>
-                {totalCartItems > 0 && <span className="floating-cart-badge">{totalCartItems}</span>}
-            </button>
+            {/* Floating Cart Button (Hidden on Mobile Homepage; Auto-collapses on idle on mobile) */}
+            {!(isMobile && (location.pathname === '/' || location.pathname === '')) && (
+                <button
+                    type="button"
+                    className={`floating-cart-fab ${isCartBouncing ? 'cart-bounce' : ''} ${isFabIdle && isMobile ? 'fab-idle' : ''}`}
+                    onClick={(e) => {
+                        e.preventDefault();
+                    }}
+                    onTouchStart={handleTouchStart}
+                    onTouchMove={handleTouchMove}
+                    onTouchEnd={handleTouchEnd}
+                    onMouseEnter={resetFabIdleTimer}
+                    style={{
+                        left: fabPos.x !== null ? `${fabPos.x}px` : 'auto',
+                        top: fabPos.y !== null ? `${fabPos.y}px` : 'auto',
+                        right: fabPos.x === null ? '30px' : 'auto',
+                        bottom: fabPos.y === null ? '30px' : 'auto',
+                        opacity: (isFabIdle && isMobile) ? 0.35 : 1,
+                        transform: (isFabIdle && isMobile) ? 'scale(0.82)' : 'scale(1)',
+                        transition: isDragging ? 'none' : 'left 0.3s cubic-bezier(0.16, 1, 0.3, 1), top 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, transform 0.3s ease',
+                        touchAction: 'none'
+                    }}
+                    aria-label="Floating Cart Button"
+                >
+                    <svg className="cart-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="9" cy="21" r="1" />
+                        <circle cx="20" cy="21" r="1" />
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                    </svg>
+                    {cart.length > 0 && (
+                        <span className="cart-badge">{cart.reduce((sum, item) => sum + item.qty, 0)}</span>
+                    )}
+                </button>
+            )}
         </>
     );
 }

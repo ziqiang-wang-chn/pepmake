@@ -471,28 +471,20 @@ export default function Home() {
                         ))}
                     </div>
 
-                    {/* Mobile Carousel (visible on Mobile) */}
+                    {/* Mobile Horizontal Swipeable Container (Request 4: 左右滑动) */}
                     <div className="standards-mobile-carousel">
-                        <div className="carousel-slide-wrapper">
-                            <div className="standard-card">
-                                <div className="standard-card-image-wrapper">
-                                    <img
-                                        src={standardCards[activeSlide].image}
-                                        alt="Cleanroom Facility"
-                                        className="standard-card-image"
-                                        loading="lazy"
-                                    />
+                        <div className="carousel-swipe-container" style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', gap: '14px', paddingBottom: '12px', WebkitOverflowScrolling: 'touch' }}>
+                            {standardCards.map((card, idx) => (
+                                <div key={idx} className="standard-card" style={{ flex: '0 0 85%', scrollSnapAlign: 'center' }}>
+                                    <div className="standard-card-image-wrapper">
+                                        <img
+                                            src={card.image}
+                                            alt="Cleanroom Facility"
+                                            className="standard-card-image"
+                                            loading="lazy"
+                                        />
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                        <div className="carousel-dots">
-                            {standardCards.map((_, idx) => (
-                                <button
-                                    key={idx}
-                                    type="button"
-                                    className={`carousel-dot ${activeSlide === idx ? 'active' : ''}`}
-                                    onClick={() => setActiveSlide(idx)}
-                                ></button>
                             ))}
                         </div>
                     </div>
@@ -546,12 +538,12 @@ export default function Home() {
                             
                             <div className="agent-contacts">
                                 {/* TODO: Add real WhatsApp number for Paraguay/LATAM partner */}
-                                <a href="/contact" className="btn-agent-whatsapp" onClick={(e) => { e.preventDefault(); window.location.href = '/contact'; }}>
+                                <Link to="/contact" className="btn-agent-whatsapp">
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
                                     </svg>
                                     <span>Contact</span>
-                                </a>
+                                </Link>
                                 <a href="mailto:paraguay@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
                             </div>
                         </div>
@@ -590,12 +582,12 @@ export default function Home() {
                             
                             <div className="agent-contacts">
 {/* TODO: Add real WhatsApp number for USA/NA partner */}
-                                <a href="/contact" className="btn-agent-whatsapp" onClick={(e) => { e.preventDefault(); window.location.href = '/contact'; }}>
+                                <Link to="/contact" className="btn-agent-whatsapp">
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
                                     </svg>
                                     <span>Contact</span>
-                                </a>
+                                </Link>
                                 <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="btn-agent-social" title="LinkedIn">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
@@ -638,12 +630,12 @@ export default function Home() {
                             
                             <div className="agent-contacts">
 {/* TODO: Add real WhatsApp number for UK/EU partner */}
-                                <a href="/contact" className="btn-agent-whatsapp" onClick={(e) => { e.preventDefault(); window.location.href = '/contact'; }}>
+                                <Link to="/contact" className="btn-agent-whatsapp">
                                     <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
                                     </svg>
                                     <span>Contact</span>
-                                </a>
+                                </Link>
                                 <a href="mailto:europe@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
                             </div>
                         </div>

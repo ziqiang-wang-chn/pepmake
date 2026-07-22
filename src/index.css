@@ -4186,6 +4186,73 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
     .product-bottom-cta {
         padding: 20px !important;
     }
+
+    /* Request 2 & 3: Process section text overlap fix & hide tags on mobile */
+    .process-card-step {
+        text-align: center !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 auto 10px auto !important;
+        width: fit-content;
+    }
+    .process-card-features, .proc-feat-tag {
+        display: none !important;
+    }
+    .process-info-card {
+        text-align: center !important;
+        padding: 16px !important;
+    }
+
+    /* Request 5: Footer mobile optimization */
+    .footer-grid {
+        grid-template-columns: 1fr !important;
+        text-align: center !important;
+        gap: 24px !important;
+    }
+    .footer-brand, .footer-col {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+    }
+    .footer-links {
+        align-items: center !important;
+    }
+    .footer-bottom {
+        flex-direction: column !important;
+        gap: 12px !important;
+        text-align: center !important;
+    }
+
+    /* Request 6: Reduce hero top spacing across all pages */
+    .page-hero, .products-hero, .quality-hero, .faq-hero, .custom-hero, .about-hero, .blog-hero {
+        padding: 24px 16px 20px 16px !important;
+    }
+    .page-hero .section-tag, .products-hero .section-tag, .quality-hero .section-tag, 
+    .faq-hero .section-tag, .custom-hero .section-tag, .about-hero .section-tag, .blog-hero .section-tag {
+        display: none !important;
+    }
+
+    /* Request 9: COAs PDF section responsive scaling */
+    .coa-pdf-viewer, .coa-preview-frame, .coa-spec-card {
+        max-width: 100% !important;
+        max-height: 65vh !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Request 10: Research article cards mobile fit */
+    .blog-grid, .articles-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+    .article-card {
+        padding: 16px !important;
+    }
+    .article-card-image, .article-cover {
+        height: 160px !important;
+        object-fit: cover !important;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

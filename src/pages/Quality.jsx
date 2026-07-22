@@ -92,11 +92,11 @@ export default function Quality() {
 
     return (
         <>
-            <section className="page-hero">
+            {/* Reduced height page hero without badge (Request 6) */}
+            <section className="page-hero" style={{ padding: '20px 20px 10px 20px' }}>
                 <div className="section-container">
-                    <span className="badge">QUALITY SYSTEM</span>
-                    <h1 className="page-title">Certificates of Analysis (COA)</h1>
-                    <p className="page-subtitle">
+                    <h1 className="page-title" style={{ fontSize: '1.75rem', marginBottom: '6px' }}>Certificates of Analysis (COA)</h1>
+                    <p className="page-subtitle" style={{ marginBottom: '10px' }}>
                         Verify and download certified HPLC and Mass Spectrometry validation reports for our release batches.
                     </p>
                 </div>
@@ -106,7 +106,7 @@ export default function Quality() {
                 <div className="section-container">
                     
                     {/* Batch Search Verification Bar */}
-                    <div className="catalog-toolbar" style={{ marginBottom: '32px' }}>
+                    <div className="catalog-toolbar" style={{ marginBottom: '24px' }}>
                         <div className="search-bar-wrapper" style={{ maxWidth: '100%' }}>
                             <svg className="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <circle cx="11" cy="11" r="8"></circle>
@@ -163,10 +163,10 @@ export default function Quality() {
                             )}
                         </div>
 
-                        {/* Right Side: Certificate Panel */}
-                        <div className="coa-sheet-panel">
+                        {/* Right Side: Certificate Panel (Request 9: 缩放防过大) */}
+                        <div className="coa-sheet-panel" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
                             {coa ? (
-                                <div className="coa-paper-frame">
+                                <div className="coa-paper-frame" style={{ maxWidth: '100%', boxSizing: 'border-box', padding: '20px' }}>
                                     <div className="coa-watermark">PEPMAKE PASSED</div>
                                     
                                     <div className="coa-sheet-header">

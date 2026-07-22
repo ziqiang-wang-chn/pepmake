@@ -65,71 +65,130 @@ const faqList = [
 
 export default function Faq() {
     const [openFaq, setOpenFaq] = useState(null);
+    const [searchTerm, setSearchTerm] = useState('');
+
     const toggleFaq = (idx) => {
         setOpenFaq(openFaq === idx ? null : idx);
     };
 
+    // Filter FAQs by search keyword (Request 11: faq加上搜索)
+    const filteredFaqs = faqList.filter(item => {
+        const query = searchTerm.toLowerCase().trim();
+        if (!query) return true;
+        return item.q.toLowerCase().includes(query) || item.a.toLowerCase().includes(query);
+    });
+
     return (
         <>
-            <section className="page-hero">
+            {/* Reduced height page hero without badge (Request 6) */}
+            <section className="page-hero" style={{ padding: '20px 20px 10px 20px' }}>
                 <div className="section-container">
-                    <span className="badge">HELP CENTER</span>
-                    <h1 className="page-title">Frequently Asked Questions</h1>
-                    <p className="page-subtitle">
+                    <h1 className="page-title" style={{ fontSize: '1.75rem', marginBottom: '6px' }}>Frequently Asked Questions</h1>
+                    <p className="page-subtitle" style={{ marginBottom: '10px' }}>
                         Answers to technical, logistics, and ordering questions regarding PepMake custom synthesis and delivery.
                     </p>
                 </div>
             </section>
 
-            <section className="faq-section" style={{ padding: '60px 0 120px 0', backgroundColor: 'var(--bg-primary)' }}>
+            <section className="faq-section" style={{ padding: '20px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container" style={{ maxWidth: '800px' }}>
-                    <div className="faq-accordion" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        {faqList.map((faq, idx) => {
-                            const isOpen = openFaq === idx;
-                            return (
-                                <div 
-                                    key={idx} 
-                                    className="faq-item"
-                                    style={{ 
-                                        border: '1px solid var(--border-color)', 
-                                        borderRadius: 'var(--border-radius-md)', 
-                                        backgroundColor: 'var(--bg-secondary)', 
-                                        overflow: 'hidden',
-                                        transition: 'all 0.3s ease'
-                                    }}
-                                >
-                                    <button
-                                        type="button"
-                                        className="faq-question-btn"
-                                        onClick={() => toggleFaq(idx)}
-                                        style={{
-                                            width: '100%',
-                                            display: 'flex',
-                                            justifyContent: 'space-between',
-                                            alignItems: 'center',
-                                            padding: '22px 24px',
-                                            background: 'none',
-                                            border: 'none',
-                                            textAlign: 'left',
-                                            cursor: 'pointer',
-                                            outline: 'none'
+                    
+                    {/* Live FAQ Search Input Bar (Request 11) */}
+                    <div className="faq-search-wrapper" style={{ marginBottom: '24px', position: 'relative' }}>
+                        <input
+                            type="text"
+                            className="form-input"
+                            placeholder="🔍 Search FAQ by keyword, topic, or question..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            style={{
+                                width: '100%',
+                                padding: '14px 20px 14px 44px',
+                                fontSize: '0.95rem',
+                                borderRadius: 'var(--border-radius-md)',
+                                border: '1px solid var(--border-color)',
+                                backgroundColor: 'var(--bg-secondary)',
+                                color: 'var(--text-primary)',
+                                boxShadow: 'var(--shadow-sm)'
+                            }}
+                        />
+                        <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', fontSize: '1.1rem', opacity: 0.6 }}>🔍</span>
+                        {searchTerm && (
+                            <button
+                                type="button"
+                                onClick={() => setSearchTerm('')}
+                                style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '1.1rem' }}
+                            >
+                                ✕
+                            </button>
+                        )}
+                    </div>
+
+                    {filteredFaqs.length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
+                            <p style={{ fontSize: '1.1rem', marginBottom: '8px' }}>No FAQ matching "{searchTerm}"</p>
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSearchTerm('')}>Clear Search Filter</button>
+                        </div>
+                    ) : (
+                        <div className="faq-accordion" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                            {filteredFaqs.map((faq, idx) => {
+                                const isOpen = openFaq === idx || searchTerm.length > 0;
+                                return (
+                                    <div 
+                                        key={idx} 
+                                        className="faq-item"
+                                        style={{ 
+                                            border: '1px solid var(--border-color)', 
+                                            borderRadius: 'var(--border-radius-md)', 
+                                            backgroundColor: 'var(--bg-secondary)', 
+                                            overflow: 'hidden',
+                                            transition: 'all 0.2s ease'
                                         }}
                                     >
-                                        <span style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>{faq.q}</span>
-                                        <span style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--accent-color)', marginLeft: '16px' }}>
-                                            {isOpen ? '−' : '+'}
-                                        </span>
-                                    </button>
-                                    
-                                    <div className={`faq-answer-container ${isOpen ? 'open' : ''}`}>
-                                        <div className="faq-answer-inner">
-                                            <p>{faq.a}</p>
-                                        </div>
+                                        <button
+                                            type="button"
+                                            className="faq-question-btn"
+                                            onClick={() => toggleFaq(idx)}
+                                            style={{
+                                                width: '100%',
+                                                padding: '16px 20px',
+                                                display: 'flex',
+                                                justify: 'space-between',
+                                                alignItems: 'center',
+                                                background: 'none',
+                                                border: 'none',
+                                                textAlign: 'left',
+                                                cursor: 'pointer',
+                                                fontWeight: 700,
+                                                fontSize: '0.98rem',
+                                                color: 'var(--text-primary)'
+                                            }}
+                                        >
+                                            <span>{faq.q}</span>
+                                            <span style={{ fontSize: '1.2rem', color: 'var(--accent-color)', marginLeft: '12px' }}>
+                                                {isOpen ? '−' : '+'}
+                                            </span>
+                                        </button>
+                                        
+                                        {isOpen && (
+                                            <div 
+                                                className="faq-answer-body"
+                                                style={{
+                                                    padding: '0 20px 18px 20px',
+                                                    color: 'var(--text-secondary)',
+                                                    fontSize: '0.9rem',
+                                                    lineHeight: '1.6',
+                                                    borderTop: '1px solid var(--border-light)'
+                                                }}
+                                            >
+                                                {faq.a}
+                                            </div>
+                                        )}
                                     </div>
-                                </div>
-                            );
-                        })}
-                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
             </section>
         </>

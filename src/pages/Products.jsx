@@ -253,11 +253,10 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
     return (
         <>
-            <section className="page-hero">
+            <section className="page-hero" style={{ padding: '20px 20px 10px 20px' }}>
                 <div className="section-container">
-                    <span className="badge">CATALOG</span>
-                    <h1 className="page-title">Peptide Catalog</h1>
-                    <p className="page-subtitle">
+                    <h1 className="page-title" style={{ fontSize: '1.75rem', marginBottom: '6px' }}>Peptide Catalog</h1>
+                    <p className="page-subtitle" style={{ marginBottom: '12px' }}>
                         HPLC-validated active peptides (&gt;99% purity) for R&D and health preservation.
                     </p>
                 </div>
