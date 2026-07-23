@@ -414,7 +414,12 @@ function App() {
                             <Route path="/faq" element={<Faq />} />
                             <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} showToast={showToast} />} />
                             <Route path="/affiliate" element={<Affiliate showToast={showToast} />} />
+                            <Route path="/partner" element={<Affiliate showToast={showToast} />} />
+                            <Route path="/partners" element={<Affiliate showToast={showToast} />} />
+                            <Route path="/partner/dashboard" element={<Affiliate showToast={showToast} />} />
                             <Route path="/signup" element={<PartnerSignup showToast={showToast} />} />
+                            <Route path="/partner-signup" element={<PartnerSignup showToast={showToast} />} />
+                            <Route path="/partner/signup" element={<PartnerSignup showToast={showToast} />} />
                             <Route path="/terms" element={<Terms />} />
                             <Route path="/privacy" element={<Privacy />} />
                             <Route path="/admin" element={<Admin />} />

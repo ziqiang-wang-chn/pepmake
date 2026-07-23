@@ -92,18 +92,40 @@ function timingSafeEqual(a, b) {
 
 // ---- JWT (HMAC-SHA256) ----
 
-function base64UrlEncode(str) {
-    // btoa is available in Workers runtime
-    return btoa(str)
+function bytesToBase64Url(bytes) {
+    let binary = '';
+    const len = bytes.byteLength;
+    for (let i = 0; i < len; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary)
         .replace(/\+/g, '-')
         .replace(/\//g, '_')
         .replace(/=/g, '');
 }
 
-function base64UrlDecode(str) {
-    str = str.replace(/-/g, '+').replace(/_/g, '/');
-    while (str.length % 4) str += '=';
-    return atob(str);
+function base64UrlToBytes(base64Url) {
+    let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    while (base64.length % 4) {
+        base64 += '=';
+    }
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+}
+
+function base64UrlEncodeText(text) {
+    const encoder = new TextEncoder();
+    return bytesToBase64Url(encoder.encode(text));
+}
+
+function base64UrlDecodeText(base64Url) {
+    const bytes = base64UrlToBytes(base64Url);
+    const decoder = new TextDecoder();
+    return decoder.decode(bytes);
 }
 
 /**
@@ -114,8 +136,8 @@ function base64UrlDecode(str) {
  */
 export async function createToken(payload, secret, ttlSeconds = 86400) {
     const header = { alg: 'HS256', typ: 'JWT' };
-    const headerB64 = base64UrlEncode(JSON.stringify(header));
-    const payloadB64 = base64UrlEncode(JSON.stringify({
+    const headerB64 = base64UrlEncodeText(JSON.stringify(header));
+    const payloadB64 = base64UrlEncodeText(JSON.stringify({
         ...payload,
         iat: Math.floor(Date.now() / 1000),
         exp: Math.floor(Date.now() / 1000) + ttlSeconds,
@@ -131,7 +153,7 @@ export async function createToken(payload, secret, ttlSeconds = 86400) {
         ['sign']
     );
     const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(data));
-    const sigB64 = base64UrlEncode(String.fromCharCode(...new Uint8Array(signature)));
+    const sigB64 = bytesToBase64Url(new Uint8Array(signature));
 
     return `${data}.${sigB64}`;
 }
@@ -157,15 +179,12 @@ export async function verifyToken(token, secret) {
             false,
             ['verify']
         );
-        // Validate base64 signature before decoding
-        const sigDecoded = sigB64.replace(/-/g, '+').replace(/_/g, '/');
-        if (!/^[A-Za-z0-9+/=]+$/.test(sigDecoded)) return null;
-        const sigBytes = Uint8Array.from(atob(sigDecoded), c => c.charCodeAt(0));
+        const sigBytes = base64UrlToBytes(sigB64);
         const isValid = await crypto.subtle.verify('HMAC', key, sigBytes, encoder.encode(data));
         if (!isValid) return null;
 
         // Decode payload
-        const payload = JSON.parse(base64UrlDecode(payloadB64));
+        const payload = JSON.parse(base64UrlDecodeText(payloadB64));
 
         // Check expiration
         if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
@@ -176,7 +195,8 @@ export async function verifyToken(token, secret) {
         if (!payload.sub && !payload.partnerId) return null;
 
         return payload;
-    } catch {
+    } catch (err) {
+        console.error('[JWT-VERIFY-ERROR]', err);
         return null;
     }
 }
