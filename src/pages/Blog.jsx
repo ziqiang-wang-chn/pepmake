@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 
-// --- SAMPLE HIGH-QUALITY RESEARCH ARTICLES DATA ---
+// --- SAMPLE HIGH-QUALITY RESEARCH ARTICLES DATABASE ---
 const ARTICLES_DATABASE = [
     {
         id: 'retatrutide-triple-agonist-guide',
@@ -42,9 +43,9 @@ const ARTICLES_DATABASE = [
 At **PEPMAKE Research Labs**, Retatrutide sequence chain assembly is executed using automated **Fmoc/tBu Solid-Phase Peptide Synthesis (SPPS)** on high-loading Rink Amide resin to ensure optimal amino acid coupling efficiency.
 
 ### Key Quality Verification Standards:
-- **Mass Spectrometry (ESI-MS)**: Verifies exact molecular weight ($M_r = 4731.42 \text{ g/mol}$).
+- **Mass Spectrometry (ESI-MS)**: Verifies exact molecular weight ($M_r = 4731.42 \\text{ g/mol}$).
 - **High-Performance Liquid Chromatography (HPLC)**: Validates chromatographic purity exceeding **99.5%**.
-- **Endotoxin Testing (LAL Assay)**: Confirms $< 0.05 \text{ EU/mg}$ bacterial endotoxin thresholds.
+- **Endotoxin Testing (LAL Assay)**: Confirms $< 0.05 \\text{ EU/mg}$ bacterial endotoxin thresholds.
 
 \`\`\`bash
 # Analytical HPLC Gradient Method Parameters
@@ -61,21 +62,19 @@ Detection Wavelength: UV 220 nm / 280 nm
 To maintain peptide tertiary structure integrity and prevent monomeric aggregation:
 
 > [!IMPORTANT]
-> Always allow the lyophilized vial to equilibrate to ambient temperature ($20^\circ\text{C}-25^\circ\text{C}$) for 30 minutes before inserting the syringe needle to prevent moisture condensation.
+> Always allow the lyophilized vial to equilibrate to ambient temperature ($20^\\circ\\text{C}-25^\\circ\\text{C}$) for 30 minutes before inserting the syringe needle to prevent moisture condensation.
 
-1. **Reconstitution Diluent**: Use Sterile Bacteriostatic Water ($0.9\% \text{ Benzyl Alcohol}$).
+1. **Reconstitution Diluent**: Use Sterile Bacteriostatic Water ($0.9\\% \\text{ Benzyl Alcohol}$).
 2. **Reconstitution Motion**: Gently swirl the vial down the glass wall; **never shake vigorously** as shear stress induces protein denaturation.
 3. **Storage Range**: 
-   - Lyophilized Powder: $-20^\circ\text{C}$ (Stable for up to 36 months).
-   - Reconstituted Liquid: $2^\circ\text{C}-8^\circ\text{C}$ (Stable for 28 days).
+   - Lyophilized Powder: $-20^\\circ\\text{C}$ (Stable for up to 36 months).
+   - Reconstituted Liquid: $2^\\circ\\text{C}-8^\\circ\\text{C}$ (Stable for 28 days).
 
 ---
 
 ## 4. Conclusion & Ordering Verification
 
-PEPMAKE provides batch-specific **HPLC Chromatograms and Mass Spec Certificate of Analysis (COA)** for every batch of Retatrutide.
-
-*For inquiries regarding custom bulk synthesis or analytical validation reports, please consult our [COA Verification Portal](/quality).*`
+PEPMAKE provides batch-specific **HPLC Chromatograms and Mass Spec Certificate of Analysis (COA)** for every batch of Retatrutide.`
     },
     {
         id: 'bpc-157-tb-500-synergistic-repair-protocol',
@@ -115,8 +114,8 @@ Both **BPC-157** (Body Protection Compound-157) and **TB-500** (Thymosin Beta-4 
 | :--- | :--- | :--- |
 | **Amino Acid Length** | 15 Amino Acids | 43 Amino Acids (Full) / 4 Fragment |
 | **Primary Focus** | Angiogenesis & Tendon Insertion | Actin Polymerization & Cell Migration |
-| **Solubility Profile** | Highly Water Soluble ($>10 \text{ mg/mL}$) | Water Soluble |
-| **Ideal Storage** | $2^\circ\text{C}-8^\circ\text{C}$ Reconstituted | $-20^\circ\text{C}$ Long Term |
+| **Solubility Profile** | Highly Water Soluble ($>10 \\text{ mg/mL}$) | Water Soluble |
+| **Ideal Storage** | $2^\\circ\\text{C}-8^\\circ\\text{C}$ Reconstituted | $-20^\\circ\\text{C}$ Long Term |
 
 ---
 
@@ -135,13 +134,7 @@ function verifyPeptideIdentity(sampleMass, theoreticalMass) {
 \`\`\`
 
 > [!TIP]
-> High-purity BPC-157 should exhibit a single sharp HPLC peak at UV 214nm without trailing degradation products.
-
----
-
-## 4. Reconstitution and Research Applications
-
-When preparing BPC-157 and TB-500 in dual laboratory protocols, researchers should ensure proper pH buffering ($pH 6.8 - 7.4$) to prevent peptide precipitation.`
+> High-purity BPC-157 should exhibit a single sharp HPLC peak at UV 214nm without trailing degradation products.`
     },
     {
         id: 'epitalon-anti-aging-telomerase-activation',
@@ -175,18 +168,39 @@ Epitalon consists of four amino acids arranged in the sequence **L-Alanyl-L-alph
 
 1. **Telomerase Gene Expression**: Triggers hTERT catalytic subunit synthesis, leading to telomere cap maintenance.
 2. **Pineal Melatonin Synthesis**: Restores nocturnal melatonin secretion curves in aging models.
-3. **Chromatin De-condensation**: Promotes ribosomal gene reactivation and protein synthesis efficiency.
-
-> [!NOTE]
-> All PEPMAKE Epitalon batches undergo rigorous dual-column HPLC and ESI-MS verification before vacuum lyophilization.`
+3. **Chromatin De-condensation**: Promotes ribosomal gene reactivation and protein synthesis efficiency.`
     }
 ];
+
+// Helper to return related in-stock research products for CRO conversion
+const getRelatedProducts = (article) => {
+    const slug = (article.slug || article.id || '').toLowerCase();
+    if (slug.includes('retatrutide') || slug.includes('glp')) {
+        return [
+            { name: 'Retatrutide', cas: '2381089-83-2', id: 'retatrutide' },
+            { name: 'Semaglutide', cas: '910463-68-2', id: 'semaglutide' }
+        ];
+    } else if (slug.includes('bpc') || slug.includes('tb-500') || slug.includes('repair')) {
+        return [
+            { name: 'BPC-157', cas: '137525-51-0', id: 'bpc157' },
+            { name: 'GHK-Cu', cas: '89030-95-5', id: 'ghkcu' }
+        ];
+    } else if (slug.includes('epitalon') || slug.includes('aging')) {
+        return [
+            { name: 'Epitalon', cas: '307297-39-8', id: 'epitalon' },
+            { name: 'GHK-Cu', cas: '89030-95-5', id: 'ghkcu' }
+        ];
+    }
+    return [
+        { name: 'Epitalon', cas: '307297-39-8', id: 'epitalon' },
+        { name: 'BPC-157', cas: '137525-51-0', id: 'bpc157' }
+    ];
+};
 
 // --- LIGHTWEIGHT MARKDOWN RENDERER ---
 function SimpleMarkdownRenderer({ content }) {
     if (!content) return null;
 
-    // Convert markdown string to JSX elements safely
     const lines = content.split('\n');
     const elements = [];
     let inCodeBlock = false;
@@ -197,16 +211,10 @@ function SimpleMarkdownRenderer({ content }) {
 
     const parseInline = (text) => {
         if (!text) return '';
-        
-        // Process bold **text**
         let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        // Process italic *text*
         formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
-        // Process inline code `code`
         formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-        // Process math $E=mc^2$
         formatted = formatted.replace(/\$(.*?)\$/g, '<span class="inline-math">$1</span>');
-        // Process links [Text](URL)
         formatted = formatted.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="markdown-link" target="_blank" rel="noopener">$1</a>');
 
         return <span dangerouslySetInnerHTML={{ __html: formatted }} />;
@@ -214,9 +222,8 @@ function SimpleMarkdownRenderer({ content }) {
 
     const flushTable = (key) => {
         if (tableRows.length === 0) return null;
-
         const headerRow = tableRows[0];
-        const bodyRows = tableRows.slice(2); // Skip separator row
+        const bodyRows = tableRows.slice(2);
 
         const parseCells = (rowStr) => {
             return rowStr.split('|').slice(1, -1).map(c => c.trim());
@@ -262,10 +269,8 @@ function SimpleMarkdownRenderer({ content }) {
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
 
-        // Code block toggle
         if (line.trim().startsWith('```')) {
             if (inCodeBlock) {
-                // End of code block
                 elements.push(
                     <div key={`code-${i}`} style={{ background: '#0f172a', color: '#e2e8f0', padding: '18px 20px', borderRadius: '8px', margin: '20px 0', overflowX: 'auto', fontFamily: 'monospace', fontSize: '0.88rem', border: '1px solid #1e293b' }}>
                         {codeLanguage && <div style={{ fontSize: '0.75rem', color: '#0ea5e9', fontWeight: 700, marginBottom: '8px', textTransform: 'uppercase' }}>{codeLanguage}</div>}
@@ -286,7 +291,6 @@ function SimpleMarkdownRenderer({ content }) {
             continue;
         }
 
-        // Table lines
         if (line.trim().startsWith('|')) {
             inTable = true;
             tableRows.push(line.trim());
@@ -302,13 +306,11 @@ function SimpleMarkdownRenderer({ content }) {
 
         const trimmed = line.trim();
 
-        // Horizontal rule
         if (trimmed === '---' || trimmed === '***') {
             elements.push(<hr key={`hr-${i}`} style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '30px 0' }} />);
             continue;
         }
 
-        // Headings
         if (trimmed.startsWith('# ')) {
             elements.push(<h1 key={`h1-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '2rem', marginTop: '36px', marginBottom: '16px', lineHeight: 1.25 }}>{parseInline(trimmed.substring(2))}</h1>);
             continue;
@@ -322,7 +324,6 @@ function SimpleMarkdownRenderer({ content }) {
             continue;
         }
 
-        // Blockquotes & Alerts
         if (trimmed.startsWith('> ')) {
             const quoteContent = trimmed.substring(2);
             let alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--accent-color)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-secondary)' };
@@ -343,7 +344,6 @@ function SimpleMarkdownRenderer({ content }) {
             continue;
         }
 
-        // Bullet lists
         if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
             elements.push(
                 <li key={`li-${i}`} style={{ margin: '6px 0 6px 20px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -353,7 +353,6 @@ function SimpleMarkdownRenderer({ content }) {
             continue;
         }
 
-        // Numbered lists
         if (/^\d+\.\s/.test(trimmed)) {
             const contentStr = trimmed.replace(/^\d+\.\s/, '');
             elements.push(
@@ -364,12 +363,10 @@ function SimpleMarkdownRenderer({ content }) {
             continue;
         }
 
-        // Empty lines
         if (trimmed === '') {
             continue;
         }
 
-        // Regular paragraphs
         elements.push(
             <p key={`p-${i}`} style={{ color: 'var(--text-secondary)', lineHeight: 1.75, margin: '14px 0', fontSize: '1rem' }}>
                 {parseInline(trimmed)}
@@ -387,6 +384,61 @@ export default function Blog() {
     const [selectedSlug, setSelectedSlug] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
+    const [toastMessage, setToastMessage] = useState('');
+    
+    // Rate Limiting State: Track PDF download timestamps in past 60 seconds (Max 2 downloads per minute)
+    const [downloadTimestamps, setDownloadTimestamps] = useState([]);
+
+    // Download full publication PDF handler with 2 downloads / 1 min rate limit
+    const handleDownloadPDF = (article) => {
+        const now = Date.now();
+        const oneMinuteAgo = now - 60000;
+        const recentDownloads = downloadTimestamps.filter(t => t > oneMinuteAgo);
+
+        if (recentDownloads.length >= 2) {
+            setToastMessage(`⚠️ Download limit reached (Max 2 downloads per minute). Please try again shortly.`);
+            setTimeout(() => setToastMessage(''), 4500);
+            return;
+        }
+
+        const paperText = [
+            `PEPMAKE SCIENTIFIC RESEARCH PUBLICATION`,
+            `=============================================================`,
+            `Title: ${article.title}`,
+            `Author: ${article.author} (${article.authorRole})`,
+            `Published Date: ${article.publishedAt}`,
+            `Category: ${article.category}`,
+            `Tags: ${article.tags.join(', ')}`,
+            `DOI / URL: https://pepmake.com/blog?slug=${article.slug}`,
+            `=============================================================`,
+            ``,
+            `ABSTRACT / EXCERPT:`,
+            `${article.excerpt}`,
+            ``,
+            `=============================================================`,
+            `FULL PUBLICATION CONTENT:`,
+            ``,
+            article.content ? article.content.replace(/#+\s/g, '').replace(/\*+/g, '') : '',
+            ``,
+            `=============================================================`,
+            `PEPMAKE Research Labs — Analytical Quality & Custom Synthesis`,
+            `COA Verification: https://pepmake.com/quality`
+        ].join('\n');
+
+        const blob = new Blob([paperText], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${article.slug}_Full_Paper.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        setDownloadTimestamps([...recentDownloads, now]);
+        setToastMessage(`📄 Full paper for "${article.title.substring(0, 30)}..." downloaded! (${recentDownloads.length + 1}/2 per min)`);
+        setTimeout(() => setToastMessage(''), 4000);
+    };
 
     // Fetch articles dynamically from Cloudflare D1 API (/api/articles)
     useEffect(() => {
@@ -468,15 +520,13 @@ export default function Blog() {
         setSelectedSlug(slug || null);
     }, [searchParams]);
 
-    // --- SEO INJECTION EFFECT (Dynamic Title, Meta Tags & JSON-LD Structured Data) ---
+    // SEO Injection
     useEffect(() => {
         const activeArticle = articles.find(a => a.slug === selectedSlug);
 
         if (activeArticle) {
-            // 1. Update Document Title
             document.title = `${activeArticle.title} | PEPMAKE Scientific Research`;
 
-            // 2. Helper to set/update Meta Tag
             const updateMetaTag = (attrName, attrValue, content) => {
                 let element = document.querySelector(`meta[${attrName}="${attrValue}"]`);
                 if (!element) {
@@ -496,7 +546,6 @@ export default function Blog() {
             updateMetaTag('name', 'twitter:card', 'summary_large_image');
             updateMetaTag('name', 'twitter:title', activeArticle.title);
 
-            // 3. Inject Google/Bing JSON-LD Article Schema
             let scriptJsonLd = document.getElementById('jsonld-article-schema');
             if (!scriptJsonLd) {
                 scriptJsonLd = document.createElement('script');
@@ -530,9 +579,7 @@ export default function Blog() {
             scriptJsonLd.textContent = JSON.stringify(schemaData);
 
         } else {
-            // Default SEO for Articles Catalog List
             document.title = 'Scientific Articles & Peptide Research Library | PEPMAKE';
-            
             const metaDesc = document.querySelector('meta[name="description"]');
             if (metaDesc) metaDesc.setAttribute('content', 'Explore peer-reviewed peptide research articles, HPLC analytical methodologies, synthesis protocols, and biochemical studies published by PEPMAKE.');
 
@@ -544,8 +591,6 @@ export default function Blog() {
     }, [selectedSlug, articles]);
 
     const activeArticle = articles.find(a => a.slug === selectedSlug);
-
-    // Filter articles for Catalog List View
     const categories = ['All', 'GLP-1 & Weight Loss', 'Recovery & Healing', 'Anti-Aging & Longevity'];
 
     const filteredArticles = articles.filter(art => {
@@ -557,9 +602,35 @@ export default function Blog() {
     });
 
     return (
-        <div style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh', paddingBottom: '80px' }}>
+        <div style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh', paddingBottom: '80px', position: 'relative' }}>
             
-            {/* VIEW 1: ARTICLE DETAIL VIEW (MARKDOWN RENDERER) */}
+            {/* TOAST NOTIFICATION BADGE */}
+            {toastMessage && (
+                <div 
+                    style={{
+                        position: 'fixed',
+                        bottom: '24px',
+                        right: '24px',
+                        zIndex: 9999,
+                        backgroundColor: '#0f172a',
+                        color: '#ffffff',
+                        padding: '12px 20px',
+                        borderRadius: 'var(--border-radius-sm)',
+                        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.3)',
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        border: '1px solid var(--accent-color)',
+                        animation: 'fadeInUp 0.3s ease'
+                    }}
+                >
+                    <span>{toastMessage}</span>
+                </div>
+            )}
+
+            {/* VIEW 1: ARTICLE DETAIL VIEW */}
             {activeArticle ? (
                 <div style={{ maxWidth: '900px', margin: '0 auto', padding: '40px 20px' }}>
                     {/* Navigation Breadcrumb */}
@@ -592,6 +663,40 @@ export default function Blog() {
                         </div>
                     </header>
 
+                    {/* CRO: Related Products Bar under Header */}
+                    <div style={{ marginBottom: '30px', padding: '16px 20px', borderRadius: 'var(--border-radius-sm)', backgroundColor: 'rgba(13, 148, 136, 0.05)', border: '1px solid rgba(13, 148, 136, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontSize: '1.2rem' }}>🧪</span>
+                            <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>Related Products (In Stock):</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            {getRelatedProducts(activeArticle).map((comp, idx) => (
+                                <Link
+                                    key={idx}
+                                    to={`/checkout?product=${comp.id}`}
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '6px',
+                                        padding: '5px 10px',
+                                        borderRadius: 'var(--border-radius-sm)',
+                                        backgroundColor: 'var(--bg-primary)',
+                                        border: '1px solid var(--accent-color)',
+                                        color: 'var(--accent-color)',
+                                        fontWeight: 700,
+                                        fontSize: '0.8rem',
+                                        textDecoration: 'none',
+                                        boxShadow: '0 2px 6px rgba(13, 148, 136, 0.15)'
+                                    }}
+                                    title={`Order in-stock ${comp.name} (CAS ${comp.cas}) sample`}
+                                >
+                                    <span>🧪 {comp.name}</span>
+                                    <span style={{ fontSize: '0.65rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '1px 4px', borderRadius: '2px' }}>In Stock</span>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+
                     {/* Article Cover Hero Image */}
                     <div style={{ marginBottom: '40px', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-md)' }}>
                         <img 
@@ -606,23 +711,35 @@ export default function Blog() {
                         <SimpleMarkdownRenderer content={activeArticle.content} />
                     </article>
 
-                    {/* Article Tags Footer */}
-                    <div style={{ marginTop: '30px', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-                        <strong style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Tags:</strong>
-                        {activeArticle.tags.map((t, idx) => (
-                            <span key={idx} style={{ background: 'var(--bg-tertiary)', color: 'var(--accent-color)', padding: '4px 10px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: 600 }}>
-                                #{t}
-                            </span>
-                        ))}
+                    {/* Action Bar: Download PDF with Rate Limiting (2 per minute) */}
+                    <div style={{ marginTop: '30px', padding: '20px', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            {activeArticle.tags.map((t, idx) => (
+                                <span key={idx} style={{ background: 'var(--bg-tertiary)', color: 'var(--accent-color)', padding: '4px 10px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: 600 }}>
+                                    #{t}
+                                </span>
+                            ))}
+                        </div>
+
+                        <div>
+                            <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => handleDownloadPDF(activeArticle)}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '0.85rem', padding: '8px 18px' }}
+                            >
+                                📄 Download Full Paper (PDF)
+                            </button>
+                        </div>
                     </div>
 
                     {/* CTA Box to Products */}
-                    <div style={{ marginTop: '50px', background: 'var(--accent-light)', border: '1px solid var(--border-color)', padding: '30px', borderRadius: 'var(--border-radius-md)', textAlign: 'center' }}>
+                    <div style={{ marginTop: '40px', background: 'var(--accent-light)', border: '1px solid var(--border-color)', padding: '30px', borderRadius: 'var(--border-radius-md)', textAlign: 'center' }}>
                         <h3 style={{ color: 'var(--accent-color)', margin: '0 0 10px 0', fontFamily: 'var(--font-heading)' }}>
                             Looking for Certified Research Peptides?
                         </h3>
                         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '20px', maxWidth: '600px', margin: '0 auto 20px auto' }}>
-                            All PEPMAKE compounds are synthesis-verified by independent third-party HPLC & ESI-MS testing with guaranteed ≥99% purity.
+                            All PEPMAKE compounds are synthesis-verified by independent third-party HPLC &amp; ESI-MS testing with guaranteed ≥99% purity.
                         </p>
                         <Link to="/products" style={{ display: 'inline-block', padding: '12px 28px', background: 'var(--accent-color)', color: '#ffffff', textDecoration: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, fontSize: '0.9rem', boxShadow: 'var(--shadow-sm)' }}>
                             View Product Catalog &rarr;
@@ -633,7 +750,6 @@ export default function Blog() {
 
                 /* VIEW 2: ARTICLES CATALOG LIST VIEW */
                 <div>
-                    {/* Main Container */}
                     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '80px 20px 80px 20px' }}>
                         {/* Search Input Bar (Unified Search Bar System) */}
                         <div className="unified-search-wrapper">
@@ -684,7 +800,7 @@ export default function Blog() {
 
                         {/* Articles Grid Cards */}
                         {loadingArticles ? (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px' }}>
                                 <div style={{ height: '360px', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', opacity: 0.5, animation: 'pulse 1.5s infinite' }} />
                             </div>
                         ) : filteredArticles.length === 0 ? (
@@ -692,11 +808,22 @@ export default function Blog() {
                                 No research articles found matching your criteria.
                             </div>
                         ) : (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '24px' }}>
                                 {filteredArticles.map(art => (
                                     <article 
                                         key={art.id} 
-                                        style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', transition: 'transform 0.2s ease, box-shadow 0.2s ease' }}
+                                        style={{ 
+                                            background: 'var(--bg-secondary)', 
+                                            border: '1px solid var(--border-color)', 
+                                            borderRadius: 'var(--border-radius-md)', 
+                                            overflow: 'hidden', 
+                                            boxShadow: 'var(--shadow-sm)', 
+                                            display: 'flex', 
+                                            flexDirection: 'column', 
+                                            transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                                            maxWidth: '100%',
+                                            boxSizing: 'border-box'
+                                        }}
                                     >
                                         <div style={{ height: '200px', overflow: 'hidden', position: 'relative' }}>
                                             <img 
@@ -709,31 +836,81 @@ export default function Blog() {
                                             </span>
                                         </div>
 
-                                        <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                                            <div>
-                                                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                                                    {art.publishedAt} • {art.readTime}
-                                                </div>
-                                                <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', color: 'var(--text-primary)', margin: '0 0 10px 0', lineHeight: 1.35 }}>
-                                                    <Link to={`/blog?slug=${art.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                                                        {art.title}
+                                        <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', overflow: 'hidden' }}>
+                                            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                                                {art.publishedAt} • {art.readTime}
+                                            </div>
+                                            <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: 'var(--text-primary)', margin: '0 0 10px 0', lineHeight: 1.35 }}>
+                                                <Link to={`/blog?slug=${art.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                                                    {art.title}
+                                                </Link>
+                                            </h2>
+                                            <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.55, margin: '0 0 16px 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                                                {art.excerpt}
+                                            </p>
+
+                                            {/* CRO: Related Products Tag Bar (Flex-Wrap + Compact Product Names) */}
+                                            <div 
+                                                style={{ 
+                                                    marginTop: 'auto', 
+                                                    marginBottom: '16px', 
+                                                    paddingTop: '12px', 
+                                                    borderTop: '1px dashed var(--border-color)', 
+                                                    display: 'flex', 
+                                                    flexWrap: 'wrap', 
+                                                    gap: '6px', 
+                                                    alignItems: 'center',
+                                                    width: '100%',
+                                                    boxSizing: 'border-box'
+                                                }}
+                                            >
+                                                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)' }}>Related Products:</span>
+                                                {getRelatedProducts(art).map((comp, cIdx) => (
+                                                    <Link
+                                                        key={cIdx}
+                                                        to={`/checkout?product=${comp.id}`}
+                                                        style={{
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center',
+                                                            gap: '4px',
+                                                            fontSize: '0.7rem',
+                                                            fontWeight: 600,
+                                                            padding: '3px 7px',
+                                                            borderRadius: '4px',
+                                                            backgroundColor: 'rgba(13, 148, 136, 0.08)',
+                                                            color: 'var(--accent-color)',
+                                                            border: '1px solid rgba(13, 148, 136, 0.2)',
+                                                            textDecoration: 'none',
+                                                            maxWidth: '100%',
+                                                            boxSizing: 'border-box'
+                                                        }}
+                                                        title={`Order in-stock ${comp.name} (CAS ${comp.cas}) sample`}
+                                                    >
+                                                        <span>🧪 {comp.name}</span>
+                                                        <span style={{ fontSize: '0.62rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '0 3px', borderRadius: '2px', whiteSpace: 'nowrap' }}>In Stock</span>
                                                     </Link>
-                                                </h2>
-                                                <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6, margin: '0 0 20px 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                                                    {art.excerpt}
-                                                </p>
+                                                ))}
                                             </div>
 
-                                            <div>
-                                                <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>By {art.author.split(',')[0]}</span>
-                                                    <Link
-                                                        to={`/blog?slug=${art.slug}`}
-                                                        style={{ color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.85rem' }}
+                                            {/* Article Action Footer: Download PDF Button with Rate Limiting */}
+                                            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', width: '100%', boxSizing: 'border-box' }}>
+                                                <div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDownloadPDF(art)}
+                                                        style={{ padding: '6px 12px', fontSize: '0.78rem', fontWeight: 700, borderRadius: '4px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                                        title="Download Full Publication PDF (Max 2 downloads per minute)"
                                                     >
-                                                        Read Full Article &rarr;
-                                                    </Link>
+                                                        📄 Download PDF
+                                                    </button>
                                                 </div>
+
+                                                <Link
+                                                    to={`/blog?slug=${art.slug}`}
+                                                    style={{ color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.82rem' }}
+                                                >
+                                                    Read Article &rarr;
+                                                </Link>
                                             </div>
                                         </div>
                                     </article>

@@ -1,5 +1,13 @@
 /* style.css - PEPMAKE Global Design System & Multi-Page Layouts */
 
+.faq-category-tabs::-webkit-scrollbar {
+    display: none;
+}
+.faq-category-tabs {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
 :root {
     /* Color Palette - Medical Minimalist (Pure White / Clinical Teal & Blue) */
     --bg-primary: #ffffff;
