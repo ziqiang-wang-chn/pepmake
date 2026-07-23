@@ -528,7 +528,7 @@ export default function Home() {
                         <p className="section-desc">Batch-verified compounds in high demand by scientific research laboratories worldwide.</p>
                     </div>
 
-                    {/* 4 Featured Hot Product Cards Grid (Matching Products.jsx Compact Card Style) */}
+                    {/* 4 Featured Hot Product Cards Grid (100% Identical to Products.jsx Card Style) */}
                     <div className="products-grid compact-grid">
                         {hotProductsData.map((prod) => {
                             const activeSpecIndex = hotSelectedSpecs[prod.id] || 0;
@@ -552,49 +552,58 @@ export default function Home() {
                                             className="product-name compact-title"
                                             style={{ cursor: 'pointer' }}
                                         >
-                                            {prod.name} <span className="product-chemical">{prod.chemical}</span>
+                                            {prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()} <span className="product-chemical">
+                                                {(() => {
+                                                    let chem = (prod.chemical || '').replace(/[\u4e00-\u9fa5]/g, '').replace(/\s+/g, ' ').trim();
+                                                    if (chem.toLowerCase().startsWith(prod.name.toLowerCase())) {
+                                                        chem = chem.slice(prod.name.length).trim();
+                                                    }
+                                                    return chem || 'Research Grade Compound';
+                                                })()}
+                                            </span>
                                         </h3>
                                         
-                                        {/* Flat Spec Selector Pill Buttons */}
+                                        {/* Custom Spec Selector Dropdown (100% Identical to Products.jsx) */}
                                         <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>
-                                            <div className="hot-spec-pills-row" style={{ display: 'flex', gap: '6px', width: '100%' }}>
-                                                {prod.specs.map((spec, idx) => {
-                                                    const isSelected = activeSpecIndex === idx;
-                                                    const shortQty = spec.qty.split('x')[0].trim() + ' x ' + (spec.qty.split('x')[1]?.trim().replace('vials', 'v') || '10v');
-                                                    return (
-                                                        <button
-                                                            key={idx}
-                                                            type="button"
-                                                            onClick={() => handleHotSpecChange(prod.id, idx)}
-                                                            style={{
-                                                                flex: 1,
-                                                                padding: '6px 4px',
-                                                                borderRadius: 'var(--border-radius-sm)',
-                                                                border: isSelected ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
-                                                                backgroundColor: isSelected ? 'var(--accent-color)' : 'var(--bg-primary)',
-                                                                color: isSelected ? '#ffffff' : 'var(--text-primary)',
-                                                                fontWeight: 700,
-                                                                fontSize: '0.75rem',
-                                                                cursor: 'pointer',
-                                                                boxShadow: isSelected ? '0 2px 8px rgba(13, 148, 136, 0.25)' : 'none',
-                                                                transition: 'all 0.2s ease',
-                                                                whiteSpace: 'nowrap',
-                                                                textAlign: 'center'
-                                                            }}
-                                                            title={`Select ${spec.qty} for $${spec.price.toFixed(2)}`}
-                                                        >
-                                                            {shortQty}
-                                                        </button>
-                                                    );
-                                                })}
+                                            <div className="spec-selector-wrapper" style={{ width: '100%' }}>
+                                                <select 
+                                                    className="form-input spec-dropdown-select"
+                                                    value={activeSpecIndex}
+                                                    onChange={(e) => handleHotSpecChange(prod.id, Number(e.target.value))}
+                                                    style={{ 
+                                                        height: '38px', 
+                                                        fontSize: '0.82rem', 
+                                                        padding: '0 12px', 
+                                                        borderRadius: '8px',
+                                                        backgroundColor: 'var(--bg-primary)',
+                                                        border: '1px solid var(--accent-color)',
+                                                        color: 'var(--text-primary)',
+                                                        cursor: 'pointer',
+                                                        fontWeight: 700,
+                                                        width: '100%',
+                                                        boxShadow: '0 2px 8px rgba(13, 148, 136, 0.08)',
+                                                        outline: 'none',
+                                                        transition: 'all 0.2s ease'
+                                                    }}
+                                                >
+                                                    {prod.specs.map((spec, idx) => (
+                                                        <option key={idx} value={idx}>
+                                                            {spec.qty} — ${spec.price.toFixed(2)}
+                                                        </option>
+                                                    ))}
+                                                </select>
                                             </div>
                                         </div>
 
-                                        <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '8px', paddingTop: '8px' }}>
-                                            <span className="price-label">Price:</span>
-                                            <span className="price-val">
-                                                $<span className="price-number">{activeSpec.price.toFixed(2)}</span> <small className="price-unit">/ {activeSpec.qty.split('x')[1] || activeSpec.qty}</small>
+                                        {/* High-Hierarchy Enlarged Teal Price Display (100% Identical to Products.jsx) */}
+                                        <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                                            <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Price:</span>
+                                            <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)', fontFamily: 'var(--font-heading)' }}>
+                                                ${activeSpec.price.toFixed(2)}
                                             </span>
+                                            <small className="price-unit" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                                                / {activeSpec.qty.split('x')[1] ? activeSpec.qty.split('x')[1].trim() : activeSpec.qty}
+                                            </small>
                                         </div>
                                         
                                         <div className="product-footer compact-footer" style={{ display: 'flex', gap: '8px' }}>
