@@ -3,7 +3,9 @@
  * All API endpoints should use these helpers for consistent security posture.
  */
 
-const ALLOWED_ORIGIN = 'https://pepmake.com';
+// Supports both custom domain and pages.dev subdomain.
+// Update when custom domain (pepmake.com) is fully configured.
+const ALLOWED_ORIGIN = 'https://pepmake.pages.dev';
 
 /**
  * Builds standard security headers applied to every API response.

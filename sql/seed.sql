@@ -14,9 +14,9 @@
 -- 1. Partners with PBKDF2-hashed passwords
 -- The salt:hash values below were generated with PBKDF2-SHA256, 100k iterations
 INSERT INTO partners (id, email, password_hash, main_code, name, role, clicks_base) VALUES
-(1, 'sarah@pepmake.com',  'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4:REPLACE_WITH_REAL_PBKDF2_HASH_1', 'SARAH20', 'Sarah Jenkins', 'Direct Partner', 0),
-(2, 'carlos@pepmake.com', 'b2c3d4e5f6a7b2c3d4e5f6a7b2c3d4e5:REPLACE_WITH_REAL_PBKDF2_HASH_2', 'CARLOS15', 'Carlos Mendez', 'Senior Agent', 0),
-(3, 'oliver@pepmake.com', 'c3d4e5f6a7b8c3d4e5f6a7b8c3d4e5f:REPLACE_WITH_REAL_PBKDF2_HASH_3', 'OLIVER10', 'Oliver Hansen', 'Clinical Partner', 0);
+(1, 'sarah@pepmake.com',  '0b0081c82396d0b6419b7d3b17428e7fba73aa505e96175121a092f41a74dbf5:be6f428a0ebc0869fdaaa26cbd18da9d335798a4fc16938e00850e72a6abb44f', 'SARAH20', 'Sarah Jenkins', 'Direct Partner', 0),
+(2, 'carlos@pepmake.com', '6244f77adf6869e7d5cb7407ad46b601009f63b2fd7fecd6ad064a5c8a43e369:4a87b1a96901cea3e36d5c657852b605fc819fca852923db8bb10b9d886de664', 'CARLOS15', 'Carlos Mendez', 'Senior Agent', 0),
+(3, 'oliver@pepmake.com', '866521948813c54e59bb88fc9c4ce69e1df5732e7c10698032cbbbe289fe5cd9:d8a43e37bba9609a40e06bface38a45547a06eb345ac328592c8f74036c282be', 'OLIVER10', 'Oliver Hansen', 'Clinical Partner', 0);
 
 -- 2. Default Campaign Codes
 INSERT INTO partner_codes (id, partner_id, campaign_code, campaign_name) VALUES

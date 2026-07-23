@@ -475,12 +475,26 @@ export default function Affiliate({ showToast }) {
 
                                 <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                                     {/* Suffix */}
-                                    <div style={{ flex: '1', minWidth: '200px' }}>
+                                    <div style={{ flex: '1', minWidth: '220px' }}>
                                         <label className="form-label" style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
                                             Campaign Suffix
                                         </label>
-                                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                                            <span style={{ padding: '10px 14px', backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRight: 'none', borderRadius: 'var(--border-radius-sm) 0 0 var(--border-radius-sm)', fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 600, fontFamily: 'monospace' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                            <span style={{ 
+                                                padding: '0 14px', 
+                                                height: '42px',
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                backgroundColor: 'var(--bg-tertiary)', 
+                                                border: '1px solid var(--border-color)', 
+                                                borderRight: 'none', 
+                                                borderRadius: 'var(--border-radius-sm) 0 0 var(--border-radius-sm)', 
+                                                fontSize: '0.9rem', 
+                                                color: 'var(--text-secondary)', 
+                                                fontWeight: 700, 
+                                                fontFamily: 'monospace',
+                                                whiteSpace: 'nowrap'
+                                            }}>
                                                 {partnerCode}-
                                             </span>
                                             <input 
@@ -489,7 +503,13 @@ export default function Affiliate({ showToast }) {
                                                 placeholder="e.g. VIP, BLACKFRIDAY"
                                                 value={newCodeSuffix}
                                                 onChange={(e) => setNewCodeSuffix(e.target.value)}
-                                                style={{ borderRadius: '0 var(--border-radius-sm) var(--border-radius-sm) 0', fontFamily: 'monospace', textTransform: 'uppercase' }}
+                                                style={{ 
+                                                    borderRadius: '0 var(--border-radius-sm) var(--border-radius-sm) 0', 
+                                                    fontFamily: 'monospace', 
+                                                    textTransform: 'uppercase',
+                                                    height: '42px',
+                                                    flex: 1
+                                                }}
                                                 required 
                                             />
                                         </div>

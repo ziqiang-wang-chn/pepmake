@@ -208,9 +208,9 @@ export async function verifyToken(token, secret) {
             return null;
         }
 
-        // Validate required fields
-        if (!payload.sub && !payload.partnerId && !payload.isAdmin) {
-            console.error('[JWT-VERIFY] Missing required payload fields');
+        // Validate required fields — partner token needs partnerId, admin token needs isAdmin
+        if (!payload.partnerId && !payload.isAdmin) {
+            console.error('[JWT-VERIFY] Token missing both partnerId and isAdmin fields');
             return null;
         }
 

@@ -382,8 +382,8 @@ function SimpleMarkdownRenderer({ content }) {
 
 export default function Blog() {
     const [searchParams] = useSearchParams();
-    const [articles, setArticles] = useState(ARTICLES_DATABASE);
-    const [loadingArticles, setLoadingArticles] = useState(false);
+    const [articles, setArticles] = useState([]);
+    const [loadingArticles, setLoadingArticles] = useState(true);
     const [selectedSlug, setSelectedSlug] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
@@ -395,8 +395,7 @@ export default function Blog() {
             try {
                 const res = await fetch('/api/articles');
                 const data = await res.json();
-                if (data.success && data.articles && data.articles.length > 0) {
-                    // Map DB column names if necessary
+                if (data.success && Array.isArray(data.articles)) {
                     const formatted = data.articles.map(a => ({
                         id: a.slug,
                         slug: a.slug,
@@ -412,9 +411,12 @@ export default function Blog() {
                         image: a.cover_image || 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80'
                     }));
                     setArticles(formatted);
+                } else {
+                    setArticles(ARTICLES_DATABASE);
                 }
             } catch (e) {
                 console.warn('[Blog] D1 API fetch failed, using fallback articles:', e);
+                setArticles(ARTICLES_DATABASE);
             } finally {
                 setLoadingArticles(false);
             }
@@ -681,7 +683,11 @@ export default function Blog() {
                         </div>
 
                         {/* Articles Grid Cards */}
-                        {filteredArticles.length === 0 ? (
+                        {loadingArticles ? (
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+                                <div style={{ height: '360px', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', opacity: 0.5, animation: 'pulse 1.5s infinite' }} />
+                            </div>
+                        ) : filteredArticles.length === 0 ? (
                             <div style={{ textAlign: 'center', padding: '60px', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', color: 'var(--text-muted)' }}>
                                 No research articles found matching your criteria.
                             </div>
