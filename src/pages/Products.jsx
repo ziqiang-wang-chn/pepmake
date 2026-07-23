@@ -140,8 +140,40 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                         </button>
                         
                         <div className="detail-layout">
-                            <div className="detail-image-box">
+                            {/* Left Image Column with Visual COA / HPLC Spectrum Proof Badges */}
+                            <div className="detail-image-box" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                                 <img src={activeSpec.image || activeProduct.image} alt={activeProduct.name} className="detail-main-image" loading="lazy" />
+                                
+                                {/* Visual QC Evidence & COA Download Card */}
+                                <div style={{ padding: '14px 16px', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>📊 Analytical HPLC &amp; MS Evidence</span>
+                                        <span style={{ fontSize: '0.72rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '2px 8px', borderRadius: '10px', fontWeight: 700 }}>Purity {activeProduct.purity}</span>
+                                    </div>
+                                    <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
+                                        Batch PM-2026 analytical certificate verified by High-Performance Liquid Chromatography.
+                                    </p>
+                                    <Link 
+                                        to="/quality" 
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: '6px',
+                                            padding: '8px 12px',
+                                            fontSize: '0.8rem',
+                                            fontWeight: 700,
+                                            borderRadius: 'var(--border-radius-sm)',
+                                            backgroundColor: 'var(--bg-primary)',
+                                            border: '1px solid var(--accent-color)',
+                                            color: 'var(--accent-color)',
+                                            textDecoration: 'none',
+                                            boxShadow: '0 2px 6px rgba(13, 148, 136, 0.1)'
+                                        }}
+                                    >
+                                        📄 Preview &amp; Download Official COA (PDF) &rarr;
+                                    </Link>
+                                </div>
                             </div>
                             
                             <div className="detail-content-box">
@@ -163,85 +195,129 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                     ))}
                                 </div>
 
-                                <div className="detail-options-block">
-                                    <div className="spec-selector-wrapper">
-                                        <label className="spec-selector-label">Select specification:</label>
-                                        <div className="spec-selector">
-                                            {activeProduct.specs.map((spec, idx) => (
-                                                <button 
-                                                    key={idx}
-                                                    type="button" 
-                                                    className={`spec-btn ${activeSpecIndex === idx ? 'active' : ''}`}
-                                                    onClick={() => handleSpecChange(activeProduct.id, idx)}
-                                                >
-                                                    {spec.qty}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
+                                {/* Requirement 1: Specification Selector Dropdown + Per-mg Math Breakdown */}
+                                <div className="detail-options-block" style={{ marginTop: '18px', marginBottom: '18px' }}>
+                                    <label style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: '8px' }}>
+                                        Select Specification Package:
+                                    </label>
+                                    <select 
+                                        value={activeSpecIndex}
+                                        onChange={(e) => handleSpecChange(activeProduct.id, Number(e.target.value))}
+                                        style={{
+                                            width: '100%',
+                                            height: '44px',
+                                            padding: '0 14px',
+                                            fontSize: '0.92rem',
+                                            fontWeight: 700,
+                                            borderRadius: 'var(--border-radius-sm)',
+                                            border: '1px solid var(--accent-color)',
+                                            backgroundColor: 'var(--bg-primary)',
+                                            color: 'var(--text-primary)',
+                                            cursor: 'pointer',
+                                            boxShadow: '0 2px 8px rgba(13, 148, 136, 0.12)'
+                                        }}
+                                    >
+                                        {activeProduct.specs.map((spec, idx) => {
+                                            const mgMatch = spec.qty.match(/(\d+(\.\d+)?)\s*mg/i);
+                                            const vialsMatch = spec.qty.match(/(\d+)\s*vial/i);
+                                            let unitPriceHint = '';
+                                            if (mgMatch && vialsMatch) {
+                                                const totalMg = parseFloat(mgMatch[1]) * parseInt(vialsMatch[1], 10);
+                                                if (totalMg > 0) {
+                                                    const perMg = (spec.price / totalMg).toFixed(2);
+                                                    unitPriceHint = ` (~$${perMg}/mg)`;
+                                                }
+                                            }
+                                            return (
+                                                <option key={idx} value={idx}>
+                                                    {spec.qty} — ${spec.price.toFixed(2)}{unitPriceHint}
+                                                </option>
+                                            );
+                                        })}
+                                    </select>
+                                    
+                                    {/* Unit Price Breakdown Indicator */}
+                                    {(() => {
+                                        const mgMatch = activeSpec.qty.match(/(\d+(\.\d+)?)\s*mg/i);
+                                        const vialsMatch = activeSpec.qty.match(/(\d+)\s*vial/i);
+                                        if (mgMatch && vialsMatch) {
+                                            const totalMg = parseFloat(mgMatch[1]) * parseInt(vialsMatch[1], 10);
+                                            const perMg = (activeSpec.price / totalMg).toFixed(2);
+                                            const perVial = (activeSpec.price / parseInt(vialsMatch[1], 10)).toFixed(2);
+                                            return (
+                                                <div style={{ marginTop: '8px', fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', gap: '14px' }}>
+                                                    <span>💡 <strong>${perVial}</strong> / vial</span>
+                                                    <span>⚖️ <strong>${perMg}</strong> / mg</span>
+                                                </div>
+                                            );
+                                        }
+                                        return null;
+                                    })()}
                                 </div>
 
-                                <div className="detail-price-panel">
-                                    <span className="price-label">Price:</span>
-                                    <span className="price-val">
-                                        $<span className="price-number">{activeSpec.price}</span> <small className="price-unit">/ {activeSpec.qty}</small>
+                                {/* Requirement 2: High Hierarchy Price Display */}
+                                <div className="detail-price-panel" style={{ marginBottom: '18px', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                                    <span className="price-label" style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>Package Price:</span>
+                                    <span className="price-val" style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--accent-color)', fontFamily: 'var(--font-heading)' }}>
+                                        ${activeSpec.price.toFixed(2)}
                                     </span>
+                                    <small className="price-unit" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>/ {activeSpec.qty}</small>
                                 </div>
 
-                                <div className="detail-action-buttons">
+                                {/* Requirement 3: RUO Compliance Disclaimer Card */}
+                                <div style={{ padding: '10px 14px', backgroundColor: 'rgba(239, 68, 68, 0.06)', borderRadius: 'var(--border-radius-sm)', border: '1px solid rgba(239, 68, 68, 0.2)', marginBottom: '20px', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>⚠️</span>
+                                    <span><strong>Research Use Only (RUO):</strong> Compound sold strictly for laboratory R&amp;D experimentation. Not intended for human or animal therapeutic use.</span>
+                                </div>
+
+                                {/* Requirement 2: Clear CTA Hierarchy (Primary: Add to Cart, Secondary: Buy Now) */}
+                                <div className="detail-action-buttons" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '100%', marginTop: '16px' }}>
                                     <button 
                                         type="button" 
                                         className="btn btn-primary"
+                                        style={{ 
+                                            width: '100%',
+                                            height: '42px', 
+                                            maxHeight: '42px',
+                                            minHeight: '42px',
+                                            padding: '0 12px',
+                                            fontSize: '0.88rem', 
+                                            fontWeight: 700, 
+                                            borderRadius: 'var(--border-radius-sm)', 
+                                            boxShadow: '0 4px 12px rgba(13, 148, 136, 0.25)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            textAlign: 'center',
+                                            boxSizing: 'border-box',
+                                            margin: 0
+                                        }}
                                         onClick={() => addToCart(activeProduct, activeSpec)}
                                     >
-                                        Add to Cart
+                                        🛒 Add to Cart
                                     </button>
                                     <button 
                                         type="button" 
-                                        className="btn"
-                                        style={{ backgroundColor: '#0ea5e9', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                                        className="btn btn-secondary"
+                                        style={{ 
+                                            width: '100%',
+                                            height: '42px', 
+                                            maxHeight: '42px',
+                                            minHeight: '42px',
+                                            padding: '0 12px',
+                                            fontSize: '0.88rem', 
+                                            fontWeight: 700, 
+                                            borderRadius: 'var(--border-radius-sm)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            textAlign: 'center',
+                                            boxSizing: 'border-box',
+                                            margin: 0
+                                        }}
                                         onClick={() => checkoutNow(activeProduct, activeSpec)}
                                     >
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'inline-block' }}>
-                                            <circle cx="9" cy="21" r="1" />
-                                            <circle cx="20" cy="21" r="1" />
-                                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                                        </svg>
-                                        Buy Now
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-secondary"
-                                        onClick={() => handleInquiryClick(activeProduct, activeSpec.qty)}
-                                    >
-                                        Get Inquiry Quote
-                                    </button>
-                                </div>
-
-                                {/* Share product with referral code */}
-                                <div style={{ marginTop: '20px', padding: '16px', backgroundColor: 'rgba(16, 185, 129, 0.03)', borderRadius: 'var(--border-radius-md)', border: '1px dashed rgba(16, 185, 129, 0.2)', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#10b981' }}>🔗 Share & Earn</span>
-                                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                                        {localStorage.getItem('pepmake_partner_logged')
-                                            ? 'Share this product with your referral code.'
-                                            : 'Become a partner to earn commission.'}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        className="btn btn-sm btn-primary"
-                                        style={{ marginLeft: 'auto' }}
-                                        onClick={() => {
-                                            const partnerCode = localStorage.getItem('pepmake_partner_logged') || '';
-                                            if (partnerCode) {
-                                                const link = `${window.location.origin}/products?ref=${partnerCode}&product=${activeProduct.id}`;
-                                                navigator.clipboard.writeText(link);
-                                                if (showToast) showToast(`Product link with your code ${partnerCode} copied!`);
-                                            } else {
-                                                navigate('/signup');
-                                            }
-                                        }}
-                                    >
-                                        {localStorage.getItem('pepmake_partner_logged') ? '📋 Copy Product Link' : '✨ Join & Share'}
+                                        ⚡ Buy Now
                                     </button>
                                 </div>
                             </div>
@@ -327,9 +403,18 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                             onClick={() => openDetail(prod.id)}
                                             style={{ cursor: 'pointer' }}
                                         >
-                                            {prod.name} <span className="product-chemical">{prod.chemical}</span>
+                                            {prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()} <span className="product-chemical">
+                                                {(() => {
+                                                    let chem = (prod.chemical || '').replace(/[\u4e00-\u9fa5]/g, '').replace(/\s+/g, ' ').trim();
+                                                    if (chem.toLowerCase().startsWith(prod.name.toLowerCase())) {
+                                                        chem = chem.slice(prod.name.length).trim();
+                                                    }
+                                                    return chem || (prod.abbreviation ? `(${prod.abbreviation})` : 'Research Grade Compound');
+                                                })()}
+                                            </span>
                                         </h3>
                                         
+                                        {/* Custom Spec Selector Dropdown */}
                                         <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>
                                              <div className="spec-selector-wrapper" style={{ width: '100%' }}>
                                                  <select 
@@ -337,16 +422,19 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                      value={activeSpecIndex}
                                                      onChange={(e) => handleSpecChange(prod.id, Number(e.target.value))}
                                                      style={{ 
-                                                         height: '36px', 
-                                                         fontSize: '0.8rem', 
-                                                         padding: '2px 8px', 
-                                                         borderRadius: 'var(--border-radius-sm)',
+                                                         height: '38px', 
+                                                         fontSize: '0.82rem', 
+                                                         padding: '0 12px', 
+                                                         borderRadius: '8px',
                                                          backgroundColor: 'var(--bg-primary)',
-                                                         border: '1px solid var(--border-color)',
+                                                         border: '1px solid var(--accent-color)',
                                                          color: 'var(--text-primary)',
                                                          cursor: 'pointer',
-                                                         fontWeight: 600,
-                                                         width: '100%'
+                                                         fontWeight: 700,
+                                                         width: '100%',
+                                                         boxShadow: '0 2px 8px rgba(13, 148, 136, 0.08)',
+                                                         outline: 'none',
+                                                         transition: 'all 0.2s ease'
                                                      }}
                                                  >
                                                      {prod.specs.map((spec, idx) => (
@@ -357,11 +445,16 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                  </select>
                                              </div>
                                          </div>
-                                         <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '8px', paddingTop: '8px' }}>
-                                             <span className="price-label">Price:</span>
-                                             <span className="price-val">
-                                                 $<span className="price-number">{activeSpec.price}</span> <small className="price-unit">/ {activeSpec.qty}</small>
+
+                                         {/* High-Hierarchy Enlarged Teal Price Display */}
+                                         <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                                             <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Price:</span>
+                                             <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)', fontFamily: 'var(--font-heading)' }}>
+                                                 ${activeSpec.price}
                                              </span>
+                                             <small className="price-unit" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                                                 / {activeSpec.qty.split('x')[1] ? activeSpec.qty.split('x')[1].trim() : activeSpec.qty}
+                                             </small>
                                          </div>
                                          
                                          <div className="product-footer compact-footer" style={{ display: 'flex', gap: '8px' }}>

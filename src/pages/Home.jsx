@@ -192,13 +192,31 @@ export default function Home() {
     const [partnerTouchStartX, setPartnerTouchStartX] = useState(0);
     const [partnerIsDragging, setPartnerIsDragging] = useState(false);
     const partnerDragStartX = useRef(0);
+    const chartRef = useRef(null);
+    const heroCardRef = useRef(null);
 
     const [hotSelectedSpecs, setHotSelectedSpecs] = useState({
         'bpc-157': 0,
         'retatrutide': 0,
         'semaglutide': 0
     });
-    const chartRef = useRef(null);
+
+    const handleHeroMouseMove = (e) => {
+        if (!heroCardRef.current) return;
+        const rect = heroCardRef.current.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        const rotateX = (-y / rect.height) * 12;
+        const rotateY = (x / rect.width) * 12;
+        heroCardRef.current.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.02)`;
+        heroCardRef.current.style.transition = 'transform 0.1s ease-out';
+    };
+
+    const handleHeroMouseLeave = () => {
+        if (!heroCardRef.current) return;
+        heroCardRef.current.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+        heroCardRef.current.style.transition = 'transform 0.5s ease-out';
+    };
 
     // Auto-advance partner carousel slowly
     useEffect(() => {
@@ -441,9 +459,19 @@ export default function Home() {
                             </div>
                         </div>
 
-                        {/* Right Column: Realistic PEPMAKE Research Kit Photo & Floating Tech Badges */}
+                        {/* Right Column: Realistic PEPMAKE Research Kit Photo & Floating Tech Badges with 3D Tilt Effect */}
                         <div className="hero-visual">
-                            <div className="hero-3d-card">
+                            <div 
+                                ref={heroCardRef}
+                                className="hero-3d-card"
+                                onMouseMove={handleHeroMouseMove}
+                                onMouseLeave={handleHeroMouseLeave}
+                                style={{
+                                    cursor: 'pointer',
+                                    transformStyle: 'preserve-3d',
+                                    transition: 'transform 0.5s ease-out'
+                                }}
+                            >
                                 <div className="hero-3d-glow-ring"></div>
                                 <img 
                                     src="/images/hero_pepmake_lab_kit.png" 
@@ -451,16 +479,40 @@ export default function Home() {
                                     className="hero-3d-img"
                                 />
                                 
-                                {/* Floating High-Tech Badges */}
-                                <div className="hero-badge badge-top-left">
+                                {/* Floating High-Tech Badges with Cyan Glow Borders */}
+                                <div 
+                                    className="hero-badge badge-top-left"
+                                    style={{
+                                        border: '1px solid var(--accent-color)',
+                                        boxShadow: '0 4px 16px rgba(13, 148, 136, 0.35)',
+                                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                        backdropFilter: 'blur(6px)'
+                                    }}
+                                >
                                     <span className="badge-pulse"></span>
-                                    <span>🔬 PEPMAKE® Certified 99.82%</span>
+                                    <span style={{ color: '#ffffff', fontWeight: 700 }}>🔬 PEPMAKE® Certified 99.82%</span>
                                 </div>
-                                <div className="hero-badge badge-center-right">
-                                    <span>🧪 10 Vials / Kit Pack</span>
+                                <div 
+                                    className="hero-badge badge-center-right"
+                                    style={{
+                                        border: '1px solid var(--accent-color)',
+                                        boxShadow: '0 4px 16px rgba(13, 148, 136, 0.35)',
+                                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                        backdropFilter: 'blur(6px)'
+                                    }}
+                                >
+                                    <span style={{ color: '#ffffff', fontWeight: 700 }}>🧪 10 Vials / Kit Pack</span>
                                 </div>
-                                <div className="hero-badge badge-bottom-left">
-                                    <span>⚡ Endotoxin Free &lt;0.05 EU/mg</span>
+                                <div 
+                                    className="hero-badge badge-bottom-left"
+                                    style={{
+                                        border: '1px solid var(--accent-color)',
+                                        boxShadow: '0 4px 16px rgba(13, 148, 136, 0.35)',
+                                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                        backdropFilter: 'blur(6px)'
+                                    }}
+                                >
+                                    <span style={{ color: '#ffffff', fontWeight: 700 }}>⚡ Endotoxin Free &lt;0.05 EU/mg</span>
                                 </div>
                             </div>
                         </div>
@@ -503,32 +555,38 @@ export default function Home() {
                                             {prod.name} <span className="product-chemical">{prod.chemical}</span>
                                         </h3>
                                         
-                                        {/* Folded spec dropdown — Max 1 line! */}
-                                        <div className="product-actions-block compact-actions" style={{ marginTop: '8px' }}>
-                                            <div className="spec-selector-wrapper" style={{ width: '100%' }}>
-                                                <select 
-                                                    className="form-input spec-dropdown-select"
-                                                    value={activeSpecIndex}
-                                                    onChange={(e) => handleHotSpecChange(prod.id, Number(e.target.value))}
-                                                    style={{ 
-                                                        height: '36px', 
-                                                        fontSize: '0.8rem', 
-                                                        padding: '2px 8px', 
-                                                        borderRadius: 'var(--border-radius-sm)',
-                                                        backgroundColor: 'var(--bg-primary)',
-                                                        border: '1px solid var(--border-color)',
-                                                        color: 'var(--text-primary)',
-                                                        cursor: 'pointer',
-                                                        fontWeight: 600,
-                                                        width: '100%'
-                                                    }}
-                                                >
-                                                    {prod.specs.map((spec, idx) => (
-                                                        <option key={idx} value={idx}>
-                                                            {spec.qty} — ${spec.price.toFixed(2)}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                        {/* Flat Spec Selector Pill Buttons */}
+                                        <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>
+                                            <div className="hot-spec-pills-row" style={{ display: 'flex', gap: '6px', width: '100%' }}>
+                                                {prod.specs.map((spec, idx) => {
+                                                    const isSelected = activeSpecIndex === idx;
+                                                    const shortQty = spec.qty.split('x')[0].trim() + ' x ' + (spec.qty.split('x')[1]?.trim().replace('vials', 'v') || '10v');
+                                                    return (
+                                                        <button
+                                                            key={idx}
+                                                            type="button"
+                                                            onClick={() => handleHotSpecChange(prod.id, idx)}
+                                                            style={{
+                                                                flex: 1,
+                                                                padding: '6px 4px',
+                                                                borderRadius: 'var(--border-radius-sm)',
+                                                                border: isSelected ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
+                                                                backgroundColor: isSelected ? 'var(--accent-color)' : 'var(--bg-primary)',
+                                                                color: isSelected ? '#ffffff' : 'var(--text-primary)',
+                                                                fontWeight: 700,
+                                                                fontSize: '0.75rem',
+                                                                cursor: 'pointer',
+                                                                boxShadow: isSelected ? '0 2px 8px rgba(13, 148, 136, 0.25)' : 'none',
+                                                                transition: 'all 0.2s ease',
+                                                                whiteSpace: 'nowrap',
+                                                                textAlign: 'center'
+                                                            }}
+                                                            title={`Select ${spec.qty} for $${spec.price.toFixed(2)}`}
+                                                        >
+                                                            {shortQty}
+                                                        </button>
+                                                    );
+                                                })}
                                             </div>
                                         </div>
 
@@ -782,18 +840,88 @@ export default function Home() {
                     </div>
 
                     <div 
-                        className="partner-carousel-viewport"
-                        onTouchStart={handlePartnerTouchStart}
-                        onTouchEnd={handlePartnerTouchEnd}
-                        onMouseDown={handlePartnerMouseDown}
-                        onMouseUp={handlePartnerMouseUp}
+                        className="partner-carousel-wrapper"
+                        style={{ position: 'relative', width: '100%' }}
                     >
-                        <div 
-                            className="partner-carousel-track"
-                            style={{ 
-                                transform: `translateX(-${partnerIndex * (100 / (window.innerWidth <= 600 ? 1 : (window.innerWidth <= 992 ? 2 : 3)))}%)`
+                        {/* Floating Left Arrow Navigation Button */}
+                        <button
+                            type="button"
+                            onClick={prevPartner}
+                            aria-label="Previous partner slide"
+                            style={{
+                                position: 'absolute',
+                                left: '-16px',
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                zIndex: 12,
+                                width: '42px',
+                                height: '42px',
+                                borderRadius: '50%',
+                                backgroundColor: 'var(--bg-primary)',
+                                border: '1px solid var(--accent-color)',
+                                color: 'var(--accent-color)',
+                                fontSize: '1.6rem',
+                                fontWeight: 800,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                                boxShadow: '0 6px 20px rgba(0, 0, 0, 0.15)',
+                                transition: 'all 0.2s ease'
                             }}
+                            title="Previous partner"
                         >
+                            ‹
+                        </button>
+
+                        {/* Floating Right Arrow Navigation Button */}
+                        <button
+                            type="button"
+                            onClick={nextPartner}
+                            aria-label="Next partner slide"
+                            style={{
+                                position: 'absolute',
+                                right: '-16px',
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                zIndex: 12,
+                                width: '42px',
+                                height: '42px',
+                                borderRadius: '50%',
+                                backgroundColor: 'var(--bg-primary)',
+                                border: '1px solid var(--accent-color)',
+                                color: 'var(--accent-color)',
+                                fontSize: '1.6rem',
+                                fontWeight: 800,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                                boxShadow: '0 6px 20px rgba(0, 0, 0, 0.15)',
+                                transition: 'all 0.2s ease'
+                            }}
+                            title="Next partner"
+                        >
+                            ›
+                        </button>
+
+                        {/* Left & Right Gradient Swipe Cue Overlays */}
+                        <div style={{ position: 'absolute', top: 0, left: 0, width: '40px', height: '100%', background: 'linear-gradient(to right, var(--bg-primary), transparent)', zIndex: 5, pointerEvents: 'none', borderRadius: '12px 0 0 12px' }} />
+                        <div style={{ position: 'absolute', top: 0, right: 0, width: '40px', height: '100%', background: 'linear-gradient(to left, var(--bg-primary), transparent)', zIndex: 5, pointerEvents: 'none', borderRadius: '0 12px 12px 0' }} />
+
+                        <div 
+                            className="partner-carousel-viewport"
+                            onTouchStart={handlePartnerTouchStart}
+                            onTouchEnd={handlePartnerTouchEnd}
+                            onMouseDown={handlePartnerMouseDown}
+                            onMouseUp={handlePartnerMouseUp}
+                        >
+                            <div 
+                                className="partner-carousel-track"
+                                style={{ 
+                                    transform: `translateX(-${partnerIndex * (100 / (window.innerWidth <= 600 ? 1 : (window.innerWidth <= 992 ? 2 : 3)))}%)`
+                                }}
+                            >
                             {partnerData.map((partner, idx) => {
                                 const dist = idx - partnerIndex;
                                 const isMobile = window.innerWidth <= 600;
@@ -873,6 +1001,7 @@ export default function Home() {
                                 );
                             })}
                         </div>
+                    </div>
                     </div>
 
                     {/* Navigation Dots */}

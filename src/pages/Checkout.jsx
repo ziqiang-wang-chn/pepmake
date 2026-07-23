@@ -3,34 +3,34 @@ import { Link, useSearchParams } from 'react-router-dom';
 
 // List of supported countries with shipping risk zones
 const countriesList = [
-    { code: 'US', name: 'United States (美国)', zone: 'standard' },
-    { code: 'CA', name: 'Canada (加拿大)', zone: 'standard' },
-    { code: 'GB', name: 'United Kingdom (英国)', zone: 'standard' },
-    { code: 'AU', name: 'Australia (澳大利亚)', zone: 'high-risk' },
-    { code: 'DE', name: 'Germany (德国)', zone: 'high-risk' },
-    { code: 'SE', name: 'Sweden (瑞典)', zone: 'high-risk' },
-    { code: 'NO', name: 'Norway (挪威)', zone: 'high-risk' },
-    { code: 'NZ', name: 'New Zealand (新西兰)', zone: 'high-risk' },
-    { code: 'FR', name: 'France (法国)', zone: 'standard' },
-    { code: 'IT', name: 'Italy (意大利)', zone: 'standard' },
-    { code: 'ES', name: 'Spain (西班牙)', zone: 'standard' },
-    { code: 'NL', name: 'Netherlands (荷兰)', zone: 'standard' },
-    { code: 'CH', name: 'Switzerland (瑞士)', zone: 'standard' },
-    { code: 'JP', name: 'Japan (日本)', zone: 'standard' },
-    { code: 'KR', name: 'South Korea (韩国)', zone: 'standard' },
-    { code: 'FI', name: 'Finland (芬兰)', zone: 'high-risk' },
-    { code: 'DK', name: 'Denmark (丹麦)', zone: 'high-risk' },
-    { code: 'IE', name: 'Ireland (爱尔兰)', zone: 'standard' },
-    { code: 'PL', name: 'Poland (波兰)', zone: 'standard' },
-    { code: 'BE', name: 'Belgium (比利时)', zone: 'standard' },
-    { code: 'SG', name: 'Singapore (新加坡)', zone: 'standard' },
-    { code: 'MY', name: 'Malaysia (马来西亚)', zone: 'other' },
-    { code: 'TH', name: 'Thailand (泰国)', zone: 'other' },
-    { code: 'VN', name: 'Vietnam (越南)', zone: 'other' },
-    { code: 'IL', name: 'Israel (以色列)', zone: 'other' },
-    { code: 'BR', name: 'Brazil (巴西)', zone: 'high-risk' },
-    { code: 'MX', name: 'Mexico (墨西哥)', zone: 'other' },
-    { code: 'ZA', name: 'South Africa (南非)', zone: 'other' },
+    { code: 'US', name: 'United States', zone: 'standard' },
+    { code: 'CA', name: 'Canada', zone: 'standard' },
+    { code: 'GB', name: 'United Kingdom', zone: 'standard' },
+    { code: 'AU', name: 'Australia', zone: 'high-risk' },
+    { code: 'DE', name: 'Germany', zone: 'high-risk' },
+    { code: 'SE', name: 'Sweden', zone: 'high-risk' },
+    { code: 'NO', name: 'Norway', zone: 'high-risk' },
+    { code: 'NZ', name: 'New Zealand', zone: 'high-risk' },
+    { code: 'FR', name: 'France', zone: 'standard' },
+    { code: 'IT', name: 'Italy', zone: 'standard' },
+    { code: 'ES', name: 'Spain', zone: 'standard' },
+    { code: 'NL', name: 'Netherlands', zone: 'standard' },
+    { code: 'CH', name: 'Switzerland', zone: 'standard' },
+    { code: 'JP', name: 'Japan', zone: 'standard' },
+    { code: 'KR', name: 'South Korea', zone: 'standard' },
+    { code: 'FI', name: 'Finland', zone: 'high-risk' },
+    { code: 'DK', name: 'Denmark', zone: 'high-risk' },
+    { code: 'IE', name: 'Ireland', zone: 'standard' },
+    { code: 'PL', name: 'Poland', zone: 'standard' },
+    { code: 'BE', name: 'Belgium', zone: 'standard' },
+    { code: 'SG', name: 'Singapore', zone: 'standard' },
+    { code: 'MY', name: 'Malaysia', zone: 'other' },
+    { code: 'TH', name: 'Thailand', zone: 'other' },
+    { code: 'VN', name: 'Vietnam', zone: 'other' },
+    { code: 'IL', name: 'Israel', zone: 'other' },
+    { code: 'BR', name: 'Brazil', zone: 'high-risk' },
+    { code: 'MX', name: 'Mexico', zone: 'other' },
+    { code: 'ZA', name: 'South Africa', zone: 'other' },
     { code: 'OTHER', name: 'Other / International (Stealth Clearance)', zone: 'other' }
 ];
 
@@ -438,7 +438,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     }
 
     return (
-        <section className="checkout-page-section" style={{ padding: '30px 0' }}>
+        <section className="checkout-page-section" style={{ padding: '100px 0 60px 0' }}>
             {/* Friendly OxaPay Redirecting Overlay Modal */}
             {redirectingModal && (
                 <div style={{

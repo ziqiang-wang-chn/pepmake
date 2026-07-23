@@ -39,20 +39,22 @@ export async function onRequestGet({ env }) {
         // Merge products with specs and resolve image URLs
         const result = products.results.map(p => {
             const imageUrl = `/r2/product/${p.id}.webp`;
+            const cleanName = (p.name || '').replace(/[\u4e00-\u9fa5]/g, '').trim();
+            const cleanAbbr = (p.abbreviation || '').replace(/[\u4e00-\u9fa5]/g, '').trim();
 
             return {
                 id: p.id,
-                name: p.name,
-                abbreviation: p.abbreviation || '',
+                name: cleanName,
+                abbreviation: cleanAbbr,
                 category: p.category,
                 isPowder: p.is_powder === 1,
                 image: imageUrl,
-                chemical: `${p.name} Research Compound`,
+                chemical: cleanAbbr ? `Research Compound (${cleanAbbr})` : (p.category ? `${p.category} Compound` : 'Research Grade Compound'),
                 purity: p.purity || '>99.0% Purity',
                 badge: 'In Stock',
                 tag: p.tag || '',
-                slogan: `“Premium grade ${p.name} validation.”`,
-                desc: p.description || `High stability ${p.name} lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.`,
+                slogan: `“Premium grade ${cleanName} validation.”`,
+                desc: (p.description || `High stability ${cleanName} lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.`).replace(/[\u4e00-\u9fa5]/g, '').trim(),
                 tags: ['Research', 'HPLC Verified', 'GMP Grade'],
                 purityImage: p.purity_image ? `/r2/images/${p.purity_image}` : null,
                 specs: (specsByProduct[p.id] || []).map(s => ({

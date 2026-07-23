@@ -1,8 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+
+const SEARCH_DATABASE = [
+    { id: 'epitalon', name: 'Epitalon (Tetrapeptide)', cas: '307297-39-8', purity: '≥ 99.24%', status: 'In Stock', price: '$120.00', image: '/oem/1.png', category: 'Anti-Aging' },
+    { id: 'bpc-157', name: 'BPC-157 (Pentadecapeptide)', cas: '137525-51-0', purity: '≥ 99.51%', status: 'In Stock', price: '$98.00', image: '/oem/2.png', category: 'Recovery' },
+    { id: 'ghk-cu', name: 'GHK-Cu (Copper Peptide)', cas: '89030-95-5', purity: '≥ 99.05%', status: 'In Stock', price: '$85.00', image: '/oem/3.png', category: 'Cosmeceutical' },
+    { id: 'retatrutide', name: 'Retatrutide (Triple Agonist)', cas: '2381089-83-2', purity: '≥ 99.50%', status: 'In Stock', price: '$260.00', image: '/oem/4.jpeg', category: 'GLP-1' },
+    { id: 'semaglutide', name: 'Semaglutide (GLP-1 Reference)', cas: '910463-68-2', purity: '≥ 99.82%', status: 'In Stock', price: '$210.00', image: '/oem/5.jpeg', category: 'GLP-1' },
+    { id: 'tb-500', name: 'TB-500 (Thymosin Beta-4)', cas: '77591-33-4', purity: '≥ 99.10%', status: 'In Stock', price: '$110.00', image: '/oem/6.jpeg', category: 'Recovery' }
+];
 
 export default function Header({ currentPath, cartCount = 0, onCartClick, theme, onThemeToggle }) {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
+    const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
     const navigate = useNavigate();
 
     const isProducts = currentPath.startsWith('/products');
@@ -16,14 +27,32 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
         setIsMobileOpen(false);
     };
 
-    const handleSearchClick = () => {
+    const handleOpenSearchModal = () => {
         setIsMobileOpen(false);
-        navigate('/products');
-        setTimeout(() => {
-            const searchInput = document.querySelector('.unified-search-input');
-            if (searchInput) searchInput.focus();
-        }, 150);
+        setIsSearchModalOpen(true);
     };
+
+    const handleCloseSearchModal = () => {
+        setIsSearchModalOpen(false);
+        setSearchQuery('');
+    };
+
+    // Keyboard shortcut ESC to dismiss instant search modal
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape' && isSearchModalOpen) {
+                handleCloseSearchModal();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isSearchModalOpen]);
+
+    const filteredSearch = SEARCH_DATABASE.filter(item => {
+        const q = searchQuery.toLowerCase().trim();
+        if (!q) return true;
+        return item.name.toLowerCase().includes(q) || item.cas.includes(q) || item.id.includes(q) || item.category.toLowerCase().includes(q);
+    });
 
     return (
         <>
@@ -69,13 +98,13 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                     </nav>
 
                     <div className="header-actions">
-                        {/* Quick Search Button */}
+                        {/* Quick Instant Search Button */}
                         <button 
                             type="button" 
                             className="btn-search-nav" 
-                            onClick={handleSearchClick} 
-                            aria-label="Search Peptides"
-                            title="Quick Search Peptides"
+                            onClick={handleOpenSearchModal} 
+                            aria-label="Search Peptides Instant Modal"
+                            title="Instant Search Peptides (CAS / Name)"
                             style={{ minWidth: '40px', minHeight: '40px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', borderRadius: 'var(--border-radius-sm)', padding: '6px' }}
                         >
                             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -139,6 +168,149 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                     </div>
                 </div>
             </header>
+
+            {/* INSTANT SEARCH MODAL FLOATING POPUP */}
+            {isSearchModalOpen && (
+                <div 
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                        backdropFilter: 'blur(6px)',
+                        zIndex: 99999,
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        justifyContent: 'center',
+                        paddingTop: '80px',
+                        paddingLeft: '16px',
+                        paddingRight: '16px',
+                        boxSizing: 'border-box'
+                    }}
+                    onClick={handleCloseSearchModal}
+                >
+                    <div 
+                        style={{
+                            width: '100%',
+                            maxWidth: '680px',
+                            backgroundColor: 'var(--bg-primary)',
+                            borderRadius: 'var(--border-radius-md)',
+                            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.3)',
+                            border: '1px solid var(--accent-color)',
+                            overflow: 'hidden',
+                            animation: 'fadeInDown 0.25s ease'
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Search Input Bar */}
+                        <div style={{ padding: '18px 20px', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <span style={{ fontSize: '1.2rem', color: 'var(--accent-color)' }}>🔍</span>
+                            <input 
+                                type="text"
+                                autoFocus
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search by CAS #, peptide name or sequence (e.g. 137525-51-0, BPC-157)..."
+                                style={{
+                                    flex: 1,
+                                    border: 'none',
+                                    outline: 'none',
+                                    fontSize: '1.05rem',
+                                    fontWeight: 600,
+                                    backgroundColor: 'transparent',
+                                    color: 'var(--text-primary)'
+                                }}
+                            />
+                            {searchQuery && (
+                                <button 
+                                    type="button" 
+                                    onClick={() => setSearchQuery('')}
+                                    style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1.1rem' }}
+                                >
+                                    ✕
+                                </button>
+                            )}
+                            <button 
+                                type="button" 
+                                onClick={handleCloseSearchModal}
+                                style={{ padding: '4px 10px', fontSize: '0.8rem', borderRadius: '4px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 600 }}
+                            >
+                                ESC
+                            </button>
+                        </div>
+
+                        {/* Search Results List */}
+                        <div style={{ maxHeight: '420px', overflowY: 'auto', padding: '12px 16px' }}>
+                            {filteredSearch.length === 0 ? (
+                                <div style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                                    No peptides matching "{searchQuery}" found.
+                                </div>
+                            ) : (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    {filteredSearch.map(item => (
+                                        <div 
+                                            key={item.id}
+                                            onClick={() => {
+                                                handleCloseSearchModal();
+                                                navigate(`/checkout?product=${item.id}`);
+                                            }}
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '14px',
+                                                padding: '12px 14px',
+                                                borderRadius: 'var(--border-radius-sm)',
+                                                border: '1px solid var(--border-color)',
+                                                backgroundColor: 'var(--bg-secondary)',
+                                                cursor: 'pointer',
+                                                transition: 'all 0.2s ease'
+                                            }}
+                                            onMouseEnter={(e) => {
+                                                e.currentTarget.style.borderColor = 'var(--accent-color)';
+                                                e.currentTarget.style.backgroundColor = 'rgba(13, 148, 136, 0.05)';
+                                            }}
+                                            onMouseLeave={(e) => {
+                                                e.currentTarget.style.borderColor = 'var(--border-color)';
+                                                e.currentTarget.style.backgroundColor = 'var(--bg-secondary)';
+                                            }}
+                                        >
+                                            <div style={{ width: '48px', height: '48px', borderRadius: '6px', overflow: 'hidden', flexShrink: 0, backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}>
+                                                <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                            </div>
+
+                                            <div style={{ flex: 1 }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
+                                                    <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{item.name}</h4>
+                                                    <span style={{ fontSize: '0.7rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '1px 6px', borderRadius: '10px', fontWeight: 600 }}>{item.status}</span>
+                                                </div>
+                                                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', gap: '10px' }}>
+                                                    <span>CAS: {item.cas}</span>
+                                                    <span>Purity: {item.purity}</span>
+                                                </div>
+                                            </div>
+
+                                            <div style={{ textAlign: 'right' }}>
+                                                <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-color)', display: 'block' }}>{item.price}</span>
+                                                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Order Now &rarr;</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Search Footer */}
+                        <div style={{ padding: '10px 20px', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-color)', fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span>Showing {filteredSearch.length} in-stock compounds</span>
+                            <Link to="/products" onClick={handleCloseSearchModal} style={{ color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none' }}>
+                                View Full Product Catalog (120+) &rarr;
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 }
