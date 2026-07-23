@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import CountryFlagSVG from '../components/CountryFlagSVG';
 
 const processSteps = [
     {
@@ -35,16 +36,207 @@ const processSteps = [
     }
 ];
 
+const partnerData = [
+    {
+        id: 'carlos',
+        name: 'Ing. Carlos Ortiz',
+        title: 'Latin America Regional Partner',
+        code: 'PY',
+        country: 'Paraguay',
+        region: 'Latin America (LATAM)',
+        avatar: '/images/carlos_avatar.webp',
+        desc: 'Securing zero-tariff customs routes, handling local logistics, and providing direct Spanish scientific advisory.',
+        caps: ['🛡️ Customs Guarantee', '📦 Local Dispatch', '💬 Spanish Advisor'],
+        email: 'paraguay@pepmake.com',
+        linkedin: 'https://linkedin.com'
+    },
+    {
+        id: 'sarah',
+        name: 'Dr. Sarah Jenkins',
+        title: 'North America Partner',
+        code: 'US',
+        country: 'United States',
+        region: 'North America (NA)',
+        avatar: '/images/sarah_avatar.webp',
+        desc: 'Advising on FDA customs import declarations, managing corporate B2B procurement, and cold-chain transport setup.',
+        caps: ['📄 FDA Compliance', '💼 Corporate B2B', '❄️ Cold-chain Lead'],
+        email: 'sarah.j@pepmake.com',
+        linkedin: 'https://linkedin.com'
+    },
+    {
+        id: 'oliver',
+        name: 'Dr. Oliver Brooks',
+        title: 'Europe Regional Partner',
+        code: 'GB',
+        country: 'United Kingdom',
+        region: 'Europe (UK & EU)',
+        avatar: '/images/oliver_avatar.webp',
+        desc: 'Guiding custom peptide reconstitution and solubility, and direct regional after-sales dispute resolution.',
+        caps: ['📖 Reconstitution Guide', '🤝 Direct After-sales', '🇪🇺 GDPR Secured'],
+        email: 'europe@pepmake.com',
+        linkedin: 'https://linkedin.com'
+    },
+    {
+        id: 'hiroshi',
+        name: 'Dr. Hiroshi Tanaka',
+        title: 'Asia-Pacific Partner',
+        code: 'JP',
+        country: 'Japan',
+        region: 'Asia-Pacific (APAC)',
+        avatar: '/images/carlos_avatar.webp',
+        desc: 'PMDA clearance guidance, Tokyo cold-chain warehousing, and direct Japanese B2B procurement support.',
+        caps: ['🇯🇵 PMDA Clearance', '⚡ APAC Logistics', '💬 Japanese Advisor'],
+        email: 'japan@pepmake.com',
+        linkedin: 'https://linkedin.com'
+    },
+    {
+        id: 'elena',
+        name: 'Dr. Elena Rostova',
+        title: 'Central Europe Partner',
+        code: 'DE',
+        country: 'Germany',
+        region: 'Central Europe (DE/AT/CH)',
+        avatar: '/images/sarah_avatar.webp',
+        desc: 'Managing EU REACH regulatory documentation, Frankfurt laboratory dispatch, and German technical support.',
+        caps: ['🇪🇺 REACH Compliance', '🔬 Lab Grade Dispatch', '🇩🇪 German Advisory'],
+        email: 'germany@pepmake.com',
+        linkedin: 'https://linkedin.com'
+    },
+    {
+        id: 'mateo',
+        name: 'Dr. Mateo Rossi',
+        title: 'Southern Europe Partner',
+        code: 'IT',
+        country: 'Italy',
+        region: 'Southern Europe (IT/ES/GR)',
+        avatar: '/images/oliver_avatar.webp',
+        desc: 'Custom peptide HPLC analytical review, Italian customs clearance, and Mediterranean logistics coordination.',
+        caps: ['📊 HPLC Review', '🛃 Customs Transit', '🇮🇹 Italian Support'],
+        email: 'italy@pepmake.com',
+        linkedin: 'https://linkedin.com'
+    },
+    {
+        id: 'chen',
+        name: 'Dr. Chen Wei',
+        title: 'Southeast Asia Partner',
+        code: 'SG',
+        country: 'Singapore',
+        region: 'Southeast Asia (SEA)',
+        avatar: '/images/carlos_avatar.webp',
+        desc: 'Managing HSA import permits, Singapore hub logistics, and bio-tech research team procurement.',
+        caps: ['🇸🇬 HSA Clearance', '✈️ SEA Hub Delivery', '🔬 R&D Support'],
+        email: 'singapore@pepmake.com',
+        linkedin: 'https://linkedin.com'
+    },
+    {
+        id: 'amara',
+        name: 'Dr. Amara Diallo',
+        title: 'Middle East Partner',
+        code: 'AE',
+        country: 'United Arab Emirates',
+        region: 'Middle East (GCC)',
+        avatar: '/images/sarah_avatar.webp',
+        desc: 'Dubai freezone customs clearance, temperature-controlled transit, and Arabic scientific consultation.',
+        caps: ['🇦🇪 Dubai Freezone', '❄️ Thermal Transit', '💬 Arabic Support'],
+        email: 'uae@pepmake.com',
+        linkedin: 'https://linkedin.com'
+    }
+];
+
 const standardCards = [
     { image: "/r2/chejian/chejian-2.webp" },
     { image: "/r2/chejian/chejian-3.webp" },
     { image: "/r2/chejian/chejian-4.webp" }
 ];
 
+const hotProductsData = [
+    {
+        id: 'bpc-157',
+        name: 'BPC-157 Research Kit',
+        chemical: 'Pentadecapeptide',
+        purity: '99.2%',
+        image: '/product/bpc-157.webp',
+        specs: [
+            { qty: '5mg/vial x 10 vials', price: 230.00 },
+            { qty: '10mg/vial x 10 vials', price: 390.00 }
+        ]
+    },
+    {
+        id: 'retatrutide',
+        name: 'Retatrutide Triple Agonist',
+        chemical: 'GIP/GLP-1/GCGR Co-Agonist',
+        purity: '99.7%',
+        image: '/product/rt20.webp',
+        specs: [
+            { qty: '10mg/vial x 10 vials', price: 880.00 },
+            { qty: '20mg/vial x 10 vials', price: 1560.00 }
+        ]
+    },
+    {
+        id: 'semaglutide',
+        name: 'Semaglutide GLP-1 Kit',
+        chemical: 'GLP-1 Receptor Agonist',
+        purity: '99.5%',
+        image: '/product/sm5.webp',
+        specs: [
+            { qty: '5mg/vial x 10 vials', price: 340.00 },
+            { qty: '10mg/vial x 10 vials', price: 590.00 }
+        ]
+    }
+];
+
 export default function Home() {
     const [activeStep, setActiveStep] = useState(0);
     const [activeSlide, setActiveSlide] = useState(0);
+    const [partnerIndex, setPartnerIndex] = useState(0);
+    const [partnerTouchStartX, setPartnerTouchStartX] = useState(0);
+    const [partnerIsDragging, setPartnerIsDragging] = useState(false);
+    const partnerDragStartX = useRef(0);
+
+    const [hotSelectedSpecs, setHotSelectedSpecs] = useState({
+        'bpc-157': 0,
+        'retatrutide': 0,
+        'semaglutide': 0
+    });
     const chartRef = useRef(null);
+
+    // Auto-advance partner carousel slowly
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setPartnerIndex(prev => (prev + 1) % partnerData.length);
+        }, 5500);
+        return () => clearInterval(timer);
+    }, []);
+
+    const nextPartner = () => setPartnerIndex(prev => (prev + 1) % partnerData.length);
+    const prevPartner = () => setPartnerIndex(prev => (prev - 1 + partnerData.length) % partnerData.length);
+
+    const handlePartnerTouchStart = (e) => {
+        setPartnerTouchStartX(e.touches[0].clientX);
+    };
+
+    const handlePartnerTouchEnd = (e) => {
+        const diff = partnerTouchStartX - e.changedTouches[0].clientX;
+        if (diff > 40) nextPartner();
+        else if (diff < -40) prevPartner();
+    };
+
+    const handlePartnerMouseDown = (e) => {
+        setPartnerIsDragging(true);
+        partnerDragStartX.current = e.clientX;
+    };
+
+    const handlePartnerMouseUp = (e) => {
+        if (!partnerIsDragging) return;
+        setPartnerIsDragging(false);
+        const diff = partnerDragStartX.current - e.clientX;
+        if (diff > 40) nextPartner();
+        else if (diff < -40) prevPartner();
+    };
+
+    const handleHotSpecChange = (prodId, index) => {
+        setHotSelectedSpecs(prev => ({ ...prev, [prodId]: index }));
+    };
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -221,13 +413,13 @@ export default function Home() {
                 <div className="hero-container-wide">
                     <div className="hero-grid">
                         <div className="hero-content">
-                            <span className="badge">PEPTIDE SALES & CUSTOM SYNTHESIS</span>
+                            <span className="badge">RESEARCH-GRADE PEPTIDE SYNTHESIS</span>
                             <h1 className="hero-title">
-                                Unlock Cellular Potential,<br />
-                                <span className="text-accent">Accelerate R&D</span>
+                                High-Purity Custom Peptide Synthesis<br />
+                                <span className="text-accent">&amp; Research Peptides (99%+ Purity)</span>
                             </h1>
                             <p className="hero-subtitle">
-                                Premium peptides of uncompromised purity (99%+). Engineered for health preservation and breakthrough R&D.
+                                Automated Fmoc SPPS synthesis, batch-certified by analytical HPLC &amp; ESI-MS mass spectrometry. High-purity bio-chemical compounds engineered for laboratory discovery.
                             </p>
                             <div className="hero-actions">
                                 <Link to="/products" className="btn btn-primary">Browse Peptides</Link>
@@ -249,51 +441,141 @@ export default function Home() {
                             </div>
                         </div>
 
-                        {/* Right Column: 3D Orbit SVG Molecule */}
+                        {/* Right Column: Realistic PEPMAKE Research Kit Photo & Floating Tech Badges */}
                         <div className="hero-visual">
-                            <svg className="floating-peptide" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <defs>
-                                    <filter id="glow-teal" x="-20%" y="-20%" width="140%" height="140%">
-                                        <feGaussianBlur stdDeviation="4" result="blur" />
-                                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                                    </filter>
-                                    <filter id="glow-blue" x="-20%" y="-20%" width="140%" height="140%">
-                                        <feGaussianBlur stdDeviation="4" result="blur" />
-                                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                                    </filter>
-                                </defs>
-                                <g className="peptide-group">
-                                    <line x1="70" y1="110" x2="130" y2="170" className="peptide-bond-line" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="3 3" />
-                                    <line x1="130" y1="170" x2="210" y2="120" className="peptide-bond-line" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="3 3" />
-                                    <line x1="210" y1="120" x2="290" y2="170" className="peptide-bond-line" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="3 3" />
-                                    <line x1="290" y1="170" x2="340" y2="120" className="peptide-bond-line" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="3 3" />
-                                    <line x1="340" y1="120" x2="270" y2="260" className="peptide-bond-line" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="3 3" />
-                                    <line x1="270" y1="260" x2="160" y2="280" className="peptide-bond-line" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="3 3" />
-
-                                    <path d="M 70 110 A 150 150 0 0 1 340 120" className="peptide-fold-curve" stroke="rgba(13, 148, 136, 0.12)" strokeWidth="1" strokeDasharray="2 3" fill="none" />
-                                    <path d="M 130 170 A 120 120 0 0 0 160 280" className="peptide-fold-curve" stroke="rgba(14, 165, 233, 0.12)" strokeWidth="1" strokeDasharray="2 3" fill="none" />
-
-                                    <circle cx="70" cy="110" r="16" className="node-circle node-teal" fill="#ffffff" stroke="#0d9488" strokeWidth="2" filter="url(#glow-teal)" />
-                                    <circle cx="130" cy="170" r="18" className="node-circle node-blue" fill="#ffffff" stroke="#0ea5e9" strokeWidth="2" filter="url(#glow-blue)" />
-                                    <circle cx="210" cy="120" r="16" className="node-circle node-dark" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-                                    <circle cx="290" cy="170" r="20" className="node-circle node-teal" fill="#ffffff" stroke="#0d9488" strokeWidth="2.5" filter="url(#glow-teal)" />
-                                    <circle cx="340" cy="120" r="17" className="node-circle node-blue" fill="#ffffff" stroke="#0ea5e9" strokeWidth="2" filter="url(#glow-blue)" />
-                                    <circle cx="270" cy="260" r="19" className="node-circle node-dark" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-                                    <circle cx="160" cy="280" r="18" className="node-circle node-blue" fill="#ffffff" stroke="#0ea5e9" strokeWidth="2" filter="url(#glow-blue)" />
-
-                                    <text x="70" y="115" className="node-text">P</text>
-                                    <text x="130" y="175" className="node-text">E</text>
-                                    <text x="210" y="125" className="node-text">P</text>
-                                    <text x="290" y="175" className="node-text">M</text>
-                                    <text x="340" y="125" className="node-text">A</text>
-                                    <text x="270" y="265" className="node-text">K</text>
-                                    <text x="160" y="285" className="node-text">E</text>
-                                </g>
-                            </svg>
+                            <div className="hero-3d-card">
+                                <div className="hero-3d-glow-ring"></div>
+                                <img 
+                                    src="/images/hero_pepmake_lab_kit.png" 
+                                    alt="PEPMAKE Authentic Research Peptide Kit Box with HPLC 99.8% Certified Vials" 
+                                    className="hero-3d-img"
+                                />
+                                
+                                {/* Floating High-Tech Badges */}
+                                <div className="hero-badge badge-top-left">
+                                    <span className="badge-pulse"></span>
+                                    <span>🔬 PEPMAKE® Certified 99.82%</span>
+                                </div>
+                                <div className="hero-badge badge-center-right">
+                                    <span>🧪 10 Vials / Kit Pack</span>
+                                </div>
+                                <div className="hero-badge badge-bottom-left">
+                                    <span>⚡ Endotoxin Free &lt;0.05 EU/mg</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </section>
+
+            {/* Hot Peptides Module (Top 4 Trending) */}
+            <section id="hot-peptides" className="hot-peptides-section">
+                <div className="section-container">
+                    <div className="hot-peptides-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
+                        <h2 className="section-title">Top-Trending Research Peptides</h2>
+                        <p className="section-desc">Batch-verified compounds in high demand by scientific research laboratories worldwide.</p>
+                    </div>
+
+                    {/* 4 Featured Hot Product Cards Grid (Matching Products.jsx Compact Card Style) */}
+                    <div className="products-grid compact-grid">
+                        {hotProductsData.map((prod) => {
+                            const activeSpecIndex = hotSelectedSpecs[prod.id] || 0;
+                            const activeSpec = prod.specs[activeSpecIndex];
+
+                            return (
+                                <div key={prod.id} className="product-card compact-card">
+                                    <div 
+                                        className="product-image-wrapper compact-image-wrapper" 
+                                        style={{ cursor: 'pointer' }}
+                                        title="Click to view details"
+                                    >
+                                        <img src={prod.image} alt={`${prod.name} ${prod.chemical}`} className="product-card-image" loading="lazy" />
+                                    </div>
+                                    <div className="compact-card-body">
+                                        <div className="product-header">
+                                            <span className="product-purity">{prod.purity}</span>
+                                            <Link to="/quality" className="coa-passed-badge" title="Click to verify Batch COA">✓ Passed COA</Link>
+                                        </div>
+                                        <h3 
+                                            className="product-name compact-title"
+                                            style={{ cursor: 'pointer' }}
+                                        >
+                                            {prod.name} <span className="product-chemical">{prod.chemical}</span>
+                                        </h3>
+                                        
+                                        {/* Folded spec dropdown — Max 1 line! */}
+                                        <div className="product-actions-block compact-actions" style={{ marginTop: '8px' }}>
+                                            <div className="spec-selector-wrapper" style={{ width: '100%' }}>
+                                                <select 
+                                                    className="form-input spec-dropdown-select"
+                                                    value={activeSpecIndex}
+                                                    onChange={(e) => handleHotSpecChange(prod.id, Number(e.target.value))}
+                                                    style={{ 
+                                                        height: '36px', 
+                                                        fontSize: '0.8rem', 
+                                                        padding: '2px 8px', 
+                                                        borderRadius: 'var(--border-radius-sm)',
+                                                        backgroundColor: 'var(--bg-primary)',
+                                                        border: '1px solid var(--border-color)',
+                                                        color: 'var(--text-primary)',
+                                                        cursor: 'pointer',
+                                                        fontWeight: 600,
+                                                        width: '100%'
+                                                    }}
+                                                >
+                                                    {prod.specs.map((spec, idx) => (
+                                                        <option key={idx} value={idx}>
+                                                            {spec.qty} — ${spec.price.toFixed(2)}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '8px', paddingTop: '8px' }}>
+                                            <span className="price-label">Price:</span>
+                                            <span className="price-val">
+                                                $<span className="price-number">{activeSpec.price.toFixed(2)}</span> <small className="price-unit">/ {activeSpec.qty.split('x')[1] || activeSpec.qty}</small>
+                                            </span>
+                                        </div>
+                                        
+                                        <div className="product-footer compact-footer" style={{ display: 'flex', gap: '8px' }}>
+                                            <Link 
+                                                to={`/checkout?product=${prod.id}`}
+                                                className="btn btn-primary" 
+                                                style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem', textDecoration: 'none', textAlign: 'center' }}
+                                            >
+                                                Order
+                                            </Link>
+                                            <Link 
+                                                to="/products"
+                                                className="btn btn-secondary" 
+                                                style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem', textDecoration: 'none', textAlign: 'center' }}
+                                            >
+                                                Details
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Bottom Center View All Peptides Action Button */}
+                    <div className="hot-peptides-bottom-action">
+                        <Link to="/products" className="btn btn-primary view-all-main-btn">
+                            View All Peptides (120+) &rarr;
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
+            {/* Organic Fluid SVG Wave Section Divider between Hot Peptides and Quality Assurance */}
+            <div className="smooth-wave-divider">
+                <svg viewBox="0 0 1440 100" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0,32L60,42.7C120,53,240,75,360,80C480,85,600,75,720,64C840,53,960,43,1080,48C1200,53,1320,75,1380,80L1440,85L1440,100L1380,100C1320,100,1200,100,1080,100C960,100,840,100,720,100C600,100,480,100,360,100C240,100,120,100,60,100L0,100Z" fill="#0b1329" />
+                </svg>
+            </div>
 
             {/* Quality Assurance Section */}
             <section id="assurance" className="assurance-section">
@@ -396,8 +678,7 @@ export default function Home() {
             {/* Visualized Synthesis & QC Process Section */}
             <section className="synthesis-process-section">
                 <div className="section-container">
-                    <div className="section-header">
-                        <span className="section-tag">WORKFLOW</span>
+                    <div className="section-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
                         <h2 className="section-title">Visualized Process</h2>
                         <p className="section-desc">
                             Scientific freeze-dried powder production workflow.
@@ -455,9 +736,8 @@ export default function Home() {
             {/* Sterile Cleanroom & Quality Standards Grid - Display ONLY images */}
             <section className="cleanroom-standards-section">
                 <div className="section-container">
-                    <div className="section-header">
-                        <span className="section-tag">STANDARDS</span>
-                        <h2 className="section-title">Sterile Cleanroom & Standards</h2>
+                    <div className="section-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
+                        <h2 className="section-title">Sterile Cleanroom &amp; Standards</h2>
                     </div>
 
                     {/* Desktop Grid (visible on PC) */}
@@ -491,155 +771,121 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* Local Trust Network / Regional Partners */}
+            {/* Local Trust Network / Regional Partners Slider */}
             <section className="agents-section">
                 <div className="section-container">
-                    <div className="section-header">
-                        <span className="section-tag">PARTNERS</span>
+                    <div className="section-header-partner-row" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                         <h2 className="section-title">Regional Partners Network</h2>
                         <p className="section-desc">
-                            Direct connection with regional partners to guarantee safe customs, technical usage support, and seamless B2B procurement.
+                            Direct connection with regional partners to guarantee safe customs, technical usage support, and seamless B2B procurement. Drag to explore global partners.
                         </p>
                     </div>
 
-                    <div className="agents-grid">
-                        
-                        {/* Carlos Ortiz */}
-                        <div className="agent-card">
-                            <div className="agent-header">
-                                <div className="agent-meta">
-                                    <div className="partner-status-row">
-                                        <span className="agent-country">Paraguay / LATAM</span>
-                                        <span className="partner-status-pulse" title="Active Online">
-                                            <span className="pulse-dot"></span>
-                                            <span className="pulse-text">Online</span>
-                                        </span>
-                                    </div>
-                                    <h4 className="agent-name">
-                                        Ing. Carlos Ortiz
-                                        <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
-                                    </h4>
-                                    <span className="agent-title">Latin America Regional Partner</span>
-                                </div>
-                                <div className="agent-avatar">
-                                    <img src="/images/carlos_avatar.webp" alt="Ing. Carlos Ortiz" className="partner-img" loading="lazy" />
-                                </div>
-                            </div>
-                            
-                            <p className="agent-desc">
-                                Securing zero-tariff customs routes, handling local logistics, and providing direct Spanish scientific advisory.
-                            </p>
-                            
-                            <div className="partner-capabilities">
-                                <span className="cap-badge">🛡️ Customs Guarantee</span>
-                                <span className="cap-badge">📦 Local Dispatch</span>
-                                <span className="cap-badge">💬 Spanish Advisor</span>
-                            </div>
-                            
-                            <div className="agent-contacts">
-                                {/* TODO: Add real WhatsApp number for Paraguay/LATAM partner */}
-                                <Link to="/contact" className="btn-agent-whatsapp">
-                                    <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
-                                    </svg>
-                                    <span>Contact</span>
-                                </Link>
-                                <a href="mailto:paraguay@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
-                            </div>
-                        </div>
+                    <div 
+                        className="partner-carousel-viewport"
+                        onTouchStart={handlePartnerTouchStart}
+                        onTouchEnd={handlePartnerTouchEnd}
+                        onMouseDown={handlePartnerMouseDown}
+                        onMouseUp={handlePartnerMouseUp}
+                    >
+                        <div 
+                            className="partner-carousel-track"
+                            style={{ 
+                                transform: `translateX(-${partnerIndex * (100 / (window.innerWidth <= 600 ? 1 : (window.innerWidth <= 992 ? 2 : 3)))}%)`
+                            }}
+                        >
+                            {partnerData.map((partner, idx) => {
+                                const dist = idx - partnerIndex;
+                                const isMobile = window.innerWidth <= 600;
+                                const isTablet = window.innerWidth <= 992;
+                                const visibleCount = isMobile ? 1 : (isTablet ? 2 : 3);
 
-                        {/* Sarah Jenkins */}
-                        <div className="agent-card">
-                            <div className="agent-header">
-                                <div className="agent-meta">
-                                    <div className="partner-status-row">
-                                        <span className="agent-country">United States / NA</span>
-                                        <span className="partner-status-pulse" title="Active Online">
-                                            <span className="pulse-dot"></span>
-                                            <span className="pulse-text">Online</span>
-                                        </span>
-                                    </div>
-                                    <h4 className="agent-name">
-                                        Dr. Sarah Jenkins
-                                        <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
-                                    </h4>
-                                    <span className="agent-title">North America Partner</span>
-                                </div>
-                                <div className="agent-avatar">
-                                    <img src="/images/sarah_avatar.webp" alt="Dr. Sarah Jenkins" className="partner-img" loading="lazy" />
-                                </div>
-                            </div>
-                            
-                            <p className="agent-desc">
-                                Advising on FDA customs import declarations, managing corporate B2B procurement, and cold-chain transport setup.
-                            </p>
-                            
-                            <div className="partner-capabilities">
-                                <span className="cap-badge">📄 FDA Compliance</span>
-                                <span className="cap-badge">💼 Corporate B2B</span>
-                                <span className="cap-badge">❄️ Cold-chain Lead</span>
-                            </div>
-                            
-                            <div className="agent-contacts">
-{/* TODO: Add real WhatsApp number for USA/NA partner */}
-                                <Link to="/contact" className="btn-agent-whatsapp">
-                                    <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
-                                    </svg>
-                                    <span>Contact</span>
-                                </Link>
-                                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="btn-agent-social" title="LinkedIn">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
+                                let cardOpacity = 1;
+                                if (dist < 0) {
+                                    cardOpacity = Math.max(0.05, 1 + dist * 0.85);
+                                } else if (dist >= visibleCount) {
+                                    cardOpacity = Math.max(0.05, 1 - (dist - visibleCount + 1) * 0.85);
+                                } else {
+                                    cardOpacity = 1;
+                                }
 
-                        {/* Oliver Brooks */}
-                        <div className="agent-card">
-                            <div className="agent-header">
-                                <div className="agent-meta">
-                                    <div className="partner-status-row">
-                                        <span className="agent-country">United Kingdom / EU</span>
-                                        <span className="partner-status-pulse" title="Active Online">
-                                            <span className="pulse-dot"></span>
-                                            <span className="pulse-text">Online</span>
-                                        </span>
+                                return (
+                                    <div 
+                                        key={partner.id} 
+                                        className="partner-card-slide"
+                                        style={{ 
+                                            opacity: cardOpacity,
+                                            transition: 'opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)'
+                                        }}
+                                    >
+                                        <div className="agent-card">
+                                            <div className="agent-header">
+                                                <div className="agent-meta">
+                                                    <h4 className="agent-name">
+                                                        {partner.name}
+                                                        <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
+                                                    </h4>
+                                                    <span className="agent-title">{partner.title}</span>
+                                                </div>
+                                                <div className="agent-avatar">
+                                                    <img src={partner.avatar} alt={partner.name} className="partner-img" loading="lazy" />
+                                                </div>
+                                            </div>
+                                            
+                                            <p className="agent-desc">{partner.desc}</p>
+                                            
+                                            <div className="partner-capabilities">
+                                                {partner.caps.map((cap, cIdx) => (
+                                                    <span key={cIdx} className="cap-badge">{cap}</span>
+                                                ))}
+                                            </div>
+                                            
+                                            {/* Country Flag & Country Name Footer */}
+                                            <div className="partner-country-footer">
+                                                <CountryFlagSVG code={partner.code} width={26} height={18} />
+                                                <div className="partner-country-info">
+                                                    <strong className="country-name-title">{partner.country}</strong>
+                                                    <span className="region-sub-title">{partner.region}</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="agent-contacts" style={{ marginTop: '16px' }}>
+                                                <Link to="/contact" className="btn-agent-whatsapp" title="Contact Partner">
+                                                    <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
+                                                    </svg>
+                                                    <span>Contact</span>
+                                                </Link>
+                                                <a href={`mailto:${partner.email}`} className="btn-agent-social" title="Send Email">
+                                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                                                    </svg>
+                                                </a>
+                                                <a href={partner.linkedin} target="_blank" rel="noopener noreferrer" className="btn-agent-social" title="LinkedIn Profile">
+                                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                                                    </svg>
+                                                </a>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <h4 className="agent-name">
-                                        Dr. Oliver Brooks
-                                        <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
-                                    </h4>
-                                    <span className="agent-title">Europe Regional Partner</span>
-                                </div>
-                                <div className="agent-avatar">
-                                    <img src="/images/oliver_avatar.webp" alt="Dr. Oliver Brooks" className="partner-img" loading="lazy" />
-                                </div>
-                            </div>
-                            
-                            <p className="agent-desc">
-                                Guiding custom peptide reconstitution and solubility, and direct regional after-sales dispute resolution.
-                            </p>
-                            
-                            <div className="partner-capabilities">
-                                <span className="cap-badge">📖 Reconstitution Guide</span>
-                                <span className="cap-badge">🤝 Direct After-sales</span>
-                                <span className="cap-badge">🇪🇺 GDPR Secured</span>
-                            </div>
-                            
-                            <div className="agent-contacts">
-{/* TODO: Add real WhatsApp number for UK/EU partner */}
-                                <Link to="/contact" className="btn-agent-whatsapp">
-                                    <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
-                                    </svg>
-                                    <span>Contact</span>
-                                </Link>
-                                <a href="mailto:europe@pepmake.com" className="btn-agent-email" title="Send Email">📧</a>
-                            </div>
+                                );
+                            })}
                         </div>
+                    </div>
 
+                    {/* Navigation Dots */}
+                    <div className="partner-dots-nav">
+                        {partnerData.map((_, idx) => (
+                            <button 
+                                key={idx} 
+                                type="button" 
+                                className={`partner-dot ${partnerIndex === idx ? 'active' : ''}`}
+                                onClick={() => setPartnerIndex(idx)}
+                                aria-label={`Go to slide ${idx + 1}`}
+                            />
+                        ))}
                     </div>
                 </div>
             </section>

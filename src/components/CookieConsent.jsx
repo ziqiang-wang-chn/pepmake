@@ -16,7 +16,7 @@ export default function CookieConsent() {
         const consent = localStorage.getItem('pepmake_cookie_consent');
         if (!consent) {
             // Show banner after a short delay
-            const timer = setTimeout(() => setVisible(true), 800);
+            const timer = setTimeout(() => setVisible(true), 1800);
             return () => clearTimeout(timer);
         }
 
@@ -25,12 +25,12 @@ export default function CookieConsent() {
             const data = JSON.parse(consent);
             if (data.timestamp && Date.now() - data.timestamp > 365 * 24 * 60 * 60 * 1000) {
                 localStorage.removeItem('pepmake_cookie_consent');
-                const timer = setTimeout(() => setVisible(true), 800);
+                const timer = setTimeout(() => setVisible(true), 1800);
                 return () => clearTimeout(timer);
             }
         } catch {
             localStorage.removeItem('pepmake_cookie_consent');
-            const timer = setTimeout(() => setVisible(true), 800);
+            const timer = setTimeout(() => setVisible(true), 1800);
             return () => clearTimeout(timer);
         }
     }, []);
@@ -70,23 +70,25 @@ export default function CookieConsent() {
                 transition: 'background-color 0.3s',
             }} onClick={() => showDetails && setShowDetails(false)} />
 
-            {/* Banner */}
+            {/* Floating Bottom-Right Banner (Non-Obtrusive) */}
             <div style={{
                 position: 'fixed',
-                bottom: '20px',
-                left: '50%',
-                transform: 'translateX(-50%)',
+                bottom: '24px',
+                right: '24px',
+                left: 'auto',
+                transform: 'none',
                 zIndex: 9999,
-                width: 'min(92vw, 580px)',
-                backgroundColor: 'var(--bg-secondary, #0f172a)',
-                border: '1px solid var(--border-color, #1e293b)',
-                borderRadius: '12px',
-                boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
-                padding: showDetails ? '24px' : '20px 24px',
-                color: 'var(--text-primary, #f8fafc)',
-                fontSize: '0.88rem',
-                lineHeight: 1.6,
-                transition: 'padding 0.2s',
+                width: 'min(90vw, 380px)',
+                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                backdropFilter: 'blur(16px)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                borderRadius: '16px',
+                boxShadow: '0 20px 50px rgba(0,0,0,0.45)',
+                padding: showDetails ? '20px' : '16px 20px',
+                color: '#f8fafc',
+                fontSize: '0.84rem',
+                lineHeight: 1.5,
+                transition: 'all 0.3s ease',
             }}>
                 {/* Header */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>

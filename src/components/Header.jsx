@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 export default function Header({ currentPath, cartCount = 0, onCartClick, theme, onThemeToggle }) {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
+    const navigate = useNavigate();
 
     const isProducts = currentPath.startsWith('/products');
     const isCustom = currentPath.startsWith('/custom');
@@ -13,6 +14,15 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
 
     const handleLinkClick = () => {
         setIsMobileOpen(false);
+    };
+
+    const handleSearchClick = () => {
+        setIsMobileOpen(false);
+        navigate('/products');
+        setTimeout(() => {
+            const searchInput = document.querySelector('.unified-search-input');
+            if (searchInput) searchInput.focus();
+        }, 150);
     };
 
     return (
@@ -59,6 +69,21 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                     </nav>
 
                     <div className="header-actions">
+                        {/* Quick Search Button */}
+                        <button 
+                            type="button" 
+                            className="btn-search-nav" 
+                            onClick={handleSearchClick} 
+                            aria-label="Search Peptides"
+                            title="Quick Search Peptides"
+                            style={{ minWidth: '40px', minHeight: '40px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', borderRadius: 'var(--border-radius-sm)', padding: '6px' }}
+                        >
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                        </button>
+
                         {/* Theme Switcher Button */}
                         <button type="button" className="btn-theme-toggle" onClick={onThemeToggle} aria-label="Toggle Theme" style={{ minWidth: '44px', minHeight: '44px' }}>
                             {theme === 'dark' ? (

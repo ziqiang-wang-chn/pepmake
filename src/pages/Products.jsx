@@ -31,7 +31,15 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             });
     }, []);
 
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || searchParams.get('search') || '');
+
+    useEffect(() => {
+        const query = searchParams.get('q') || searchParams.get('search');
+        if (query !== null) {
+            setSearchTerm(query);
+        }
+    }, [searchParams]);
+
     const [activeDetailId, setActiveDetailId] = useState(null);
     const savedScrollY = useRef(0);  // Saves scroll position before entering detail view
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -322,23 +330,34 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                             {prod.name} <span className="product-chemical">{prod.chemical}</span>
                                         </h3>
                                         
-                                        <div className="product-actions-block compact-actions" style={{ marginTop: '12px' }}>
-                                            <div className="spec-selector-wrapper">
-                                                <div className="spec-selector">
-                                                    {prod.specs.map((spec, idx) => (
-                                                        <button 
-                                                            key={idx}
-                                                            type="button" 
-                                                            className={`spec-btn ${activeSpecIndex === idx ? 'active' : ''}`}
-                                                            onClick={() => handleSpecChange(prod.id, idx)}
-                                                        >
-                                                            {spec.qty}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </div>
-                                                                       <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '6px' }}>
+                                        <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>
+                                             <div className="spec-selector-wrapper" style={{ width: '100%' }}>
+                                                 <select 
+                                                     className="form-input spec-dropdown-select"
+                                                     value={activeSpecIndex}
+                                                     onChange={(e) => handleSpecChange(prod.id, Number(e.target.value))}
+                                                     style={{ 
+                                                         height: '36px', 
+                                                         fontSize: '0.8rem', 
+                                                         padding: '2px 8px', 
+                                                         borderRadius: 'var(--border-radius-sm)',
+                                                         backgroundColor: 'var(--bg-primary)',
+                                                         border: '1px solid var(--border-color)',
+                                                         color: 'var(--text-primary)',
+                                                         cursor: 'pointer',
+                                                         fontWeight: 600,
+                                                         width: '100%'
+                                                     }}
+                                                 >
+                                                     {prod.specs.map((spec, idx) => (
+                                                         <option key={idx} value={idx}>
+                                                             {spec.qty} — ${spec.price}
+                                                         </option>
+                                                     ))}
+                                                 </select>
+                                             </div>
+                                         </div>
+                                         <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '8px', paddingTop: '8px' }}>
                                              <span className="price-label">Price:</span>
                                              <span className="price-val">
                                                  $<span className="price-number">{activeSpec.price}</span> <small className="price-unit">/ {activeSpec.qty}</small>
@@ -352,7 +371,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                  style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
                                                  onClick={() => addToCart(prod, activeSpec)}
                                              >
-                                                 Add
+                                                 Add to Cart
                                              </button>
                                              <button 
                                                  type="button"
