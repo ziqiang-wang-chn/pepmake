@@ -21,29 +21,27 @@ export async function onRequestGet({ request, env }) {
             const token = authHeader.slice(7);
             const jwtSecret = env.JWT_SECRET || env.ADMIN_JWT_SECRET || 'pepmake-super-secret-jwt-key-2026';
             const payload = await verifyToken(token, jwtSecret);
-            if (!payload) {
-                return errorResponse('Invalid or expired token. Please log in again.', 401);
+            if (payload && payload.partnerId) {
+                partnerId = payload.partnerId;
+                partnerData = await env.DB.prepare(
+                    `SELECT id, name, role, main_code, clicks_base FROM partners WHERE id = ? LIMIT 1`
+                ).bind(partnerId).first();
             }
-            partnerId = payload.partnerId;
+        }
 
-            // Fetch partner record
-            partnerData = await env.DB.prepare(
-                `SELECT id, name, role, main_code, clicks_base FROM partners WHERE id = ? LIMIT 1`
-            ).bind(partnerId).first();
-        } else {
-            // Legacy fallback: query param "code" (for backward compatibility)
+        // Fallback to query param "code" if Bearer token was missing or invalid
+        if (!partnerData) {
             const url = new URL(request.url);
             const mainCode = url.searchParams.get('code');
-            if (!mainCode) {
-                return errorResponse('Authentication required. Please provide a Bearer token or partner code.', 401);
+            if (mainCode) {
+                partnerData = await env.DB.prepare(
+                    `SELECT id, name, role, main_code, clicks_base FROM partners WHERE main_code = ? LIMIT 1`
+                ).bind(mainCode.toUpperCase()).first();
             }
-            partnerData = await env.DB.prepare(
-                `SELECT id, name, role, main_code, clicks_base FROM partners WHERE main_code = ? LIMIT 1`
-            ).bind(mainCode.toUpperCase()).first();
         }
 
         if (!partnerData) {
-            return errorResponse('Partner not found.', 404);
+            return errorResponse('Partner session expired or not found. Please log in again.', 401);
         }
 
         partnerId = partnerData.id;

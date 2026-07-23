@@ -128,6 +128,15 @@ function base64UrlDecodeText(base64Url) {
     return decoder.decode(bytes);
 }
 
+function timingSafeEqualBytes(a, b) {
+    if (!a || !b || a.byteLength !== b.byteLength) return false;
+    let result = 0;
+    for (let i = 0; i < a.byteLength; i++) {
+        result |= a[i] ^ b[i];
+    }
+    return result === 0;
+}
+
 /**
  * Creates a signed JWT token.
  * @param {Object} payload - Token payload
@@ -163,6 +172,7 @@ export async function createToken(payload, secret, ttlSeconds = 86400) {
  */
 export async function verifyToken(token, secret) {
     try {
+        if (!token || typeof token !== 'string') return null;
         const parts = token.split('.');
         if (parts.length !== 3) return null;
 
@@ -170,33 +180,43 @@ export async function verifyToken(token, secret) {
         if (!headerB64 || !payloadB64 || !sigB64) return null;
         const data = `${headerB64}.${payloadB64}`;
 
-        // Verify signature
         const encoder = new TextEncoder();
         const key = await crypto.subtle.importKey(
             'raw',
             encoder.encode(secret),
             { name: 'HMAC', hash: 'SHA-256' },
             false,
-            ['verify']
+            ['sign']
         );
-        const sigBytes = base64UrlToBytes(sigB64);
-        const isValid = await crypto.subtle.verify('HMAC', key, sigBytes, encoder.encode(data));
-        if (!isValid) return null;
+        const expectedSigBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(data));
+        const expectedSigBytes = new Uint8Array(expectedSigBuffer);
+        const actualSigBytes = base64UrlToBytes(sigB64);
+
+        if (!timingSafeEqualBytes(expectedSigBytes, actualSigBytes)) {
+            console.error('[JWT-VERIFY] Signature mismatch for secret');
+            return null;
+        }
 
         // Decode payload
-        const payload = JSON.parse(base64UrlDecodeText(payloadB64));
+        const payloadJson = base64UrlDecodeText(payloadB64);
+        const payload = JSON.parse(payloadJson);
 
         // Check expiration
-        if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
+        const now = Math.floor(Date.now() / 1000);
+        if (payload.exp && payload.exp < now) {
+            console.error('[JWT-VERIFY] Token expired', payload.exp, now);
             return null;
         }
 
         // Validate required fields
-        if (!payload.sub && !payload.partnerId) return null;
+        if (!payload.sub && !payload.partnerId && !payload.isAdmin) {
+            console.error('[JWT-VERIFY] Missing required payload fields');
+            return null;
+        }
 
         return payload;
     } catch (err) {
-        console.error('[JWT-VERIFY-ERROR]', err);
+        console.error('[JWT-VERIFY-EXCEPTION]', err.message, err.stack);
         return null;
     }
 }
