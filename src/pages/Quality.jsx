@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const coaData = {
     epitalon: {
@@ -324,7 +325,7 @@ export default function Quality() {
                                                 <circle cx="250" cy="20" r="9" fill="#0d9488" opacity="0.18" filter="url(#peak-glow)" />
                                                 <circle cx="250" cy="20" r="3.5" fill="#0d9488" />
                                                 
-                                                <text x="256" y="32" fill="var(--text-primary)" fontSize="8.5" fontWeight="bold">Peak: {coa.purity} (RT: {coa.hplcPeak.rt})</text>
+                                        <text x="256" y="32" fill="var(--text-primary)" fontSize="8.5" fontWeight="bold">Peak: {coa.purity} (RT: {coa.hplcPeak.rt})</text>
                                                 
                                                 <text x="20" y="15" fill="var(--text-light)" fontSize="7.5" textAnchor="end">mAU</text>
                                                 <text x="470" y="142" fill="var(--text-light)" fontSize="7.5" textAnchor="end">Retention Time (min)</text>
@@ -332,52 +333,101 @@ export default function Quality() {
                                         </div>
                                     </div>
 
-                                    <div className="coa-sheet-footer">
+                                    <div className="coa-sheet-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border-color)' }}>
                                         <div className="coa-signature-block">
                                             <span className="sig-title">Approved by Lab Director:</span>
                                             <span className="sig-handwritten">Dr. Alan Chen</span>
                                             <span className="sig-date">QA Release Dept.</span>
                                         </div>
-                                        <button 
-                                            type="button" 
-                                            className="btn btn-secondary btn-sm btn-download-coa"
-                                            onClick={() => {
-                                                // TODO: Integrate real PDF generation library (e.g., jsPDF, pdfmake) for production COA certificates with proper HPLC chromatogram rendering
-                                                const coaText = [
-                                                    `CERTIFICATE OF ANALYSIS`,
-                                                    `PepMake Quality Assurance Laboratory`,
-                                                    `=====================================`,
-                                                    ``,
-                                                    `Product: ${coa.name}`,
-                                                    `Batch: ${coa.batch}`,
-                                                    `CAS: ${coa.cas}`,
-                                                    `Molecular Formula: ${coa.formula}`,
-                                                    `Molecular Weight: ${coa.mw}`,
-                                                    `Purity: ${coa.purity}`,
-                                                    `Analysis Date: ${coa.date}`,
-                                                    ``,
-                                                    `Test Results:`,
-                                                    `-------------------------------------`,
-                                                    ...coa.tests.map(t => `${t.item}: ${t.result} (Standard: ${t.standard})`),
-                                                    `-------------------------------------`,
-                                                    ``,
-                                                    `HPLC Peak: RT ${coa.hplcPeak.rt}, Area ${coa.hplcPeak.area}`,
-                                                    ``,
-                                                    `Approved by: Dr. Alan Chen, QA Release Dept.`
-                                                ].join('\n');
-                                                const blob = new Blob([coaText], { type: 'text/plain;charset=utf-8' });
-                                                const url = URL.createObjectURL(blob);
-                                                const link = document.createElement('a');
-                                                link.href = url;
-                                                link.download = `COA_${coa.batch}_${coa.name.replace(/\s+/g, '_')}.txt`;
-                                                document.body.appendChild(link);
-                                                link.click();
-                                                document.body.removeChild(link);
-                                                URL.revokeObjectURL(url);
-                                            }}
-                                        >
-                                            📥 Download PDF COA
-                                        </button>
+                                        <div className="coa-footer-actions-group" style={{ display: 'inline-flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+                                            <button 
+                                                type="button" 
+                                                className="btn btn-secondary btn-sm btn-download-coa"
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    gap: '6px',
+                                                    height: '38px',
+                                                    padding: '0 18px',
+                                                    fontSize: '0.85rem',
+                                                    fontWeight: 700,
+                                                    borderRadius: 'var(--border-radius-sm)',
+                                                    boxSizing: 'border-box',
+                                                    lineHeight: '1',
+                                                    cursor: 'pointer',
+                                                    textDecoration: 'none',
+                                                    border: '1px solid var(--border-color)',
+                                                    backgroundColor: 'var(--bg-secondary)',
+                                                    color: 'var(--text-primary)',
+                                                    transition: 'all 0.2s ease'
+                                                }}
+                                                onClick={() => {
+                                                    // TODO: Integrate real PDF generation library (e.g., jsPDF, pdfmake) for production COA certificates with proper HPLC chromatogram rendering
+                                                    const coaText = [
+                                                        `CERTIFICATE OF ANALYSIS`,
+                                                        `PepMake Quality Assurance Laboratory`,
+                                                        `=====================================`,
+                                                        ``,
+                                                        `Product: ${coa.name}`,
+                                                        `Batch: ${coa.batch}`,
+                                                        `CAS: ${coa.cas}`,
+                                                        `Molecular Formula: ${coa.formula}`,
+                                                        `Molecular Weight: ${coa.mw}`,
+                                                        `Purity: ${coa.purity}`,
+                                                        `Analysis Date: ${coa.date}`,
+                                                        ``,
+                                                        `Test Results:`,
+                                                        `-------------------------------------`,
+                                                        ...coa.tests.map(t => `${t.item}: ${t.result} (Standard: ${t.standard})`),
+                                                        `-------------------------------------`,
+                                                        ``,
+                                                        `HPLC Peak: RT ${coa.hplcPeak.rt}, Area ${coa.hplcPeak.area}`,
+                                                        ``,
+                                                        `Approved by: Dr. Alan Chen, QA Release Dept.`
+                                                    ].join('\n');
+                                                    const blob = new Blob([coaText], { type: 'text/plain;charset=utf-8' });
+                                                    const url = URL.createObjectURL(blob);
+                                                    const link = document.createElement('a');
+                                                    link.href = url;
+                                                    link.download = `COA_${coa.batch}_${coa.name.replace(/\s+/g, '_')}.txt`;
+                                                    document.body.appendChild(link);
+                                                    link.click();
+                                                    document.body.removeChild(link);
+                                                    URL.revokeObjectURL(url);
+                                                }}
+                                            >
+                                                📥 Download PDF COA
+                                            </button>
+
+                                            <Link 
+                                                to={`/checkout?product=${coaData[activeId]?.name.toLowerCase().split(' ')[0] || 'epitalon'}`}
+                                                className="btn btn-primary btn-sm btn-order-batch"
+                                                style={{ 
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    gap: '6px',
+                                                    height: '38px',
+                                                    padding: '0 18px',
+                                                    fontSize: '0.85rem',
+                                                    fontWeight: 700,
+                                                    borderRadius: 'var(--border-radius-sm)',
+                                                    boxSizing: 'border-box',
+                                                    lineHeight: '1',
+                                                    cursor: 'pointer',
+                                                    textDecoration: 'none',
+                                                    border: '1px solid var(--accent-color)',
+                                                    backgroundColor: 'var(--accent-color)',
+                                                    color: '#ffffff',
+                                                    boxShadow: '0 4px 14px rgba(13, 148, 136, 0.35)',
+                                                    transition: 'all 0.2s ease'
+                                                }}
+                                                title={`Directly order certified batch ${coa.batch}`}
+                                            >
+                                                🛒 Order This Batch (In Stock)
+                                            </Link>
+                                        </div>
                                     </div>
                                 </div>
                             ) : (
