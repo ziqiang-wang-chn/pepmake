@@ -57,15 +57,6 @@ export async function onRequestGet({ request, params, env }) {
             if (staticAssetResponse.status === 200) {
                 return staticAssetResponse;
             }
-
-            // If a product image was requested and not found, fallback to default high-precision vial image
-            if (key.startsWith('product/') || key.startsWith('images/')) {
-                const fallbackUrl = new URL('/images/high_precision_3d_peptide_vial.png', url.origin);
-                const fallbackResponse = await env.ASSETS.fetch(new Request(fallbackUrl, request));
-                if (fallbackResponse.status === 200) {
-                    return fallbackResponse;
-                }
-            }
         } catch (err) {
             console.warn(`[R2] Static asset fallback failed: ${err.message}`);
         }
