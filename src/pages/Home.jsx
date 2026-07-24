@@ -495,11 +495,18 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                 }}
                             >
                                 <div className="hero-3d-glow-ring"></div>
-                                <img 
-                                    src="/images/hero_pepmake_lab_kit.png" 
-                                    alt="PEPMAKE Authentic Research Peptide Kit Box with HPLC 99.8% Certified Vials" 
-                                    className="hero-3d-img"
-                                />
+                                <picture>
+                                    <source srcSet="/images/hero_pepmake_lab_kit.webp" type="image/webp" />
+                                    <img
+                                        src="/images/hero_pepmake_lab_kit.png"
+                                        alt="PEPMAKE Authentic Research Peptide Kit Box with HPLC 99.8% Certified Vials"
+                                        className="hero-3d-img"
+                                        width="600"
+                                        height="600"
+                                        fetchpriority="high"
+                                        loading="eager"
+                                    />
+                                </picture>
                                 
                                 {/* Floating High-Tech Badges with Cyan Glow Borders */}
                                 <div 
