@@ -431,6 +431,19 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             const randId = submitData.orderNumber;
             const backendTotal = submitData.finalTotal;
 
+            // Save order to localStorage so we can remind user on next visit
+            try {
+                const saved = JSON.parse(localStorage.getItem('pepmake_pending_orders') || '[]');
+                if (!saved.find(o => o.orderNumber === randId)) {
+                    saved.push({
+                        orderNumber: randId,
+                        total: backendTotal,
+                        createdAt: new Date().toISOString()
+                    });
+                    localStorage.setItem('pepmake_pending_orders', JSON.stringify(saved));
+                }
+            } catch {}
+
             // If order total is 0 or no payLink, complete order immediately
             if (backendTotal <= 0 || !submitData.payLink) {
                 setOrderId(randId);

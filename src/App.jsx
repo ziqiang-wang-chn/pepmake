@@ -295,6 +295,74 @@ function App() {
         return Array.from(map.values());
     }
 
+    // Pending order reminder on page entry
+    const [pendingOrderModal, setPendingOrderModal] = useState(null);
+    const [isDeclining, setIsDeclining] = useState(false);
+
+    useEffect(() => {
+        // Only check on initial page load, not on route changes
+        const checkedKey = 'pepmake_pending_checked';
+        if (sessionStorage.getItem(checkedKey)) return;
+        sessionStorage.setItem(checkedKey, 'true');
+
+        try {
+            const saved = JSON.parse(localStorage.getItem('pepmake_pending_orders') || '[]');
+            if (saved.length === 0) return;
+
+            // Check each pending order - find the first that's still pending
+            let found = false;
+            const checkNext = async (index) => {
+                if (found || index >= saved.length) return;
+                const entry = saved[index];
+                try {
+                    const res = await fetch(`/api/checkout/status?orderId=${encodeURIComponent(entry.orderNumber)}`);
+                    const data = await res.json();
+                    if (data.success && data.order.paymentStatus === 'Pending') {
+                        found = true;
+                        setPendingOrderModal(data.order);
+                    } else if (data.success && (data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Declined' || data.order.paymentStatus === 'Failed')) {
+                        // Order no longer pending — clean up localStorage
+                        const updated = saved.filter(o => o.orderNumber !== entry.orderNumber);
+                        localStorage.setItem('pepmake_pending_orders', JSON.stringify(updated));
+                        // Check next
+                        checkNext(index + 1);
+                    } else {
+                        checkNext(index + 1);
+                    }
+                } catch {
+                    checkNext(index + 1);
+                }
+            };
+            checkNext(0);
+        } catch {}
+    }, []);
+
+    const handleDeclineOrder = async () => {
+        if (!pendingOrderModal) return;
+        setIsDeclining(true);
+        try {
+            await fetch('/api/checkout/decline', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderId: pendingOrderModal.orderNumber })
+            });
+        } catch {}
+        // Clean up localStorage
+        try {
+            const saved = JSON.parse(localStorage.getItem('pepmake_pending_orders') || '[]');
+            const updated = saved.filter(o => o.orderNumber !== pendingOrderModal.orderNumber);
+            localStorage.setItem('pepmake_pending_orders', JSON.stringify(updated));
+        } catch {}
+        setPendingOrderModal(null);
+        setIsDeclining(false);
+    };
+
+    const handleContinueOrder = () => {
+        const orderNum = pendingOrderModal?.orderNumber;
+        setPendingOrderModal(null);
+        if (orderNum) navigate(`/checkout?orderId=${orderNum}&action=pay`);
+    };
+
     // Toast Trigger
     const showToast = (msg) => {
         setToastMessage(msg);
@@ -518,6 +586,96 @@ function App() {
                     </Suspense>
                 </div>
             </main>
+
+            {/* Pending Order Reminder Modal — shows on site entry if customer has unpaid orders */}
+            {pendingOrderModal && (
+                <div style={{
+                    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+                    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                    backdropFilter: 'blur(8px)', zIndex: 10001,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    padding: '20px'
+                }}>
+                    <div style={{
+                        background: 'var(--bg-primary)',
+                        borderRadius: 'var(--border-radius-lg)',
+                        width: '100%', maxWidth: '520px',
+                        boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+                        overflow: 'hidden',
+                        border: '1px solid var(--border-color)'
+                    }}>
+                        <div style={{ padding: '28px 28px 20px 28px', textAlign: 'center' }}>
+                            <div style={{ width: '60px', height: '60px', borderRadius: '50%',
+                                backgroundColor: 'rgba(245, 158, 11, 0.12)', color: '#f59e0b',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                fontSize: '2rem', margin: '0 auto 16px auto' }}>
+                                ⏳
+                            </div>
+                            <h3 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                                You Have an Unpaid Order
+                            </h3>
+                            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.5 }}>
+                                We found an order that hasn't been paid yet. Would you like to complete the payment or cancel it?
+                            </p>
+
+                            <div style={{ textAlign: 'left', padding: '16px 18px', backgroundColor: 'var(--bg-secondary)',
+                                borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)',
+                                marginBottom: '20px', fontSize: '0.85rem' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px',
+                                    paddingBottom: '10px', borderBottom: '1px solid var(--border-color)' }}>
+                                    <span style={{ color: 'var(--text-muted)' }}>Order Number</span>
+                                    <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontFamily: 'monospace' }}>
+                                        {pendingOrderModal.orderNumber}
+                                    </span>
+                                </div>
+                                {pendingOrderModal.items && pendingOrderModal.items.length > 0 && (
+                                    <div style={{ marginBottom: '10px', paddingBottom: '10px', borderBottom: '1px solid var(--border-color)' }}>
+                                        <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>Products:</div>
+                                        {pendingOrderModal.items.map((item, idx) => (
+                                            <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '4px' }}>
+                                                <span style={{ color: 'var(--text-secondary)' }}>
+                                                    {item.name} {item.spec ? `(${item.spec})` : ''}
+                                                    <span style={{ color: 'var(--text-muted)' }}> × {item.qty}</span>
+                                                </span>
+                                                <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+                                                    ${(item.price * item.qty).toFixed(2)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                                {pendingOrderModal.finalTotal && (
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                                        <span style={{ color: 'var(--text-primary)' }}>Total Due</span>
+                                        <span style={{ color: 'var(--accent-color)', fontSize: '1.1rem' }}>
+                                            ${parseFloat(pendingOrderModal.finalTotal).toFixed(2)} USD
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                        <div style={{ padding: '0 28px 28px 28px', display: 'flex', gap: '12px' }}>
+                            <button
+                                type="button"
+                                className="btn btn-primary"
+                                style={{ flex: 1, padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}
+                                onClick={handleContinueOrder}
+                            >
+                                🔗 Continue to Pay
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                style={{ flex: 1, padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer', opacity: isDeclining ? 0.6 : 1 }}
+                                onClick={handleDeclineOrder}
+                                disabled={isDeclining}
+                            >
+                                {isDeclining ? '⏳ Cancelling...' : '✕ Cancel Order'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <Footer />
 

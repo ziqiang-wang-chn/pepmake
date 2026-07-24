@@ -1,6 +1,6 @@
 /**
  * GET /api/checkout/status?orderId=PM-XXXXXX
- * Returns order status and shipping info for the payment return flow.
+ * Returns order status, shipping info, and line items for the payment return flow.
  * No auth required — only returns non-sensitive fields.
  */
 
@@ -30,6 +30,12 @@ export async function onRequestGet({ request, env }) {
             }), { status: 404, headers: { 'Content-Type': 'application/json' } });
         }
 
+        // Fetch order items
+        const itemsRes = await env.DB.prepare(`
+            SELECT product_name as name, specification, unit_price as price, quantity
+            FROM order_items WHERE order_id = ?
+        `).bind(order.id).all();
+
         return new Response(JSON.stringify({
             success: true,
             order: {
@@ -42,7 +48,13 @@ export async function onRequestGet({ request, env }) {
                 postalCode: order.postal_code,
                 subtotal: order.subtotal,
                 shippingFee: order.shipping_fee,
-                createdAt: order.created_at
+                createdAt: order.created_at,
+                items: (itemsRes.results || []).map(item => ({
+                    name: item.name,
+                    spec: item.specification,
+                    price: item.price,
+                    qty: item.quantity
+                }))
             }
         }), { headers: { 'Content-Type': 'application/json' } });
 
