@@ -116,13 +116,13 @@ function App() {
             .catch(() => setCartLoaded(true));
     }, [cartSessionId]);
 
-    // Sync cart to D1 on every change (debounced 300ms to avoid rapid-fire)
+    // Sync cart to D1 on every change (debounced 300ms)
     const [cartVersion, setCartVersion] = useState(0);
-    const [isSyncing, setIsSyncing] = useState(false);
+    const initialLoadRef = useRef(true);
     useEffect(() => {
         if (!cartSessionId || !cartLoaded) return;
-        // Skip if cart just loaded from D1 (version 0 means initial load)
-        if (!isSyncing && cartVersion === 0) { setIsSyncing(true); return; }
+        // Skip first sync — cart just loaded from D1, no need to write back same data
+        if (initialLoadRef.current) { initialLoadRef.current = false; return; }
 
         const timer = setTimeout(async () => {
             try {
@@ -336,9 +336,32 @@ function App() {
     };
 
     const handleContinueOrder = () => {
-        const orderNum = pendingOrderModal?.orderNumber;
+        const order = pendingOrderModal;
+        if (!order || !order.orderNumber) return;
+        // Merge pending order items into main cart so user can modify them
+        if (Array.isArray(order.items) && order.items.length > 0) {
+            const orderItems = order.items.map(item => ({
+                specId: item.specId || 0,
+                id: item.id || item.name || '',
+                name: item.name || '',
+                spec: item.spec || '',
+                price: item.price || 0,
+                qty: item.qty || 1,
+                image: '',
+                chemical: '',
+            }));
+            setCart(prev => {
+                const map = new Map();
+                for (const item of [...prev, ...orderItems]) {
+                    const key = `${item.id}|${item.spec}`;
+                    const existing = map.get(key);
+                    map.set(key, existing ? { ...item, qty: Math.max(existing.qty, item.qty) } : item);
+                }
+                return Array.from(map.values());
+            });
+        }
         setPendingOrderModal(null);
-        if (orderNum) navigate(`/checkout?renew=${orderNum}`);
+        navigate(`/checkout?renew=${order.orderNumber}`);
     };
 
     // Toast Trigger

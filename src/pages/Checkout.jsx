@@ -142,21 +142,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const [redirectingModal, setRedirectingModal] = useState(null);
     const [paymentIframeUrl, setPaymentIframeUrl] = useState(null);
 
-    // Renew (unpaid order resume) state
+    // Renew (unpaid order resume) — items already in main cart via App
     const [isRenew, setIsRenew] = useState(false);
     const [renewOrderId, setRenewOrderId] = useState(null);
-    const [renewOrderInfo, setRenewOrderInfo] = useState(null);
-    const [renewCartItems, setRenewCartItems] = useState(null);
     const pollRef = useRef(null);
-    const [pollStatus, setPollStatus] = useState(null); // null | 'waiting' | 'paid' | 'failed'
-
-    // Use renewCartItems when in renew mode, otherwise use prop cart
-    const effectiveCart = (isRenew && renewCartItems) ? renewCartItems : cart;
-    const effectiveCartTotal = effectiveCart.reduce((sum, item) => sum + ((item.price || 0) * (item.qty || 1)), 0);
-    const effectiveTotalWeight = effectiveCart.reduce((sum, item) => {
-        const weight = getUnitWeight(item);
-        return sum + ((weight || 0) * (item.qty || 1));
-    }, 0);
+    const [pollStatus, setPollStatus] = useState(null);
 
     // Fetch real partner balance from D1 backend (with JWT auth)
     useEffect(() => {
@@ -193,8 +183,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
 
     const [shippingInfo, setShippingInfo] = useState(null);
 
-    // Calculate total weight (use effectiveCart for renew mode support)
-    const totalWeight = effectiveCart.reduce((sum, item) => {
+    // Calculate total weight
+    const totalWeight = cart.reduce((sum, item) => {
         const weight = getUnitWeight(item);
         return sum + ((weight || 0) * (item.qty || 1));
     }, 0);
@@ -223,8 +213,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const shippingFee = shippingInfo ? shippingInfo.shippingFee : (selectedCountry ? 15.0 : null);
 
     // Calculate discounts dynamically
-    const discountAmount = appliedPromo ? effectiveCartTotal * appliedPromo.discountRate : 0;
-    const discountedSubtotal = effectiveCartTotal - discountAmount;
+    const discountAmount = appliedPromo ? cartTotalPrice * appliedPromo.discountRate : 0;
+    const discountedSubtotal = cartTotalPrice - discountAmount;
 
     const subtotalWithShipping = shippingFee !== null ? discountedSubtotal + shippingFee : discountedSubtotal;
     const creditOffset = useCredit ? Math.min(partnerBalance, subtotalWithShipping) : 0;
@@ -290,22 +280,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                             const country = countriesList.find(c => c.code === o.shippingCountry);
                             if (country) setSelectedCountry(country);
                         }
-                        // Fill cart (override current cart)
-                        if (Array.isArray(o.items) && o.items.length > 0) {
-                            const renewCart = o.items.map(item => ({
-                                specId: item.specId || 0,
-                                spec_id: item.specId || 0,
-                                id: item.id || item.name || '',
-                                name: item.name || '',
-                                spec: item.spec || '',
-                                price: item.price || 0,
-                                qty: item.qty || 0,
-                                image: item.image || '',
-                                chemical: item.chemical || '',
-                            }));
-                            // Use local cart state (more reliable than parent prop)
-                            setRenewCartItems(renewCart);
-                        }
+                        // Cart items are already in the main cart (put there by App's handleContinueOrder)
                         showToast(`🔄 Resuming unpaid order ${renewParam}`);
                     } else {
                         showToast('Order not found.');
@@ -462,7 +437,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 shippingCountry: selectedCountry.code,
                 shippingAddress: address,
                 postalCode: postcode,
-                items: effectiveCart,
+                items: cart,
                 promoCode: appliedPromo && appliedPromo.valid ? appliedPromo.campaignCode : null,
                 sessionId: localStorage.getItem('pepmake_cart_session') || '',
                 partnerLoggedCode: loggedPartner || null,
@@ -820,7 +795,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             <div className="section-container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 16px' }}>
                 <h1 className="page-title" style={{ marginBottom: '24px', fontSize: isMobile ? '1.5rem' : '2rem' }}>Checkout & Customs Quota</h1>
 
-                {effectiveCart.length === 0 ? (
+                {cart.length === 0 ? (
                     <div style={{ padding: '60px 20px', textAlign: 'center', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)' }}>
                         <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🛒</div>
                         <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>Your quote list is empty</h3>
@@ -1162,7 +1137,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                 {/* Render items: Always show on desktop, Collapsible on Mobile */}
                                 {(!isMobile || isSummaryExpanded) && (
                                     <div className="summary-items-list" style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '20px' }}>
-                                        {effectiveCart.map((item, index) => (
+                                        {cart.map((item, index) => (
                                             <div key={index} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', borderBottom: '1px solid var(--border-color-light, rgba(255,255,255,0.05))' }}>
                                                 <div style={{ paddingRight: '12px' }}>
                                                     <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{item.name}</div>
@@ -1191,7 +1166,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                 <div className="table-footer-summary" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                                         <span>Cart Subtotal:</span>
-                                        <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>${effectiveCartTotal.toFixed(2)}</span>
+                                        <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>${cartTotalPrice.toFixed(2)}</span>
                                     </div>
                                     {appliedPromo && discountAmount > 0 && (
                                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#10b981' }}>
