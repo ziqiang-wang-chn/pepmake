@@ -576,17 +576,62 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                         </div>
 
                         {paymentIframeUrl ? (
-                            /* Embedded OxaPay Payment Iframe */
-                            <iframe
-                                src={paymentIframeUrl}
-                                title="OxaPay Secure Payment"
-                                style={{
-                                    width: '100%', height: '600px', border: 'none',
-                                    backgroundColor: '#ffffff'
-                                }}
-                                sandbox="allow-forms allow-scripts allow-same-origin allow-top-navigation allow-popups"
-                                allow="payment"
-                            />
+                            /* OxaPay 禁止 iframe 嵌入（X-Frame-Options: DENY），改用新窗口打开 */
+                            <div style={{ padding: '36px 24px', textAlign: 'center' }}>
+                                <div style={{
+                                    width: '64px', height: '64px', borderRadius: '50%',
+                                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                    color: '#10b981', fontSize: '2rem',
+                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                    margin: '0 auto 20px auto'
+                                }}>
+                                    ✓
+                                </div>
+                                <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
+                                    Order Placed Successfully
+                                </h3>
+                                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.5 }}>
+                                    Your order <strong style={{ color: 'var(--text-primary)' }}>{redirectingModal.orderNumber}</strong> has been created.
+                                    Click the button below to complete payment via OxaPay.
+                                </p>
+                                <div style={{
+                                    backgroundColor: 'var(--bg-tertiary)', padding: '16px 20px',
+                                    borderRadius: 'var(--border-radius-md)', marginBottom: '24px',
+                                    fontSize: '0.85rem', border: '1px solid var(--border-color)',
+                                    textAlign: 'left'
+                                }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                                        <span style={{ color: 'var(--text-muted)' }}>Order:</span>
+                                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>{redirectingModal.orderNumber}</span>
+                                    </div>
+                                    {redirectingModal.finalTotal && (
+                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                            <span style={{ color: 'var(--text-muted)' }}>Amount Due:</span>
+                                            <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontSize: '1.1rem' }}>${redirectingModal.finalTotal.toFixed(2)} USD</span>
+                                        </div>
+                                    )}
+                                </div>
+                                <a
+                                    href={paymentIframeUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="btn btn-primary"
+                                    style={{
+                                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                                        padding: '14px 32px', fontSize: '1rem', fontWeight: 700,
+                                        borderRadius: 'var(--border-radius-sm)',
+                                        textDecoration: 'none',
+                                        boxShadow: '0 4px 16px rgba(13, 148, 136, 0.3)',
+                                        marginBottom: '16px'
+                                    }}
+                                >
+                                    🔗 Proceed to Pay on OxaPay
+                                </a>
+                                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.4, maxWidth: '400px', margin: '0 auto' }}>
+                                    Your payment session is ready. A new tab will open for secure payment via OxaPay crypto gateway.
+                                    After payment, return here to confirm.
+                                </p>
+                            </div>
                         ) : (
                             /* Loading state while generating payment link */
                             <div style={{ padding: '36px 24px', textAlign: 'center' }}>
