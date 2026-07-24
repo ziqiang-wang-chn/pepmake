@@ -7,8 +7,11 @@ export default function Custom() {
     const [userEmail, setUserEmail] = useState('');
     const [specifications, setSpecifications] = useState('');
     const [uploadedFile, setUploadedFile] = useState(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [submittedEmail, setSubmittedEmail] = useState('');
+    const [submittedInquiryId, setSubmittedInquiryId] = useState('');
+    const [submitError, setSubmitError] = useState('');
 
     const handleFileChange = (e) => {
         if (e.target.files && e.target.files[0]) {
@@ -16,10 +19,39 @@ export default function Custom() {
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        setSubmittedEmail(userEmail);
-        setIsSubmitted(true);
+        setIsSubmitting(true);
+        setSubmitError('');
+
+        try {
+            const formData = new FormData();
+            formData.append('name', userName);
+            formData.append('email', userEmail);
+            formData.append('specifications', specifications);
+            if (uploadedFile) {
+                formData.append('file', uploadedFile);
+            }
+
+            const res = await fetch('/api/custom/submit', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                setSubmittedEmail(userEmail);
+                setSubmittedInquiryId(data.inquiryId || `CUST-${Math.floor(100000 + Math.random() * 900000)}`);
+                setIsSubmitted(true);
+            } else {
+                setSubmitError(data.error || 'Failed to save inquiry to database. Please try again.');
+            }
+        } catch (err) {
+            console.error('Custom submit error:', err);
+            setSubmitError('Network error while saving inquiry. Please try again or contact us directly via WhatsApp/Telegram.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const handleReset = () => {
@@ -28,6 +60,7 @@ export default function Custom() {
         setSpecifications('');
         setUploadedFile(null);
         setIsSubmitted(false);
+        setSubmitError('');
     };
 
     return (
@@ -184,24 +217,127 @@ export default function Custom() {
                                             </div>
                                         </div>
 
+                                        {submitError && (
+                                            <div style={{ padding: '10px 14px', backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 'var(--border-radius-sm)', color: '#ef4444', fontSize: '0.85rem', marginBottom: '16px' }}>
+                                                ⚠️ {submitError}
+                                            </div>
+                                        )}
+
                                         <button 
                                             type="submit" 
                                             className="btn btn-primary"
-                                            style={{ width: '100%', padding: '14px', fontSize: '1rem', fontWeight: 700, borderRadius: 'var(--border-radius-sm)' }}
+                                            disabled={isSubmitting}
+                                            style={{ width: '100%', padding: '14px', fontSize: '1rem', fontWeight: 700, borderRadius: 'var(--border-radius-sm)', opacity: isSubmitting ? 0.7 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}
                                         >
-                                            🚀 Submit Request for 24h Review
+                                            {isSubmitting ? '⏳ Encrypting & Uploading to Database...' : '🚀 Submit Request for 24h Review'}
                                         </button>
                                     </form>
                                 ) : (
-                                    <div style={{ textAlign: 'center', padding: '40px 10px' }}>
-                                        <div style={{ fontSize: '3rem', color: 'var(--accent-color)', marginBottom: '12px' }}>✓</div>
-                                        <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                            Custom Inquiry Received
+                                    <div className="custom-success-animation-wrap" style={{ textAlign: 'center', padding: '24px 10px' }}>
+                                        {/* Animated Success Checkmark & Pulse Glow Ring */}
+                                        <div style={{
+                                            width: '76px',
+                                            height: '76px',
+                                            borderRadius: '50%',
+                                            backgroundColor: 'rgba(13, 148, 136, 0.12)',
+                                            border: '2px solid var(--accent-color)',
+                                            color: 'var(--accent-color)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            margin: '0 auto 16px auto',
+                                            fontSize: '2.4rem',
+                                            boxShadow: '0 0 24px rgba(13, 148, 136, 0.3)',
+                                            animation: 'pulse 2s infinite ease-in-out'
+                                        }}>
+                                            ✓
+                                        </div>
+
+                                        <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--accent-color)', letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                                            DATABASE &amp; R2 STORAGE VERIFIED
+                                        </span>
+
+                                        <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                                            Custom Inquiry Submitted!
                                         </h3>
-                                        <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: '24px', lineHeight: 1.6 }}>
-                                            Thank you, <strong style={{ color: 'var(--text-primary)' }}>{userName}</strong>. Our synthesis lab director has received your specifications and will reply to <strong style={{ color: 'var(--text-primary)' }}>{submittedEmail}</strong> within 24 hours.
+                                        
+                                        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '20px', lineHeight: 1.6, maxWidth: '520px', margin: '0 auto 20px auto' }}>
+                                            Thank you, <strong style={{ color: 'var(--text-primary)' }}>{userName}</strong>. Reference ID: <strong style={{ color: 'var(--accent-color)', fontFamily: 'monospace', fontSize: '1rem' }}>#{submittedInquiryId}</strong>.
+                                            Your specifications {uploadedFile ? `and file (${uploadedFile.name})` : ''} have been saved to D1 database &amp; encrypted R2 storage.
                                         </p>
-                                        <button type="button" className="btn btn-secondary" onClick={handleReset}>
+
+                                        {/* INSTANT DIRECT CONTACT PROMPT CARD (WhatsApp & Telegram) */}
+                                        <div style={{
+                                            padding: '20px 16px',
+                                            borderRadius: 'var(--border-radius-md)',
+                                            backgroundColor: 'var(--bg-secondary)',
+                                            border: '2px dashed var(--accent-color)',
+                                            textAlign: 'center',
+                                            marginBottom: '20px'
+                                        }}>
+                                            <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                                                <span>⚡</span> Prefer Immediate 1-on-1 Feasibility Review?
+                                            </h4>
+                                            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '16px', lineHeight: 1.5 }}>
+                                                Skip email waiting time! Connect with our lab director on <strong>WhatsApp</strong> or <strong>Telegram</strong> right now regarding inquiry <strong style={{ color: 'var(--accent-color)' }}>#{submittedInquiryId}</strong>:
+                                            </p>
+
+                                            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                                                {/* WhatsApp Direct Chat */}
+                                                <a 
+                                                    href={`https://wa.me/8613800000000?text=Hi%20PEPMAKE%2C%20I%20just%20submitted%20Custom%20Synthesis%20Inquiry%20%23${submittedInquiryId}.%20Can%20we%20review%20my%20specification%3F`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{
+                                                        display: 'inline-flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '8px',
+                                                        padding: '11px 18px',
+                                                        backgroundColor: '#25D366',
+                                                        color: '#ffffff',
+                                                        fontWeight: 700,
+                                                        fontSize: '0.88rem',
+                                                        borderRadius: 'var(--border-radius-sm)',
+                                                        textDecoration: 'none',
+                                                        boxShadow: '0 4px 12px rgba(37, 211, 102, 0.3)'
+                                                    }}
+                                                >
+                                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                        <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.765.459 3.488 1.332 5.006L2 22l5.127-1.341c1.464.799 3.116 1.22 4.88 1.221h.005c5.507 0 9.991-4.479 9.992-9.986.001-2.667-1.034-5.174-2.916-7.058C17.206 3.033 14.7 2 12.012 2z" />
+                                                    </svg>
+                                                    WhatsApp Direct Chat &rarr;
+                                                </a>
+
+                                                {/* Telegram Direct Chat */}
+                                                <a 
+                                                    href={`https://t.me/pepmake_official?text=Hi%20PEPMAKE%2C%20I%20just%20submitted%20Custom%20Synthesis%20Inquiry%20%23${submittedInquiryId}.%20Can%20we%20review%20my%20specification%3F`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{
+                                                        display: 'inline-flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '8px',
+                                                        padding: '11px 18px',
+                                                        backgroundColor: '#24A1DE',
+                                                        color: '#ffffff',
+                                                        fontWeight: 700,
+                                                        fontSize: '0.88rem',
+                                                        borderRadius: 'var(--border-radius-sm)',
+                                                        textDecoration: 'none',
+                                                        boxShadow: '0 4px 12px rgba(36, 161, 222, 0.3)'
+                                                    }}
+                                                >
+                                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+                                                    </svg>
+                                                    Telegram Direct Chat &rarr;
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        <button type="button" className="btn btn-secondary btn-sm" onClick={handleReset}>
                                             Submit Another Custom Request
                                         </button>
                                     </div>

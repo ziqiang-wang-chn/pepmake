@@ -1,0 +1,101 @@
+/**
+ * POST /api/custom/submit
+ * Handles custom synthesis inquiries and specification file uploads.
+ * Stores inquiry metadata in D1 (custom_inquiries table) and specification files in R2.
+ */
+
+import { jsonResponse, errorResponse } from '../_utils/response.js';
+
+export async function onRequestPost({ request, env }) {
+    try {
+        // Ensure D1 custom_inquiries table exists
+        await env.DB.prepare(`
+            CREATE TABLE IF NOT EXISTS custom_inquiries (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                inquiry_id TEXT UNIQUE NOT NULL,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                specifications TEXT,
+                file_name TEXT,
+                file_key TEXT,
+                file_url TEXT,
+                file_size INTEGER,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                status TEXT DEFAULT 'pending'
+            )
+        `).run();
+
+        const contentType = request.headers.get('content-type') || '';
+        let name = '';
+        let email = '';
+        let specifications = '';
+        let fileName = null;
+        let fileKey = null;
+        let fileUrl = null;
+        let fileSize = 0;
+
+        if (contentType.includes('multipart/form-data')) {
+            const formData = await request.formData();
+            name = (formData.get('name') || '').toString().trim();
+            email = (formData.get('email') || '').toString().trim();
+            specifications = (formData.get('specifications') || '').toString().trim();
+            
+            const file = formData.get('file');
+            if (file && typeof file === 'object' && file.name && file.size > 0) {
+                fileName = file.name;
+                fileSize = file.size;
+                
+                // Sanitize file name for R2 storage key
+                const sanitizedName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const timestamp = Date.now();
+                fileKey = `custom-specs/${timestamp}_${sanitizedName}`;
+
+                // Read file arrayBuffer and save to Cloudflare R2 bucket
+                const arrayBuffer = await file.arrayBuffer();
+                await env.BUCKET.put(fileKey, arrayBuffer, {
+                    httpMetadata: {
+                        contentType: file.type || 'application/octet-stream'
+                    },
+                    customMetadata: {
+                        originalName: fileName,
+                        uploadedBy: email,
+                        uploadedAt: new Date().toISOString()
+                    }
+                });
+
+                fileUrl = `/r2/${fileKey}`;
+            }
+        } else {
+            // Fallback for JSON body
+            const body = await request.json();
+            name = (body.name || '').trim();
+            email = (body.email || '').trim();
+            specifications = (body.specifications || '').trim();
+        }
+
+        if (!name || !email) {
+            return errorResponse('Full Name and Email Address are required', 400);
+        }
+
+        // Generate unique inquiry ID
+        const randomSuffix = Math.floor(100000 + Math.random() * 900000);
+        const inquiryId = `CUST-${randomSuffix}`;
+
+        // Insert into D1 database
+        await env.DB.prepare(`
+            INSERT INTO custom_inquiries (inquiry_id, name, email, specifications, file_name, file_key, file_url, file_size, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+        `).bind(inquiryId, name, email, specifications, fileName, fileKey, fileUrl, fileSize).run();
+
+        return jsonResponse({
+            success: true,
+            inquiryId,
+            message: 'Custom synthesis inquiry and specification file saved successfully.',
+            fileUploaded: !!fileKey
+        });
+
+    } catch (err) {
+        console.error('Custom inquiry submission error:', err);
+        return errorResponse(err.message || 'Internal server error while saving custom inquiry', 500);
+    }
+}

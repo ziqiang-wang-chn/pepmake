@@ -254,7 +254,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                             key={item.id}
                                             onClick={() => {
                                                 handleCloseSearchModal();
-                                                navigate(`/checkout?product=${item.id}`);
+                                                navigate(`/products?detail=${item.id}`);
                                             }}
                                             style={{
                                                 display: 'flex',
@@ -293,7 +293,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
 
                                             <div style={{ textAlign: 'right' }}>
                                                 <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-color)', display: 'block' }}>{item.price}</span>
-                                                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Order Now &rarr;</span>
+                                                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>View Details &rarr;</span>
                                             </div>
                                         </div>
                                     ))}
