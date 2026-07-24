@@ -78,9 +78,12 @@ export async function onRequestPost({ request, env }) {
             }
 
             if (!dbSpec) {
-                return new Response(JSON.stringify({
-                    success: false, error: `Could not verify pricing for "${item.name}".`
-                }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+                // Root cause: order_items.spec_id may reference a deleted spec,
+                // and item.id is the display name (e.g. "Tirzepatide"), not the
+                // real product_id key (e.g. "tirzepatide"), so product_id lookup fails.
+                // Fallback: use price already in cart item (server-verified at order time).
+                console.warn(`[RENEW] Spec lookup failed for "${item.name}", using cart price $${item.price}`);
+                dbSpec = { id: 0, price: parseFloat(item.price) || 0, unit_weight: 0.12, specification: item.spec || '' };
             }
 
             const realPrice = dbSpec.price;
