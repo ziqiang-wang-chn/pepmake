@@ -113,6 +113,7 @@ export async function onRequestPost({ request, env }) {
 
             verifiedItems.push({
                 specId: dbSpec.id,
+                productId: item.id || null,
                 name: item.name,
                 specName: dbSpec.specification,
                 price: realPrice,
@@ -300,9 +301,9 @@ export async function onRequestPost({ request, env }) {
         // ---- 8. ORDER ITEMS + USAGE COUNT (MEDIUM FIX #13: conditional UPDATE) ----
         const itemStatements = verifiedItems.map(item =>
             env.DB.prepare(`
-                INSERT INTO order_items (order_id, spec_id, product_name, specification, unit_price, quantity)
-                VALUES (?, ?, ?, ?, ?, ?)
-            `).bind(orderId, item.specId, item.name, item.specName, item.price, item.quantity)
+                INSERT INTO order_items (order_id, spec_id, product_id, product_name, specification, unit_price, quantity)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            `).bind(orderId, item.specId, item.productId, item.name, item.specName, item.price, item.quantity)
         );
 
         if (isCustomCode && campaignCode) {

@@ -40,6 +40,7 @@ export async function onRequestPost({ request, env }) {
         const shippingAddress = (body.shippingAddress || '').trim();
         const postalCode = (body.postalCode || '').trim();
         const items = Array.isArray(body.items) ? body.items : [];
+        const promoCode = (body.promoCode || '').trim();
 
         if (!customerName || !customerEmail || !customerPhone || !shippingAddress) {
             return new Response(JSON.stringify({
@@ -78,12 +79,35 @@ export async function onRequestPost({ request, env }) {
             }
 
             if (!dbSpec) {
-                // Root cause: order_items.spec_id may reference a deleted spec,
-                // and item.id is the display name (e.g. "Tirzepatide"), not the
-                // real product_id key (e.g. "tirzepatide"), so product_id lookup fails.
-                // Fallback: use price already in cart item (server-verified at order time).
-                console.warn(`[RENEW] Spec lookup failed for "${item.name}", using cart price $${item.price}`);
-                dbSpec = { id: null, price: parseFloat(item.price) || 0, unit_weight: 0.12, specification: item.spec || '' };
+                // spec_id lookup failed — find ANY valid spec for this product
+                console.warn(`[RENEW] Spec lookup failed for "${item.name}", attempting fallback...`);
+                // Try to match by product name (fuzzy) — get the first valid spec
+                const nameSlug = item.name.toLowerCase().trim().replace(/[^a-z0-9]/g, '');
+                const fallbackSpec = await env.DB.prepare(`
+                    SELECT s.id, s.price, s.unit_weight, s.specification
+                    FROM product_specs s
+                    JOIN products p ON p.id = s.product_id
+                    WHERE LOWER(REPLACE(p.name, ' ', '')) LIKE ?
+                       OR LOWER(REPLACE(p.abbreviation, ' ', '')) LIKE ?
+                       OR LOWER(REPLACE(REPLACE(p.name, ' ', ''), '-', '')) LIKE ?
+                    LIMIT 1
+                `).bind(`%${nameSlug}%`, `%${nameSlug}%`, `%${nameSlug}%`).first();
+
+                if (fallbackSpec) {
+                    dbSpec = fallbackSpec;
+                    console.warn(`[RENEW] Fallback found: spec_id=${fallbackSpec.id}, price=$${fallbackSpec.price}`);
+                } else {
+                    // Last resort: use any first spec as placeholder
+                    const anySpec = await env.DB.prepare(`SELECT id, price, unit_weight, specification FROM product_specs LIMIT 1`).first();
+                    if (anySpec) {
+                        dbSpec = { ...anySpec, price: parseFloat(item.price) || anySpec.price };
+                        console.warn(`[RENEW] Last resort fallback: spec_id=${anySpec.id}`);
+                    } else {
+                        return new Response(JSON.stringify({
+                            success: false, error: `Cannot verify pricing for "${item.name}".`
+                        }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+                    }
+                }
             }
 
             const realPrice = dbSpec.price;
@@ -92,7 +116,8 @@ export async function onRequestPost({ request, env }) {
             totalWeight += realWeight * quantity;
 
             verifiedItems.push({
-                specId: dbSpec.id,
+                specId: dbSpec.id || 0,
+                productId: item.id || null,
                 name: item.name,
                 specName: dbSpec.specification,
                 price: realPrice,
@@ -102,21 +127,46 @@ export async function onRequestPost({ request, env }) {
 
         totalWeight = parseFloat(totalWeight.toFixed(2));
 
-        // 4. Keep original shipping fee from the existing order
+        // 4. Verify promo code if provided
+        let discountRate = 0;
+        if (promoCode) {
+            const campaign = await env.DB.prepare(`
+                SELECT c.customer_discount_rate
+                FROM partner_codes c
+                WHERE c.campaign_code = ? AND (c.usage_limit IS NULL OR c.usage_count < c.usage_limit)
+                LIMIT 1
+            `).bind(promoCode).first();
+            if (campaign) {
+                discountRate = campaign.customer_discount_rate || 0;
+            } else {
+                // Check master partner codes
+                const master = await env.DB.prepare(`
+                    SELECT id FROM partners WHERE main_code = ? LIMIT 1
+                `).bind(promoCode).first();
+                if (master) discountRate = 0.10;
+            }
+        }
+        const discountAmount = baseSubtotal * discountRate;
+
+        // 5. Keep original shipping fee from the existing order
         const shippingFee = parseFloat(existing.shipping_fee || 0);
-        const finalTotal = parseFloat((baseSubtotal + shippingFee).toFixed(2));
+        const finalTotal = parseFloat(((baseSubtotal - discountAmount) + shippingFee).toFixed(2));
 
         // 5. Update the existing order
+        const discountedSubtotal = baseSubtotal - discountAmount;
+
         await env.DB.prepare(`
             UPDATE orders SET
                 customer_name = ?, customer_email = ?, customer_phone = ?,
                 shipping_country = ?, shipping_address = ?, postal_code = ?,
-                total_weight = ?, subtotal = ?, shipping_fee = ?, final_total = ?
+                total_weight = ?, subtotal = ?, shipping_fee = ?, final_total = ?,
+                referrer_code = ?
             WHERE id = ? AND payment_status = 'Pending'
         `).bind(
             customerName, customerEmail, customerPhone,
             shippingCountry, shippingAddress, postalCode,
-            totalWeight, baseSubtotal, shippingFee, finalTotal,
+            totalWeight, discountedSubtotal, shippingFee, finalTotal,
+            discountRate > 0 ? promoCode : null,
             orderId
         ).run();
 
@@ -125,9 +175,9 @@ export async function onRequestPost({ request, env }) {
 
         const itemStmts = verifiedItems.map(it =>
             env.DB.prepare(`
-                INSERT INTO order_items (order_id, spec_id, product_name, specification, unit_price, quantity)
-                VALUES (?, ?, ?, ?, ?, ?)
-            `).bind(orderId, it.specId, it.name, it.specName, it.price, it.quantity)
+                INSERT INTO order_items (order_id, spec_id, product_id, product_name, specification, unit_price, quantity)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            `).bind(orderId, it.specId, it.productId, it.name, it.specName, it.price, it.quantity)
         );
         if (itemStmts.length > 0) {
             await env.DB.batch(itemStmts);
