@@ -142,6 +142,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const [redirectingModal, setRedirectingModal] = useState(null);
     const [paymentIframeUrl, setPaymentIframeUrl] = useState(null);
 
+    // Renew (unpaid order resume) state
+    const [isRenew, setIsRenew] = useState(false);
+    const [renewOrderId, setRenewOrderId] = useState(null);
+    const [renewOrderInfo, setRenewOrderInfo] = useState(null);
+    const pollRef = useRef(null);
+    const [pollStatus, setPollStatus] = useState(null); // null | 'waiting' | 'paid' | 'failed'
+
     // Fetch real partner balance from D1 backend (with JWT auth)
     useEffect(() => {
         if (!loggedPartner) {
@@ -250,6 +257,55 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
+
+    // Handle renew (resume unpaid order) flow
+    useEffect(() => {
+        const renewParam = searchParams.get('renew');
+        if (renewParam && /^PM-/.test(renewParam)) {
+            setRenewOrderId(renewParam);
+            setIsRenew(true);
+            fetch(`/api/checkout/status?orderId=${encodeURIComponent(renewParam)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.order) {
+                        const o = data.order;
+                        setRenewOrderInfo(o);
+                        // Fill form fields
+                        setName(o.customerName || '');
+                        setEmail(o.customerEmail || '');
+                        setPhone(o.customerPhone || '');
+                        setAddress(o.shippingAddress || '');
+                        setPostcode(o.postalCode || '');
+                        // Fill country dropdown
+                        if (o.shippingCountry) {
+                            const country = countriesList.find(c => c.code === o.shippingCountry);
+                            if (country) setSelectedCountry(country);
+                        }
+                        // Fill cart (override current cart)
+                        if (Array.isArray(o.items) && o.items.length > 0) {
+                            const renewCart = o.items.map(item => ({
+                                id: item.name,
+                                name: item.name,
+                                spec: item.spec,
+                                price: item.price,
+                                qty: item.qty,
+                                image: item.image || '',
+                                chemical: item.chemical || '',
+                            }));
+                            // Restore cart via global function
+                            if (window.__restoreCart) {
+                                window.__restoreCart(renewCart);
+                            }
+                        }
+                        showToast(`🔄 Resuming unpaid order ${renewParam}`);
+                    } else {
+                        showToast('Order not found.');
+                    }
+                })
+                .catch(() => showToast('Failed to load order.'));
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [searchParams]);
 
     // Handle Oxapay redirect success checks & email pay-button links (?orderId=PM-xxx&action=pay)
     useEffect(() => {
@@ -399,7 +455,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 postalCode: postcode,
                 items: cart,
                 promoCode: appliedPromo && appliedPromo.valid ? appliedPromo.campaignCode : null,
-                partnerLoggedCode: loggedPartner || null,  // For self-referral prevention
+                sessionId: localStorage.getItem('pepmake_cart_session') || '',
+                partnerLoggedCode: loggedPartner || null,
                 useCredit: useCredit,
                 creditAmount: useCredit ? Math.min(partnerBalance, subtotalWithShipping) : 0
             };
@@ -409,12 +466,24 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             if (token) {
                 submitHeaders['Authorization'] = `Bearer ${token}`;
             }
-            const submitRes = await fetch('/api/checkout/submit', {
-                method: 'POST',
-                headers: submitHeaders,
-                body: JSON.stringify(payload)
-            });
-            const submitData = await submitRes.json();
+
+            let submitData;
+            if (isRenew && renewOrderId) {
+                // Renew mode: update existing order
+                payload.orderId = renewOrderId;
+                const res = await fetch('/api/checkout/renew', {
+                    method: 'POST', headers: submitHeaders,
+                    body: JSON.stringify(payload)
+                });
+                submitData = await res.json();
+            } else {
+                // New order mode
+                const res = await fetch('/api/checkout/submit', {
+                    method: 'POST', headers: submitHeaders,
+                    body: JSON.stringify(payload)
+                });
+                submitData = await res.json();
+            }
 
             if (!submitData.success) {
                 showToast(submitData.error || "Failed to submit order.");
@@ -423,26 +492,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 return;
             }
 
-            // Warn if self-referral detected (own code → discount applies but no commission earned)
-            if (submitData.isSelfReferral) {
-                showToast("⚠️ Using your own referral code — discount applied, but no self-commission earned.");
-            }
-
             const randId = submitData.orderNumber;
             const backendTotal = submitData.finalTotal;
-
-            // Save order to localStorage so we can remind user on next visit
-            try {
-                const saved = JSON.parse(localStorage.getItem('pepmake_pending_orders') || '[]');
-                if (!saved.find(o => o.orderNumber === randId)) {
-                    saved.push({
-                        orderNumber: randId,
-                        total: backendTotal,
-                        createdAt: new Date().toISOString()
-                    });
-                    localStorage.setItem('pepmake_pending_orders', JSON.stringify(saved));
-                }
-            } catch {}
 
             // If order total is 0 or no payLink, complete order immediately
             if (backendTotal <= 0 || !submitData.payLink) {
@@ -455,17 +506,23 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 return;
             }
 
-            // Display friendly redirect modal with countdown & jump button
+            // Show payment modal with 5-second polling
             clearCart();
+            setIsRenew(false);
             setRedirectingModal({
-                status: `Order ${randId} reserved! Redirecting to Oxapay Crypto Gateway...`,
+                status: `Order ${randId} — pending payment`,
                 orderNumber: randId,
                 finalTotal: backendTotal,
                 payLink: submitData.payLink
             });
-
-            // GAP #35: Embedded payment — use iframe instead of external redirect
             setPaymentIframeUrl(submitData.payLink);
+
+            // Clean up from localStorage
+            try {
+                const saved = JSON.parse(localStorage.getItem('pepmake_pending_orders') || '[]');
+                const updated = saved.filter(o => o.orderNumber !== randId);
+                localStorage.setItem('pepmake_pending_orders', JSON.stringify(updated));
+            } catch {}
 
         } catch (err) {
             console.error("Checkout submit error:", err);
@@ -670,62 +727,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                         </div>
 
                         {paymentIframeUrl ? (
-                            /* OxaPay 禁止 iframe 嵌入（X-Frame-Options: DENY），改用新窗口打开 */
-                            <div style={{ padding: '36px 24px', textAlign: 'center' }}>
-                                <div style={{
-                                    width: '64px', height: '64px', borderRadius: '50%',
-                                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                                    color: '#10b981', fontSize: '2rem',
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                    margin: '0 auto 20px auto'
-                                }}>
-                                    ✓
-                                </div>
-                                <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
-                                    Order Placed Successfully
-                                </h3>
-                                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.5 }}>
-                                    Your order <strong style={{ color: 'var(--text-primary)' }}>{redirectingModal.orderNumber}</strong> has been created.
-                                    Click the button below to complete payment via OxaPay.
-                                </p>
-                                <div style={{
-                                    backgroundColor: 'var(--bg-tertiary)', padding: '16px 20px',
-                                    borderRadius: 'var(--border-radius-md)', marginBottom: '24px',
-                                    fontSize: '0.85rem', border: '1px solid var(--border-color)',
-                                    textAlign: 'left'
-                                }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                                        <span style={{ color: 'var(--text-muted)' }}>Order:</span>
-                                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>{redirectingModal.orderNumber}</span>
-                                    </div>
-                                    {redirectingModal.finalTotal && (
-                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                            <span style={{ color: 'var(--text-muted)' }}>Amount Due:</span>
-                                            <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontSize: '1.1rem' }}>${redirectingModal.finalTotal.toFixed(2)} USD</span>
-                                        </div>
-                                    )}
-                                </div>
-                                <a
-                                    href={paymentIframeUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="btn btn-primary"
-                                    style={{
-                                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                                        padding: '14px 32px', fontSize: '1rem', fontWeight: 700,
-                                        borderRadius: 'var(--border-radius-sm)',
-                                        textDecoration: 'none',
-                                        boxShadow: '0 4px 16px rgba(13, 148, 136, 0.3)',
-                                        marginBottom: '16px'
-                                    }}
-                                >
-                                    🔗 Proceed to Pay on OxaPay
-                                </a>
-                                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.4, maxWidth: '400px', margin: '0 auto' }}>
-                                    Your payment session is ready. A new tab will open for secure payment via OxaPay crypto gateway.
-                                    After payment, return here to confirm.
-                                </p>
-                            </div>
+                            /* Payment confirmation with 5-second polling */
+                            <PollingPaymentContent
+                                orderNumber={redirectingModal.orderNumber}
+                                finalTotal={redirectingModal.finalTotal}
+                                payLink={paymentIframeUrl}
+                                onClose={() => { setRedirectingModal(null); setPaymentIframeUrl(null); }}
+                                showToast={showToast}
+                            />
                         ) : (
                             /* Loading state while generating payment link */
                             <div style={{ padding: '36px 24px', textAlign: 'center' }}>
@@ -815,6 +824,17 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                         {/* LEFT COLUMN: Shipping Form */}
                         <div className="checkout-left-form">
                             <div className="checkout-form-panel" style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', padding: isMobile ? '20px' : '32px', boxShadow: 'var(--shadow-sm)' }}>
+
+                                {isRenew && renewOrderId && (
+                                    <div style={{ marginBottom: '20px', padding: '14px 18px', backgroundColor: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: 'var(--border-radius-sm)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                                        <span style={{ fontSize: '1.2rem' }}>🔄</span>
+                                        <span>
+                                            <strong style={{ color: 'var(--text-primary)' }}>Resuming unpaid order {renewOrderId}.</strong>
+                                            {' '}You can modify the form below before submitting.
+                                        </span>
+                                    </div>
+                                )}
+
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px' }}>
                                     <span style={{ width: '4px', height: '18px', backgroundColor: 'var(--primary-color)', borderRadius: '2px', display: 'inline-block' }}></span>
                                     <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>Shipping Address & Contact Information</h3>
@@ -1285,5 +1305,184 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             </div>
         )}
         </>
+    );
+}
+
+// PollingPaymentContent — shows pay link + polls every 5s for payment status
+function PollingPaymentContent({ orderNumber, finalTotal, payLink, onClose, showToast }) {
+    const [paymentStatus, setPaymentStatus] = useState('polling'); // polling | paid | failed
+    const pollRef = useRef(null);
+
+    useEffect(() => {
+        let mounted = true;
+        const poll = async () => {
+            try {
+                const res = await fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderNumber)}`);
+                const data = await res.json();
+                if (!mounted) return;
+                if (data.success) {
+                    const status = data.order.paymentStatus;
+                    if (status === 'Paid' || status === 'Completed') {
+                        setPaymentStatus('paid');
+                        showToast('✅ Payment received! Thank you.');
+                        return; // stop polling
+                    } else if (status === 'Failed' || status === 'Declined') {
+                        setPaymentStatus('failed');
+                        return;
+                    }
+                }
+            } catch {}
+        };
+
+        // Initial check
+        poll();
+        // Poll every 5 seconds
+        pollRef.current = setInterval(poll, 5000);
+
+        return () => {
+            mounted = false;
+            if (pollRef.current) clearInterval(pollRef.current);
+        };
+    }, [orderNumber, showToast]);
+
+    if (paymentStatus === 'paid') {
+        return (
+            <div style={{ padding: '36px 24px', textAlign: 'center' }}>
+                <div style={{
+                    width: '80px', height: '80px', borderRadius: '50%',
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    color: '#10b981', fontSize: '2.8rem',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    margin: '0 auto 20px auto',
+                    boxShadow: '0 0 30px rgba(16, 185, 129, 0.2)'
+                }}>
+                    ✓
+                </div>
+                <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '10px' }}>
+                    🎉 Payment Successful!
+                </h3>
+                <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '20px' }}>
+                    Thank you! Your payment for order <strong style={{ color: 'var(--accent-color)' }}>{orderNumber}</strong> has been confirmed.
+                </p>
+                <div style={{
+                    backgroundColor: 'var(--bg-tertiary)', padding: '16px 20px',
+                    borderRadius: 'var(--border-radius-md)', marginBottom: '24px',
+                    fontSize: '0.85rem', border: '1px solid var(--border-color)',
+                    textAlign: 'left'
+                }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                        <span style={{ color: 'var(--text-muted)' }}>Order:</span>
+                        <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontFamily: 'monospace' }}>{orderNumber}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: 'var(--text-muted)' }}>Amount Paid:</span>
+                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${finalTotal?.toFixed(2) || '0.00'} USD</span>
+                    </div>
+                </div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.5, maxWidth: '400px', margin: '0 auto 24px auto' }}>
+                    📬 Your order is being prepared for shipment. You will receive a tracking number via email once dispatched.
+                </p>
+                <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={onClose}
+                    style={{ padding: '12px 32px', fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer' }}
+                >
+                    Continue Browsing
+                </button>
+            </div>
+        );
+    }
+
+    if (paymentStatus === 'failed') {
+        return (
+            <div style={{ padding: '36px 24px', textAlign: 'center' }}>
+                <div style={{
+                    width: '64px', height: '64px', borderRadius: '50%',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    color: '#ef4444', fontSize: '2.5rem',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    margin: '0 auto 20px auto'
+                }}>
+                    ✕
+                </div>
+                <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                    Payment Failed
+                </h3>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
+                    The payment for order <strong>{orderNumber}</strong> was not completed. You can try again or contact support.
+                </p>
+                <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={onClose}
+                    style={{ padding: '12px 32px', fontSize: '0.95rem', cursor: 'pointer' }}
+                >
+                    Close
+                </button>
+            </div>
+        );
+    }
+
+    // Polling state
+    return (
+        <div style={{ padding: '36px 24px', textAlign: 'center' }}>
+            <div style={{
+                width: '64px', height: '64px', borderRadius: '50%',
+                backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                color: 'var(--accent-color)', fontSize: '1.2rem',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                margin: '0 auto 20px auto',
+                border: '2px solid var(--accent-color)'
+            }}>
+                <span className="spinner-border" style={{ display: 'inline-block', width: '20px', height: '20px', border: '2px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
+            </div>
+            <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
+                Payment Required
+            </h3>
+            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.5 }}>
+                Your order <strong style={{ color: 'var(--accent-color)' }}>{orderNumber}</strong> is ready for payment.
+            </p>
+            <div style={{
+                backgroundColor: 'var(--bg-tertiary)', padding: '16px 20px',
+                borderRadius: 'var(--border-radius-md)', marginBottom: '24px',
+                fontSize: '0.85rem', border: '1px solid var(--border-color)',
+                textAlign: 'left'
+            }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Order:</span>
+                    <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontFamily: 'monospace' }}>{orderNumber}</span>
+                </div>
+                {finalTotal && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: 'var(--text-muted)' }}>Amount Due:</span>
+                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${finalTotal.toFixed(2)} USD</span>
+                    </div>
+                )}
+            </div>
+            <a
+                href={payLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                style={{
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                    padding: '14px 32px', fontSize: '1rem', fontWeight: 700,
+                    borderRadius: 'var(--border-radius-sm)',
+                    textDecoration: 'none',
+                    boxShadow: '0 4px 16px rgba(13, 148, 136, 0.3)',
+                    marginBottom: '16px'
+                }}
+            >
+                🔗 Pay Now via OxaPay
+            </a>
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.5, maxWidth: '400px', margin: '0 auto' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '4px' }}>
+                    <span className="spinner-border" style={{ display: 'inline-block', width: '10px', height: '10px', border: '2px solid var(--accent-color)', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
+                    <span>Waiting for payment confirmation...</span>
+                </div>
+                <p style={{ margin: '0' }}>Auto-detects payment every 5 seconds. The page will update automatically once confirmed.</p>
+            </div>
+        </div>
     );
 }

@@ -51,6 +51,7 @@ export async function onRequestPost({ request, env }) {
         const shippingAddress = addressResult.value;
         const postalCode = postalResult.value;
         const items = itemsResult.value;
+        const sessionId = (body.sessionId || '').trim();
 
         // Sanitize promo code
         let promoCode = null;
@@ -281,13 +282,14 @@ export async function onRequestPost({ request, env }) {
                     shipping_country, shipping_address, postal_code,
                     total_weight, subtotal, shipping_fee, final_total,
                     partner_commission_amount, referrer_code, partner_id,
-                    payment_status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')
+                    payment_status, session_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
             `).bind(
                 orderNumber, customerName, customerEmail, customerPhone,
                 shippingCountry, shippingAddress, postalCode,
                 safeWeight, safeSubtotal, safeShippingFee, safeFinalTotal,
-                safeCommission, validReferrerCode, partnerId || null
+                safeCommission, validReferrerCode, partnerId || null,
+                sessionId || null
             )
         );
 

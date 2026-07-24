@@ -295,47 +295,54 @@ function App() {
         return Array.from(map.values());
     }
 
-    // Pending order reminder on page entry
+    // Pending order reminder on page entry (D1-based)
     const [pendingOrderModal, setPendingOrderModal] = useState(null);
     const [isDeclining, setIsDeclining] = useState(false);
+    const pendingDismissedRef = useRef(false);
 
     useEffect(() => {
-        // Only check on initial page load, not on route changes
-        const checkedKey = 'pepmake_pending_checked';
-        if (sessionStorage.getItem(checkedKey)) return;
-        sessionStorage.setItem(checkedKey, 'true');
+        // Only check once per session
+        const checkedKey = 'pepmake_pending_checked_v2';
+        if (sessionStorage.getItem(checkedKey) || pendingDismissedRef.current) return;
 
-        try {
-            const saved = JSON.parse(localStorage.getItem('pepmake_pending_orders') || '[]');
-            if (saved.length === 0) return;
+        const sessionId = localStorage.getItem('pepmake_cart_session');
+        if (!sessionId) return;
 
-            // Check each pending order - find the first that's still pending
-            let found = false;
-            const checkNext = async (index) => {
-                if (found || index >= saved.length) return;
-                const entry = saved[index];
-                try {
-                    const res = await fetch(`/api/checkout/status?orderId=${encodeURIComponent(entry.orderNumber)}`);
-                    const data = await res.json();
-                    if (data.success && data.order.paymentStatus === 'Pending') {
-                        found = true;
-                        setPendingOrderModal(data.order);
-                    } else if (data.success && (data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Declined' || data.order.paymentStatus === 'Failed')) {
-                        // Order no longer pending — clean up localStorage
-                        const updated = saved.filter(o => o.orderNumber !== entry.orderNumber);
-                        localStorage.setItem('pepmake_pending_orders', JSON.stringify(updated));
-                        // Check next
-                        checkNext(index + 1);
-                    } else {
-                        checkNext(index + 1);
-                    }
-                } catch {
-                    checkNext(index + 1);
+        fetch(`/api/checkout/pending?sessionId=${encodeURIComponent(sessionId)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.hasPending && data.order) {
+                    sessionStorage.setItem(checkedKey, 'true');
+                    setPendingOrderModal(data.order);
                 }
-            };
-            checkNext(0);
-        } catch {}
+            })
+            .catch(() => {});
     }, []);
+
+    // Merge order items into current cart when dismissed
+    const handleDismissPending = () => {
+        if (!pendingOrderModal || !pendingOrderModal.items) return;
+        const orderItems = pendingOrderModal.items.map(item => ({
+            id: item.name || '',
+            name: item.name || '',
+            spec: item.spec || '',
+            price: item.price || 0,
+            qty: item.qty || 1,
+            image: '',
+            chemical: '',
+        }));
+        setCart(prev => {
+            const map = new Map();
+            for (const item of [...prev, ...orderItems]) {
+                const key = `${item.id}|${item.spec}`;
+                const existing = map.get(key);
+                map.set(key, existing ? { ...item, qty: Math.max(existing.qty, item.qty) } : item);
+            }
+            return Array.from(map.values());
+        });
+        pendingDismissedRef.current = true;
+        setPendingOrderModal(null);
+    };
 
     const handleDeclineOrder = async () => {
         if (!pendingOrderModal) return;
@@ -347,12 +354,6 @@ function App() {
                 body: JSON.stringify({ orderId: pendingOrderModal.orderNumber })
             });
         } catch {}
-        // Clean up localStorage
-        try {
-            const saved = JSON.parse(localStorage.getItem('pepmake_pending_orders') || '[]');
-            const updated = saved.filter(o => o.orderNumber !== pendingOrderModal.orderNumber);
-            localStorage.setItem('pepmake_pending_orders', JSON.stringify(updated));
-        } catch {}
         setPendingOrderModal(null);
         setIsDeclining(false);
     };
@@ -360,7 +361,7 @@ function App() {
     const handleContinueOrder = () => {
         const orderNum = pendingOrderModal?.orderNumber;
         setPendingOrderModal(null);
-        if (orderNum) navigate(`/checkout?orderId=${orderNum}&action=pay`);
+        if (orderNum) navigate(`/checkout?renew=${orderNum}`);
     };
 
     // Toast Trigger
@@ -587,7 +588,7 @@ function App() {
                 </div>
             </main>
 
-            {/* Pending Order Reminder Modal — shows on site entry if customer has unpaid orders */}
+            {/* Pending Order Reminder Modal — D1-based, 3 options */}
             {pendingOrderModal && (
                 <div style={{
                     position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
@@ -615,7 +616,7 @@ function App() {
                                 You Have an Unpaid Order
                             </h3>
                             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.5 }}>
-                                We found an order that hasn't been paid yet. Would you like to complete the payment or cancel it?
+                                We found an order that hasn't been paid yet. Would you like to complete payment, add the items to your cart, or cancel it?
                             </p>
 
                             <div style={{ textAlign: 'left', padding: '16px 18px', backgroundColor: 'var(--bg-secondary)',
@@ -654,11 +655,11 @@ function App() {
                                 )}
                             </div>
                         </div>
-                        <div style={{ padding: '0 28px 28px 28px', display: 'flex', gap: '12px' }}>
+                        <div style={{ padding: '0 28px 28px 28px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                             <button
                                 type="button"
                                 className="btn btn-primary"
-                                style={{ flex: 1, padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}
+                                style={{ width: '100%', padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}
                                 onClick={handleContinueOrder}
                             >
                                 🔗 Continue to Pay
@@ -666,7 +667,15 @@ function App() {
                             <button
                                 type="button"
                                 className="btn btn-secondary"
-                                style={{ flex: 1, padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer', opacity: isDeclining ? 0.6 : 1 }}
+                                style={{ width: '100%', padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}
+                                onClick={handleDismissPending}
+                            >
+                                🛒 Add to Cart & Dismiss
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-outline"
+                                style={{ width: '100%', padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer', opacity: isDeclining ? 0.6 : 1, color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)' }}
                                 onClick={handleDeclineOrder}
                                 disabled={isDeclining}
                             >
