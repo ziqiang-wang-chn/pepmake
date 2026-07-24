@@ -405,7 +405,7 @@ function App() {
                 <div key={location.pathname} className="page-transition-wrapper">
                     <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
                         <Routes>
-                            <Route path="/" element={<Home />} />
+                            <Route path="/" element={<Home addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
                             <Route path="/products" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
                             <Route path="/products/:productId" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
                             <Route path="/custom" element={<Custom />} />

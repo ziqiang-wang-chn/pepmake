@@ -85,19 +85,18 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
     };
 
     useEffect(() => {
-        const productQuery = searchParams.get('product');
-        if (productQuery) {
+        const productQuery = searchParams.get('detail') || searchParams.get('product') || searchParams.get('id');
+        if (productQuery && products.length > 0) {
             const match = products.find(
-                p => p.name.toLowerCase() === productQuery.toLowerCase() ||
-                     p.id.toLowerCase() === productQuery.toLowerCase()
+                p => p.id.toLowerCase() === productQuery.toLowerCase() ||
+                     p.name.toLowerCase() === productQuery.toLowerCase()
             );
             if (match) {
-                const currentSpecIndex = selectedSpecs[match.id] || 0;
-                const defaultQty = match.specs[currentSpecIndex].qty;
-                handleInquiryClick(match, defaultQty);
+                setActiveDetailId(match.id);
+                window.scrollTo({ top: 0, behavior: 'instant' });
             }
         }
-    }, [searchParams, selectedSpecs, products]);
+    }, [searchParams, products]);
 
     if (loading) {
         return (

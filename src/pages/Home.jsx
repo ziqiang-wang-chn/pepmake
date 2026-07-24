@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CountryFlagSVG from '../components/CountryFlagSVG';
 
@@ -185,7 +185,8 @@ const hotProductsData = [
     }
 ];
 
-export default function Home() {
+export default function Home({ addToCart, showToast, checkoutNow }) {
+    const navigate = useNavigate();
     const [activeStep, setActiveStep] = useState(0);
     const [activeSlide, setActiveSlide] = useState(0);
     const [partnerIndex, setPartnerIndex] = useState(0);
@@ -195,11 +196,22 @@ export default function Home() {
     const chartRef = useRef(null);
     const heroCardRef = useRef(null);
 
-    const [hotSelectedSpecs, setHotSelectedSpecs] = useState({
-        'bpc-157': 0,
-        'retatrutide': 0,
-        'semaglutide': 0
-    });
+    const [realProducts, setRealProducts] = useState(hotProductsData.slice(0, 3));
+    const [hotSelectedSpecs, setHotSelectedSpecs] = useState({});
+
+    // Requirement 2: Fetch 3 real products data from D1 database table (/api/products)
+    useEffect(() => {
+        fetch('/api/products')
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.success && Array.isArray(data.products) && data.products.length > 0) {
+                    setRealProducts(data.products.slice(0, 3));
+                }
+            })
+            .catch(err => {
+                console.warn("Failed to fetch real DB products for Home, using fallback:", err);
+            });
+    }, []);
 
     const handleHeroMouseMove = (e) => {
         if (!heroCardRef.current) return;
@@ -528,17 +540,18 @@ export default function Home() {
                         <p className="section-desc">Batch-verified compounds in high demand by scientific research laboratories worldwide.</p>
                     </div>
 
-                    {/* 4 Featured Hot Product Cards Grid (100% Identical to Products.jsx Card Style) */}
+                    {/* 4 Featured Hot Product Cards Grid (Real DB Products from /api/products) */}
                     <div className="products-grid compact-grid">
-                        {hotProductsData.map((prod) => {
+                        {realProducts.map((prod) => {
                             const activeSpecIndex = hotSelectedSpecs[prod.id] || 0;
-                            const activeSpec = prod.specs[activeSpecIndex];
+                            const activeSpec = (prod.specs && prod.specs[activeSpecIndex]) ? prod.specs[activeSpecIndex] : (prod.specs ? prod.specs[0] : { qty: '10vials', price: 0 });
 
                             return (
                                 <div key={prod.id} className="product-card compact-card">
                                     <div 
                                         className="product-image-wrapper compact-image-wrapper" 
                                         style={{ cursor: 'pointer' }}
+                                        onClick={() => navigate(`/products?detail=${prod.id}`)}
                                         title="Click to view details"
                                     >
                                         <img src={prod.image} alt={`${prod.name} ${prod.chemical}`} className="product-card-image" loading="lazy" />
@@ -551,6 +564,7 @@ export default function Home() {
                                         <h3 
                                             className="product-name compact-title"
                                             style={{ cursor: 'pointer' }}
+                                            onClick={() => navigate(`/products?detail=${prod.id}`)}
                                         >
                                             {prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()} <span className="product-chemical">
                                                 {(() => {
@@ -563,7 +577,7 @@ export default function Home() {
                                             </span>
                                         </h3>
                                         
-                                        {/* Custom Spec Selector Dropdown (100% Identical to Products.jsx) */}
+                                        {/* Custom Spec Selector Dropdown */}
                                         <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>
                                             <div className="spec-selector-wrapper" style={{ width: '100%' }}>
                                                 <select 
@@ -586,41 +600,50 @@ export default function Home() {
                                                         transition: 'all 0.2s ease'
                                                     }}
                                                 >
-                                                    {prod.specs.map((spec, idx) => (
+                                                    {prod.specs && prod.specs.map((spec, idx) => (
                                                         <option key={idx} value={idx}>
-                                                            {spec.qty} — ${spec.price.toFixed(2)}
+                                                            {spec.qty} — ${typeof spec.price === 'number' ? spec.price.toFixed(2) : spec.price}
                                                         </option>
                                                     ))}
                                                 </select>
                                             </div>
                                         </div>
 
-                                        {/* High-Hierarchy Enlarged Teal Price Display (100% Identical to Products.jsx) */}
+                                        {/* High-Hierarchy Enlarged Teal Price Display */}
                                         <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                                             <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Price:</span>
                                             <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)', fontFamily: 'var(--font-heading)' }}>
-                                                ${activeSpec.price.toFixed(2)}
+                                                ${typeof activeSpec.price === 'number' ? activeSpec.price.toFixed(2) : activeSpec.price}
                                             </span>
                                             <small className="price-unit" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                                                / {activeSpec.qty.split('x')[1] ? activeSpec.qty.split('x')[1].trim() : activeSpec.qty}
+                                                / {activeSpec.qty && activeSpec.qty.split('x')[1] ? activeSpec.qty.split('x')[1].trim() : activeSpec.qty}
                                             </small>
                                         </div>
                                         
                                         <div className="product-footer compact-footer" style={{ display: 'flex', gap: '8px' }}>
-                                            <Link 
-                                                to={`/checkout?product=${prod.id}`}
+                                            <button 
+                                                type="button"
                                                 className="btn btn-primary" 
-                                                style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem', textDecoration: 'none', textAlign: 'center' }}
+                                                style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem', textDecoration: 'none', textAlign: 'center', cursor: 'pointer' }}
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    if (addToCart && activeSpec) addToCart(prod, activeSpec);
+                                                    navigate('/products');
+                                                }}
                                             >
                                                 Order
-                                            </Link>
-                                            <Link 
-                                                to="/products"
+                                            </button>
+                                            <button 
+                                                type="button"
                                                 className="btn btn-secondary" 
-                                                style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem', textDecoration: 'none', textAlign: 'center' }}
+                                                style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem', textDecoration: 'none', textAlign: 'center', cursor: 'pointer' }}
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    navigate(`/products?detail=${prod.id}`);
+                                                }}
                                             >
                                                 Details
-                                            </Link>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
