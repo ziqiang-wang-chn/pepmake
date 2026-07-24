@@ -136,6 +136,23 @@
     }
 }
 
+/* Consistent card width on mobile (matches Products page) */
+@media (max-width: 480px) {
+    .blog-grid, .articles-grid {
+        gap: 14px !important;
+    }
+    .article-card {
+        padding: 14px !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .article-card-image, .article-cover {
+        height: 130px !important;
+    }
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
     .article-card-cover {
