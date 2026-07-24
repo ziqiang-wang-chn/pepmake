@@ -26,11 +26,10 @@
     <!-- 预加载核心 LCP 图像 -->
     <link rel="preload" href="/images/hero_pepmake_lab_kit.webp" as="image" type="image/webp" fetchpriority="high" />
 
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+    <!-- 预加载本地字体（替代远程 Google Fonts） -->
+    <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Outfit.woff2" as="font" type="font/woff2" crossorigin />
+
     <!--
       Cloudflare Web Analytics — Free, privacy-first analytics (no cookies, GDPR compliant)
       To enable:
