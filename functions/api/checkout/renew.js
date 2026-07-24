@@ -20,7 +20,7 @@ export async function onRequestPost({ request, env }) {
 
         // 1. Fetch existing order — must be Pending
         const existing = await env.DB.prepare(`
-            SELECT id, order_number, session_id, shipping_fee
+            SELECT rowid as id, order_number, session_id, shipping_fee
             FROM orders WHERE order_number = ? AND payment_status = 'Pending' LIMIT 1
         `).bind(orderNumber).first();
 

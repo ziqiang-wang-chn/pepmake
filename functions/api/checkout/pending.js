@@ -16,7 +16,7 @@ export async function onRequestGet({ request, env }) {
         }
 
         const order = await env.DB.prepare(`
-            SELECT id, order_number, customer_name, customer_email, customer_phone,
+            SELECT rowid as id, order_number, customer_name, customer_email, customer_phone,
                    shipping_country, shipping_address, postal_code,
                    subtotal, shipping_fee, final_total, created_at
             FROM orders
@@ -30,11 +30,26 @@ export async function onRequestGet({ request, env }) {
             });
         }
 
-        // Fetch order items
-        const itemsRes = await env.DB.prepare(`
-            SELECT product_name as name, specification, unit_price as price, quantity
-            FROM order_items WHERE order_id = ?
-        `).bind(order.id).all();
+        // Fetch order items — wrapped in try/catch so order info returns even if items fail
+        let items = [];
+        try {
+            if (order.id) {
+                const itemsRes = await env.DB.prepare(`
+                    SELECT product_name as name, specification, unit_price as price, quantity
+                    FROM order_items WHERE order_id = ?
+                `).bind(order.id).all();
+                if (itemsRes && itemsRes.results) {
+                    items = itemsRes.results.map(item => ({
+                        name: item.name || '',
+                        spec: item.specification || '',
+                        price: item.price || 0,
+                        qty: item.quantity || 0
+                    }));
+                }
+            }
+        } catch (itemsErr) {
+            console.error('[PENDING] Items query error (non-fatal):', itemsErr.message);
+        }
 
         return new Response(JSON.stringify({
             success: true,
@@ -51,12 +66,7 @@ export async function onRequestGet({ request, env }) {
                 shippingFee: order.shipping_fee,
                 finalTotal: order.final_total,
                 createdAt: order.created_at,
-                items: (itemsRes.results || []).map(item => ({
-                    name: item.name,
-                    spec: item.specification,
-                    price: item.price,
-                    qty: item.quantity
-                }))
+                items: items
             }
         }), { headers: { 'Content-Type': 'application/json' } });
 

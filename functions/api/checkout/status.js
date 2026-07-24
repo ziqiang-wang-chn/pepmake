@@ -16,8 +16,9 @@ export async function onRequestGet({ request, env }) {
             }), { status: 400, headers: { 'Content-Type': 'application/json' } });
         }
 
+        // Use rowid as id fallback — D1/SQLite auto-generates rowid
         const order = await env.DB.prepare(`
-            SELECT id, order_number, customer_name, customer_email, customer_phone,
+            SELECT rowid as id, order_number, customer_name, customer_email, customer_phone,
                    payment_status, final_total,
                    shipping_country, shipping_address, postal_code,
                    subtotal, shipping_fee, created_at
@@ -31,11 +32,26 @@ export async function onRequestGet({ request, env }) {
             }), { status: 404, headers: { 'Content-Type': 'application/json' } });
         }
 
-        // Fetch order items
-        const itemsRes = await env.DB.prepare(`
-            SELECT product_name as name, specification, unit_price as price, quantity
-            FROM order_items WHERE order_id = ?
-        `).bind(order.id).all();
+        // Get order items — wrapped in try/catch so order status returns even if items fail
+        let items = [];
+        try {
+            if (order.id) {
+                const itemsRes = await env.DB.prepare(`
+                    SELECT product_name as name, specification, unit_price as price, quantity
+                    FROM order_items WHERE order_id = ?
+                `).bind(order.id).all();
+                if (itemsRes && itemsRes.results) {
+                    items = itemsRes.results.map(item => ({
+                        name: item.name || '',
+                        spec: item.specification || '',
+                        price: item.price || 0,
+                        qty: item.quantity || 0
+                    }));
+                }
+            }
+        } catch (itemsErr) {
+            console.error('[STATUS] Items query error (non-fatal):', itemsErr.message);
+        }
 
         return new Response(JSON.stringify({
             success: true,
@@ -52,12 +68,7 @@ export async function onRequestGet({ request, env }) {
                 subtotal: order.subtotal,
                 shippingFee: order.shipping_fee,
                 createdAt: order.created_at,
-                items: (itemsRes.results || []).map(item => ({
-                    name: item.name,
-                    spec: item.specification,
-                    price: item.price,
-                    qty: item.quantity
-                }))
+                items: items
             }
         }), { headers: { 'Content-Type': 'application/json' } });
 

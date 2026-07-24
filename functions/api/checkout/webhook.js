@@ -58,8 +58,14 @@ export async function onRequestPost({ request, env }) {
 
         // Fetch order
         const order = await env.DB.prepare(
-            `SELECT * FROM orders WHERE order_number = ? LIMIT 1`
+            `SELECT *, rowid FROM orders WHERE order_number = ? LIMIT 1`
         ).bind(orderId.toString()).first();
+
+        const orderRowId = order.rowid || order.id;
+
+        if (!orderRowId) {
+            return errorResponse('Order record corrupt.', 500);
+        }
 
         if (!order) {
             return errorResponse('Order not found.', 404);
@@ -106,7 +112,7 @@ export async function onRequestPost({ request, env }) {
             try {
                 const itemsRes = await env.DB.prepare(
                     `SELECT product_name as name, specification as specName, unit_price as price, quantity FROM order_items WHERE order_id = ?`
-                ).bind(order.id).all();
+                ).bind(orderRowId).all();
 
                 const emailHtml = generateUniversalEmailHtml({
                     type: 'PAYMENT_RECEIVED',
