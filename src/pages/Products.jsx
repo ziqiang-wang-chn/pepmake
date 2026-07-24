@@ -493,7 +493,10 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                     src={activeSpec.image || prod.image}
                                                     alt={`${prod.name} ${prod.chemical || ''}`}
                                                     className="product-card-image"
+                                                    width="300"
+                                                    height="300"
                                                     loading="lazy"
+                                                    decoding="async"
                                                     onClick={(e) => { e.stopPropagation(); setLightboxImage(activeSpec.image || prod.image); }}
                                                 />
                                             </div>

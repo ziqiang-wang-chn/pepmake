@@ -503,8 +503,9 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         className="hero-3d-img"
                                         width="600"
                                         height="600"
-                                        fetchpriority="high"
+                                        fetchPriority="high"
                                         loading="eager"
+                                        decoding="async"
                                     />
                                 </picture>
                                 
@@ -571,7 +572,15 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         onClick={() => navigate(`/products?detail=${prod.id}`)}
                                         title="Click to view details"
                                     >
-                                        <img src={prod.image} alt={`${prod.name} ${prod.chemical}`} className="product-card-image" loading="lazy" />
+                                        <img 
+                                            src={prod.image} 
+                                            alt={`${prod.name} ${prod.chemical}`} 
+                                            className="product-card-image" 
+                                            width="300" 
+                                            height="300" 
+                                            loading="lazy" 
+                                            decoding="async" 
+                                        />
                                     </div>
                                     <div className="compact-card-body">
                                         <div className="product-header">
