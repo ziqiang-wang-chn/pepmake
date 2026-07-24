@@ -122,11 +122,15 @@ export default function Quality() {
     }, []);
 
     // Filter active batches based on search query
-    const filteredKeys = Object.keys(dynamicCoaMap).filter(key => {
+    const filteredKeys = Object.keys(dynamicCoaMap || {}).filter(key => {
         const query = batchQuery.toLowerCase().trim();
         if (!query) return true;
         const c = dynamicCoaMap[key];
-        return c.name.toLowerCase().includes(query) || c.batch.toLowerCase().includes(query) || (c.cas && c.cas.toLowerCase().includes(query));
+        if (!c) return false;
+        const nameMatch = c.name ? c.name.toLowerCase().includes(query) : false;
+        const batchMatch = c.batch ? c.batch.toLowerCase().includes(query) : false;
+        const casMatch = c.cas ? c.cas.toLowerCase().includes(query) : false;
+        return nameMatch || batchMatch || casMatch;
     });
 
     const activeId = filteredKeys.includes(selectedId) ? selectedId : (filteredKeys[0] || null);
@@ -167,6 +171,10 @@ export default function Quality() {
                         <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', WebkitOverflowScrolling: 'touch' }}>
                             {filteredKeys.map(key => {
                                 const isSelected = activeId === key;
+                                const item = dynamicCoaMap[key];
+                                if (!item) return null;
+                                const shortName = item.name ? item.name.split(' ')[0] : key;
+
                                 return (
                                     <button
                                         key={key}
@@ -186,7 +194,7 @@ export default function Quality() {
                                             transition: 'all 0.2s ease'
                                         }}
                                     >
-                                        {dynamicCoaMap[key].name.split(' ')[0]} <span style={{ opacity: 0.8, fontSize: '0.75rem', marginLeft: '4px' }}>({dynamicCoaMap[key].batch})</span>
+                                        {shortName} <span style={{ opacity: 0.8, fontSize: '0.75rem', marginLeft: '4px' }}>({item.batch || ''})</span>
                                     </button>
                                 );
                             })}
@@ -204,7 +212,10 @@ export default function Quality() {
                                 <div className="coa-menu-links">
                                     {filteredKeys.map((key) => {
                                         const isActive = activeId === key;
-                                        const purity = parseFloat(dynamicCoaMap[key].purity) || 0;
+                                        const item = dynamicCoaMap[key];
+                                        if (!item) return null;
+
+                                        const purity = parseFloat(item.purity) || 0;
                                         const purityColor = purity >= 99.5 ? '#10b981' : purity >= 99.0 ? '#0ea5e9' : '#f59e0b';
                                         return (
                                             <button
@@ -242,7 +253,7 @@ export default function Quality() {
                                             >
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '6px' }}>
                                                     <span style={{ fontWeight: 700, fontSize: '0.92rem', color: isActive ? 'var(--accent-color)' : 'var(--text-primary)' }}>
-                                                        {dynamicCoaMap[key].name}
+                                                        {item.name}
                                                     </span>
                                                     <span style={{
                                                         fontSize: '0.7rem',
@@ -253,12 +264,12 @@ export default function Quality() {
                                                         color: '#ffffff',
                                                         whiteSpace: 'nowrap'
                                                     }}>
-                                                        {dynamicCoaMap[key].purity}
+                                                        {item.purity}
                                                     </span>
                                                 </div>
                                                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                                                    <span>Batch: {dynamicCoaMap[key].batch}</span>
-                                                    <span>{dynamicCoaMap[key].date}</span>
+                                                    <span>Batch: {item.batch}</span>
+                                                    <span>{item.date}</span>
                                                 </div>
                                                 {isActive && (
                                                     <span style={{ position: 'absolute', top: '-1px', right: '-1px', width: '0', height: '0', borderStyle: 'solid', borderWidth: '0 20px 20px 0', borderColor: 'transparent var(--accent-color) transparent transparent' }}>
