@@ -84,24 +84,11 @@ function App() {
         setTheme(prev => prev === 'light' ? 'dark' : 'light');
     };
 
-    // Cart State — localStorage for cross-session persistence
-    const [cart, setCart] = useState(() => {
-        try {
-            const stored = localStorage.getItem('pepmake_cart_v2');
-            const legacy = localStorage.getItem('pepmake_cart');
-            if (!stored && legacy) {
-                const parsed = JSON.parse(legacy);
-                localStorage.setItem('pepmake_cart_v2', JSON.stringify(parsed));
-                localStorage.removeItem('pepmake_cart');
-                return parsed;
-            }
-            return stored ? JSON.parse(stored) : [];
-        } catch {
-            return [];
-        }
-    });
+    // Cart State — fully D1-backed, no localStorage
+    const [cart, setCart] = useState([]);
+    const [cartLoaded, setCartLoaded] = useState(false);
 
-    // Cart session ID for server-side persistence
+    // Cart session ID (only thing stored in localStorage — identifies the device)
     const [cartSessionId] = useState(() => {
         let id = localStorage.getItem('pepmake_cart_session');
         if (!id) {
@@ -114,6 +101,70 @@ function App() {
         }
         return id;
     });
+
+    // Load cart from D1 on mount
+    useEffect(() => {
+        if (!cartSessionId) return;
+        fetch(`/api/cart/${encodeURIComponent(cartSessionId)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && Array.isArray(data.items)) {
+                    setCart(data.items);
+                }
+                setCartLoaded(true);
+            })
+            .catch(() => setCartLoaded(true));
+    }, [cartSessionId]);
+
+    // Sync cart to D1 on every change (debounced 300ms to avoid rapid-fire)
+    const [cartVersion, setCartVersion] = useState(0);
+    const [isSyncing, setIsSyncing] = useState(false);
+    useEffect(() => {
+        if (!cartSessionId || !cartLoaded) return;
+        // Skip if cart just loaded from D1 (version 0 means initial load)
+        if (!isSyncing && cartVersion === 0) { setIsSyncing(true); return; }
+
+        const timer = setTimeout(async () => {
+            try {
+                const res = await fetch('/api/cart/sync', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sessionId: cartSessionId,
+                        items: cart.map(item => ({
+                            id: item.id, name: item.name, chemical: item.chemical,
+                            spec: item.spec, price: item.price, qty: item.qty,
+                            image: item.image, abbreviation: item.abbreviation
+                        })),
+                        version: cartVersion
+                    })
+                });
+                const data = await res.json();
+                if (data.success && data.version) {
+                    setCartVersion(data.version);
+                } else if (data.error === 'VERSION_CONFLICT') {
+                    const merged = mergeCartItems(cart, data.serverItems);
+                    setCart(merged);
+                    setCartVersion(data.serverVersion);
+                }
+            } catch {}
+        }, 300);
+
+        return () => clearTimeout(timer);
+    }, [cart, cartSessionId, cartLoaded]);
+
+    // Cart merge helper: dedupe by id+spec, keep higher qty
+    function mergeCartItems(local, remote) {
+        const map = new Map();
+        for (const item of [...local, ...remote]) {
+            const key = `${item.id}|${item.spec}`;
+            const existing = map.get(key);
+            map.set(key, existing ? { ...item, qty: Math.max(existing.qty, item.qty) } : item);
+        }
+        return Array.from(map.values());
+    }
+
+    // UI States
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
     const [isOrderSubmitted, setIsOrderSubmitted] = useState(false);
@@ -245,56 +296,6 @@ function App() {
         window.scrollTo({ top: 0, behavior: 'instant' });
     }, [location.pathname]);
 
-    useEffect(() => {
-        localStorage.setItem('pepmake_cart_v2', JSON.stringify(cart));
-    }, [cart]);
-
-    // Sync cart to D1 for cross-session persistence (debounced 2s)
-    const [cartVersion, setCartVersion] = useState(1);
-    useEffect(() => {
-        if (!cartSessionId || cart.length === 0) return;
-
-        const timer = setTimeout(async () => {
-            try {
-                const res = await fetch('/api/cart/sync', {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        sessionId: cartSessionId,
-                        items: cart.map(item => ({
-                            id: item.id, name: item.name, chemical: item.chemical,
-                            spec: item.spec, price: item.price, qty: item.qty,
-                            image: item.image, abbreviation: item.abbreviation
-                        })),
-                        version: cartVersion
-                    })
-                });
-                const data = await res.json();
-                if (data.success && data.version) {
-                    setCartVersion(data.version);
-                } else if (data.error === 'VERSION_CONFLICT') {
-                    // Merge server cart (keep higher qty for matching items)
-                    const merged = mergeCartItems(cart, data.serverItems);
-                    setCart(merged);
-                    setCartVersion(data.serverVersion);
-                }
-            } catch {}
-        }, 2000);
-
-        return () => clearTimeout(timer);
-    }, [cart, cartSessionId]);
-
-    // Cart merge helper: dedupe by id+spec, keep higher qty
-    function mergeCartItems(local, remote) {
-        const map = new Map();
-        for (const item of [...local, ...remote]) {
-            const key = `${item.id}|${item.spec}`;
-            const existing = map.get(key);
-            map.set(key, existing ? { ...item, qty: Math.max(existing.qty, item.qty) } : item);
-        }
-        return Array.from(map.values());
-    }
-
     // Pending order reminder on page entry (D1-based)
     const [pendingOrderModal, setPendingOrderModal] = useState(null);
     const [isDeclining, setIsDeclining] = useState(false);
@@ -357,7 +358,6 @@ function App() {
         } catch {}
         // Clear cart too — items came from the cancelled order
         setCart([]);
-        localStorage.setItem('pepmake_cart_v2', '[]');
         setPendingOrderModal(null);
         setIsDeclining(false);
     };
