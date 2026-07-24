@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import '../styles/pages/checkout.css';
 
@@ -72,6 +72,7 @@ function mergeCartItems(local, remote) {
 
 export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, showToast }) {
     const [searchParams] = useSearchParams();
+    const location = useLocation();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
@@ -263,33 +264,53 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         if (renewParam && /^PM-/.test(renewParam)) {
             setRenewOrderId(renewParam);
             setIsRenew(true);
+
+            // Try to fill form from route state first (zero API calls)
+            const routeState = location.state;
+            if (routeState && routeState.pendingOrder && routeState.pendingOrder.customerName) {
+                fillRenewForm(routeState.pendingOrder, renewParam);
+                return;
+            }
+
+            // Fallback: fetch from API
+            showToast(`🔄 Loading order ${renewParam}...`);
             fetch(`/api/checkout/status?orderId=${encodeURIComponent(renewParam)}`)
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                })
                 .then(data => {
                     if (data.success && data.order) {
-                        const o = data.order;
-                        setRenewOrderInfo(o);
-                        // Fill form fields
-                        setName(o.customerName || '');
-                        setEmail(o.customerEmail || '');
-                        setPhone(o.customerPhone || '');
-                        setAddress(o.shippingAddress || '');
-                        setPostcode(o.postalCode || '');
-                        // Fill country dropdown
-                        if (o.shippingCountry) {
-                            const country = countriesList.find(c => c.code === o.shippingCountry);
-                            if (country) setSelectedCountry(country);
+                        if (data.order.paymentStatus !== 'Pending') {
+                            showToast(`Order ${renewParam} is ${data.order.paymentStatus}. Cannot resume.`);
+                            return;
                         }
-                        // Cart items are already in the main cart (put there by App's handleContinueOrder)
-                        showToast(`🔄 Resuming unpaid order ${renewParam}`);
+                        fillRenewForm(data.order, renewParam);
                     } else {
-                        showToast('Order not found.');
+                        showToast(`Order ${renewParam} not found. It may have been cancelled.`);
                     }
                 })
-                .catch(() => showToast('Failed to load order.'));
+                .catch((err) => {
+                    console.error('[CHECKOUT] Renew load error:', err);
+                    showToast('Failed to load order details. Please try again.');
+                });
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams]);
+
+    // Helper to fill form fields from order data
+    function fillRenewForm(o, orderNumber) {
+        setName(o.customerName || '');
+        setEmail(o.customerEmail || '');
+        setPhone(o.customerPhone || '');
+        setAddress(o.shippingAddress || '');
+        setPostcode(o.postalCode || '');
+        if (o.shippingCountry) {
+            const country = countriesList.find(c => c.code === o.shippingCountry);
+            if (country) setSelectedCountry(country);
+        }
+        showToast(`🔄 Resuming unpaid order ${orderNumber}`);
+    }
 
     // Handle Oxapay redirect success checks & email pay-button links (?orderId=PM-xxx&action=pay)
     useEffect(() => {

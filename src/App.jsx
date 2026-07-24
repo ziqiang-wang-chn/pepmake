@@ -361,7 +361,8 @@ function App() {
             });
         }
         setPendingOrderModal(null);
-        navigate(`/checkout?renew=${order.orderNumber}`);
+        // Pass order data via route state so Checkout doesn't need a second API call
+        navigate(`/checkout?renew=${order.orderNumber}`, { state: { pendingOrder: order } });
     };
 
     // Toast Trigger
