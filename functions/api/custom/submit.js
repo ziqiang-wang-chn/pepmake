@@ -4,7 +4,7 @@
  * Stores inquiry metadata in D1 (custom_inquiries table) and specification files in R2.
  */
 
-import { jsonResponse, errorResponse } from '../_utils/response.js';
+import { jsonResponse, errorResponse } from '../../_utils/response.js';
 
 export async function onRequestOptions() {
     return new Response(null, {

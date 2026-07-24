@@ -4,7 +4,7 @@
  * Supports POST and OPTIONS methods.
  */
 
-import { jsonResponse, errorResponse } from '../_utils/response.js';
+import { jsonResponse, errorResponse } from '../../_utils/response.js';
 
 export async function onRequestOptions() {
     return new Response(null, {
