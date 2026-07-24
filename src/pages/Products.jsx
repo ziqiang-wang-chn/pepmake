@@ -429,7 +429,13 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                 style={{ cursor: 'pointer' }}
                                                 title="Click to view details"
                                             >
-                                                <img src={activeSpec.image || prod.image} alt={`${prod.name} ${prod.chemical || ''}`} className="product-card-image" loading="lazy" />
+                                                <img 
+                                                    src={activeSpec.image || prod.image} 
+                                                    alt={`${prod.name} ${prod.chemical || ''}`} 
+                                                    className="product-card-image" 
+                                                    loading="lazy" 
+                                                    onError={(e) => { e.target.onerror = null; e.target.src = '/images/high_precision_3d_peptide_vial.png'; }}
+                                                />
                                             </div>
                                             <div className="product-header">
                                                 <span className="product-purity">{prod.purity}</span>

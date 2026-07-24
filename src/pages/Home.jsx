@@ -554,7 +554,13 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         onClick={() => navigate(`/products?detail=${prod.id}`)}
                                         title="Click to view details"
                                     >
-                                        <img src={prod.image} alt={`${prod.name} ${prod.chemical}`} className="product-card-image" loading="lazy" />
+                                        <img 
+                                            src={prod.image} 
+                                            alt={`${prod.name} ${prod.chemical}`} 
+                                            className="product-card-image" 
+                                            loading="lazy" 
+                                            onError={(e) => { e.target.onerror = null; e.target.src = '/images/high_precision_3d_peptide_vial.png'; }}
+                                        />
                                     </div>
                                     <div className="compact-card-body">
                                         <div className="product-header">
