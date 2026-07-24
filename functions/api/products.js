@@ -7,13 +7,28 @@
 
 import { jsonResponse, errorResponse } from '../_utils/response.js';
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
     try {
-        // Fetch all products
-        const products = await env.DB.prepare(
-            `SELECT id, name, abbreviation, description, category, purity, purity_image, tag, is_powder
-             FROM products ORDER BY rowid`
-        ).all();
+        const url = new URL(request.url);
+        const queryParam = (url.searchParams.get('q') || url.searchParams.get('search') || '').trim().toLowerCase();
+
+        let productsStmt;
+        if (queryParam) {
+            const rawQ = `%${queryParam}%`;
+            productsStmt = env.DB.prepare(
+                `SELECT id, name, abbreviation, description, category, purity, purity_image, tag, is_powder
+                 FROM products 
+                 WHERE lower(name) LIKE ? OR lower(abbreviation) LIKE ? OR lower(id) LIKE ? OR lower(category) LIKE ? OR lower(description) LIKE ?
+                 ORDER BY rowid`
+            ).bind(rawQ, rawQ, rawQ, rawQ, rawQ);
+        } else {
+            productsStmt = env.DB.prepare(
+                `SELECT id, name, abbreviation, description, category, purity, purity_image, tag, is_powder
+                 FROM products ORDER BY rowid`
+            );
+        }
+
+        const products = await productsStmt.all();
 
         // Fetch all specs in one query
         const specs = await env.DB.prepare(

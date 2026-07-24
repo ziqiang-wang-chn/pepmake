@@ -1,19 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-const SEARCH_DATABASE = [
-    { id: 'epitalon', name: 'Epitalon (Tetrapeptide)', cas: '307297-39-8', purity: '≥ 99.24%', status: 'In Stock', price: '$120.00', image: '/oem/1.png', category: 'Anti-Aging' },
-    { id: 'bpc-157', name: 'BPC-157 (Pentadecapeptide)', cas: '137525-51-0', purity: '≥ 99.51%', status: 'In Stock', price: '$98.00', image: '/oem/2.png', category: 'Recovery' },
-    { id: 'ghk-cu', name: 'GHK-Cu (Copper Peptide)', cas: '89030-95-5', purity: '≥ 99.05%', status: 'In Stock', price: '$85.00', image: '/oem/3.png', category: 'Cosmeceutical' },
-    { id: 'retatrutide', name: 'Retatrutide (Triple Agonist)', cas: '2381089-83-2', purity: '≥ 99.50%', status: 'In Stock', price: '$260.00', image: '/oem/4.jpeg', category: 'GLP-1' },
-    { id: 'semaglutide', name: 'Semaglutide (GLP-1 Reference)', cas: '910463-68-2', purity: '≥ 99.82%', status: 'In Stock', price: '$210.00', image: '/oem/5.jpeg', category: 'GLP-1' },
-    { id: 'tb-500', name: 'TB-500 (Thymosin Beta-4)', cas: '77591-33-4', purity: '≥ 99.10%', status: 'In Stock', price: '$110.00', image: '/oem/6.jpeg', category: 'Recovery' }
-];
-
 export default function Header({ currentPath, cartCount = 0, onCartClick, theme, onThemeToggle }) {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [searchResults, setSearchResults] = useState([]);
+    const [isSearching, setIsSearching] = useState(false);
     const navigate = useNavigate();
 
     const isProducts = currentPath.startsWith('/products');
@@ -22,6 +15,36 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
     const isBlog = currentPath.startsWith('/blog');
     const isFaq = currentPath.startsWith('/faq');
     const isContact = currentPath.startsWith('/contact');
+
+    // 100% Dynamic & Asynchronous search directly against D1 Database API (/api/products?q=...)
+    useEffect(() => {
+        if (!isSearchModalOpen) return;
+
+        setIsSearching(true);
+        const timer = setTimeout(() => {
+            const query = searchQuery.trim();
+            const url = query 
+                ? `/api/products?q=${encodeURIComponent(query)}`
+                : '/api/products';
+
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.success && Array.isArray(data.products)) {
+                        setSearchResults(data.products);
+                    } else {
+                        setSearchResults([]);
+                    }
+                    setIsSearching(false);
+                })
+                .catch(err => {
+                    console.error("Dynamic Search API fetch error:", err);
+                    setIsSearching(false);
+                });
+        }, 150);
+
+        return () => clearTimeout(timer);
+    }, [searchQuery, isSearchModalOpen]);
 
     const handleLinkClick = () => {
         setIsMobileOpen(false);
@@ -47,12 +70,6 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isSearchModalOpen]);
-
-    const filteredSearch = SEARCH_DATABASE.filter(item => {
-        const q = searchQuery.toLowerCase().trim();
-        if (!q) return true;
-        return item.name.toLowerCase().includes(q) || item.cas.includes(q) || item.id.includes(q) || item.category.toLowerCase().includes(q);
-    });
 
     return (
         <>
@@ -243,70 +260,90 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
 
                         {/* Search Results List */}
                         <div style={{ maxHeight: '420px', overflowY: 'auto', padding: '12px 16px' }}>
-                            {filteredSearch.length === 0 ? (
+                            {isSearching ? (
+                                <div style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--accent-color)', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                    <span>⏳ Querying D1 Database...</span>
+                                </div>
+                            ) : searchResults.length === 0 ? (
                                 <div style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                                    No peptides matching "{searchQuery}" found.
+                                    No peptides matching "{searchQuery}" found in database.
                                 </div>
                             ) : (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                    {filteredSearch.map(item => (
-                                        <div 
-                                            key={item.id}
-                                            onClick={() => {
-                                                handleCloseSearchModal();
-                                                navigate(`/products?detail=${item.id}`);
-                                            }}
-                                            style={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '14px',
-                                                padding: '12px 14px',
-                                                borderRadius: 'var(--border-radius-sm)',
-                                                border: '1px solid var(--border-color)',
-                                                backgroundColor: 'var(--bg-secondary)',
-                                                cursor: 'pointer',
-                                                transition: 'all 0.2s ease'
-                                            }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.borderColor = 'var(--accent-color)';
-                                                e.currentTarget.style.backgroundColor = 'rgba(13, 148, 136, 0.05)';
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.borderColor = 'var(--border-color)';
-                                                e.currentTarget.style.backgroundColor = 'var(--bg-secondary)';
-                                            }}
-                                        >
-                                            <div style={{ width: '48px', height: '48px', borderRadius: '6px', overflow: 'hidden', flexShrink: 0, backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}>
-                                                <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                            </div>
+                                    {searchResults.map(item => {
+                                        const displayPrice = item.specs && item.specs[0] ? `$${item.specs[0].price}` : (item.price || '$98.00');
 
-                                            <div style={{ flex: 1 }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                                                    <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{item.name}</h4>
-                                                    <span style={{ fontSize: '0.7rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '1px 6px', borderRadius: '10px', fontWeight: 600 }}>{item.status}</span>
+                                        return (
+                                            <div 
+                                                key={item.id}
+                                                onClick={() => {
+                                                    handleCloseSearchModal();
+                                                    navigate(`/products?detail=${item.id}`);
+                                                }}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '14px',
+                                                    padding: '12px 14px',
+                                                    borderRadius: 'var(--border-radius-sm)',
+                                                    border: '1px solid var(--border-color)',
+                                                    backgroundColor: 'var(--bg-secondary)',
+                                                    cursor: 'pointer',
+                                                    transition: 'all 0.2s ease'
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    e.currentTarget.style.borderColor = 'var(--accent-color)';
+                                                    e.currentTarget.style.backgroundColor = 'rgba(13, 148, 136, 0.05)';
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    e.currentTarget.style.borderColor = 'var(--border-color)';
+                                                    e.currentTarget.style.backgroundColor = 'var(--bg-secondary)';
+                                                }}
+                                            >
+                                                <div style={{ width: '48px', height: '48px', borderRadius: '6px', overflow: 'hidden', flexShrink: 0, backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}>
+                                                    <img src={item.image || `/r2/product/${item.id}.webp`} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                                 </div>
-                                                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', gap: '10px' }}>
-                                                    <span>CAS: {item.cas}</span>
-                                                    <span>Purity: {item.purity}</span>
-                                                </div>
-                                            </div>
 
-                                            <div style={{ textAlign: 'right' }}>
-                                                <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-color)', display: 'block' }}>{item.price}</span>
-                                                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>View Details &rarr;</span>
+                                                <div style={{ flex: 1 }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px', flexWrap: 'wrap' }}>
+                                                        <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{item.name}</h4>
+                                                        {item.abbreviation && (
+                                                            <span style={{ fontSize: '0.72rem', backgroundColor: 'rgba(13, 148, 136, 0.15)', color: 'var(--accent-color)', padding: '1px 6px', borderRadius: '4px', fontWeight: 700 }}>
+                                                                {item.abbreviation}
+                                                            </span>
+                                                        )}
+                                                        <span style={{ fontSize: '0.7rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '1px 6px', borderRadius: '10px', fontWeight: 600 }}>{item.badge || 'In Stock'}</span>
+                                                    </div>
+                                                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', gap: '10px' }}>
+                                                        <span>Category: {item.category || 'Peptide'}</span>
+                                                        <span>Purity: {item.purity || '>99.0%'}</span>
+                                                    </div>
+                                                </div>
+
+                                                <div style={{ textAlign: 'right' }}>
+                                                    <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-color)', display: 'block' }}>{displayPrice}</span>
+                                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>View Details &rarr;</span>
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>
 
                         {/* Search Footer */}
                         <div style={{ padding: '10px 20px', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-color)', fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span>Showing {filteredSearch.length} in-stock compounds</span>
-                            <Link to="/products" onClick={handleCloseSearchModal} style={{ color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none' }}>
+                            <span>Showing {searchResults.length} live database compounds</span>
+                            <button 
+                                type="button"
+                                onClick={() => {
+                                    handleCloseSearchModal();
+                                    navigate('/products');
+                                }} 
+                                style={{ background: 'none', border: 'none', color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', cursor: 'pointer', padding: 0, fontSize: '0.78rem' }}
+                            >
                                 View Full Product Catalog (120+) &rarr;
-                            </Link>
+                            </button>
                         </div>
                     </div>
                 </div>
