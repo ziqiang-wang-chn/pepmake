@@ -37,11 +37,13 @@ export async function onRequestGet({ request, env }) {
         try {
             if (order.id) {
                 const itemsRes = await env.DB.prepare(`
-                    SELECT product_name as name, specification, unit_price as price, quantity
+                    SELECT spec_id, product_name as name, specification, unit_price as price, quantity
                     FROM order_items WHERE order_id = ?
                 `).bind(order.id).all();
                 if (itemsRes && itemsRes.results) {
                     items = itemsRes.results.map(item => ({
+                        specId: item.spec_id || 0,
+                        id: item.name || '',
                         name: item.name || '',
                         spec: item.specification || '',
                         price: item.price || 0,

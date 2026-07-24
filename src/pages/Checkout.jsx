@@ -293,11 +293,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                         // Fill cart (override current cart)
                         if (Array.isArray(o.items) && o.items.length > 0) {
                             const renewCart = o.items.map(item => ({
-                                id: item.name,
-                                name: item.name,
-                                spec: item.spec,
-                                price: item.price,
-                                qty: item.qty,
+                                specId: item.specId || 0,
+                                spec_id: item.specId || 0,
+                                id: item.id || item.name || '',
+                                name: item.name || '',
+                                spec: item.spec || '',
+                                price: item.price || 0,
+                                qty: item.qty || 0,
                                 image: item.image || '',
                                 chemical: item.chemical || '',
                             }));

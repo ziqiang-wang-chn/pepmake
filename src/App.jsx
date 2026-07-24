@@ -323,6 +323,7 @@ function App() {
     const handleDismissPending = () => {
         if (!pendingOrderModal || !pendingOrderModal.items) return;
         const orderItems = pendingOrderModal.items.map(item => ({
+            specId: item.specId || 0,
             id: item.name || '',
             name: item.name || '',
             spec: item.spec || '',
