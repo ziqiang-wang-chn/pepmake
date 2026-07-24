@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import CONTACT_CONFIG from '../config/contactConfig';
 
 export default function Footer() {
     return (
@@ -47,7 +48,8 @@ export default function Footer() {
                     <div className="footer-col">
                         <h4 className="footer-col-title">Global Scientific Support</h4>
                         <ul className="footer-nav-list">
-                            <li><a href="mailto:support@pepmake.com" className="footer-nav-link highlight-link">📧 support@pepmake.com</a></li>
+                            <li><a href={`mailto:${CONTACT_CONFIG.email.support}`} className="footer-nav-link highlight-link">📧 {CONTACT_CONFIG.email.support}</a></li>
+                            <li><a href={CONTACT_CONFIG.whatsapp.getChatUrl()} target="_blank" rel="noopener noreferrer" className="footer-nav-link">💬 WhatsApp ({CONTACT_CONFIG.whatsapp.displayNumber})</a></li>
                             <li><Link to="/contact" className="footer-nav-link">Submit Custom Inquiry</Link></li>
                         </ul>
                     </div>

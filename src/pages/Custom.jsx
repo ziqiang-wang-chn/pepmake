@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import CONTACT_CONFIG from '../config/contactConfig';
 
 export default function Custom() {
     const [userName, setUserName] = useState('');
@@ -371,7 +372,7 @@ export default function Custom() {
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                         {/* WhatsApp Button */}
                                         <a 
-                                            href="https://wa.me/8613800000000?text=Hi%20PEPMAKE%2C%20I%20have%20a%20custom%20synthesis%2FOEM%20inquiry."
+                                            href={CONTACT_CONFIG.whatsapp.getChatUrl('Hi PEPMAKE, I have a custom synthesis/OEM inquiry.')}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="btn-vip-whatsapp"
@@ -399,7 +400,7 @@ export default function Custom() {
 
                                         {/* Telegram Button */}
                                         <a 
-                                            href="https://t.me/pepmake_support"
+                                            href={CONTACT_CONFIG.telegram.getChatUrl('Hi PEPMAKE, I have a custom synthesis/OEM inquiry.')}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="btn-vip-telegram"
@@ -427,7 +428,7 @@ export default function Custom() {
                                     </div>
 
                                     <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border-color)', fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-                                        Direct Email Inquiry: <a href="mailto:custom@pepmake.com" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>custom@pepmake.com</a>
+                                        Direct Email Inquiry: <a href={`mailto:${CONTACT_CONFIG.email.custom}`} style={{ color: 'var(--accent-color)', fontWeight: 600 }}>{CONTACT_CONFIG.email.custom}</a>
                                     </div>
                                 </div>
 

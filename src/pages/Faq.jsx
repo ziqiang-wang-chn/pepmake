@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import CONTACT_CONFIG from '../config/contactConfig';
 
 const faqList = [
     {
@@ -303,7 +304,7 @@ export default function Faq() {
                         <div style={{ display: 'inline-flex', gap: '14px', flexWrap: 'wrap', justifyContent: 'center' }}>
                             {/* WhatsApp Button */}
                             <a 
-                                href="https://wa.me/8613800000000?text=Hi%20PEPMAKE%2C%20I%20have%20a%20question%20regarding..."
+                                href={CONTACT_CONFIG.whatsapp.getChatUrl('Hi PEPMAKE, I have a question regarding FAQ / synthesis...')}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 style={{
@@ -329,7 +330,7 @@ export default function Faq() {
 
                             {/* Email Support Button */}
                             <a 
-                                href="mailto:support@pepmake.com"
+                                href={`mailto:${CONTACT_CONFIG.email.support}`}
                                 style={{
                                     display: 'inline-flex',
                                     alignItems: 'center',

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import CONTACT_CONFIG from '../config/contactConfig';
 
 export default function Contact() {
     const [name, setName] = useState('');
@@ -7,11 +8,42 @@ export default function Contact() {
     const [socialType, setSocialType] = useState('WhatsApp');
     const [handle, setHandle] = useState('');
     const [message, setMessage] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [submittedId, setSubmittedId] = useState('');
+    const [submitError, setSubmitError] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        setSubmitted(true);
+        setIsSubmitting(true);
+        setSubmitError('');
+
+        try {
+            const res = await fetch('/api/contact/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    channel: socialType,
+                    handle,
+                    message
+                })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                setSubmittedId(data.messageId || `MSG-${Math.floor(100000 + Math.random() * 900000)}`);
+                setSubmitted(true);
+            } else {
+                setSubmitError(data.error || 'Failed to save message to database. Please try again.');
+            }
+        } catch (err) {
+            console.error('Contact submission error:', err);
+            setSubmitError('Network error while saving message. Please try again or contact us directly via WhatsApp/Telegram.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const getHandlePlaceholder = () => {
@@ -54,7 +86,7 @@ export default function Contact() {
                             <div className="channel-cards-list" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                                 {/* WhatsApp 1 */}
                                 <a 
-                                    href="https://wa.me/15550000000" 
+                                    href={CONTACT_CONFIG.whatsapp.getChatUrl()} 
                                     target="_blank" 
                                     rel="noopener noreferrer" 
                                     className="contact-channel-card"
@@ -86,15 +118,15 @@ export default function Contact() {
                                     </div>
                                     <div style={{ flex: 1 }}>
                                         <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>WhatsApp Support</h4>
-                                        <span style={{ fontSize: '0.78rem', color: '#25D366', fontWeight: 600, display: 'block', marginBottom: '2px' }}>North America &amp; Global</span>
-                                        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>Click to start direct chat with Dr. Sarah Jenkins</p>
+                                        <span style={{ fontSize: '0.78rem', color: '#25D366', fontWeight: 600, display: 'block', marginBottom: '2px' }}>{CONTACT_CONFIG.whatsapp.displayNumber}</span>
+                                        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>Click to start direct chat on WhatsApp</p>
                                     </div>
                                     <span style={{ fontSize: '1.1rem', color: '#25D366', fontWeight: 700, marginLeft: '8px' }}>↗</span>
                                 </a>
 
                                 {/* WhatsApp 2 */}
                                 <a 
-                                    href="https://wa.me/595900000000" 
+                                    href={CONTACT_CONFIG.whatsapp.getChatUrl('Hi PEPMAKE, I have a customs & regional logistics inquiry.')} 
                                     target="_blank" 
                                     rel="noopener noreferrer" 
                                     className="contact-channel-card"
@@ -127,14 +159,14 @@ export default function Contact() {
                                     <div style={{ flex: 1 }}>
                                         <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>WhatsApp Support</h4>
                                         <span style={{ fontSize: '0.78rem', color: '#25D366', fontWeight: 600, display: 'block', marginBottom: '2px' }}>Latin America &amp; Customs Support</span>
-                                        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>Click to start chat with Ing. Carlos Ortiz</p>
+                                        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>Click to start chat for customs &amp; clearance</p>
                                     </div>
                                     <span style={{ fontSize: '1.1rem', color: '#25D366', fontWeight: 700, marginLeft: '8px' }}>↗</span>
                                 </a>
 
                                 {/* Telegram Support */}
                                 <a 
-                                    href="https://t.me/pepmake_support" 
+                                    href={CONTACT_CONFIG.telegram.getChatUrl()} 
                                     target="_blank" 
                                     rel="noopener noreferrer" 
                                     className="contact-channel-card"
@@ -166,7 +198,7 @@ export default function Contact() {
                                     </div>
                                     <div style={{ flex: 1 }}>
                                         <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>Telegram Channel</h4>
-                                        <span style={{ fontSize: '0.78rem', color: '#24A1DE', fontWeight: 600, display: 'block', marginBottom: '2px' }}>Official Support Desk</span>
+                                        <span style={{ fontSize: '0.78rem', color: '#24A1DE', fontWeight: 600, display: 'block', marginBottom: '2px' }}>{CONTACT_CONFIG.telegram.displayHandle}</span>
                                         <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>Click to launch chat in Telegram client</p>
                                     </div>
                                     <span style={{ fontSize: '1.1rem', color: '#24A1DE', fontWeight: 700, marginLeft: '8px' }}>↗</span>
@@ -174,7 +206,7 @@ export default function Contact() {
 
                                 {/* Telegram Community Group */}
                                 <a 
-                                    href="https://t.me/pepmake_community" 
+                                    href={CONTACT_CONFIG.telegram.groupUrl} 
                                     target="_blank" 
                                     rel="noopener noreferrer" 
                                     className="contact-channel-card"

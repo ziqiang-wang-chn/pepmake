@@ -6,7 +6,29 @@
 
 import { jsonResponse, errorResponse } from '../_utils/response.js';
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestOptions() {
+    return new Response(null, {
+        status: 204,
+        headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
+    });
+}
+
+export async function onRequestPost(context) {
+    return handleCustomSubmit(context);
+}
+
+export async function onRequest(context) {
+    if (context.request.method === 'OPTIONS') {
+        return onRequestOptions();
+    }
+    return handleCustomSubmit(context);
+}
+
+async function handleCustomSubmit({ request, env }) {
     try {
         // Ensure D1 custom_inquiries table exists
         await env.DB.prepare(`
