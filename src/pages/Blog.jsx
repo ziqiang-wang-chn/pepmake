@@ -754,11 +754,11 @@ export default function Blog() {
 
                 /* VIEW 2: ARTICLES CATALOG LIST VIEW */
                 <div>
-                    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '80px 20px 80px 20px' }}>
+                    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '80px 20px 80px 20px', width: '100%', boxSizing: 'border-box', overflow: 'hidden' }}>
                         {/* Search Input Bar (Unified Search Bar System) */}
-                        <div className="unified-search-wrapper">
+                        <div className="unified-search-wrapper" style={{ maxWidth: '100%' }}>
                             <span className="unified-search-icon">🔍</span>
-                            <input 
+                            <input
                                 type="text" 
                                 className="unified-search-input"
                                 value={searchQuery} 
@@ -777,7 +777,7 @@ export default function Blog() {
                             )}
                         </div>
                         {/* Category Pills */}
-                        <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '20px', marginBottom: '20px' }}>
+                        <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', overflowY: 'hidden', paddingBottom: '20px', marginBottom: '20px', maxWidth: '100%', WebkitOverflowScrolling: 'touch' }}>
                             {categories.map(cat => (
                                 <button
                                     key={cat}
@@ -834,30 +834,25 @@ export default function Blog() {
                                 No research articles found matching your criteria.
                             </div>
                         ) : (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px', maxWidth: '100%', boxSizing: 'border-box' }}>
+                            <div style={{ overflow: 'hidden', width: '100%' }}>
+                            <style>{`
+                                .blog-article-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+                                .blog-article-item { display: flex; flex-direction: column; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); overflow: hidden; box-shadow: var(--shadow-sm); width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+                                .blog-article-body { padding: 24px; flex: 1; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; max-width: 100%; }
+                                @media (max-width: 480px) {
+                                    .blog-article-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+                                    .blog-article-item { width: 100% !important; max-width: 100vw !important; min-width: 0 !important; box-sizing: border-box !important; }
+                                    .blog-article-body { padding: 14px !important; }
+                                    .blog-article-image { height: 130px !important; }
+                                }
+                            `}</style>
+                            <div className="blog-article-grid">
                                 {filteredArticles.map(art => (
-                                    <article
-                                        key={art.id}
-                                        style={{
-                                            background: 'var(--bg-secondary)',
-                                            border: '1px solid var(--border-color)',
-                                            borderRadius: 'var(--border-radius-md)',
-                                            overflow: 'hidden',
-                                            boxShadow: 'var(--shadow-sm)',
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                                            width: '100%',
-                                            maxWidth: '100%',
-                                            minWidth: 0,
-                                            boxSizing: 'border-box'
-                                        }}
-                                    >
-                                        <div className="article-card-image-wrapper" style={{ height: '200px', overflow: 'hidden', position: 'relative' }}>
+                                    <article key={art.id} className="blog-article-item">
+                                        <div className="blog-article-image" style={{ height: '200px', overflow: 'hidden', position: 'relative' }}>
                                             <img
                                                 src={art.image}
                                                 alt={art.title}
-                                                className="article-card-cover"
                                                 style={{ width: '100%', height: '100%', objectFit: 'cover', cursor: 'zoom-in' }}
                                                 onClick={(e) => { e.stopPropagation(); setLightboxImage(art.image); }}
                                             />
@@ -866,7 +861,7 @@ export default function Blog() {
                                             </span>
                                         </div>
 
-                                        <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', overflow: 'hidden', maxWidth: '100%' }}>
+                                        <div className="blog-article-body">
                                             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
                                                 {art.publishedAt} • {art.readTime}
                                             </div>
@@ -880,20 +875,7 @@ export default function Blog() {
                                             </p>
 
                                             {/* CRO: Related Products Tag Bar (Flex-Wrap + Compact Product Names) */}
-                                            <div 
-                                                style={{ 
-                                                    marginTop: 'auto', 
-                                                    marginBottom: '16px', 
-                                                    paddingTop: '12px', 
-                                                    borderTop: '1px dashed var(--border-color)', 
-                                                    display: 'flex', 
-                                                    flexWrap: 'wrap', 
-                                                    gap: '6px', 
-                                                    alignItems: 'center',
-                                                    width: '100%',
-                                                    boxSizing: 'border-box'
-                                                }}
-                                            >
+                                            <div style={{ marginTop: 'auto', marginBottom: '16px', paddingTop: '12px', borderTop: '1px dashed var(--border-color)', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', width: '100%', boxSizing: 'border-box' }}>
                                                 <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)' }}>Related Products:</span>
                                                 {getRelatedProducts(art).map((comp, cIdx) => (
                                                     <Link
@@ -945,6 +927,7 @@ export default function Blog() {
                                         </div>
                                     </article>
                                 ))}
+                            </div>
                             </div>
                         )}
                     </div>
