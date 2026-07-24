@@ -81,51 +81,12 @@ export default function Quality() {
     const [selectedId, setSelectedId] = useState('epitalon');
     const [batchQuery, setBatchQuery] = useState('');
     const [playingVideoId, setPlayingVideoId] = useState(null);
-    const [dynamicCoaMap, setDynamicCoaMap] = useState(coaData);
-
-    // Dynamically fetch products from D1 database API and generate live COA lab test reports
-    useEffect(() => {
-        fetch('/api/products')
-            .then(res => res.json())
-            .then(data => {
-                if (data && data.success && Array.isArray(data.products) && data.products.length > 0) {
-                    const generatedMap = {};
-                    
-                    data.products.forEach((p, idx) => {
-                        const batchCode = `PM-${(p.abbreviation || p.id).toUpperCase()}-202607`;
-                        const purityVal = p.purity || '99.50%';
-                        
-                        generatedMap[p.id] = {
-                            name: p.name || p.id,
-                            formula: p.formula || "C62H98N16O22",
-                            mw: p.mw || "1419.56 g/mol",
-                            cas: p.cas || "137525-51-0",
-                            batch: batchCode,
-                            purity: purityVal,
-                            date: "July 18, 2026",
-                            tests: [
-                                { item: "Appearance", standard: p.isPowder ? "White Lyophilized Powder" : "Lyophilized Pure Powder", result: "Conforms" },
-                                { item: "Identity (by ESI-MS)", standard: "Matches theoretical MW (ESI-MS)", result: "Conforms (Passed)" },
-                                { item: "Purity (by HPLC)", standard: "≥ 99.0%", result: `${purityVal} (HPLC Area)` },
-                                { item: "Water Content (Karl Fischer)", standard: "≤ 5.0%", result: "0.8%" },
-                                { item: "Endotoxin (LAL method)", standard: "≤ 0.05 EU/mg", result: "0.01 EU/mg (Passed)" },
-                                { item: "Counterion / TFA Content", standard: "≤ 1.0% (TFA-free converted)", result: "0.12% (Passed)" }
-                            ],
-                            hplcPeak: { rt: `${(10 + idx * 1.5).toFixed(2)} min`, area: purityVal }
-                        };
-                    });
-
-                    setDynamicCoaMap(generatedMap);
-                }
-            })
-            .catch(() => {});
-    }, []);
 
     // Filter active batches based on search query
-    const filteredKeys = Object.keys(dynamicCoaMap || {}).filter(key => {
+    const filteredKeys = Object.keys(coaData).filter(key => {
         const query = batchQuery.toLowerCase().trim();
         if (!query) return true;
-        const c = dynamicCoaMap[key];
+        const c = coaData[key];
         if (!c) return false;
         const nameMatch = c.name ? c.name.toLowerCase().includes(query) : false;
         const batchMatch = c.batch ? c.batch.toLowerCase().includes(query) : false;
@@ -134,7 +95,7 @@ export default function Quality() {
     });
 
     const activeId = filteredKeys.includes(selectedId) ? selectedId : (filteredKeys[0] || null);
-    const coa = activeId ? dynamicCoaMap[activeId] : null;
+    const coa = activeId ? coaData[activeId] : null;
 
     return (
         <>
@@ -171,7 +132,7 @@ export default function Quality() {
                         <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', WebkitOverflowScrolling: 'touch' }}>
                             {filteredKeys.map(key => {
                                 const isSelected = activeId === key;
-                                const item = dynamicCoaMap[key];
+                                const item = coaData[key];
                                 if (!item) return null;
                                 const shortName = item.name ? item.name.split(' ')[0] : key;
 
@@ -212,7 +173,7 @@ export default function Quality() {
                                 <div className="coa-menu-links">
                                     {filteredKeys.map((key) => {
                                         const isActive = activeId === key;
-                                        const item = dynamicCoaMap[key];
+                                        const item = coaData[key];
                                         if (!item) return null;
 
                                         const purity = parseFloat(item.purity) || 0;
