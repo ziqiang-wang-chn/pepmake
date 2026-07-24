@@ -604,7 +604,7 @@ export default function Blog() {
     });
 
     return (
-        <div style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh', paddingBottom: '80px', position: 'relative' }}>
+        <div style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh', paddingBottom: '80px', position: 'relative', overflowX: 'hidden' }}>
             
             {/* TOAST NOTIFICATION BADGE */}
             {toastMessage && (
@@ -834,20 +834,22 @@ export default function Blog() {
                                 No research articles found matching your criteria.
                             </div>
                         ) : (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '24px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px', maxWidth: '100%', boxSizing: 'border-box' }}>
                                 {filteredArticles.map(art => (
-                                    <article 
-                                        key={art.id} 
-                                        style={{ 
-                                            background: 'var(--bg-secondary)', 
-                                            border: '1px solid var(--border-color)', 
-                                            borderRadius: 'var(--border-radius-md)', 
-                                            overflow: 'hidden', 
-                                            boxShadow: 'var(--shadow-sm)', 
-                                            display: 'flex', 
-                                            flexDirection: 'column', 
+                                    <article
+                                        key={art.id}
+                                        style={{
+                                            background: 'var(--bg-secondary)',
+                                            border: '1px solid var(--border-color)',
+                                            borderRadius: 'var(--border-radius-md)',
+                                            overflow: 'hidden',
+                                            boxShadow: 'var(--shadow-sm)',
+                                            display: 'flex',
+                                            flexDirection: 'column',
                                             transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                                            width: '100%',
                                             maxWidth: '100%',
+                                            minWidth: 0,
                                             boxSizing: 'border-box'
                                         }}
                                     >
@@ -864,7 +866,7 @@ export default function Blog() {
                                             </span>
                                         </div>
 
-                                        <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', overflow: 'hidden' }}>
+                                        <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', overflow: 'hidden', maxWidth: '100%' }}>
                                             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
                                                 {art.publishedAt} • {art.readTime}
                                             </div>
