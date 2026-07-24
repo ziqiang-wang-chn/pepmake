@@ -83,7 +83,7 @@ export async function onRequestPost({ request, env }) {
                 // real product_id key (e.g. "tirzepatide"), so product_id lookup fails.
                 // Fallback: use price already in cart item (server-verified at order time).
                 console.warn(`[RENEW] Spec lookup failed for "${item.name}", using cart price $${item.price}`);
-                dbSpec = { id: 0, price: parseFloat(item.price) || 0, unit_weight: 0.12, specification: item.spec || '' };
+                dbSpec = { id: null, price: parseFloat(item.price) || 0, unit_weight: 0.12, specification: item.spec || '' };
             }
 
             const realPrice = dbSpec.price;
