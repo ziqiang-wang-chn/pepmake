@@ -179,7 +179,7 @@ export async function onRequestPost({ request, env }) {
     } catch (err) {
         console.error('[RENEW] Error:', err.message, err.stack);
         return new Response(JSON.stringify({
-            success: false, error: 'Failed to update order.'
+            success: false, error: 'Failed to update order.', detail: err.message
         }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     }
 }

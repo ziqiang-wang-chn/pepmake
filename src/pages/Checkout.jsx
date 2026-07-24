@@ -491,7 +491,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             }
 
             if (!submitData.success) {
-                showToast(submitData.error || "Failed to submit order.");
+                showToast(submitData.detail ? `${submitData.error}: ${submitData.detail}` : (submitData.error || "Failed to submit order."));
                 setIsLoadingPayment(false);
                 setRedirectingModal(null);
                 return;
