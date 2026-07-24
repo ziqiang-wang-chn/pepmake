@@ -355,6 +355,9 @@ function App() {
                 body: JSON.stringify({ orderId: pendingOrderModal.orderNumber })
             });
         } catch {}
+        // Clear cart too — items came from the cancelled order
+        setCart([]);
+        localStorage.setItem('pepmake_cart_v2', '[]');
         setPendingOrderModal(null);
         setIsDeclining(false);
     };
