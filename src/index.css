@@ -109,6 +109,7 @@ body {
     overflow-wrap: break-word;
     word-break: break-word;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
 }
 
 /* Eliminate 300ms Mobile Tap Delay & Enable Fast Touch Response — all interactive elements */

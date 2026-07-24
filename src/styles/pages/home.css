@@ -1371,6 +1371,11 @@
     overflow-x: hidden;
 }
 
+/* Prevent any horizontal overflow on product sections */
+.hot-peptides-section {
+    overflow-x: hidden;
+}
+
 .standards-grid {
     margin-top: 48px;
     display: grid;
