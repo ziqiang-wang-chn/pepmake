@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import '../styles/pages/about.css';
 
 const processSteps = [
     {
@@ -55,6 +56,25 @@ export default function About() {
                 <meta name="description" content="PEPMAKE is a GMP-grade peptide synthesis laboratory operating Class 100 cleanrooms with HPLC and MS verification. Learn about our mission, team leadership, quality commitment, and five-step synthesis process." />
                 <meta name="keywords" content="peptide laboratory, GMP peptide synthesis, custom peptide manufacturer, Class 100 cleanroom, HPLC MS verification, peptide quality lab, peptide synthesis team" />
                 <link rel="canonical" href="https://pepmake.com/about" />
+                <script type="application/ld+json">
+                    {JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "Organization",
+                        "@id": "https://pepmake.pages.dev/#organization",
+                        "name": "PEPMAKE",
+                        "url": "https://pepmake.pages.dev",
+                        "logo": "https://pepmake.pages.dev/favicon.svg",
+                        "description": "Premium research peptides (>99% purity) with HPLC & Mass Spectrometry verification. Custom synthesis, GMP-grade lyophilized powders.",
+                        "foundingDate": "2024",
+                        "slogan": "Unlock Cellular Potential, Accelerate R&D",
+                        "contactPoint": {
+                            "@type": "ContactPoint",
+                            "email": "support@pepmake.com",
+                            "contactType": "customer service",
+                            "availableLanguage": ["English", "Chinese"]
+                        }
+                    })}
+                </script>
             </Helmet>
 
             <section className="page-hero">

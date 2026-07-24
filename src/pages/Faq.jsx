@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import CONTACT_CONFIG from '../config/contactConfig';
+import '../styles/pages/faq.css';
 
 const faqList = [
     {
@@ -108,11 +109,9 @@ export default function Faq() {
     return (
         <>
             <Helmet>
-                <title>Frequently Asked Questions (FAQ) | PEPMAKE Peptide Research</title>
-                <meta 
-                    name="description" 
-                    content="Find answers to common questions regarding peptide purity verification, HPLC COAs, cold-chain shipping, custom synthesis, institutional ordering, and storage guidelines." 
-                />
+                <title>Frequently Asked Questions | PEPMAKE — Peptide Research & Ordering Help</title>
+                <meta name="description" content="Find answers to common questions about peptide purity testing, cold-chain shipping, custom synthesis, storage protocols, payment methods, and more." />
+                <link rel="canonical" href="https://pepmake.pages.dev/faq" />
             </Helmet>
 
             <section className="faq-section" style={{ padding: '80px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>

@@ -1,0 +1,144 @@
+/* ===== Blog (Research Articles) Page Styles =====
+   Extracted from index.css for code splitting.
+   Loaded only when Blog route is active. */
+
+/* ===== Markdown Article Body Typography ===== */
+.markdown-article-body h1 {
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    margin-top: 36px;
+    margin-bottom: 16px;
+    line-height: 1.25;
+}
+
+.markdown-article-body h2 {
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-size: 1.45rem;
+    margin-top: 30px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+}
+
+.markdown-article-body h3 {
+    color: var(--accent-color);
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    margin-top: 24px;
+    margin-bottom: 10px;
+}
+
+.markdown-article-body p {
+    color: var(--text-secondary);
+    line-height: 1.75;
+    margin: 14px 0;
+    font-size: 1rem;
+}
+
+.markdown-article-body code {
+    /* Inline code style is handled by component */
+}
+
+.markdown-article-body pre {
+    margin: 0;
+}
+
+.markdown-article-body pre code {
+    /* Code block styling is handled by component */
+}
+
+.markdown-article-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.markdown-article-body table th,
+.markdown-article-body table td {
+    padding: 10px 16px;
+}
+
+.markdown-article-body table th {
+    background: var(--bg-tertiary);
+    border-bottom: 2px solid var(--border-color);
+    color: var(--text-primary);
+    font-weight: 700;
+    text-align: left;
+}
+
+.markdown-article-body table td {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.markdown-article-body blockquote {
+    background: var(--bg-tertiary);
+    border-left: 4px solid var(--accent-color);
+    padding: 14px 18px;
+    margin: 20px 0;
+    border-radius: 0 8px 8px 0;
+    color: var(--text-secondary);
+}
+
+.markdown-article-body ul,
+.markdown-article-body ol {
+    margin: 12px 0;
+}
+
+.markdown-article-body li {
+    margin: 6px 0 6px 20px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.markdown-article-body img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.markdown-article-body hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 30px 0;
+}
+
+/* ===== Blog Article Card Image Hover Zoom ===== */
+.article-card-image-wrapper {
+    overflow: hidden;
+}
+
+.article-card-cover {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Apply hover zoom only on pointer devices (desktop) */
+@media (hover: hover) and (pointer: fine) {
+    .article-card:hover .article-card-cover {
+        transform: scale(1.08);
+    }
+}
+
+/* ===== Blog Page Responsive ===== */
+@media (max-width: 768px) {
+    .blog-grid, .articles-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+    .article-card {
+        padding: 16px !important;
+    }
+    .article-card-image, .article-cover {
+        height: 160px !important;
+        object-fit: cover !important;
+    }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .article-card-cover {
+        transition: none;
+    }
+}

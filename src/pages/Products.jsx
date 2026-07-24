@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import InquiryModal from '../components/InquiryModal';
+import '../styles/pages/products.css';
 
 export default function Products({ addToCart, showToast, checkoutNow }) {
     const navigate = useNavigate();
@@ -32,6 +34,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
     }, []);
 
     const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || searchParams.get('search') || '');
+    const [lightboxImage, setLightboxImage] = useState(null);
 
     useEffect(() => {
         const query = searchParams.get('q') || searchParams.get('search');
@@ -70,6 +73,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         savedScrollY.current = window.scrollY;
         setActiveDetailId(productId);
         window.scrollTo({ top: 0, behavior: 'instant' });
+
     };
 
     // Close detail view — scroll restore handled by useEffect above
@@ -148,9 +152,24 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
     if (loading) {
         return (
-            <div style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
-                <div className="pulse-dot" style={{ width: '12px', height: '12px' }}></div>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Loading catalog database…</span>
+            <div style={{ paddingTop: '80px', paddingLeft: '24px', paddingRight: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+                <div style={{ marginBottom: '24px', height: '44px', width: '100%', display: 'flex', gap: '12px' }}>
+                    <div className="skeleton-box" style={{ flex: 1, height: '44px', borderRadius: 'var(--border-radius-md)' }}></div>
+                </div>
+                <div style={{ marginBottom: '16px', height: '16px', width: '180px' }}>
+                    <div className="skeleton-box" style={{ width: '100%', height: '100%' }}></div>
+                </div>
+                <div className="skeleton-products-grid">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="skeleton-product-card">
+                            <div className="skeleton-box skeleton-product-image"></div>
+                            <div className="skeleton-box skeleton-product-title"></div>
+                            <div className="skeleton-box skeleton-product-subtitle"></div>
+                            <div className="skeleton-box skeleton-product-price"></div>
+                            <div className="skeleton-box skeleton-product-btn"></div>
+                        </div>
+                    ))}
+                </div>
             </div>
         );
     }
@@ -164,6 +183,36 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
         return (
             <>
+                <Helmet>
+                    <script type="application/ld+json">
+                        {JSON.stringify({
+                            "@context": "https://schema.org",
+                            "@type": "ImageObject",
+                            "contentUrl": `https://pepmake.pages.dev${activeSpec?.image || activeProduct?.image || ''}`,
+                            "name": activeProduct?.name || '',
+                            "description": activeProduct?.desc || '',
+                            "caption": `${activeProduct?.name} — ${activeProduct?.purity || '>99%'} purity, HPLC & MS verified research peptide from PEPMAKE`
+                        })}
+                    </script>
+                    <script type="application/ld+json">
+                        {JSON.stringify({
+                            "@context": "https://schema.org",
+                            "@type": "Product",
+                            "name": activeProduct?.name || '',
+                            "description": activeProduct?.desc || '',
+                            "image": `https://pepmake.pages.dev${activeSpec?.image || activeProduct?.image || ''}`,
+                            "sku": activeProduct?.abbreviation || activeProduct?.id || '',
+                            "brand": { "@type": "Brand", "name": "PEPMAKE" },
+                            "offers": {
+                                "@type": "Offer",
+                                "price": activeSpec?.price?.toString() || '0',
+                                "priceCurrency": "CNY",
+                                "availability": "https://schema.org/InStock",
+                                "url": "https://pepmake.pages.dev/products"
+                            }
+                        })}
+                    </script>
+                </Helmet>
                 <section className="product-detail-section">
                     <div className="section-container">
                         <button 
@@ -177,7 +226,14 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                         <div className="detail-layout">
                             {/* Left Image Column with Visual COA / HPLC Spectrum Proof Badges */}
                             <div className="detail-image-box" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                                <img src={activeSpec.image || activeProduct.image} alt={activeProduct.name} className="detail-main-image" loading="lazy" />
+                                <img
+                                    src={activeSpec.image || activeProduct.image}
+                                    alt={activeProduct.name}
+                                    className="detail-main-image"
+                                    loading="lazy"
+                                    onClick={() => setLightboxImage(activeSpec.image || activeProduct.image)}
+                                    style={{ cursor: 'zoom-in' }}
+                                />
                                 
                                 {/* Visual QC Evidence & COA Download Card */}
                                 <div style={{ padding: '14px 16px', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -372,6 +428,11 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
     return (
         <>
+            <Helmet>
+                <title>Research Peptide Catalog (76+ Compounds) | PEPMAKE — HPLC & MS Verified</title>
+                <meta name="description" content="Browse 76+ research-grade peptides: GLP-1 agonists, recovery peptides, anti-aging compounds, and custom synthesis. Every batch HPLC & Mass Spectrometry verified with COA." />
+                <link rel="canonical" href="https://pepmake.pages.dev/products" />
+            </Helmet>
             <section className="products-showcase" style={{ paddingTop: '80px' }}>
                 <div className="section-container">
                     
@@ -423,13 +484,18 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
                                     return (
                                         <div key={prod.id} className="product-card compact-card">
-                                            <div 
-                                                className="product-image-wrapper compact-image-wrapper" 
-                                                onClick={() => openDetail(prod.id)}
-                                                style={{ cursor: 'pointer' }}
-                                                title="Click to view details"
+                                            <div
+                                                className="product-image-wrapper compact-image-wrapper"
+                                                style={{ cursor: 'zoom-in' }}
+                                                title="Click image to enlarge • Click card to view details"
                                             >
-                                                <img src={activeSpec.image || prod.image} alt={`${prod.name} ${prod.chemical || ''}`} className="product-card-image" loading="lazy" />
+                                                <img
+                                                    src={activeSpec.image || prod.image}
+                                                    alt={`${prod.name} ${prod.chemical || ''}`}
+                                                    className="product-card-image"
+                                                    loading="lazy"
+                                                    onClick={(e) => { e.stopPropagation(); setLightboxImage(activeSpec.image || prod.image); }}
+                                                />
                                             </div>
                                             <div className="product-header">
                                                 <span className="product-purity">{prod.purity}</span>
@@ -537,7 +603,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                             )}
                         </>
                     )}
-                    
+
                     <div className="product-bottom-cta">
                         <p>Need a custom peptide sequence?</p>
                         <Link to="/custom" className="btn btn-secondary">Custom Synthesis</Link>
@@ -545,7 +611,27 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                 </div>
             </section>
 
-            <InquiryModal 
+
+            {/* Image Lightbox */}
+            {lightboxImage && (
+                <div className="image-lightbox-overlay" onClick={() => setLightboxImage(null)}>
+                    <button
+                        type="button"
+                        className="image-lightbox-close"
+                        onClick={() => setLightboxImage(null)}
+                        aria-label="Close image preview"
+                    >
+                        &times;
+                    </button>
+                    <img
+                        src={lightboxImage}
+                        alt="Product preview"
+                        onClick={(e) => e.stopPropagation()}
+                    />
+                </div>
+            )}
+
+            <InquiryModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 productName={modalProduct}

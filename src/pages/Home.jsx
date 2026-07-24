@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CountryFlagSVG from '../components/CountryFlagSVG';
+import '../styles/pages/home.css';
 
 const processSteps = [
     {
@@ -183,6 +184,15 @@ const hotProductsData = [
             { qty: '10mg/vial x 10 vials', price: 590.00 }
         ]
     }
+];
+
+const proofItems = [
+    { img: '/images/proof/shipping-1.webp', label: 'US Delivery — FedEx Priority', desc: 'Cold-chain package arrived intact within 5 days.' },
+    { img: '/images/proof/shipping-2.webp', label: 'EU Customs Clearance', desc: 'Successful customs processing with full documentation.' },
+    { img: '/images/proof/shipping-3.webp', label: 'LATAM Express Delivery', desc: 'Temperature-controlled shipping to Paraguay.' },
+    { img: '/images/proof/feedback-1.webp', label: 'Research Lab Feedback', desc: '"HPLC purity matched the COA exactly. Will reorder."' },
+    { img: '/images/proof/feedback-2.webp', label: 'University Procurement', desc: '"Smooth B2B process. Invoices matched proforma exactly."' },
+    { img: '/images/proof/feedback-3.webp', label: 'Repeat Customer', desc: '"Third order. Consistency across all three batches."' },
 ];
 
 export default function Home({ addToCart, showToast, checkoutNow }) {
@@ -1040,6 +1050,91 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             />
                         ))}
                     </div>
+                </div>
+            </section>
+
+            {/* GAP #51: Verified Deliveries & Customer Feedback */}
+            <section className="customer-proof-section" style={{ padding: '100px 0', backgroundColor: 'var(--bg-primary)', borderTop: '1px solid var(--border-light)' }}>
+                <div className="section-container">
+                    <div className="section-header">
+                        <span className="section-tag">TRUST</span>
+                        <h2 className="section-title">Verified Deliveries &amp; Customer Feedback</h2>
+                        <p className="section-desc">
+                            Real shipments. Real feedback. Researchers worldwide trust PEPMAKE for quality-assured peptide delivery.
+                        </p>
+                    </div>
+
+                    <div style={{
+                        marginTop: '48px',
+                        overflow: 'hidden',
+                        position: 'relative',
+                        maskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)',
+                        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)'
+                    }}>
+                        <div style={{
+                            display: 'flex',
+                            gap: '24px',
+                            animation: 'scrollProof 30s linear infinite',
+                            width: 'max-content'
+                        }}>
+                            {/* Double the items for seamless loop */}
+                            {[...proofItems, ...proofItems].map((item, idx) => (
+                                <div
+                                    key={idx}
+                                    style={{
+                                        minWidth: '300px',
+                                        maxWidth: '300px',
+                                        backgroundColor: 'var(--bg-secondary)',
+                                        border: '1px solid var(--border-color)',
+                                        borderRadius: 'var(--border-radius-md)',
+                                        overflow: 'hidden',
+                                        flexShrink: 0,
+                                        transition: 'transform 0.3s ease, box-shadow 0.3s ease'
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(-4px)';
+                                        e.currentTarget.style.boxShadow = '0 10px 30px rgba(13, 148, 136, 0.08)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(0)';
+                                        e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+                                    }}
+                                >
+                                    <div style={{ height: '200px', overflow: 'hidden', backgroundColor: 'var(--bg-tertiary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        <img
+                                            src={item.img}
+                                            alt={item.label}
+                                            loading="lazy"
+                                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                            onError={(e) => {
+                                                e.target.style.display = 'none';
+                                                e.target.parentElement.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-muted);font-size:0.85rem;padding:20px">📸</div>';
+                                            }}
+                                        />
+                                    </div>
+                                    <div style={{ padding: '16px' }}>
+                                        <h4 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                                            {item.label}
+                                        </h4>
+                                        <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.4, margin: 0 }}>
+                                            {item.desc}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <style>{`
+                        @keyframes scrollProof {
+                            0% { transform: translateX(0); }
+                            100% { transform: translateX(-50%); }
+                        }
+                        @media (prefers-reduced-motion: reduce) {
+                            .customer-proof-section [style*="animation: scrollProof"] {
+                                animation: none !important;
+                            }
+                        }
+                    `}</style>
                 </div>
             </section>
         </>

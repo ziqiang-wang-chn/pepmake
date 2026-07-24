@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CONTACT_CONFIG from '../config/contactConfig';
+import '../styles/pages/custom.css';
 
 export default function Custom() {
     const [userName, setUserName] = useState('');
@@ -67,11 +68,9 @@ export default function Custom() {
     return (
         <>
             <Helmet>
-                <title>Full-Spectrum Customization & OEM Services | PEPMAKE</title>
-                <meta 
-                    name="description" 
-                    content="From sequence synthesis to OEM private labeling, custom vial cap colors, and specialized packaging. Get 24h technical assessment and 100% NDA protected quote." 
-                />
+                <title>Custom Peptide Synthesis Service | PEPMAKE — GMP-Grade, HPLC Verified</title>
+                <meta name="description" content="Custom peptide synthesis from milligram to kilogram scale. Fmoc SPPS, HPLC purification, MS verification, and full COA documentation. 24-hour quote response." />
+                <link rel="canonical" href="https://pepmake.pages.dev/custom" />
             </Helmet>
 
             <div className="customizer-page-wrapper" style={{ backgroundColor: 'var(--bg-primary)', paddingBottom: '40px' }}>

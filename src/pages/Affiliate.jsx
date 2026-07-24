@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import '../styles/pages/affiliate.css';
 
 // All partner data is now sourced from Cloudflare D1 via API.
 // No hardcoded credentials or seed data remain in the frontend.
@@ -179,6 +181,12 @@ export default function Affiliate({ showToast }) {
 
     if (!partnerCode) {
         return (
+            <>
+            <Helmet>
+                <title>Partner Portal | PEPMAKE — Affiliate Program & Commission Tracking</title>
+                <meta name="description" content="Join the PEPMAKE partner program. Earn commissions on peptide orders, track clicks and conversions, generate custom discount codes for your audience." />
+                <link rel="canonical" href="https://pepmake.pages.dev/affiliate" />
+            </Helmet>
             <section style={{ padding: '120px 16px 80px 16px', minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ maxWidth: '400px', width: '100%', padding: '32px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
                     <div style={{ textAlign: 'center', marginBottom: '24px' }}>
@@ -215,6 +223,7 @@ export default function Affiliate({ showToast }) {
                     </form>
                 </div>
             </section>
+            </>
         );
     }
 

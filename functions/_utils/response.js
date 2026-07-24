@@ -15,7 +15,7 @@ function securityHeaders(origin) {
     return {
         'Content-Type': 'application/json',
         'Access-Control-Allow-Origin': allowedOrigin,
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         'Access-Control-Max-Age': '86400',
         'X-Content-Type-Options': 'nosniff',

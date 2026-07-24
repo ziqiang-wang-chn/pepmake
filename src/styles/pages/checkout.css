@@ -1,0 +1,35 @@
+/* ===== Checkout Page Styles =====
+   Extracted from index.css for code splitting.
+   Loaded only when Checkout route is active. */
+
+/* Checkout Page Section */
+.checkout-page-section {
+    /* Base layout is handled by component inline styles */
+}
+
+/* Checkout Modal Content */
+.checkout-modal-content {
+    max-width: 600px;
+    width: 90%;
+}
+
+/* Country Dropdown Option */
+.country-option:focus-visible {
+    background-color: var(--bg-hover, rgba(13, 148, 136, 0.08));
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+/* Checkout Trust Badge */
+.checkout-trust-badge {
+    /* Base styling controlled by component */
+}
+
+/* ===== Checkout Responsive ===== */
+@media (max-width: 768px) {
+    .checkout-trust-badge {
+        font-size: 0.7rem;
+        padding: 6px 10px;
+        gap: 4px;
+    }
+}

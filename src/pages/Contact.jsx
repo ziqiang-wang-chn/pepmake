@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import CONTACT_CONFIG from '../config/contactConfig';
+import '../styles/pages/contact.css';
 
 export default function Contact() {
     const [name, setName] = useState('');
@@ -55,11 +56,9 @@ export default function Contact() {
     return (
         <>
             <Helmet>
-                <title>Contact Support &amp; Direct Channels | PEPMAKE</title>
-                <meta 
-                    name="description" 
-                    content="Connect with PEPMAKE scientific representatives via WhatsApp, Telegram, or Email for custom synthesis inquiries, batch updates, and COA verification." 
-                />
+                <title>Contact PEPMAKE Support | Global Peptide Synthesis & Research Assistance</title>
+                <meta name="description" content="Contact PEPMAKE for custom peptide synthesis inquiries, technical support, COA verification, and B2B procurement. WhatsApp, Telegram, and email support available." />
+                <link rel="canonical" href="https://pepmake.pages.dev/contact" />
             </Helmet>
 
             <section className="page-hero" style={{ padding: '80px 0 40px 0', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-light)' }}>

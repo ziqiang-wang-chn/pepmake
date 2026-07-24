@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import CONTACT_CONFIG from '../config/contactConfig';
+import '../styles/pages/quality.css';
 
 const coaData = {
     epitalon: {
@@ -99,6 +101,11 @@ export default function Quality() {
 
     return (
         <>
+            <Helmet>
+                <title>Certificate of Analysis (COA) Portal | PEPMAKE — Batch-Verified Purity</title>
+                <meta name="description" content="Verify peptide batch purity with our COA portal. HPLC chromatograms, ESI-MS data, endotoxin test results, and full analytical release documentation for every batch." />
+                <link rel="canonical" href="https://pepmake.pages.dev/quality" />
+            </Helmet>
             {/* 1. CERTIFIED FACTORY & LABORATORY TOUR (4 REAL VIDEOS AT TOP HERO ZONE) */}
             <section className="facility-video-section" style={{ paddingTop: '80px', paddingBottom: '50px', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
                 <div className="section-container">

@@ -1,9 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 
 export default function Privacy() {
     return (
-        <section style={{ padding: '120px 20px 80px 20px', minHeight: '80vh', backgroundColor: 'var(--bg-primary)' }}>
+        <>
+            <Helmet>
+                <title>Privacy Policy | PEPMAKE — GDPR & CCPA Compliant Data Protection</title>
+                <meta name="description" content="PEPMAKE Privacy Policy: How we collect, use, store, and protect your personal data. GDPR and CCPA compliant. PBKDF2-SHA256 password hashing, TLS 1.3 encryption, D1 encryption at rest." />
+                <link rel="canonical" href="https://pepmake.pages.dev/privacy" />
+            </Helmet>
+            <section style={{ padding: '120px 20px 80px 20px', minHeight: '80vh', backgroundColor: 'var(--bg-primary)' }}>
             <div style={{ maxWidth: '800px', margin: '0 auto' }}>
                 <h1 style={{
                     fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)',
@@ -179,6 +186,7 @@ export default function Privacy() {
                 </div>
             </div>
         </section>
+        </>
     );
 }
 

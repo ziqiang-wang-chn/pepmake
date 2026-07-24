@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import '../styles/pages/blog.css';
 
 // --- SAMPLE HIGH-QUALITY RESEARCH ARTICLES DATABASE ---
 const ARTICLES_DATABASE = [
@@ -385,7 +386,8 @@ export default function Blog() {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [toastMessage, setToastMessage] = useState('');
-    
+    const [lightboxImage, setLightboxImage] = useState(null);
+
     // Rate Limiting State: Track PDF download timestamps in past 60 seconds (Max 2 downloads per minute)
     const [downloadTimestamps, setDownloadTimestamps] = useState([]);
 
@@ -698,11 +700,13 @@ export default function Blog() {
                     </div>
 
                     {/* Article Cover Hero Image */}
-                    <div style={{ marginBottom: '40px', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-md)' }}>
-                        <img 
-                            src={activeArticle.image} 
-                            alt={activeArticle.title} 
-                            style={{ width: '100%', maxHeight: '420px', objectFit: 'cover', display: 'block' }}
+                    <div className="article-card-image-wrapper" style={{ marginBottom: '40px', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-md)' }}>
+                        <img
+                            src={activeArticle.image}
+                            alt={activeArticle.title}
+                            className="article-card-cover"
+                            style={{ width: '100%', maxHeight: '420px', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
+                            onClick={() => setLightboxImage(activeArticle.image)}
                         />
                     </div>
 
@@ -800,8 +804,30 @@ export default function Blog() {
 
                         {/* Articles Grid Cards */}
                         {loadingArticles ? (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px' }}>
-                                <div style={{ height: '360px', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', opacity: 0.5, animation: 'pulse 1.5s infinite' }} />
+                            <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px 0' }}>
+                                <div style={{ marginBottom: '20px', height: '44px', maxWidth: '600px', margin: '0 auto 20px auto' }}>
+                                    <div className="skeleton-box" style={{ width: '100%', height: '44px', borderRadius: 'var(--border-radius-sm)' }}></div>
+                                </div>
+                                <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
+                                    {Array.from({ length: 4 }).map((_, i) => (
+                                        <div key={i} className="skeleton-box" style={{ width: '80px', height: '32px', borderRadius: '20px' }}></div>
+                                    ))}
+                                </div>
+                                <div className="skeleton-articles-grid">
+                                    {Array.from({ length: 3 }).map((_, i) => (
+                                        <div key={i} className="skeleton-article-card">
+                                            <div className="skeleton-box skeleton-article-image"></div>
+                                            <div className="skeleton-article-body">
+                                                <div className="skeleton-box skeleton-article-tag"></div>
+                                                <div className="skeleton-box skeleton-article-title"></div>
+                                                <div className="skeleton-box skeleton-article-title-short"></div>
+                                                <div className="skeleton-box skeleton-article-excerpt"></div>
+                                                <div className="skeleton-box skeleton-article-excerpt-short"></div>
+                                                <div className="skeleton-box skeleton-article-author"></div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         ) : filteredArticles.length === 0 ? (
                             <div style={{ textAlign: 'center', padding: '60px', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', color: 'var(--text-muted)' }}>
@@ -825,11 +851,13 @@ export default function Blog() {
                                             boxSizing: 'border-box'
                                         }}
                                     >
-                                        <div style={{ height: '200px', overflow: 'hidden', position: 'relative' }}>
-                                            <img 
-                                                src={art.image} 
-                                                alt={art.title} 
-                                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                        <div className="article-card-image-wrapper" style={{ height: '200px', overflow: 'hidden', position: 'relative' }}>
+                                            <img
+                                                src={art.image}
+                                                alt={art.title}
+                                                className="article-card-cover"
+                                                style={{ width: '100%', height: '100%', objectFit: 'cover', cursor: 'zoom-in' }}
+                                                onClick={(e) => { e.stopPropagation(); setLightboxImage(art.image); }}
                                             />
                                             <span style={{ position: 'absolute', top: '12px', left: '12px', background: 'rgba(15, 23, 42, 0.85)', backdropFilter: 'blur(4px)', color: 'var(--accent-color)', fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', borderRadius: '12px' }}>
                                                 {art.category}
@@ -918,6 +946,25 @@ export default function Blog() {
                             </div>
                         )}
                     </div>
+                </div>
+            )}
+
+            {/* Image Lightbox */}
+            {lightboxImage && (
+                <div className="image-lightbox-overlay" onClick={() => setLightboxImage(null)}>
+                    <button
+                        type="button"
+                        className="image-lightbox-close"
+                        onClick={() => setLightboxImage(null)}
+                        aria-label="Close image preview"
+                    >
+                        &times;
+                    </button>
+                    <img
+                        src={lightboxImage}
+                        alt="Article preview"
+                        onClick={(e) => e.stopPropagation()}
+                    />
                 </div>
             )}
         </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 
 export default function PartnerSignup({ showToast }) {
     const [name, setName] = useState('');
@@ -103,7 +104,13 @@ export default function PartnerSignup({ showToast }) {
 
     // Registration form
     return (
-        <section className="page-hero" style={{ minHeight: '80vh' }}>
+        <>
+            <Helmet>
+                <title>Become a Partner | PEPMAKE — Register Your Affiliate Account</title>
+                <meta name="description" content="Register as a PEPMAKE affiliate partner. Earn commissions promoting research peptides. Free registration, auto-generated referral codes, real-time dashboard." />
+                <link rel="canonical" href="https://pepmake.pages.dev/signup" />
+            </Helmet>
+            <section className="page-hero" style={{ minHeight: '80vh' }}>
             <div className="section-container" style={{ maxWidth: '500px', margin: '0 auto' }}>
                 <div style={{ textAlign: 'center', marginBottom: '32px' }}>
                     <span className="badge">PARTNER PROGRAM</span>
@@ -170,5 +177,6 @@ export default function PartnerSignup({ showToast }) {
                 </div>
             </div>
         </section>
+        </>
     );
 }

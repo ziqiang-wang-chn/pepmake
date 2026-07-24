@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import '../styles/pages/checkout.css';
 
 // List of supported countries with shipping risk zones
 const countriesList = [
@@ -57,6 +59,17 @@ const getUnitWeight = (item) => {
     return 0.12; // Standard peptide kit (0.12 kg) / "粉"
 };
 
+// Cart merge helper: dedupe by id+spec, keep higher qty
+function mergeCartItems(local, remote) {
+    const map = new Map();
+    for (const item of [...local, ...remote]) {
+        const key = `${item.id}|${item.spec}`;
+        const existing = map.get(key);
+        map.set(key, existing ? { ...item, qty: Math.max(existing.qty, item.qty) } : item);
+    }
+    return Array.from(map.values());
+}
+
 export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, showToast }) {
     const [searchParams] = useSearchParams();
     const [name, setName] = useState('');
@@ -80,6 +93,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const [appliedPromo, setAppliedPromo] = useState(null);
     const [promoError, setPromoError] = useState('');
     const [isValidatingPromo, setIsValidatingPromo] = useState(false);
+
+    // GAP #34: Cart merge dialog state
+    const [mergeDialog, setMergeDialog] = useState(null);
 
     // Validate Promo Code dynamically
     useEffect(() => {
@@ -121,6 +137,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const [partnerBalance, setPartnerBalance] = useState(0); // From D1 API
     const [partnerBalanceLoaded, setPartnerBalanceLoaded] = useState(false);
     const [redirectingModal, setRedirectingModal] = useState(null);
+    const [paymentIframeUrl, setPaymentIframeUrl] = useState(null);
 
     // Fetch real partner balance from D1 backend (with JWT auth)
     useEffect(() => {
@@ -267,6 +284,75 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams]);
 
+    // GAP #34: Resume abandoned checkout from recovery link
+    const resumeToken = searchParams.get('resume');
+    useEffect(() => {
+        if (!resumeToken) return;
+
+        fetch(`/api/checkout/resume/${resumeToken}`)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) return;
+
+                const remoteItems = data.cartItems || [];
+
+                if (cart.length > 0 && remoteItems.length > 0) {
+                    // Both carts have items — show merge dialog
+                    setMergeDialog({
+                        localItems: [...cart],
+                        remoteItems,
+                        onMerge: () => {
+                            const merged = mergeCartItems(cart, remoteItems);
+                            window.__restoreCart?.(merged);
+                            setMergeDialog(null);
+                        },
+                        onReplace: () => {
+                            window.__restoreCart?.(remoteItems);
+                            setMergeDialog(null);
+                        },
+                        onKeep: () => setMergeDialog(null),
+                    });
+                } else if (remoteItems.length > 0) {
+                    window.__restoreCart?.(remoteItems);
+                }
+
+                // Restore form fields
+                const draft = data.draft;
+                if (draft.customerName) setName(draft.customerName);
+                if (draft.email) setEmail(draft.email);
+                if (draft.countryCode) {
+                    const country = countriesList.find(c => c.code === draft.countryCode);
+                    if (country) setSelectedCountry(country);
+                }
+                if (draft.promoCode) setReferrerCode(draft.promoCode);
+            })
+            .catch(() => {});
+    }, [resumeToken]);
+
+    // GAP #34: Save checkout draft when country or promo changes (if email is filled)
+    useEffect(() => {
+        const sessionId = localStorage.getItem('pepmake_cart_session');
+        if (!sessionId || !email.trim()) return;
+
+        const timer = setTimeout(async () => {
+            try {
+                await fetch('/api/checkout/save-draft', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sessionId,
+                        email: email.trim(),
+                        customerName: name || undefined,
+                        countryCode: selectedCountry?.code || undefined,
+                        promoCode: referrerCode || undefined,
+                    })
+                });
+            } catch {}
+        }, 1500);
+
+        return () => clearTimeout(timer);
+    }, [selectedCountry, appliedPromo]);
+
     const handleFormSubmit = async (e) => {
         e.preventDefault();
         if (!selectedCountry) {
@@ -348,10 +434,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 payLink: submitData.payLink
             });
 
-            // Redirect automatically after a brief friendly confirmation display
-            setTimeout(() => {
-                window.location.href = submitData.payLink;
-            }, 800);
+            // GAP #35: Embedded payment — use iframe instead of external redirect
+            setPaymentIframeUrl(submitData.payLink);
 
         } catch (err) {
             console.error("Checkout submit error:", err);
@@ -438,84 +522,108 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     }
 
     return (
-        <section className="checkout-page-section" style={{ padding: '100px 0 60px 0' }}>
-            {/* Friendly OxaPay Redirecting Overlay Modal */}
+        <>
+            <Helmet>
+                <title>Secure Checkout | PEPMAKE — Complete Your Peptide Order</title>
+                <meta name="description" content="Complete your peptide order securely. Review your cart, enter shipping details, apply promo codes, and pay via encrypted OxaPay gateway." />
+                <link rel="canonical" href="https://pepmake.pages.dev/checkout" />
+                <meta name="robots" content="noindex, nofollow" />
+            </Helmet>
+            <section className="checkout-page-section" style={{ padding: '100px 0 60px 0' }}>
+            {/* GAP #35: Embedded OxaPay Payment Iframe Modal */}
             {redirectingModal && (
                 <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
+                    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
                     backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                    backdropFilter: 'blur(8px)',
-                    zIndex: 9999,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    backdropFilter: 'blur(8px)', zIndex: 9999,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
                     padding: '20px'
                 }}>
                     <div style={{
-                        backgroundColor: 'var(--bg-secondary)',
-                        border: '1px solid var(--border-color)',
+                        background: 'var(--bg-primary)',
                         borderRadius: 'var(--border-radius-lg)',
-                        padding: '36px 32px',
-                        maxWidth: '480px',
-                        width: '100%',
-                        textAlign: 'center',
-                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+                        width: '100%', maxWidth: paymentIframeUrl ? '680px' : '480px',
+                        maxHeight: paymentIframeUrl ? '90vh' : 'auto',
+                        boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+                        overflow: 'hidden',
+                        border: '1px solid var(--border-color)',
+                        display: 'flex', flexDirection: 'column'
                     }}>
+                        {/* Header bar */}
                         <div style={{
-                            width: '68px',
-                            height: '68px',
-                            borderRadius: '50%',
-                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                            color: '#10b981',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '2.2rem',
-                            margin: '0 auto 20px auto'
+                            padding: '14px 20px', borderBottom: '1px solid var(--border-color)',
+                            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                            backgroundColor: 'var(--bg-secondary)'
                         }}>
-                            🔒
-                        </div>
-                        
-                        <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                            Redirecting to Secure Payment
-                        </h3>
-
-                        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: '1.5' }}>
-                            {redirectingModal.status}
-                        </p>
-
-                        <div style={{ 
-                            backgroundColor: 'var(--bg-tertiary)', 
-                            padding: '14px 18px', 
-                            borderRadius: 'var(--border-radius-md)', 
-                            marginBottom: '24px',
-                            fontSize: '0.85rem',
-                            border: '1px solid var(--border-color)'
-                        }}>
-                            <div style={{ color: 'var(--text-muted)', marginBottom: '4px' }}>Order Reference:</div>
-                            <div style={{ color: '#10b981', fontWeight: 700, fontSize: '1.1rem', fontFamily: 'monospace' }}>{redirectingModal.orderNumber}</div>
-                            {redirectingModal.finalTotal && (
-                                <div style={{ color: 'var(--text-primary)', marginTop: '6px', fontWeight: 600 }}>
-                                    Amount Due: ${redirectingModal.finalTotal.toFixed(2)} USD
-                                </div>
-                            )}
-                        </div>
-
-                        {redirectingModal.payLink ? (
-                            <a 
-                                href={redirectingModal.payLink} 
-                                className="btn btn-primary" 
-                                style={{ width: '100%', height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '0.95rem', fontWeight: 600 }}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span style={{ fontSize: '1.1rem' }}>🔒</span>
+                                <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.9rem' }}>
+                                    {paymentIframeUrl ? `Secure Payment — Order ${redirectingModal.orderNumber}` : 'Redirecting to Secure Payment'}
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => { setRedirectingModal(null); setPaymentIframeUrl(null); }}
+                                style={{
+                                    background: 'none', border: 'none', color: 'var(--text-muted)',
+                                    cursor: 'pointer', fontSize: '1.3rem', lineHeight: 1,
+                                    padding: '4px 8px', borderRadius: '4px'
+                                }}
+                                aria-label="Close payment"
                             >
-                                <span>Proceed to Oxapay Gateway Now</span> ↗
-                            </a>
+                                ×
+                            </button>
+                        </div>
+
+                        {paymentIframeUrl ? (
+                            /* Embedded OxaPay Payment Iframe */
+                            <iframe
+                                src={paymentIframeUrl}
+                                title="OxaPay Secure Payment"
+                                style={{
+                                    width: '100%', height: '600px', border: 'none',
+                                    backgroundColor: '#ffffff'
+                                }}
+                                sandbox="allow-forms allow-scripts allow-same-origin allow-top-navigation"
+                                allow="payment"
+                            />
                         ) : (
-                            <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                                <span>Generating payment portal link...</span>
+                            /* Loading state while generating payment link */
+                            <div style={{ padding: '36px 24px', textAlign: 'center' }}>
+                                <div style={{
+                                    width: '48px', height: '48px', borderRadius: '50%',
+                                    backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                                    color: 'var(--accent-color)', fontSize: '1.5rem',
+                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                    margin: '0 auto 20px auto'
+                                }}>
+                                    🔒
+                                </div>
+                                <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                                    Preparing Secure Payment
+                                </h3>
+                                <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '20px' }}>
+                                    {redirectingModal.status}
+                                </p>
+                                <div style={{
+                                    backgroundColor: 'var(--bg-tertiary)', padding: '14px 18px',
+                                    borderRadius: 'var(--border-radius-md)', marginBottom: '20px',
+                                    fontSize: '0.85rem', border: '1px solid var(--border-color)'
+                                }}>
+                                    <div style={{ color: 'var(--text-muted)', marginBottom: '4px' }}>Order Reference:</div>
+                                    <div style={{ color: '#10b981', fontWeight: 700, fontSize: '1.1rem', fontFamily: 'monospace' }}>
+                                        {redirectingModal.orderNumber}
+                                    </div>
+                                    {redirectingModal.finalTotal && (
+                                        <div style={{ color: 'var(--text-primary)', marginTop: '6px', fontWeight: 600 }}>
+                                            Amount Due: ${redirectingModal.finalTotal.toFixed(2)} USD
+                                        </div>
+                                    )}
+                                </div>
+                                <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                    <span className="spinner-border" style={{ display: 'inline-block', width: '12px', height: '12px', border: '2px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
+                                    Generating payment portal link...
+                                </div>
                             </div>
                         )}
                     </div>
@@ -577,24 +685,43 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                                         <div className="form-group">
                                             <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Full Name / Institution Name</label>
-                                            <input 
-                                                type="text" 
-                                                className="form-input" 
-                                                placeholder="E.g., Dr. Jane Smith or Lab Name" 
+                                            <input
+                                                type="text"
+                                                className="form-input"
+                                                placeholder="E.g., Dr. Jane Smith or Lab Name"
                                                 value={name}
                                                 onChange={(e) => setName(e.target.value)}
-                                                required 
+                                                required
+                                                autocomplete="name"
                                             />
                                         </div>
                                         <div className="form-group">
                                             <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Email Address</label>
-                                            <input 
-                                                type="email" 
-                                                className="form-input" 
-                                                placeholder="E.g., jane@laboratory.com" 
+                                            <input
+                                                type="email"
+                                                className="form-input"
+                                                placeholder="E.g., jane@laboratory.com"
                                                 value={email}
                                                 onChange={(e) => setEmail(e.target.value)}
-                                                required 
+                                                onBlur={async () => {
+                                                    const sessionId = localStorage.getItem('pepmake_cart_session');
+                                                    if (!sessionId || !email.trim()) return;
+                                                    try {
+                                                        await fetch('/api/checkout/save-draft', {
+                                                            method: 'POST',
+                                                            headers: { 'Content-Type': 'application/json' },
+                                                            body: JSON.stringify({
+                                                                sessionId,
+                                                                email: email.trim(),
+                                                                customerName: name || undefined,
+                                                                countryCode: selectedCountry?.code || undefined,
+                                                                promoCode: referrerCode || undefined,
+                                                            })
+                                                        });
+                                                    } catch {}
+                                                }}
+                                                required
+                                                autocomplete="email"
                                             />
                                         </div>
                                     </div>
@@ -602,13 +729,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                                         <div className="form-group">
                                             <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Phone Number</label>
-                                            <input 
-                                                type="tel" 
-                                                className="form-input" 
-                                                placeholder="E.g., +1 (555) 0199" 
+                                            <input
+                                                type="tel"
+                                                className="form-input"
+                                                placeholder="E.g., +1 (555) 0199"
                                                 value={phone}
                                                 onChange={(e) => setPhone(e.target.value)}
-                                                required 
+                                                required
+                                                autocomplete="tel-national"
                                             />
                                         </div>
 
@@ -619,10 +747,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                                 className="search-country-input-wrap"
                                                 style={{ position: 'relative', display: 'flex', alignItems: 'center' }}
                                             >
-                                                <input 
-                                                    type="text" 
-                                                    className="form-input" 
-                                                    placeholder="Type to search country..." 
+                                                <input
+                                                    type="text"
+                                                    className="form-input"
+                                                    placeholder="Type to search country..."
                                                     value={isDropdownOpen ? countrySearch : (selectedCountry ? selectedCountry.name.split(' (')[0] : '')}
                                                     onChange={(e) => {
                                                         setCountrySearch(e.target.value);
@@ -632,7 +760,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                                         setIsDropdownOpen(true);
                                                         setCountrySearch('');
                                                     }}
-                                                    required 
+                                                    required
+                                                    autocomplete="country-name"
                                                 />
                                                 {selectedCountry && (
                                                     <button
@@ -703,24 +832,26 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                                         <div className="form-group">
                                             <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Postal / Zip Code</label>
-                                            <input 
-                                                type="text" 
-                                                className="form-input" 
-                                                placeholder="E.g., 90210" 
+                                            <input
+                                                type="text"
+                                                className="form-input"
+                                                placeholder="E.g., 90210"
                                                 value={postcode}
                                                 onChange={(e) => setPostcode(e.target.value)}
-                                                required 
+                                                required
+                                                autocomplete="postal-code"
                                             />
                                         </div>
                                         <div className="form-group">
                                             <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Detailed Delivery Address</label>
-                                            <input 
-                                                type="text" 
-                                                className="form-input" 
-                                                placeholder="Street Address, Suite, City, State/Province" 
+                                            <input
+                                                type="text"
+                                                className="form-input"
+                                                placeholder="Street Address, Suite, City, State/Province"
                                                 value={address}
                                                 onChange={(e) => setAddress(e.target.value)}
-                                                required 
+                                                required
+                                                autocomplete="street-address"
                                             />
                                         </div>
                                     </div>
@@ -730,14 +861,15 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                         <div className="form-group">
                                             <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Referral / Promo Code</label>
                                             <div style={{ position: 'relative' }}>
-                                                <input 
-                                                    type="text" 
-                                                    className="form-input" 
+                                                <input
+                                                    type="text"
+                                                    className="form-input"
                                                     placeholder="Enter promo code"
                                                     value={referrerCode}
                                                     onChange={(e) => setReferrerCode(e.target.value.toUpperCase())}
                                                     disabled={isRefPreFilled}
-                                                    style={{ 
+                                                    autocomplete="off"
+                                                    style={{
                                                         paddingRight: '40px',
                                                         backgroundColor: isRefPreFilled ? 'rgba(255,255,255,0.03)' : undefined,
                                                         cursor: isRefPreFilled ? 'not-allowed' : 'text',
@@ -773,12 +905,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                     {/* Special Instructions Textarea */}
                                     <div className="form-group" style={{ marginBottom: '24px' }}>
                                         <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Special Delivery Instructions (Optional)</label>
-                                        <textarea 
-                                            className="form-input" 
-                                            rows="3" 
-                                            placeholder="E.g., Stealth packaging requests, split deliveries, custom labeling declarations, etc." 
+                                        <textarea
+                                            className="form-input"
+                                            rows="3"
+                                            placeholder="E.g., Stealth packaging requests, split deliveries, custom labeling declarations, etc."
                                             value={notes}
                                             onChange={(e) => setNotes(e.target.value)}
+                                            autocomplete="off"
                                         ></textarea>
                                     </div>
 
@@ -976,5 +1109,42 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 )}
             </div>
         </section>
+
+        {/* GAP #34: Cart Merge Dialog */}
+        {mergeDialog && (
+            <div style={{
+                position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+                backgroundColor: 'rgba(15,23,42,0.7)', backdropFilter: 'blur(4px)',
+                zIndex: 100000, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                padding: '20px'
+            }}>
+                <div style={{
+                    background: 'var(--bg-primary)', borderRadius: 'var(--border-radius-lg)',
+                    padding: '32px', maxWidth: '480px', width: '100%',
+                    boxShadow: '0 20px 50px rgba(0,0,0,0.3)', border: '1px solid var(--border-color)'
+                }}>
+                    <h3 style={{ margin: '0 0 8px 0', fontFamily: 'var(--font-heading)', fontSize: '1.3rem' }}>
+                        Merge Shopping Carts?
+                    </h3>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '20px', lineHeight: 1.6 }}>
+                        You have <strong>{mergeDialog.localItems.length} item(s)</strong> in your
+                        current cart and <strong>{mergeDialog.remoteItems.length} item(s)</strong>
+                        {' '}from your saved cart. How would you like to proceed?
+                    </p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <button onClick={mergeDialog.onMerge} className="btn btn-primary" style={{ width: '100%' }}>
+                            Merge Both (Keep Higher Qty)
+                        </button>
+                        <button onClick={mergeDialog.onReplace} className="btn btn-secondary" style={{ width: '100%' }}>
+                            Replace with Saved Cart
+                        </button>
+                        <button onClick={mergeDialog.onKeep} className="btn btn-outline" style={{ width: '100%' }}>
+                            Keep Current Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}
+        </>
     );
 }

@@ -5,10 +5,8 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
 
-// Eager imports for critical path components
-import Home from './pages/Home';
-
 // Lazy-loaded page components (code-split per route)
+const Home = lazy(() => import('./pages/Home'));
 const Products = lazy(() => import('./pages/Products'));
 const Custom = lazy(() => import('./pages/Custom'));
 const Quality = lazy(() => import('./pages/Quality'));
@@ -86,14 +84,14 @@ function App() {
         setTheme(prev => prev === 'light' ? 'dark' : 'light');
     };
 
-    // Cart State — sessionStorage (cleared on tab close, prevents XSS persistence)
+    // Cart State — localStorage for cross-session persistence
     const [cart, setCart] = useState(() => {
         try {
-            const stored = sessionStorage.getItem('pepmake_cart');
+            const stored = localStorage.getItem('pepmake_cart_v2');
             const legacy = localStorage.getItem('pepmake_cart');
             if (!stored && legacy) {
                 const parsed = JSON.parse(legacy);
-                sessionStorage.setItem('pepmake_cart', JSON.stringify(parsed));
+                localStorage.setItem('pepmake_cart_v2', JSON.stringify(parsed));
                 localStorage.removeItem('pepmake_cart');
                 return parsed;
             }
@@ -102,6 +100,20 @@ function App() {
             return [];
         }
     });
+
+    // Cart session ID for server-side persistence
+    const [cartSessionId] = useState(() => {
+        let id = localStorage.getItem('pepmake_cart_session');
+        if (!id) {
+            id = crypto.randomUUID ? crypto.randomUUID() :
+                'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                    const r = Math.random() * 16 | 0;
+                    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+                });
+            localStorage.setItem('pepmake_cart_session', id);
+        }
+        return id;
+    });
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
     const [isOrderSubmitted, setIsOrderSubmitted] = useState(false);
@@ -109,6 +121,10 @@ function App() {
 
     // Toast Notification State
     const [toastMessage, setToastMessage] = useState(null);
+
+    // Undo Remove State
+    const [undoData, setUndoData] = useState(null);
+    const undoTimerRef = useRef(null);
 
     // Checkout Form State
     const [checkoutName, setCheckoutName] = useState('');
@@ -230,8 +246,54 @@ function App() {
     }, [location.pathname]);
 
     useEffect(() => {
-        sessionStorage.setItem('pepmake_cart', JSON.stringify(cart));
+        localStorage.setItem('pepmake_cart_v2', JSON.stringify(cart));
     }, [cart]);
+
+    // Sync cart to D1 for cross-session persistence (debounced 2s)
+    const [cartVersion, setCartVersion] = useState(1);
+    useEffect(() => {
+        if (!cartSessionId || cart.length === 0) return;
+
+        const timer = setTimeout(async () => {
+            try {
+                const res = await fetch('/api/cart/sync', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sessionId: cartSessionId,
+                        items: cart.map(item => ({
+                            id: item.id, name: item.name, chemical: item.chemical,
+                            spec: item.spec, price: item.price, qty: item.qty,
+                            image: item.image, abbreviation: item.abbreviation
+                        })),
+                        version: cartVersion
+                    })
+                });
+                const data = await res.json();
+                if (data.success && data.version) {
+                    setCartVersion(data.version);
+                } else if (data.error === 'VERSION_CONFLICT') {
+                    // Merge server cart (keep higher qty for matching items)
+                    const merged = mergeCartItems(cart, data.serverItems);
+                    setCart(merged);
+                    setCartVersion(data.serverVersion);
+                }
+            } catch {}
+        }, 2000);
+
+        return () => clearTimeout(timer);
+    }, [cart, cartSessionId]);
+
+    // Cart merge helper: dedupe by id+spec, keep higher qty
+    function mergeCartItems(local, remote) {
+        const map = new Map();
+        for (const item of [...local, ...remote]) {
+            const key = `${item.id}|${item.spec}`;
+            const existing = map.get(key);
+            map.set(key, existing ? { ...item, qty: Math.max(existing.qty, item.qty) } : item);
+        }
+        return Array.from(map.values());
+    }
 
     // Toast Trigger
     const showToast = (msg) => {
@@ -277,8 +339,30 @@ function App() {
 
     const removeFromCart = (index) => {
         const removedItem = cart[index];
+        // Store undo data before removing
+        setUndoData({ item: removedItem, index });
+
         setCart(prev => prev.filter((_, idx) => idx !== index));
-        showToast(`Removed ${removedItem.name} (${removedItem.spec}) from cart.`);
+        showToast(`Removed ${removedItem.name}`);
+
+        // Auto-dismiss undo after 5 seconds
+        if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+        undoTimerRef.current = setTimeout(() => {
+            setUndoData(null);
+        }, 5000);
+    };
+
+    // Undo function: restore the removed item at original position
+    const handleUndoRemove = () => {
+        if (!undoData) return;
+        setCart(prev => {
+            const updated = [...prev];
+            updated.splice(undoData.index, 0, undoData.item);
+            return updated;
+        });
+        showToast(`Restored ${undoData.item.name} to cart.`);
+        setUndoData(null);
+        if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
     };
 
     const updateCartQty = (index, delta) => {
@@ -296,12 +380,14 @@ function App() {
 
     const handleCheckoutSubmit = (e) => {
         e.preventDefault();
+        setUndoData(null);
         setIsOrderSubmitted(true);
         setCart([]);
         showToast("Order request placed successfully.");
     };
 
     const closeCheckoutFlow = () => {
+        setUndoData(null);
         setIsCheckoutOpen(false);
         setIsOrderSubmitted(false);
         setCheckoutName('');
@@ -466,7 +552,51 @@ function App() {
                                             </div>
                                             <div className="cart-item-qty-adjuster">
                                                 <button type="button" className="qty-btn" onClick={() => updateCartQty(idx, -1)}>-</button>
-                                                <span className="qty-val">{item.qty}</span>
+                                                <input
+                                                    type="number"
+                                                    className="qty-val"
+                                                    value={item.qty}
+                                                    min="1"
+                                                    max="999"
+                                                    onChange={(e) => {
+                                                        const val = parseInt(e.target.value, 10);
+                                                        if (!isNaN(val) && val >= 1 && val <= 999) {
+                                                            setCart(prev => {
+                                                                const updated = [...prev];
+                                                                updated[idx] = { ...updated[idx], qty: val };
+                                                                return updated;
+                                                            });
+                                                        }
+                                                    }}
+                                                    onBlur={(e) => {
+                                                        // Reset to 1 if empty or invalid on blur
+                                                        const val = parseInt(e.target.value, 10);
+                                                        if (isNaN(val) || val < 1) {
+                                                            setCart(prev => {
+                                                                const updated = [...prev];
+                                                                updated[idx] = { ...updated[idx], qty: 1 };
+                                                                return updated;
+                                                            });
+                                                        }
+                                                    }}
+                                                    style={{
+                                                        width: '52px',
+                                                        height: '32px',
+                                                        textAlign: 'center',
+                                                        border: '1px solid var(--border-color)',
+                                                        borderRadius: '4px',
+                                                        fontSize: '0.85rem',
+                                                        fontWeight: 600,
+                                                        color: 'var(--text-primary)',
+                                                        backgroundColor: 'var(--bg-secondary)',
+                                                        MozAppearance: 'textfield',
+                                                        WebkitAppearance: 'none',
+                                                        appearance: 'textfield',
+                                                        margin: '0 2px',
+                                                        padding: '0 4px',
+                                                        outline: 'none'
+                                                    }}
+                                                />
                                                 <button type="button" className="qty-btn" onClick={() => updateCartQty(idx, 1)}>+</button>
                                                 <button type="button" className="cart-remove-btn" onClick={() => removeFromCart(idx)}>Remove</button>
                                             </div>
@@ -623,9 +753,29 @@ function App() {
 
             {/* Floating Toast Notification */}
             {toastMessage && (
-                <div className="toast-notification">
+                <div className="toast-notification" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <span className="toast-icon-check">✓</span>
                     <span className="toast-text-msg">{toastMessage}</span>
+                    {undoData && (
+                        <button
+                            type="button"
+                            onClick={handleUndoRemove}
+                            style={{
+                                background: 'var(--accent-color)',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: '4px',
+                                padding: '5px 12px',
+                                fontSize: '0.8rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                whiteSpace: 'nowrap',
+                                marginLeft: '4px'
+                            }}
+                        >
+                            Undo
+                        </button>
+                    )}
                 </div>
             )}
             {/* Floating Cart Button (Hidden on Mobile Homepage; Auto-collapses on idle on mobile) */}
@@ -664,6 +814,16 @@ function App() {
             )}
         </>
     );
+
+    // Expose cart restore for checkout resume flow (GAP #34)
+    useEffect(() => {
+        window.__restoreCart = (items) => {
+            if (Array.isArray(items) && items.length > 0) {
+                setCart(items);
+            }
+        };
+        return () => { delete window.__restoreCart; };
+    }, []);
 }
 
 export default App;

@@ -1,0 +1,450 @@
+/* ===== Custom Peptide Synthesis Page Styles =====
+   Extracted from index.css for code splitting.
+   Loaded only when Custom route is active. */
+
+/* Customizer Grid Layout */
+.customizer-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 40px;
+    align-items: start;
+}
+
+.customizer-builder,
+.customizer-form-card {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: 40px;
+}
+
+.customizer-form-card {
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.015);
+}
+
+.block-title {
+    font-size: 1.5rem;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--bg-secondary);
+    padding-bottom: 16px;
+}
+
+.form-intro {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    line-height: 1.5;
+}
+
+/* Peptide Sequence Customizer Elements */
+.sequence-input {
+    letter-spacing: 0.08em;
+    font-family: monospace;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+/* Multi-node Molecular Chain Visualizer */
+.peptide-visual-wrapper {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 24px;
+    margin: 24px 0;
+}
+
+.visual-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 16px;
+}
+
+.peptide-visual-chain {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    min-height: 96px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+}
+
+.visual-placeholder {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    white-space: normal;
+    text-align: center;
+    width: 100%;
+}
+
+/* Dynamic Molecular Nodes */
+.peptide-node {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--bg-secondary);
+    border: 1.5px solid var(--text-primary);
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: popNode 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.03);
+}
+
+.peptide-node-colored {
+    border-color: var(--accent-color);
+    background-color: rgba(13, 148, 136, 0.03);
+    color: var(--accent-color);
+}
+
+@keyframes popNode {
+    from {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.peptide-link {
+    width: 16px;
+    height: 2px;
+    background-color: var(--text-light);
+    flex-shrink: 0;
+    align-self: center;
+}
+
+/* Sequence Statistics Block */
+.sequence-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 14px;
+}
+
+.stat-item {
+    display: flex;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.stat-lbl {
+    color: var(--text-muted);
+}
+
+.stat-val {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+}
+
+/* Parameters Choices Components */
+.parameters-group {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 32px;
+}
+
+.btn-group-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.btn-selector {
+    background: none;
+    border: 1px solid var(--border-color);
+    padding: 10px 14px;
+    border-radius: var(--border-radius-sm);
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.btn-selector small {
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.btn-selector:hover {
+    border-color: var(--text-primary);
+    background-color: var(--bg-secondary);
+}
+
+.btn-selector.active {
+    border-color: var(--accent-color);
+    background-color: rgba(13, 148, 136, 0.05);
+    color: var(--accent-color);
+}
+
+.btn-selector.active small {
+    color: var(--accent-color);
+}
+
+/* Customized Custom Checkbox Grid */
+.checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    .checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.checkbox-container {
+    display: block;
+    position: relative;
+    padding-left: 28px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    user-select: none;
+    line-height: 20px;
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 20px;
+    width: 20px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    transition: var(--transition-smooth);
+}
+
+.checkbox-container:hover input ~ .checkmark {
+    border-color: var(--text-primary);
+}
+
+.checkbox-container input:checked ~ .checkmark {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.checkmark::after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark::after {
+    display: block;
+}
+
+.checkbox-container .checkmark::after {
+    left: 7px;
+    top: 3px;
+    width: 5px;
+    height: 10px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Synthesis Estimator Box */
+.synthesis-estimator-box {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: 32px;
+    margin-bottom: 48px;
+    box-shadow: var(--shadow-sm);
+}
+
+.estimator-title {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.estimator-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+}
+
+.estimator-inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+    .estimator-inputs-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.estimator-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.estimator-lbl {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.estimator-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.estimator-slider {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background-color: var(--border-color);
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.estimator-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--accent-color);
+    cursor: pointer;
+    border: none;
+    transition: var(--transition-smooth);
+}
+
+.estimator-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+.estimator-val-bubble {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    min-width: 40px;
+}
+
+.estimator-results-box {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.estimator-price-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.est-price-lbl {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.est-price-val {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent-color);
+}
+
+.est-time-lbl {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-left: 12px;
+}
+
+/* Dark Mode Estimator Overrides */
+body.dark-theme .synthesis-estimator-box,
+body.dark-theme .estimator-results-box {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+body.dark-theme .estimator-results-box {
+    background-color: #0f172a;
+}
+
+/* Customizer Grid Responsive */
+@media (max-width: 992px) {
+    .customizer-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .customizer-builder,
+    .customizer-form-card {
+        padding: 20px !important;
+    }
+}
+
+/* Responsive customizer grid (second definition adjusts gap) */
+.customizer-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 48px;
+}
+
+@media (max-width: 992px) {
+    .customizer-grid {
+        grid-template-columns: 1fr !important;
+        gap: 32px !important;
+    }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .peptide-node {
+        animation: none;
+    }
+}
