@@ -299,12 +299,11 @@ function App() {
     // Pending order reminder on page entry (D1-based)
     const [pendingOrderModal, setPendingOrderModal] = useState(null);
     const [isDeclining, setIsDeclining] = useState(false);
-    const pendingDismissedRef = useRef(false);
 
     useEffect(() => {
         // Only check once per session
         const checkedKey = 'pepmake_pending_checked_v2';
-        if (sessionStorage.getItem(checkedKey) || pendingDismissedRef.current) return;
+        if (sessionStorage.getItem(checkedKey)) return;
 
         const sessionId = localStorage.getItem('pepmake_cart_session');
         if (!sessionId) return;
@@ -319,32 +318,6 @@ function App() {
             })
             .catch(() => {});
     }, []);
-
-    // Merge order items into current cart when dismissed
-    const handleDismissPending = () => {
-        if (!pendingOrderModal || !pendingOrderModal.items) return;
-        const orderItems = pendingOrderModal.items.map(item => ({
-            specId: item.specId || 0,
-            id: item.name || '',
-            name: item.name || '',
-            spec: item.spec || '',
-            price: item.price || 0,
-            qty: item.qty || 1,
-            image: '',
-            chemical: '',
-        }));
-        setCart(prev => {
-            const map = new Map();
-            for (const item of [...prev, ...orderItems]) {
-                const key = `${item.id}|${item.spec}`;
-                const existing = map.get(key);
-                map.set(key, existing ? { ...item, qty: Math.max(existing.qty, item.qty) } : item);
-            }
-            return Array.from(map.values());
-        });
-        pendingDismissedRef.current = true;
-        setPendingOrderModal(null);
-    };
 
     const handleDeclineOrder = async () => {
         if (!pendingOrderModal) return;
@@ -620,7 +593,7 @@ function App() {
                                 You Have an Unpaid Order
                             </h3>
                             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.5 }}>
-                                We found an order that hasn't been paid yet. Would you like to complete payment, add the items to your cart, or cancel it?
+                                We found an order that hasn't been paid yet. Would you like to complete payment or cancel it?
                             </p>
 
                             <div style={{ textAlign: 'left', padding: '16px 18px', backgroundColor: 'var(--bg-secondary)',
@@ -659,27 +632,19 @@ function App() {
                                 )}
                             </div>
                         </div>
-                        <div style={{ padding: '0 28px 28px 28px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <div style={{ padding: '0 28px 28px 28px', display: 'flex', gap: '12px' }}>
                             <button
                                 type="button"
                                 className="btn btn-primary"
-                                style={{ width: '100%', padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}
+                                style={{ flex: 1, padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}
                                 onClick={handleContinueOrder}
                             >
                                 🔗 Continue to Pay
                             </button>
                             <button
                                 type="button"
-                                className="btn btn-secondary"
-                                style={{ width: '100%', padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}
-                                onClick={handleDismissPending}
-                            >
-                                🛒 Add to Cart & Dismiss
-                            </button>
-                            <button
-                                type="button"
                                 className="btn btn-outline"
-                                style={{ width: '100%', padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer', opacity: isDeclining ? 0.6 : 1, color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)' }}
+                                style={{ flex: 1, padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer', opacity: isDeclining ? 0.6 : 1, color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)' }}
                                 onClick={handleDeclineOrder}
                                 disabled={isDeclining}
                             >
