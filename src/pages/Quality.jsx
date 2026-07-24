@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import CONTACT_CONFIG from '../config/contactConfig';
 
 const coaData = {
     epitalon: {
@@ -79,6 +80,7 @@ const coaData = {
 export default function Quality() {
     const [selectedId, setSelectedId] = useState('epitalon');
     const [batchQuery, setBatchQuery] = useState('');
+    const [activeVideo, setActiveVideo] = useState(null);
 
     // Filter active batches based on search query
     const filteredKeys = Object.keys(coaData).filter(key => {
@@ -363,7 +365,6 @@ export default function Quality() {
                                                     transition: 'all 0.2s ease'
                                                 }}
                                                 onClick={() => {
-                                                    // TODO: Integrate real PDF generation library (e.g., jsPDF, pdfmake) for production COA certificates with proper HPLC chromatogram rendering
                                                     const coaText = [
                                                         `CERTIFICATE OF ANALYSIS`,
                                                         `PepMake Quality Assurance Laboratory`,
@@ -442,6 +443,197 @@ export default function Quality() {
                     </div>
                 </div>
             </section>
+
+            {/* CERTIFIED FACTORY & LABORATORY TOUR (4 REAL VIDEOS) */}
+            <section className="facility-video-section" style={{ padding: '60px 0 80px 0', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-color)' }}>
+                <div className="section-container">
+                    <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 36px auto' }}>
+                        <span className="badge" style={{ color: 'var(--accent-color)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.8rem' }}>FACILITY &amp; QUALITY EVIDENCE</span>
+                        <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)', margin: '8px 0 10px 0' }}>
+                            Certified Synthesis &amp; Quality Control Facility Tour
+                        </h2>
+                        <p style={{ fontSize: '0.94rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                            Take a 100% transparent look inside our automated Fmoc solid-phase synthesis line, HPLC/MS analytical release testing lab, aseptic cleanroom packaging, and cold-chain dispatch center.
+                        </p>
+                    </div>
+
+                    {/* 4 Video Cards Grid (Responsive 4-col / 2-col / 1-col) */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' }}>
+                        {CONTACT_CONFIG.factoryVideos.map((video, idx) => (
+                            <div 
+                                key={video.id}
+                                onClick={() => setActiveVideo(video)}
+                                style={{
+                                    borderRadius: 'var(--border-radius-md)',
+                                    border: '1px solid var(--border-color)',
+                                    backgroundColor: 'var(--bg-primary)',
+                                    overflow: 'hidden',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.25s ease',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)'
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.borderColor = 'var(--accent-color)';
+                                    e.currentTarget.style.transform = 'translateY(-4px)';
+                                    e.currentTarget.style.boxShadow = '0 12px 24px rgba(13, 148, 136, 0.15)';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.borderColor = 'var(--border-color)';
+                                    e.currentTarget.style.transform = 'translateY(0)';
+                                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.05)';
+                                }}
+                            >
+                                {/* Pure Video Card (No Title, No Text) */}
+                                <div style={{ position: 'relative', width: '100%', height: '175px', backgroundColor: '#000', overflow: 'hidden' }}>
+                                    <img 
+                                        src={video.poster} 
+                                        alt={`PEPMAKE Factory Video ${idx + 1}`} 
+                                        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9, transition: 'transform 0.3s ease' }} 
+                                    />
+                                    
+                                    {/* YouTube Red Play Button Badge */}
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: '50%',
+                                        left: '50%',
+                                        transform: 'translate(-50%, -50%)',
+                                        width: '52px',
+                                        height: '52px',
+                                        borderRadius: '50%',
+                                        backgroundColor: '#FF0000',
+                                        color: '#ffffff',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        boxShadow: '0 4px 20px rgba(255, 0, 0, 0.45)',
+                                        fontSize: '1.3rem'
+                                    }}>
+                                        ▶
+                                    </div>
+
+                                    {/* Category / Video Badge */}
+                                    <span style={{
+                                        position: 'absolute',
+                                        top: '10px',
+                                        left: '10px',
+                                        backgroundColor: 'rgba(13, 148, 136, 0.9)',
+                                        color: '#ffffff',
+                                        fontSize: '0.72rem',
+                                        fontWeight: 700,
+                                        padding: '3px 10px',
+                                        borderRadius: '12px',
+                                        boxShadow: '0 2px 6px rgba(0,0,0,0.3)'
+                                    }}>
+                                        Video #{idx + 1}
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* LIGHTBOX MODAL YOUTUBE PLAYER */}
+            {activeVideo && (
+                <div 
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        backgroundColor: 'rgba(15, 23, 42, 0.88)',
+                        backdropFilter: 'blur(8px)',
+                        zIndex: 999999,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '20px',
+                        boxSizing: 'border-box'
+                    }}
+                    onClick={() => setActiveVideo(null)}
+                >
+                    <div 
+                        style={{
+                            width: '100%',
+                            maxWidth: '860px',
+                            backgroundColor: 'var(--bg-primary)',
+                            borderRadius: 'var(--border-radius-md)',
+                            border: '1px solid var(--accent-color)',
+                            overflow: 'hidden',
+                            boxShadow: '0 25px 60px rgba(0, 0, 0, 0.5)',
+                            animation: 'fadeIn 0.2s ease'
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Modal Header */}
+                        <div style={{ padding: '14px 20px', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <div>
+                                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent-color)', textTransform: 'uppercase' }}>
+                                    PEPMAKE FACTORY TOUR &bull; {activeVideo.category}
+                                </span>
+                                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', margin: '2px 0 0 0' }}>
+                                    {activeVideo.title}
+                                </h3>
+                            </div>
+                            <button 
+                                type="button" 
+                                onClick={() => setActiveVideo(null)}
+                                style={{
+                                    background: 'none',
+                                    border: 'none',
+                                    fontSize: '1.4rem',
+                                    color: 'var(--text-muted)',
+                                    cursor: 'pointer',
+                                    padding: '4px 8px'
+                                }}
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {/* YouTube Responsive Iframe Player Container */}
+                        <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, backgroundColor: '#000' }}>
+                            <iframe 
+                                src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?autoplay=1`}
+                                title={activeVideo.title}
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                                style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '100%',
+                                    height: '100%',
+                                    border: 'none'
+                                }}
+                            ></iframe>
+                        </div>
+
+                        {/* Modal Footer Bar (Clean - No Text Description) */}
+                        <div style={{ padding: '12px 20px', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                            <a 
+                                href={activeVideo.url || `https://youtube.com/shorts/${activeVideo.youtubeId}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    color: '#FF0000',
+                                    fontWeight: 700,
+                                    fontSize: '0.82rem',
+                                    textDecoration: 'none'
+                                }}
+                            >
+                                Watch Directly on YouTube &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 }

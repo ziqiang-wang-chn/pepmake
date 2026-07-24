@@ -46,7 +46,51 @@ export const CONTACT_CONFIG = {
         street: 'Building 4, High-Tech Bio-Pharmaceutical Park, Pudong District',
         city: 'Shanghai',
         country: 'China'
-    }
+    },
+
+    // 4 Real Factory Tour Videos (YouTube Shorts & Full Tour Videos)
+    factoryVideos: [
+        {
+            id: 'video-1',
+            title: 'Automated Fmoc Solid-Phase Peptide Synthesis (SPPS) Workshop',
+            subtitle: 'Real-time footage of automated multi-channel peptide synthesizers in cleanroom facility.',
+            category: 'Synthesis Facility',
+            youtubeId: 'PIItkYsGvlQ',
+            url: 'https://youtube.com/shorts/PIItkYsGvlQ',
+            duration: 'Shorts',
+            poster: '/oem/1.png'
+        },
+        {
+            id: 'video-2',
+            title: 'High-Precision HPLC Chromatographic & Mass Spectrometry Lab',
+            subtitle: 'Analytical testing protocol for batch purity, TFA counterion release, and MS identity check.',
+            category: 'Quality Control',
+            youtubeId: 'V3V0v14t2es',
+            url: 'https://youtube.com/shorts/V3V0v14t2es',
+            duration: 'Shorts',
+            poster: '/oem/2.png'
+        },
+        {
+            id: 'video-3',
+            title: 'Class-100 Sterile Lyophilization & Cleanroom Vials Packaging Line',
+            subtitle: 'Freeze-drying process under aseptic ISO 5 cleanroom environment for long-term stability.',
+            category: 'Aseptic Packaging',
+            youtubeId: '2SvJ3Kjr65Y',
+            url: 'https://youtube.com/shorts/2SvJ3Kjr65Y',
+            duration: 'Shorts',
+            poster: '/oem/3.png'
+        },
+        {
+            id: 'video-4',
+            title: 'Automated Cold-Chain Storage & Global Logistics Dispatch Center',
+            subtitle: 'Cold-chain storage at -20°C / -80°C and express temperature-monitored shipping preparation.',
+            category: 'Cold-Chain Logistics',
+            youtubeId: 'pkoXr5TAyCo',
+            url: 'https://youtube.com/shorts/pkoXr5TAyCo',
+            duration: 'Shorts',
+            poster: '/oem/4.jpeg'
+        }
+    ]
 };
 
 export default CONTACT_CONFIG;
