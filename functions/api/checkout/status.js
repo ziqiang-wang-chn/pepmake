@@ -17,7 +17,8 @@ export async function onRequestGet({ request, env }) {
         }
 
         const order = await env.DB.prepare(`
-            SELECT order_number, customer_name, payment_status, final_total,
+            SELECT id, order_number, customer_name, customer_email, customer_phone,
+                   payment_status, final_total,
                    shipping_country, shipping_address, postal_code,
                    subtotal, shipping_fee, created_at
             FROM orders WHERE order_number = ? LIMIT 1
@@ -41,6 +42,8 @@ export async function onRequestGet({ request, env }) {
             order: {
                 orderNumber: order.order_number,
                 customerName: order.customer_name,
+                customerEmail: order.customer_email,
+                customerPhone: order.customer_phone,
                 paymentStatus: order.payment_status,
                 finalTotal: order.final_total,
                 shippingCountry: order.shipping_country,
