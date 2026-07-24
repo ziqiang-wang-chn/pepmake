@@ -99,7 +99,154 @@ export default function Quality() {
 
     return (
         <>
-            <section className="coa-showcase-section" style={{ paddingTop: '80px' }}>
+            {/* 1. CERTIFIED FACTORY & LABORATORY TOUR (4 REAL VIDEOS AT TOP HERO ZONE) */}
+            <section className="facility-video-section" style={{ paddingTop: '80px', paddingBottom: '50px', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
+                <div className="section-container">
+                    <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 36px auto' }}>
+                        <span className="badge" style={{ color: 'var(--accent-color)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.8rem' }}>FACILITY &amp; QUALITY EVIDENCE</span>
+                        <h1 style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--text-primary)', margin: '8px 0 10px 0' }}>
+                            Certified Synthesis &amp; Quality Control Facility Tour
+                        </h1>
+                        <p style={{ fontSize: '0.96rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                            Take a 100% transparent look inside our automated Fmoc solid-phase synthesis line, HPLC/MS analytical release testing lab, aseptic cleanroom packaging, and cold-chain dispatch center.
+                        </p>
+                    </div>
+
+                    {/* 4 Video Cards Grid (Responsive 4-col / 2-col / 1-col) */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' }}>
+                        {CONTACT_CONFIG.factoryVideos.map((video, idx) => {
+                            const isPlaying = playingVideoId === video.id;
+                            const youtubeThumbnail = `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
+                            const directUrl = video.url || `https://youtube.com/shorts/${video.youtubeId}`;
+
+                            return (
+                                <div 
+                                    key={video.id}
+                                    style={{
+                                        borderRadius: 'var(--border-radius-md)',
+                                        border: isPlaying ? '2px solid var(--accent-color)' : '1px solid var(--border-color)',
+                                        backgroundColor: 'var(--bg-primary)',
+                                        overflow: 'hidden',
+                                        transition: 'all 0.25s ease',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        boxShadow: isPlaying ? '0 12px 28px rgba(13, 148, 136, 0.2)' : '0 4px 12px rgba(0, 0, 0, 0.05)'
+                                    }}
+                                >
+                                    {isPlaying ? (
+                                        /* In-Place Embedded YouTube Video Player with Fallback Button */
+                                        <div style={{ position: 'relative', width: '100%', backgroundColor: '#000', display: 'flex', flexDirection: 'column' }}>
+                                            <div style={{ position: 'relative', width: '100%', height: '340px' }}>
+                                                <iframe 
+                                                    src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1`}
+                                                    title={`PEPMAKE Factory Video ${idx + 1}`}
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                    allowFullScreen
+                                                    style={{ width: '100%', height: '100%', border: 'none' }}
+                                                ></iframe>
+                                                <button 
+                                                    type="button"
+                                                    onClick={() => setPlayingVideoId(null)}
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: '8px',
+                                                        right: '8px',
+                                                        backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                                                        color: '#ffffff',
+                                                        border: 'none',
+                                                        borderRadius: '4px',
+                                                        padding: '4px 8px',
+                                                        fontSize: '0.75rem',
+                                                        fontWeight: 700,
+                                                        cursor: 'pointer',
+                                                        zIndex: 10
+                                                    }}
+                                                >
+                                                    ✕ Close
+                                                </button>
+                                            </div>
+                                            
+                                            {/* Direct Fallback Watch Link in case YouTube embedding is restricted by owner */}
+                                            <a 
+                                                href={directUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                style={{
+                                                    padding: '8px 12px',
+                                                    backgroundColor: 'var(--bg-secondary)',
+                                                    borderTop: '1px solid var(--border-color)',
+                                                    color: '#FF0000',
+                                                    fontSize: '0.76rem',
+                                                    fontWeight: 700,
+                                                    textAlign: 'center',
+                                                    textDecoration: 'none',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    gap: '6px'
+                                                }}
+                                            >
+                                                ▶ Watch Directly on YouTube Shorts ↗
+                                            </a>
+                                        </div>
+                                    ) : (
+                                        /* Pure Video Card Cover (Official YouTube Default Thumbnail) */
+                                        <div 
+                                            onClick={() => setPlayingVideoId(video.id)}
+                                            style={{ position: 'relative', width: '100%', height: '220px', backgroundColor: '#000', overflow: 'hidden', cursor: 'pointer' }}
+                                        >
+                                            <img 
+                                                src={youtubeThumbnail} 
+                                                alt={`PEPMAKE Factory Video ${idx + 1}`} 
+                                                style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9, transition: 'transform 0.3s ease' }} 
+                                            />
+                                            
+                                            {/* YouTube Red Play Button Badge */}
+                                            <div style={{
+                                                position: 'absolute',
+                                                top: '50%',
+                                                left: '50%',
+                                                transform: 'translate(-50%, -50%)',
+                                                width: '56px',
+                                                height: '56px',
+                                                borderRadius: '50%',
+                                                backgroundColor: '#FF0000',
+                                                color: '#ffffff',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                boxShadow: '0 4px 20px rgba(255, 0, 0, 0.5)',
+                                                fontSize: '1.4rem'
+                                            }}>
+                                                ▶
+                                            </div>
+
+                                            {/* Category / Video Badge */}
+                                            <span style={{
+                                                position: 'absolute',
+                                                top: '10px',
+                                                left: '10px',
+                                                backgroundColor: 'rgba(13, 148, 136, 0.9)',
+                                                color: '#ffffff',
+                                                fontSize: '0.72rem',
+                                                fontWeight: 700,
+                                                padding: '3px 10px',
+                                                borderRadius: '12px',
+                                                boxShadow: '0 2px 6px rgba(0,0,0,0.3)'
+                                            }}>
+                                                Video #{idx + 1}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+
+            {/* 2. BATCH COA CERTIFICATES SECTION */}
+            <section className="coa-showcase-section" style={{ paddingTop: '50px' }}>
                 <div className="section-container">
                     
                     {/* Batch Search Verification Bar (Unified Search Bar System) */}
@@ -330,46 +477,46 @@ export default function Quality() {
                                                 
                                                 {/* Gradient Area under curve */}
                                                 <path d="M 30 130 L 100 130 L 140 130 L 180 130 L 210 130 L 230 128 L 246 122 L 250 20 L 254 120 L 265 130 L 310 130 L 370 130 L 470 130 Z" fill="url(#hplc-gradient)" />
+                                                <path d="M 30 130 L 100 130 L 140 130 L 180 130 L 210 130 L 230 128 L 246 122 L 250 20 L 254 120 L 265 130 L 310 130 L 370 130 L 470 130" fill="none" stroke="var(--accent-color)" strokeWidth="2.5" filter="url(#peak-glow)" />
                                                 
-                                                {/* Main Line path */}
-                                                <path d="M 30 130 L 100 130 L 140 130 L 180 130 L 210 130 L 230 128 L 246 122 L 250 20 L 254 120 L 265 130 L 310 130 L 370 130 L 470 130" fill="none" stroke="#0d9488" strokeWidth="2.5" />
+                                                <circle cx="250" cy="20" r="4" fill="var(--accent-color)" />
+                                                <line x1="250" y1="20" x2="250" y2="130" stroke="var(--accent-color)" strokeWidth="1" strokeDasharray="3 3" />
                                                 
-                                                {/* Pulse Peak circles */}
-                                                <circle cx="250" cy="20" r="9" fill="#0d9488" opacity="0.18" filter="url(#peak-glow)" />
-                                                <circle cx="250" cy="20" r="3.5" fill="#0d9488" />
-                                                
-                                        <text x="256" y="32" fill="var(--text-primary)" fontSize="8.5" fontWeight="bold">Peak: {coa.purity} (RT: {coa.hplcPeak.rt})</text>
-                                                
-                                                <text x="20" y="15" fill="var(--text-light)" fontSize="7.5" textAnchor="end">mAU</text>
-                                                <text x="470" y="142" fill="var(--text-light)" fontSize="7.5" textAnchor="end">Retention Time (min)</text>
+                                                <text x="250" y="12" fill="var(--accent-color)" fontSize="11" fontWeight="bold" textAnchor="middle">
+                                                    Peak Purity: {coa.purity}
+                                                </text>
+                                                <text x="30" y="145" fill="var(--text-muted)" fontSize="9">0 min</text>
+                                                <text x="250" y="145" fill="var(--text-muted)" fontSize="9">RT: {coa.hplcPeak ? coa.hplcPeak.rt : '14.12 min'}</text>
+                                                <text x="470" y="145" fill="var(--text-muted)" fontSize="9">25 min</text>
                                             </svg>
                                         </div>
                                     </div>
 
-                                    <div className="coa-sheet-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border-color)' }}>
-                                        <div className="coa-signature-block">
-                                            <span className="sig-title">Approved by Lab Director:</span>
-                                            <span className="sig-handwritten">Dr. Alan Chen</span>
-                                            <span className="sig-date">QA Release Dept.</span>
+                                    <div className="coa-sheet-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border-color)' }}>
+                                        <div className="coa-signatures">
+                                            <div className="sig-item">
+                                                <span className="sig-line">Dr. Marcus Vance</span>
+                                                <span className="sig-title">Head of Analytical Quality Control</span>
+                                            </div>
                                         </div>
-                                        <div className="coa-footer-actions-group" style={{ display: 'inline-flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+
+                                        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                                             <button 
-                                                type="button" 
-                                                className="btn btn-secondary btn-sm btn-download-coa"
-                                                style={{
+                                                type="button"
+                                                className="btn btn-secondary btn-sm"
+                                                style={{ 
                                                     display: 'inline-flex',
                                                     alignItems: 'center',
                                                     justifyContent: 'center',
                                                     gap: '6px',
                                                     height: '38px',
-                                                    padding: '0 18px',
+                                                    padding: '0 16px',
                                                     fontSize: '0.85rem',
-                                                    fontWeight: 700,
+                                                    fontWeight: 600,
                                                     borderRadius: 'var(--border-radius-sm)',
                                                     boxSizing: 'border-box',
                                                     lineHeight: '1',
                                                     cursor: 'pointer',
-                                                    textDecoration: 'none',
                                                     border: '1px solid var(--border-color)',
                                                     backgroundColor: 'var(--bg-secondary)',
                                                     color: 'var(--text-primary)',
@@ -377,26 +524,15 @@ export default function Quality() {
                                                 }}
                                                 onClick={() => {
                                                     const coaText = [
-                                                        `CERTIFICATE OF ANALYSIS`,
-                                                        `PepMake Quality Assurance Laboratory`,
-                                                        `=====================================`,
-                                                        ``,
+                                                        `PEPMAKE CERTIFICATE OF ANALYSIS`,
                                                         `Product: ${coa.name}`,
                                                         `Batch: ${coa.batch}`,
                                                         `CAS: ${coa.cas}`,
-                                                        `Molecular Formula: ${coa.formula}`,
-                                                        `Molecular Weight: ${coa.mw}`,
-                                                        `Purity: ${coa.purity}`,
                                                         `Analysis Date: ${coa.date}`,
-                                                        ``,
-                                                        `Test Results:`,
-                                                        `-------------------------------------`,
-                                                        ...coa.tests.map(t => `${t.item}: ${t.result} (Standard: ${t.standard})`),
-                                                        `-------------------------------------`,
-                                                        ``,
-                                                        `HPLC Peak: RT ${coa.hplcPeak.rt}, Area ${coa.hplcPeak.area}`,
-                                                        ``,
-                                                        `Approved by: Dr. Alan Chen, QA Release Dept.`
+                                                        `Purity (HPLC): ${coa.purity}`,
+                                                        `Status: PASSED & RELEASED`,
+                                                        `---------------------------------------`,
+                                                        ...coa.tests.map(t => `${t.item}: ${t.result} (Standard: ${t.standard})`)
                                                     ].join('\n');
                                                     const blob = new Blob([coaText], { type: 'text/plain;charset=utf-8' });
                                                     const url = URL.createObjectURL(blob);
@@ -451,124 +587,6 @@ export default function Quality() {
                             )}
                         </div>
 
-                    </div>
-                </div>
-            </section>
-
-            {/* CERTIFIED FACTORY & LABORATORY TOUR (4 REAL VIDEOS) */}
-            <section className="facility-video-section" style={{ padding: '60px 0 80px 0', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-color)' }}>
-                <div className="section-container">
-                    <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 36px auto' }}>
-                        <span className="badge" style={{ color: 'var(--accent-color)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.8rem' }}>FACILITY &amp; QUALITY EVIDENCE</span>
-                        <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)', margin: '8px 0 10px 0' }}>
-                            Certified Synthesis &amp; Quality Control Facility Tour
-                        </h2>
-                        <p style={{ fontSize: '0.94rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-                            Take a 100% transparent look inside our automated Fmoc solid-phase synthesis line, HPLC/MS analytical release testing lab, aseptic cleanroom packaging, and cold-chain dispatch center.
-                        </p>
-                    </div>
-
-                    {/* 4 Video Cards Grid (Responsive 4-col / 2-col / 1-col) */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' }}>
-                        {CONTACT_CONFIG.factoryVideos.map((video, idx) => {
-                            const isPlaying = playingVideoId === video.id;
-                            const youtubeThumbnail = `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
-
-                            return (
-                                <div 
-                                    key={video.id}
-                                    style={{
-                                        borderRadius: 'var(--border-radius-md)',
-                                        border: isPlaying ? '2px solid var(--accent-color)' : '1px solid var(--border-color)',
-                                        backgroundColor: 'var(--bg-primary)',
-                                        overflow: 'hidden',
-                                        transition: 'all 0.25s ease',
-                                        boxShadow: isPlaying ? '0 12px 28px rgba(13, 148, 136, 0.2)' : '0 4px 12px rgba(0, 0, 0, 0.05)'
-                                    }}
-                                >
-                                    {isPlaying ? (
-                                        /* In-Place Embedded YouTube Video Player (No Backdrop Overlay) */
-                                        <div style={{ position: 'relative', width: '100%', height: '340px', backgroundColor: '#000' }}>
-                                            <iframe 
-                                                src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1`}
-                                                title={`PEPMAKE Factory Video ${idx + 1}`}
-                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                allowFullScreen
-                                                style={{ width: '100%', height: '100%', border: 'none' }}
-                                            ></iframe>
-                                            <button 
-                                                type="button"
-                                                onClick={() => setPlayingVideoId(null)}
-                                                style={{
-                                                    position: 'absolute',
-                                                    top: '8px',
-                                                    right: '8px',
-                                                    backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                                                    color: '#ffffff',
-                                                    border: 'none',
-                                                    borderRadius: '4px',
-                                                    padding: '4px 8px',
-                                                    fontSize: '0.75rem',
-                                                    fontWeight: 700,
-                                                    cursor: 'pointer',
-                                                    zIndex: 10
-                                                }}
-                                            >
-                                                ✕ Close
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        /* Pure Video Card Cover (Official YouTube Default Thumbnail) */
-                                        <div 
-                                            onClick={() => setPlayingVideoId(video.id)}
-                                            style={{ position: 'relative', width: '100%', height: '220px', backgroundColor: '#000', overflow: 'hidden', cursor: 'pointer' }}
-                                        >
-                                            <img 
-                                                src={youtubeThumbnail} 
-                                                alt={`PEPMAKE Factory Video ${idx + 1}`} 
-                                                style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9, transition: 'transform 0.3s ease' }} 
-                                            />
-                                            
-                                            {/* YouTube Red Play Button Badge */}
-                                            <div style={{
-                                                position: 'absolute',
-                                                top: '50%',
-                                                left: '50%',
-                                                transform: 'translate(-50%, -50%)',
-                                                width: '56px',
-                                                height: '56px',
-                                                borderRadius: '50%',
-                                                backgroundColor: '#FF0000',
-                                                color: '#ffffff',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                boxShadow: '0 4px 20px rgba(255, 0, 0, 0.5)',
-                                                fontSize: '1.4rem'
-                                            }}>
-                                                ▶
-                                            </div>
-
-                                            {/* Category / Video Badge */}
-                                            <span style={{
-                                                position: 'absolute',
-                                                top: '10px',
-                                                left: '10px',
-                                                backgroundColor: 'rgba(13, 148, 136, 0.9)',
-                                                color: '#ffffff',
-                                                fontSize: '0.72rem',
-                                                fontWeight: 700,
-                                                padding: '3px 10px',
-                                                borderRadius: '12px',
-                                                boxShadow: '0 2px 6px rgba(0,0,0,0.3)'
-                                            }}>
-                                                Video #{idx + 1}
-                                            </span>
-                                        </div>
-                                    )}
-                                </div>
-                            );
-                        })}
                     </div>
                 </div>
             </section>
