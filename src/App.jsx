@@ -393,6 +393,8 @@ function App() {
                     name: product.name,
                     chemical: product.chemical,
                     spec: selectedSpec.qty,
+                    spec_id: selectedSpec.specId || selectedSpec.spec_id || selectedSpec.id || null,
+                    specId: selectedSpec.specId || selectedSpec.spec_id || selectedSpec.id || null,
                     price: typeof selectedSpec.price === 'string' ? parseFloat(selectedSpec.price.replace(/,/g, '')) : Number(selectedSpec.price),
                     qty: quantity,
                     image: product.image,
