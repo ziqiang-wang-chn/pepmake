@@ -6,26 +6,11 @@
  * Cache is invalidated when products are updated (via wrangler deploy or manual purge).
  */
 
-import { jsonResponse, errorResponse } from '../_utils/response.js';
-
 export async function onRequestGet(context) {
     try {
         const { request, env } = context;
         const url = new URL(request.url);
         const queryParam = (url.searchParams.get('q') || url.searchParams.get('search') || '').trim().toLowerCase();
-
-        // Build cache key (unique per search query)
-        const cacheKey = new Request(`${url.origin}/api/products${queryParam ? `?q=${queryParam}` : ''}`, request);
-        const cache = caches.default;
-
-        // Check Cloudflare Cache first
-        let cachedResponse = await cache.match(cacheKey);
-        if (cachedResponse) {
-            // Return cached response with HIT indicator
-            const headers = new Headers(cachedResponse.headers);
-            headers.set('X-Cache-Status', 'HIT');
-            return new Response(cachedResponse.body, { headers });
-        }
 
         let productsStmt;
         if (queryParam) {
@@ -104,9 +89,7 @@ export async function onRequestGet(context) {
                 'Content-Type': 'application/json',
                 'Access-Control-Allow-Origin': 'https://pepmake.com',
                 'Access-Control-Allow-Methods': 'GET, OPTIONS',
-                'Cache-Control': 'public, max-age=300',      // Browser cache: 5 min
-                'CDN-Cache-Control': 'public, max-age=600',  // CDN cache: 10 min
-                'X-Cache-Status': 'MISS',
+                'Cache-Control': 'public, max-age=300',
                 'X-Content-Type-Options': 'nosniff',
                 'X-Frame-Options': 'DENY',
                 'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -114,12 +97,12 @@ export async function onRequestGet(context) {
             },
         });
 
-        // Store in Cloudflare Cache for 5 minutes
-        context.waitUntil(cache.put(cacheKey, response.clone()));
-
         return response;
     } catch (err) {
         console.error(`[PRODUCTS] Error: ${err.message}`, err.stack);
-        return errorResponse('An unexpected error occurred.', 500, err.message);
+        return new Response(JSON.stringify({
+            success: false,
+            error: 'An unexpected error occurred.'
+        }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     }
 }

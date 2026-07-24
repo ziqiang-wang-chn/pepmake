@@ -742,16 +742,16 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
 
                                         {/* Searchable Country Selector Dropdown */}
                                         <div className="form-group" style={{ position: 'relative' }} ref={dropdownRef}>
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Destination Country (Searchable)</label>
-                                            <div 
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.9rem', fontWeight: 700, color: 'var(--accent-color)' }}>📍 Please Select Your Country *</label>
+                                            <div
                                                 className="search-country-input-wrap"
                                                 style={{ position: 'relative', display: 'flex', alignItems: 'center' }}
                                             >
                                                 <input
                                                     type="text"
                                                     className="form-input"
-                                                    placeholder="Type to search country..."
-                                                    value={isDropdownOpen ? countrySearch : (selectedCountry ? selectedCountry.name.split(' (')[0] : '')}
+                                                    placeholder="📍 Please select or search your destination country..."
+                                                    value={isDropdownOpen ? countrySearch : (selectedCountry ? `${selectedCountry.flag || ''} ${selectedCountry.name.split(' (')[0]}` : '')}
                                                     onChange={(e) => {
                                                         setCountrySearch(e.target.value);
                                                         if (!isDropdownOpen) setIsDropdownOpen(true);

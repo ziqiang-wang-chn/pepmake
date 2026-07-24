@@ -3,11 +3,11 @@
    Loaded only when Custom route is active. */
 
 /* Customizer Grid Layout */
-.customizer-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 40px;
-    align-items: start;
+.customizer-page-wrapper {
+    background-color: var(--bg-primary);
+    padding-bottom: 40px;
+    overflow-x: hidden;
+    max-width: 100%;
 }
 
 .customizer-builder,
