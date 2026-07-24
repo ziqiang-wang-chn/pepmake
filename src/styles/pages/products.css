@@ -256,6 +256,31 @@
     }
 }
 
+/* Mobile: full products grid fixed for small screens */
+@media (max-width: 480px) {
+    .products-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .product-card {
+        padding: 16px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .product-image-wrapper {
+        height: 140px !important;
+    }
+    .spec-selector-wrapper {
+        max-width: 100% !important;
+    }
+    .spec-dropdown-select {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .product-card * {
+        max-width: 100% !important;
+    }
+}
+
 .product-bottom-cta {
     text-align: center;
     border-top: 1px solid var(--border-color);

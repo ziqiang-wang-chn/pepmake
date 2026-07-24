@@ -789,7 +789,7 @@ function App() {
                     onTouchStart={handleTouchStart}
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
-                    onMouseEnter={resetFabIdleTimer} onTouchStart={resetFabIdleTimer} onFocus={resetFabIdleTimer}
+                    onMouseEnter={resetFabIdleTimer} onFocus={resetFabIdleTimer}
                     style={{
                         left: fabPos.x !== null ? `${fabPos.x}px` : 'auto',
                         top: fabPos.y !== null ? `${fabPos.y}px` : 'auto',

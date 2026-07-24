@@ -1368,6 +1368,7 @@
     border-top: 1px solid var(--border-color);
     border-bottom: 1px solid var(--border-color);
     padding: 100px 0;
+    overflow-x: hidden;
 }
 
 .standards-grid {
@@ -1775,6 +1776,8 @@
     .standards-mobile-carousel {
         display: block;
         margin-top: 32px;
+        overflow: hidden;
+        max-width: 100%;
     }
     .standards-mobile-carousel .standard-card-image-wrapper {
         height: 320px;
