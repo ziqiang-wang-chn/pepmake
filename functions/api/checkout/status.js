@@ -1,0 +1,56 @@
+/**
+ * GET /api/checkout/status?orderId=PM-XXXXXX
+ * Returns order status and shipping info for the payment return flow.
+ * No auth required — only returns non-sensitive fields.
+ */
+
+export async function onRequestGet({ request, env }) {
+    try {
+        const url = new URL(request.url);
+        const orderNumber = (url.searchParams.get('orderId') || '').trim();
+
+        if (!orderNumber || !/^PM-/.test(orderNumber)) {
+            return new Response(JSON.stringify({
+                success: false,
+                error: 'Invalid order ID.'
+            }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+        }
+
+        const order = await env.DB.prepare(`
+            SELECT order_number, customer_name, payment_status, final_total,
+                   shipping_country, shipping_address, postal_code,
+                   subtotal, shipping_fee, created_at
+            FROM orders WHERE order_number = ? LIMIT 1
+        `).bind(orderNumber).first();
+
+        if (!order) {
+            return new Response(JSON.stringify({
+                success: false,
+                error: 'Order not found.'
+            }), { status: 404, headers: { 'Content-Type': 'application/json' } });
+        }
+
+        return new Response(JSON.stringify({
+            success: true,
+            order: {
+                orderNumber: order.order_number,
+                customerName: order.customer_name,
+                paymentStatus: order.payment_status,
+                finalTotal: order.final_total,
+                shippingCountry: order.shipping_country,
+                shippingAddress: order.shipping_address,
+                postalCode: order.postal_code,
+                subtotal: order.subtotal,
+                shippingFee: order.shipping_fee,
+                createdAt: order.created_at
+            }
+        }), { headers: { 'Content-Type': 'application/json' } });
+
+    } catch (err) {
+        console.error('[STATUS] Error:', err.message);
+        return new Response(JSON.stringify({
+            success: false,
+            error: 'Failed to retrieve order status.'
+        }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+    }
+}

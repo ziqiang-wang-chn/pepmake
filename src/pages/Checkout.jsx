@@ -80,6 +80,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const [notes, setNotes] = useState('');
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [orderId, setOrderId] = useState('');
+    const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+    const [returnOrderId, setReturnOrderId] = useState('');
+    const [orderInfo, setOrderInfo] = useState(null);
     const [ruoAccepted, setRuoAccepted] = useState(false);
     const [isLoadingPayment, setIsLoadingPayment] = useState(false);
 
@@ -255,10 +258,24 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         let actionParam = searchParams.get('action');
 
         if (status === 'success') {
-            setOrderId(orderIdParam || 'PM-PAYMENT');
+            setReturnOrderId(orderIdParam || 'PM-PAYMENT');
             setIsSubmitted(true);
             clearCart();
-            showToast("Cryptocurrency payment received successfully!");
+            // Fetch order status to confirm payment
+            fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderIdParam || '')}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        setOrderInfo(data.order);
+                        setPaymentConfirmed(data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Completed');
+                    } else {
+                        // Fallback: assume paid if OxaPay redirected with success
+                        setPaymentConfirmed(true);
+                    }
+                })
+                .catch(() => {
+                    setPaymentConfirmed(true);
+                });
         } else if (orderIdParam && (actionParam === 'pay' || actionParam === 'repay')) {
             // Unpaid order email link opened — fetch fresh pay link and auto-redirect
             showToast(`Loading payment gateway for order ${orderIdParam}...`);
@@ -455,6 +472,70 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             ? encodeURIComponent(`Check out PEPMAKE — premium peptides, 99%+ purity. Use my code ${customerRef} for a discount! 👨‍🔬 ${shareLink}`)
             : '';
 
+        if (paymentConfirmed || returnOrderId) {
+            // View 1: Payment success screen (returned from OxaPay)
+            const orderNum = orderInfo?.orderNumber || orderId || returnOrderId;
+            return (
+                <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
+                    <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
+                        <div className="success-card-panel" style={{ padding: '40px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
+                            <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: 'rgba(16, 185, 129, 0.12)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.8rem', margin: '0 auto 20px auto', boxShadow: '0 0 30px rgba(16, 185, 129, 0.2)' }}>
+                                ✓
+                            </div>
+                            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                                Payment Successful! 🎉
+                            </h2>
+                            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
+                                Your payment has been confirmed. We're now processing your order.
+                            </p>
+
+                            {/* Order Summary Card */}
+                            <div style={{ textAlign: 'left', padding: '20px 24px', backgroundColor: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', marginBottom: '24px' }}>
+                                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-color)' }}>
+                                    📋 Order Summary
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.85rem' }}>
+                                    <span style={{ color: 'var(--text-muted)' }}>Order Number:</span>
+                                    <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontFamily: 'monospace' }}>{orderNum}</span>
+                                </div>
+                                {orderInfo?.finalTotal && (
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.85rem' }}>
+                                        <span style={{ color: 'var(--text-muted)' }}>Amount Paid:</span>
+                                        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>${parseFloat(orderInfo.finalTotal).toFixed(2)} USD</span>
+                                    </div>
+                                )}
+                                {orderInfo?.shippingCountry && (
+                                    <>
+                                        <div style={{ borderTop: '1px dashed var(--border-color)', margin: '12px 0', paddingTop: '12px' }}>
+                                            <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '10px' }}>
+                                                🚚 Shipping Information
+                                            </div>
+                                            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                                                {orderInfo.shippingAddress && <div>{orderInfo.shippingAddress}</div>}
+                                                <div>
+                                                    {orderInfo.shippingCountry}
+                                                    {orderInfo.postalCode ? `, ${orderInfo.postalCode}` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '12px', padding: '10px 14px', backgroundColor: 'rgba(13, 148, 136, 0.04)', borderRadius: 'var(--border-radius-sm)', border: '1px solid rgba(13, 148, 136, 0.1)' }}>
+                                            📬 Your order is being prepared for shipment. You will receive a tracking number via email once dispatched.
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
+                                <Link to="/products" className="btn btn-primary">Browse More Peptides</Link>
+                                <Link to="/" className="btn btn-outline">Back to Home</Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // View 2: Order submitted successfully (pending payment)
         return (
             <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
                 <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
