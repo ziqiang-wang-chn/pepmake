@@ -584,7 +584,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                     width: '100%', height: '600px', border: 'none',
                                     backgroundColor: '#ffffff'
                                 }}
-                                sandbox="allow-forms allow-scripts allow-same-origin allow-top-navigation"
+                                sandbox="allow-forms allow-scripts allow-same-origin allow-top-navigation allow-popups"
                                 allow="payment"
                             />
                         ) : (
