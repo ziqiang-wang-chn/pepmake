@@ -98,6 +98,54 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         }
     }, [searchParams, products]);
 
+    const [visibleCount, setVisibleCount] = useState(12);
+    const sentinelRef = useRef(null);
+
+    // Fuzzy filtering for products based on search term
+    const filteredProducts = products.filter(prod => {
+        const query = searchTerm.toLowerCase().trim();
+        if (!query) return true;
+        return (
+            (prod.name && prod.name.toLowerCase().includes(query)) ||
+            (prod.abbreviation && prod.abbreviation.toLowerCase().includes(query)) ||
+            (prod.chemical && prod.chemical.toLowerCase().includes(query)) ||
+            (prod.badge && prod.badge.toLowerCase().includes(query)) ||
+            (prod.tags && prod.tags.some(tag => tag.toLowerCase().includes(query)))
+        );
+    });
+
+    // Reset visible count to 12 whenever search query changes
+    useEffect(() => {
+        setVisibleCount(12);
+    }, [searchTerm]);
+
+    // Infinite scroll observer: Automatically load 12 more products when user reaches near bottom
+    useEffect(() => {
+        if (loading) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            const target = entries[0];
+            if (target.isIntersecting) {
+                setVisibleCount(prev => prev + 12);
+            }
+        }, {
+            root: null,
+            rootMargin: '250px',
+            threshold: 0.1
+        });
+
+        const currentSentinel = sentinelRef.current;
+        if (currentSentinel) {
+            observer.observe(currentSentinel);
+        }
+
+        return () => {
+            if (currentSentinel) {
+                observer.unobserve(currentSentinel);
+            }
+        };
+    }, [loading, filteredProducts.length]);
+
     if (loading) {
         return (
             <div style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
@@ -108,19 +156,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
     }
 
     const activeProduct = products.find(p => p.id === activeDetailId);
-
-    // Fuzzy filtering for products based on search term
-    const filteredProducts = products.filter(prod => {
-        const query = searchTerm.toLowerCase().trim();
-        if (!query) return true;
-        return (
-            prod.name.toLowerCase().includes(query) ||
-            (prod.abbreviation && prod.abbreviation.toLowerCase().includes(query)) ||
-            prod.chemical.toLowerCase().includes(query) ||
-            prod.badge.toLowerCase().includes(query) ||
-            prod.tags.some(tag => tag.toLowerCase().includes(query))
-        );
-    });
+    const visibleProducts = filteredProducts.slice(0, visibleCount);
 
     if (activeProduct) {
         const activeSpecIndex = selectedSpecs[activeProduct.id] || 0;
@@ -378,106 +414,128 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSearchTerm('')}>Clear Filter</button>
                         </div>
                     ) : (
-                        <div className="products-grid compact-grid">
-                            {filteredProducts.map((prod) => {
-                                const activeSpecIndex = selectedSpecs[prod.id] || 0;
-                                const activeSpec = prod.specs[activeSpecIndex];
-                                
-                                return (
-                                    <div key={prod.id} className="product-card compact-card">
-                                        <div 
-                                            className="product-image-wrapper compact-image-wrapper" 
-                                            onClick={() => openDetail(prod.id)}
-                                            style={{ cursor: 'pointer' }}
-                                            title="Click to view details"
-                                        >
-                                            <img src={activeSpec.image || prod.image} alt={`${prod.name} ${prod.chemical}`} className="product-card-image" loading="lazy" />
-                                        </div>
-                                        <div className="product-header">
-                                            <span className="product-purity">{prod.purity}</span>
-                                            <Link to="/quality" className="coa-passed-badge" title="Click to verify Batch COA">✓ Passed COA</Link>
-                                        </div>
-                                        <h3 
-                                            className="product-name compact-title"
-                                            onClick={() => openDetail(prod.id)}
-                                            style={{ cursor: 'pointer' }}
-                                        >
-                                            {prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()} <span className="product-chemical">
-                                                {(() => {
-                                                    let chem = (prod.chemical || '').replace(/[\u4e00-\u9fa5]/g, '').replace(/\s+/g, ' ').trim();
-                                                    if (chem.toLowerCase().startsWith(prod.name.toLowerCase())) {
-                                                        chem = chem.slice(prod.name.length).trim();
-                                                    }
-                                                    return chem || (prod.abbreviation ? `(${prod.abbreviation})` : 'Research Grade Compound');
-                                                })()}
-                                            </span>
-                                        </h3>
-                                        
-                                        {/* Custom Spec Selector Dropdown */}
-                                        <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>
-                                             <div className="spec-selector-wrapper" style={{ width: '100%' }}>
-                                                 <select 
-                                                     className="form-input spec-dropdown-select"
-                                                     value={activeSpecIndex}
-                                                     onChange={(e) => handleSpecChange(prod.id, Number(e.target.value))}
-                                                     style={{ 
-                                                         height: '38px', 
-                                                         fontSize: '0.82rem', 
-                                                         padding: '0 12px', 
-                                                         borderRadius: '8px',
-                                                         backgroundColor: 'var(--bg-primary)',
-                                                         border: '1px solid var(--accent-color)',
-                                                         color: 'var(--text-primary)',
-                                                         cursor: 'pointer',
-                                                         fontWeight: 700,
-                                                         width: '100%',
-                                                         boxShadow: '0 2px 8px rgba(13, 148, 136, 0.08)',
-                                                         outline: 'none',
-                                                         transition: 'all 0.2s ease'
-                                                     }}
-                                                 >
-                                                     {prod.specs.map((spec, idx) => (
-                                                         <option key={idx} value={idx}>
-                                                             {spec.qty} — ${spec.price}
-                                                         </option>
-                                                     ))}
-                                                 </select>
-                                             </div>
-                                         </div>
+                        <>
+                            <div className="products-grid compact-grid">
+                                {visibleProducts.map((prod) => {
+                                    const activeSpecIndex = selectedSpecs[prod.id] || 0;
+                                    const activeSpec = prod.specs ? (prod.specs[activeSpecIndex] || prod.specs[0]) : { qty: '', price: 0 };
+                                    if (!activeSpec) return null;
 
-                                         {/* High-Hierarchy Enlarged Teal Price Display */}
-                                         <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                                             <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Price:</span>
-                                             <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)', fontFamily: 'var(--font-heading)' }}>
-                                                 ${activeSpec.price}
-                                             </span>
-                                             <small className="price-unit" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                                                 / {activeSpec.qty.split('x')[1] ? activeSpec.qty.split('x')[1].trim() : activeSpec.qty}
-                                             </small>
-                                         </div>
-                                         
-                                         <div className="product-footer compact-footer" style={{ display: 'flex', gap: '8px' }}>
-                                             <button 
-                                                 type="button"
-                                                 className="btn btn-primary" 
-                                                 style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
-                                                 onClick={() => addToCart(prod, activeSpec)}
-                                             >
-                                                 Add to Cart
-                                             </button>
-                                             <button 
-                                                 type="button"
-                                                 className="btn btn-secondary" 
-                                                 style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
-                                                 onClick={() => openDetail(prod.id)}
-                                             >
-                                                 Details
-                                             </button>
-                                         </div>
+                                    return (
+                                        <div key={prod.id} className="product-card compact-card">
+                                            <div 
+                                                className="product-image-wrapper compact-image-wrapper" 
+                                                onClick={() => openDetail(prod.id)}
+                                                style={{ cursor: 'pointer' }}
+                                                title="Click to view details"
+                                            >
+                                                <img src={activeSpec.image || prod.image} alt={`${prod.name} ${prod.chemical || ''}`} className="product-card-image" loading="lazy" />
+                                            </div>
+                                            <div className="product-header">
+                                                <span className="product-purity">{prod.purity}</span>
+                                                <Link to="/quality" className="coa-passed-badge" title="Click to verify Batch COA">✓ Passed COA</Link>
+                                            </div>
+                                            <h3 
+                                                className="product-name compact-title"
+                                                onClick={() => openDetail(prod.id)}
+                                                style={{ cursor: 'pointer', textAlign: 'center' }}
+                                            >
+                                                {prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()}
+                                            </h3>
+                                            
+                                            {/* Custom Spec Selector Dropdown */}
+                                            <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>
+                                                 <div className="spec-selector-wrapper" style={{ width: '100%' }}>
+                                                     <select 
+                                                         className="form-input spec-dropdown-select"
+                                                         value={activeSpecIndex}
+                                                         onChange={(e) => handleSpecChange(prod.id, Number(e.target.value))}
+                                                         style={{ 
+                                                             height: '38px', 
+                                                             fontSize: '0.82rem', 
+                                                             padding: '0 12px', 
+                                                             borderRadius: '8px',
+                                                             backgroundColor: 'var(--bg-primary)',
+                                                             border: '1px solid var(--accent-color)',
+                                                             color: 'var(--text-primary)',
+                                                             cursor: 'pointer',
+                                                             fontWeight: 700,
+                                                             width: '100%',
+                                                             boxShadow: '0 2px 8px rgba(13, 148, 136, 0.08)',
+                                                             outline: 'none',
+                                                             transition: 'all 0.2s ease'
+                                                         }}
+                                                     >
+                                                         {prod.specs && prod.specs.map((spec, idx) => (
+                                                             <option key={idx} value={idx}>
+                                                                 {spec.qty} — ${spec.price}
+                                                             </option>
+                                                         ))}
+                                                     </select>
+                                                 </div>
+                                             </div>
+
+                                             {/* High-Hierarchy Enlarged Teal Price Display */}
+                                             <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                                                 <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Price:</span>
+                                                 <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)', fontFamily: 'var(--font-heading)' }}>
+                                                     ${activeSpec.price}
+                                                 </span>
+                                                 <small className="price-unit" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                                                     / {activeSpec.qty && activeSpec.qty.split('x')[1] ? activeSpec.qty.split('x')[1].trim() : activeSpec.qty}
+                                                 </small>
+                                             </div>
+                                             
+                                             <div className="product-footer compact-footer" style={{ display: 'flex', gap: '8px' }}>
+                                                 <button 
+                                                     type="button"
+                                                     className="btn btn-primary" 
+                                                     style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
+                                                     onClick={() => addToCart(prod, activeSpec)}
+                                                 >
+                                                     Add to Cart
+                                                 </button>
+                                                 <button 
+                                                     type="button"
+                                                     className="btn btn-secondary" 
+                                                     style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
+                                                     onClick={() => openDetail(prod.id)}
+                                                 >
+                                                     Details
+                                                 </button>
+                                             </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Infinite Scroll Sentinel Indicator (Scroll-to-load-more) */}
+                            {visibleCount < filteredProducts.length ? (
+                                <div 
+                                    ref={sentinelRef} 
+                                    style={{ 
+                                        textAlign: 'center', 
+                                        padding: '36px 0', 
+                                        color: 'var(--text-muted)', 
+                                        fontSize: '0.88rem', 
+                                        fontWeight: 600,
+                                        display: 'flex', 
+                                        alignItems: 'center', 
+                                        justifyContent: 'center', 
+                                        gap: '10px' 
+                                    }}
+                                >
+                                    <div className="pulse-dot" style={{ width: '10px', height: '10px' }}></div>
+                                    <span>Loading more products as you scroll… ({visibleProducts.length} of {filteredProducts.length})</span>
+                                </div>
+                            ) : (
+                                filteredProducts.length > 0 && (
+                                    <div style={{ textAlign: 'center', padding: '28px 0', color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 500 }}>
+                                        ✓ All {filteredProducts.length} products loaded
                                     </div>
-                                );
-                            })}
-                        </div>
+                                )
+                            )}
+                        </>
                     )}
                     
                     <div className="product-bottom-cta">

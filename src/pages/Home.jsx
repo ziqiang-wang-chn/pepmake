@@ -563,18 +563,10 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         </div>
                                         <h3 
                                             className="product-name compact-title"
-                                            style={{ cursor: 'pointer' }}
+                                            style={{ cursor: 'pointer', textAlign: 'center' }}
                                             onClick={() => navigate(`/products?detail=${prod.id}`)}
                                         >
-                                            {prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()} <span className="product-chemical">
-                                                {(() => {
-                                                    let chem = (prod.chemical || '').replace(/[\u4e00-\u9fa5]/g, '').replace(/\s+/g, ' ').trim();
-                                                    if (chem.toLowerCase().startsWith(prod.name.toLowerCase())) {
-                                                        chem = chem.slice(prod.name.length).trim();
-                                                    }
-                                                    return chem || 'Research Grade Compound';
-                                                })()}
-                                            </span>
+                                            {prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()}
                                         </h3>
                                         
                                         {/* Custom Spec Selector Dropdown */}
