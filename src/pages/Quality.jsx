@@ -134,66 +134,43 @@ export default function Quality() {
                                     }}
                                 >
                                     {isPlaying ? (
-                                        /* In-Place Embedded YouTube Video Player with Fallback Button */
-                                        <div style={{ position: 'relative', width: '100%', backgroundColor: '#000', display: 'flex', flexDirection: 'column' }}>
-                                            <div style={{ position: 'relative', width: '100%', height: '340px' }}>
-                                                <iframe 
-                                                    src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1`}
-                                                    title={`PEPMAKE Factory Video ${idx + 1}`}
-                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                    allowFullScreen
-                                                    style={{ width: '100%', height: '100%', border: 'none' }}
-                                                ></iframe>
-                                                <button 
-                                                    type="button"
-                                                    onClick={() => setPlayingVideoId(null)}
-                                                    style={{
-                                                        position: 'absolute',
-                                                        top: '8px',
-                                                        right: '8px',
-                                                        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                                                        color: '#ffffff',
-                                                        border: 'none',
-                                                        borderRadius: '4px',
-                                                        padding: '4px 8px',
-                                                        fontSize: '0.75rem',
-                                                        fontWeight: 700,
-                                                        cursor: 'pointer',
-                                                        zIndex: 10
-                                                    }}
-                                                >
-                                                    ✕ Close
-                                                </button>
-                                            </div>
-                                            
-                                            {/* Direct Fallback Watch Link in case YouTube embedding is restricted by owner */}
-                                            <a 
-                                                href={directUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
+                                        /* In-Place Embedded YouTube Video Player (Zero Redirect) */
+                                        <div style={{ position: 'relative', width: '100%', height: '360px', backgroundColor: '#000' }}>
+                                            <iframe 
+                                                src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(typeof window !== 'undefined' ? window.location.origin : '')}`}
+                                                title={`PEPMAKE Factory Video ${idx + 1}`}
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                referrerPolicy="strict-origin-when-cross-origin"
+                                                allowFullScreen
+                                                style={{ width: '100%', height: '100%', border: 'none' }}
+                                            ></iframe>
+                                            <button 
+                                                type="button"
+                                                onClick={() => setPlayingVideoId(null)}
                                                 style={{
-                                                    padding: '8px 12px',
-                                                    backgroundColor: 'var(--bg-secondary)',
-                                                    borderTop: '1px solid var(--border-color)',
-                                                    color: '#FF0000',
-                                                    fontSize: '0.76rem',
+                                                    position: 'absolute',
+                                                    top: '8px',
+                                                    right: '8px',
+                                                    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                                                    color: '#ffffff',
+                                                    border: 'none',
+                                                    borderRadius: '4px',
+                                                    padding: '4px 10px',
+                                                    fontSize: '0.78rem',
                                                     fontWeight: 700,
-                                                    textAlign: 'center',
-                                                    textDecoration: 'none',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    gap: '6px'
+                                                    cursor: 'pointer',
+                                                    zIndex: 10,
+                                                    boxShadow: '0 2px 6px rgba(0,0,0,0.4)'
                                                 }}
                                             >
-                                                ▶ Watch Directly on YouTube Shorts ↗
-                                            </a>
+                                                ✕ Close
+                                            </button>
                                         </div>
                                     ) : (
-                                        /* Pure Video Card Cover (Official YouTube Default Thumbnail) */
+                                        /* Pure Video Card Cover (In-Place Embed Click - Zero Redirect) */
                                         <div 
                                             onClick={() => setPlayingVideoId(video.id)}
-                                            style={{ position: 'relative', width: '100%', height: '220px', backgroundColor: '#000', overflow: 'hidden', cursor: 'pointer' }}
+                                            style={{ position: 'relative', width: '100%', height: '260px', backgroundColor: '#000', overflow: 'hidden', cursor: 'pointer', display: 'block' }}
                                         >
                                             <img 
                                                 src={youtubeThumbnail} 
@@ -207,8 +184,8 @@ export default function Quality() {
                                                 top: '50%',
                                                 left: '50%',
                                                 transform: 'translate(-50%, -50%)',
-                                                width: '56px',
-                                                height: '56px',
+                                                width: '60px',
+                                                height: '60px',
                                                 borderRadius: '50%',
                                                 backgroundColor: '#FF0000',
                                                 color: '#ffffff',
@@ -216,12 +193,13 @@ export default function Quality() {
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
                                                 boxShadow: '0 4px 20px rgba(255, 0, 0, 0.5)',
-                                                fontSize: '1.4rem'
+                                                fontSize: '1.5rem',
+                                                transition: 'transform 0.2s ease'
                                             }}>
                                                 ▶
                                             </div>
 
-                                            {/* Category / Video Badge */}
+                                            {/* Video Badge */}
                                             <span style={{
                                                 position: 'absolute',
                                                 top: '10px',
