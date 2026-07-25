@@ -77,6 +77,13 @@ CREATE TABLE IF NOT EXISTS orders (
     partner_id INTEGER,                     -- Master partner credited for this order
     partner_commission_amount REAL DEFAULT 0.0,
     session_id TEXT,
+    order_status TEXT NOT NULL DEFAULT 'Pending',
+    fulfillment_status TEXT NOT NULL DEFAULT 'Unfulfilled',
+    checkout_attempt_id TEXT,
+    payment_access_token_hash TEXT,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    abandoned_at DATETIME,
+    confirmed_at DATETIME,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE SET NULL,
     FOREIGN KEY(referrer_code) REFERENCES partner_codes(campaign_code) ON DELETE SET NULL
@@ -161,6 +168,7 @@ CREATE TABLE IF NOT EXISTS carts (
     items_json        TEXT NOT NULL DEFAULT '[]',
     version           INTEGER NOT NULL DEFAULT 1,
     linked_partner_id INTEGER,
+    mutation_id       TEXT,
     created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (linked_partner_id) REFERENCES partners(id) ON DELETE SET NULL
@@ -196,6 +204,57 @@ CREATE TABLE IF NOT EXISTS cart_aliases (
     PRIMARY KEY (email, session_id)
 );
 
+-- 14. 购物车单项明细表 (Cart Items)
+CREATE TABLE IF NOT EXISTS cart_items (
+    cart_session_id TEXT NOT NULL,
+    spec_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 999),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (cart_session_id, spec_id),
+    FOREIGN KEY (cart_session_id) REFERENCES carts(session_id) ON DELETE CASCADE,
+    FOREIGN KEY (spec_id) REFERENCES product_specs(id) ON DELETE CASCADE
+);
+
+-- 15. 支付尝试记录表 (Payment Attempts)
+CREATE TABLE IF NOT EXISTS payment_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    provider TEXT NOT NULL DEFAULT 'OxaPay',
+    track_id TEXT UNIQUE,
+    amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0),
+    currency TEXT NOT NULL DEFAULT 'USD',
+    status TEXT NOT NULL DEFAULT 'Pending',
+    pay_link TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+);
+
+-- 16. 支付回调事件幂等表 (Payment Webhook Events)
+CREATE TABLE IF NOT EXISTS payment_webhook_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    provider TEXT NOT NULL DEFAULT 'OxaPay',
+    event_key TEXT NOT NULL UNIQUE,
+    order_number TEXT NOT NULL,
+    track_id TEXT,
+    status TEXT NOT NULL,
+    amount_cents INTEGER,
+    currency TEXT,
+    payload_hash TEXT NOT NULL,
+    processed_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 17. 订单与购物车合并映射表 (Order Cart Merges)
+CREATE TABLE IF NOT EXISTS order_cart_merges (
+    order_id INTEGER NOT NULL,
+    cart_session_id TEXT NOT NULL,
+    merged_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (order_id, cart_session_id),
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (cart_session_id) REFERENCES carts(session_id) ON DELETE CASCADE
+);
+
 -- 索引策略 (Indices for Query Optimization)
 CREATE INDEX IF NOT EXISTS idx_partners_code ON partners(main_code);
 CREATE INDEX IF NOT EXISTS idx_partners_email ON partners(email);
@@ -218,4 +277,14 @@ CREATE INDEX IF NOT EXISTS idx_carts_partner ON carts(linked_partner_id);
 CREATE INDEX IF NOT EXISTS idx_abandoned_status ON abandoned_checkouts(status);
 CREATE INDEX IF NOT EXISTS idx_abandoned_token ON abandoned_checkouts(recovery_token);
 CREATE INDEX IF NOT EXISTS idx_abandoned_expires ON abandoned_checkouts(expires_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_active_cart ON orders(session_id) WHERE session_id IS NOT NULL AND order_status = 'Pending';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_checkout_attempt ON orders(checkout_attempt_id) WHERE checkout_attempt_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_partner_deductions_order ON partner_deductions(partner_id, order_id);
+CREATE INDEX IF NOT EXISTS idx_cart_items_cart ON cart_items(cart_session_id);
+CREATE INDEX IF NOT EXISTS idx_orders_order_status ON orders(order_status);
+CREATE INDEX IF NOT EXISTS idx_orders_fulfillment_status ON orders(fulfillment_status);
+CREATE INDEX IF NOT EXISTS idx_payment_attempts_order ON payment_attempts(order_id);
+CREATE INDEX IF NOT EXISTS idx_payment_attempts_status ON payment_attempts(status);
+CREATE INDEX IF NOT EXISTS idx_webhook_events_order ON payment_webhook_events(order_number);
+
 

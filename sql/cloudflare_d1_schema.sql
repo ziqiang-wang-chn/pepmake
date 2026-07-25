@@ -55,19 +55,10 @@ CREATE TABLE orders (
     final_total REAL NOT NULL,              -- Actual amount client paid via OxaPay
     pay_link TEXT,                          -- OxaPay hosted checkout link
     payment_id TEXT,                        -- OxaPay tracking ID
-    payment_status TEXT DEFAULT 'Pending',  -- Pending, Paid, Underpaid, Failed, Expired
-    order_status TEXT NOT NULL DEFAULT 'Pending', -- Pending, Abandoned, Confirmed, Cancelled
-    fulfillment_status TEXT NOT NULL DEFAULT 'Unfulfilled', -- Unfulfilled, Processing, Shipped, Delivered
+    payment_status TEXT DEFAULT 'Pending',  -- Pending, Paid, Failed, Completed
     referrer_code TEXT,                     -- The specific campaign_code used
     partner_id INTEGER,                     -- Master partner credited for this order
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    abandoned_at DATETIME,
-    confirmed_at DATETIME,
-    partner_commission_amount REAL DEFAULT 0.0,
-    session_id TEXT,
-    checkout_attempt_id TEXT,
-    payment_access_token_hash TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP, partner_commission_amount REAL DEFAULT 0.0, session_id TEXT, order_status TEXT NOT NULL DEFAULT 'Pending', fulfillment_status TEXT NOT NULL DEFAULT 'Unfulfilled', checkout_attempt_id TEXT, payment_access_token_hash TEXT, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, abandoned_at DATETIME, confirmed_at DATETIME,
     FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE SET NULL,
     FOREIGN KEY(referrer_code) REFERENCES partner_codes(campaign_code) ON DELETE SET NULL
 );
@@ -90,8 +81,7 @@ CREATE TABLE partner_deductions (
     method TEXT DEFAULT 'Commission Offset',
     status TEXT DEFAULT 'Applied',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE CASCADE,
-    UNIQUE(partner_id, order_id)
+    FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE CASCADE
 );
 CREATE TABLE traffic_clicks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -138,11 +128,36 @@ CREATE TABLE carts (
     session_id        TEXT PRIMARY KEY,
     items_json        TEXT NOT NULL DEFAULT '[]',
     version           INTEGER NOT NULL DEFAULT 1,
-    mutation_id       TEXT,
     linked_partner_id INTEGER,
     created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP, mutation_id TEXT,
     FOREIGN KEY (linked_partner_id) REFERENCES partners(id) ON DELETE SET NULL
+);
+CREATE TABLE abandoned_checkouts (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    cart_session_id     TEXT NOT NULL,
+    email               TEXT NOT NULL,
+    customer_name       TEXT,
+    country_code        TEXT,
+    promo_code          TEXT,
+    recovery_token      TEXT UNIQUE NOT NULL,
+    recovery_sent_at    DATETIME,
+    recovery_tier       TEXT DEFAULT 'gentle',
+    recovery_clicked_at DATETIME,
+    email_hash          TEXT NOT NULL,
+    expires_at          DATETIME NOT NULL,
+    merge_resolved      INTEGER DEFAULT 0,
+    status              TEXT DEFAULT 'pending',
+    order_number        TEXT,
+    created_at          DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at          DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE cart_aliases (
+    email       TEXT NOT NULL,
+    session_id  TEXT NOT NULL,
+    verified    INTEGER DEFAULT 0,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (email, session_id)
 );
 CREATE TABLE cart_items (
     cart_session_id TEXT NOT NULL,
@@ -187,32 +202,6 @@ CREATE TABLE order_cart_merges (
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     FOREIGN KEY (cart_session_id) REFERENCES carts(session_id) ON DELETE CASCADE
 );
-CREATE TABLE abandoned_checkouts (
-    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-    cart_session_id     TEXT NOT NULL,
-    email               TEXT NOT NULL,
-    customer_name       TEXT,
-    country_code        TEXT,
-    promo_code          TEXT,
-    recovery_token      TEXT UNIQUE NOT NULL,
-    recovery_sent_at    DATETIME,
-    recovery_tier       TEXT DEFAULT 'gentle',
-    recovery_clicked_at DATETIME,
-    email_hash          TEXT NOT NULL,
-    expires_at          DATETIME NOT NULL,
-    merge_resolved      INTEGER DEFAULT 0,
-    status              TEXT DEFAULT 'pending',
-    order_number        TEXT,
-    created_at          DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at          DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-CREATE TABLE cart_aliases (
-    email       TEXT NOT NULL,
-    session_id  TEXT NOT NULL,
-    verified    INTEGER DEFAULT 0,
-    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (email, session_id)
-);
 DELETE FROM sqlite_sequence;
 CREATE INDEX idx_partners_code ON partners(main_code);
 CREATE INDEX idx_partner_codes_ref ON partner_codes(campaign_code);
@@ -232,14 +221,18 @@ CREATE INDEX idx_shipping_rates_cc ON shipping_rates(country_code);
 CREATE INDEX idx_articles_slug ON articles(slug);
 CREATE INDEX idx_articles_cat ON articles(category);
 CREATE INDEX idx_carts_partner ON carts(linked_partner_id);
+CREATE INDEX idx_abandoned_status ON abandoned_checkouts(status);
+CREATE INDEX idx_abandoned_token ON abandoned_checkouts(recovery_token);
+CREATE INDEX idx_abandoned_expires ON abandoned_checkouts(expires_at);
+CREATE UNIQUE INDEX idx_orders_active_cart
+    ON orders(session_id) WHERE session_id IS NOT NULL AND order_status = 'Pending';
+CREATE UNIQUE INDEX idx_orders_checkout_attempt
+    ON orders(checkout_attempt_id) WHERE checkout_attempt_id IS NOT NULL;
+CREATE UNIQUE INDEX idx_partner_deductions_order
+    ON partner_deductions(partner_id, order_id);
 CREATE INDEX idx_cart_items_cart ON cart_items(cart_session_id);
-CREATE UNIQUE INDEX idx_orders_active_cart ON orders(session_id) WHERE session_id IS NOT NULL AND order_status = 'Pending';
-CREATE UNIQUE INDEX idx_orders_checkout_attempt ON orders(checkout_attempt_id) WHERE checkout_attempt_id IS NOT NULL;
 CREATE INDEX idx_orders_order_status ON orders(order_status);
 CREATE INDEX idx_orders_fulfillment_status ON orders(fulfillment_status);
 CREATE INDEX idx_payment_attempts_order ON payment_attempts(order_id);
 CREATE INDEX idx_payment_attempts_status ON payment_attempts(status);
 CREATE INDEX idx_webhook_events_order ON payment_webhook_events(order_number);
-CREATE INDEX idx_abandoned_status ON abandoned_checkouts(status);
-CREATE INDEX idx_abandoned_token ON abandoned_checkouts(recovery_token);
-CREATE INDEX idx_abandoned_expires ON abandoned_checkouts(expires_at);
