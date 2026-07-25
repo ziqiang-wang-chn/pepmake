@@ -18,9 +18,8 @@ export async function onRequestGet({ request, env, params }) {
         if (!token) return errorResponse('Recovery token is required.', 400);
 
         const record = await env.DB.prepare(`
-            SELECT a.*, c.items_json
+            SELECT a.*
             FROM abandoned_checkouts a
-            JOIN carts c ON c.session_id = a.cart_session_id
             WHERE a.recovery_token = ?
               AND a.status NOT IN ('expired', 'converted')
               AND a.expires_at > datetime('now')
@@ -54,12 +53,31 @@ export async function onRequestGet({ request, env, params }) {
             promoCode: record.promo_code, // Only promo code without PII
         };
 
+        const itemsResult = await env.DB.prepare(`
+            SELECT ci.spec_id, ci.quantity, ps.product_id, ps.specification, ps.price,
+                   p.name, p.abbreviation
+            FROM cart_items ci
+            JOIN product_specs ps ON ps.id = ci.spec_id
+            JOIN products p ON p.id = ps.product_id
+            WHERE ci.cart_session_id = ?
+            ORDER BY ci.created_at, ci.spec_id
+        `).bind(record.cart_session_id).all();
+
         return jsonResponse({
             success: true,
             verified,
-            cartItems: JSON.parse(record.items_json || '[]'),
+            cartItems: (itemsResult.results || []).map(item => ({
+                specId: item.spec_id,
+                spec_id: item.spec_id,
+                id: item.product_id,
+                name: item.name,
+                spec: item.specification,
+                price: Number(item.price),
+                qty: Number(item.quantity),
+                abbreviation: item.abbreviation || '',
+                image: `/product/${item.product_id}.webp`,
+            })),
             draft,
-            sessionId: record.cart_session_id,
         });
     } catch (err) {
         console.error(`[RESUME] Error: ${err.message}`, err.stack);

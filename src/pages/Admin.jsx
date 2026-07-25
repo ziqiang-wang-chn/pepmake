@@ -764,11 +764,11 @@ export default function Admin() {
                                             <td style={{ padding: '14px 16px' }}>
                                                 <span style={{
                                                     padding: '4px 12px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 700,
-                                                    background: order.payment_status === 'Paid' ? 'rgba(13, 148, 136, 0.15)' : order.payment_status === 'Shipped' ? 'rgba(14, 165, 233, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                                                    color: order.payment_status === 'Paid' ? 'var(--accent-color)' : order.payment_status === 'Shipped' ? 'var(--accent-blue)' : '#f59e0b',
+                                                    background: order.fulfillment_status === 'Shipped' ? 'rgba(14, 165, 233, 0.15)' : order.payment_status === 'Paid' ? 'rgba(13, 148, 136, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                                                    color: order.fulfillment_status === 'Shipped' ? 'var(--accent-blue)' : order.payment_status === 'Paid' ? 'var(--accent-color)' : '#f59e0b',
                                                     border: '1px solid rgba(0,0,0,0.05)'
                                                 }}>
-                                                    {order.payment_status === 'Paid' ? '已支付 (待发货)' : order.payment_status === 'Shipped' ? '已发货' : order.payment_status === 'Pending' ? '待支付' : order.payment_status}
+                                                    {order.fulfillment_status === 'Shipped' ? '已发货' : order.payment_status === 'Paid' ? '已支付 (待发货)' : order.payment_status === 'Pending' ? '待支付' : order.order_status === 'Abandoned' ? '已放弃' : order.payment_status}
                                                 </span>
                                             </td>
 

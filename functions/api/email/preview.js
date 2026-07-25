@@ -72,7 +72,7 @@ export async function onRequestGet({ request, env }) {
 
     let title = 'Order Confirmation - Action Required';
     let subTitle = 'Your research compound order has been created. Please complete your payment.';
-    let actionUrl = `${url.origin}/#/checkout?orderId=${sampleOrder.orderNumber}&action=pay`;
+    let actionUrl = `${url.origin}/checkout?orderId=${sampleOrder.orderNumber}&action=pay`;
     let actionText = 'Pay Now via Crypto (OxaPay)';
     let contentBody = null;
 

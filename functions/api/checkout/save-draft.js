@@ -1,28 +1,22 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
-
-function computeEmailHash(email) {
-    const encoder = new TextEncoder();
-    return crypto.subtle.digest('SHA-256', encoder.encode(email.toLowerCase().trim()))
-        .then(buf => Array.from(new Uint8Array(buf))
-            .map(b => b.toString(16).padStart(2, '0'))
-            .join('')
-            .slice(0, 12));
-}
+import { sha256Hex } from '../../_utils/crypto.js';
+import { appendCartCookie, getCartSession, isSameOriginRequest } from '../../_utils/cart-session.js';
 
 export async function onRequestPost({ request, env }) {
     try {
-        const { sessionId, email, customerName, countryCode, promoCode } = await request.json();
+        if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
+        const { email, customerName, countryCode, promoCode } = await request.json();
+        const session = await getCartSession(request, env);
 
-        if (!sessionId) return errorResponse('sessionId is required.', 400);
         if (!email) return errorResponse('email is required.', 400);
 
         const normalizedEmail = email.toLowerCase().trim();
-        const emailHash = await computeEmailHash(normalizedEmail);
+        const emailHash = (await sha256Hex(normalizedEmail)).slice(0, 12);
 
         // Upsert abandoned_checkouts
         const existing = await env.DB.prepare(
             `SELECT id, recovery_token FROM abandoned_checkouts WHERE cart_session_id = ? LIMIT 1`
-        ).bind(sessionId).first();
+        ).bind(session.sessionId).first();
 
         let recoveryToken;
         if (existing) {
@@ -43,7 +37,7 @@ export async function onRequestPost({ request, env }) {
                 (cart_session_id, email, customer_name, country_code, promo_code,
                  recovery_token, email_hash, expires_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            `).bind(sessionId, normalizedEmail, customerName || null,
+            `).bind(session.sessionId, normalizedEmail, customerName || null,
                    countryCode || null, promoCode || null,
                    recoveryToken, emailHash, expiresAt).run();
         }
@@ -52,11 +46,11 @@ export async function onRequestPost({ request, env }) {
         await env.DB.prepare(`
             INSERT OR IGNORE INTO cart_aliases (email, session_id, verified)
             VALUES (?, ?, 0)
-        `).bind(normalizedEmail, sessionId).run();
+        `).bind(normalizedEmail, session.sessionId).run();
 
-        return jsonResponse({ success: true, recoveryToken });
+        return appendCartCookie(jsonResponse({ success: true, recoveryToken }), session.setCookie);
     } catch (err) {
-        console.error(`[SAVE-DRAFT] Error: ${err.message}`, err.stack);
-        return errorResponse('Failed to save draft.', 500, err.message);
+        console.error(JSON.stringify({ event: 'checkout_draft_failed', error: err.message }));
+        return errorResponse('Failed to save draft.', 500);
     }
 }

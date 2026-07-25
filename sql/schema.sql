@@ -1,17 +1,15 @@
 -- PEPMAKE - Database Schema (Cloudflare D1 / SQLite)
--- Security-enhanced version with proper password hashing support.
+-- Synced from Cloudflare D1 (pepmake-db)
 
 -- 1. 合伙人主表 (Partners)
 CREATE TABLE IF NOT EXISTS partners (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,          -- Format: "salt:hash" (PBKDF2-SHA256) or legacy plaintext
-    main_code TEXT NOT NULL UNIQUE,       -- E.g., 'SARAH20'
+    password_hash TEXT NOT NULL,
+    main_code TEXT NOT NULL UNIQUE, -- E.g., 'SARAH20'
     name TEXT NOT NULL,
     role TEXT DEFAULT 'Representative',
-    social_platform TEXT DEFAULT '',      -- Partner's social platform
-    social_handle TEXT DEFAULT '',        -- Partner's social handle
-    clicks_base INTEGER DEFAULT 0,        -- Seed base clicks for simulation
+    clicks_base INTEGER DEFAULT 0,  -- Seed base clicks for simulation migration
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -19,11 +17,11 @@ CREATE TABLE IF NOT EXISTS partners (
 CREATE TABLE IF NOT EXISTS partner_codes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     partner_id INTEGER NOT NULL,
-    campaign_code TEXT NOT NULL UNIQUE,   -- E.g., 'SARAH20-REDDIT'
-    campaign_name TEXT,                   -- Optional description
-    customer_discount_rate REAL NOT NULL DEFAULT 0.10,
-    partner_commission_rate REAL NOT NULL DEFAULT 0.10,
-    validity_type TEXT DEFAULT 'permanent', -- 'permanent', 'time-bound', 'one-time'
+    campaign_code TEXT NOT NULL UNIQUE, -- E.g., 'SARAH20-REDDIT'
+    campaign_name TEXT,                  -- Optional description
+    customer_discount_rate REAL DEFAULT 0.10,
+    partner_commission_rate REAL DEFAULT 0.10,
+    validity_type TEXT DEFAULT 'permanent',
     valid_until DATETIME,
     usage_limit INTEGER,
     usage_count INTEGER DEFAULT 0,
@@ -33,14 +31,14 @@ CREATE TABLE IF NOT EXISTS partner_codes (
 
 -- 3. 产品主表 (Products)
 CREATE TABLE IF NOT EXISTS products (
-    id TEXT PRIMARY KEY,                  -- E.g., 'bpc-157'
+    id TEXT PRIMARY KEY,               -- E.g., 'bpc-157'
     name TEXT NOT NULL,
-    abbreviation TEXT,                    -- E.g., 'BPC'
+    abbreviation TEXT,                 -- E.g., 'BPC'
     description TEXT,
-    category TEXT NOT NULL,               -- E.g., 'standard-powders'
-    purity TEXT,                          -- E.g., '99.2%'
-    purity_image TEXT,                    -- Verification COA report filename
-    tag TEXT,                             -- E.g., 'Best Seller'
+    category TEXT NOT NULL,            -- E.g., 'standard-powders'
+    purity TEXT,                       -- E.g., '99.2%'
+    purity_image TEXT,                 -- Verification COA report filename
+    tag TEXT,                          -- E.g., 'Best Seller'
     is_powder BOOLEAN DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -49,10 +47,10 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS product_specs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     product_id TEXT NOT NULL,
-    specification TEXT NOT NULL,          -- E.g., '5mg', '10mg'
+    specification TEXT NOT NULL,       -- E.g., '5mg', '10mg'
     price REAL NOT NULL,
     original_price REAL,
-    unit_weight REAL DEFAULT 0.12,        -- Unit shipping weight in kg
+    unit_weight REAL DEFAULT 0.12,     -- Unit shipping weight in kg
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
 );
@@ -60,7 +58,7 @@ CREATE TABLE IF NOT EXISTS product_specs (
 -- 5. 订单主表 (Orders)
 CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    order_number TEXT NOT NULL UNIQUE,     -- E.g., 'PM-A1B2C3D4' (crypto-random)
+    order_number TEXT NOT NULL UNIQUE,      -- E.g., 'PM-128945'
     customer_name TEXT NOT NULL,
     customer_email TEXT NOT NULL,
     customer_phone TEXT NOT NULL,
@@ -70,17 +68,15 @@ CREATE TABLE IF NOT EXISTS orders (
     total_weight REAL NOT NULL,
     subtotal REAL NOT NULL,
     shipping_fee REAL NOT NULL,
-    credit_offset REAL DEFAULT 0.0,       -- Applied commission credit offset
-    final_total REAL NOT NULL,            -- Actual amount client paid via OxaPay
+    credit_offset REAL DEFAULT 0.0,         -- Applied commission credit offset
+    final_total REAL NOT NULL,              -- Actual amount client paid via OxaPay
+    pay_link TEXT,                          -- OxaPay hosted checkout link
+    payment_id TEXT,                        -- OxaPay tracking ID
+    payment_status TEXT DEFAULT 'Pending',  -- Pending, Paid, Failed, Completed
+    referrer_code TEXT,                     -- The specific campaign_code used
+    partner_id INTEGER,                     -- Master partner credited for this order
     partner_commission_amount REAL DEFAULT 0.0,
-    pay_link TEXT,                        -- OxaPay hosted checkout link
-    payment_id TEXT,                      -- OxaPay tracking ID
-    payment_status TEXT DEFAULT 'Pending', -- Pending, Paid, Failed, Shipped, Completed, Underpaid
-    carrier TEXT,                         -- E.g. 'FedEx Express', 'DHL Express', 'USPS'
-    tracking_number TEXT,                 -- E.g. '774899120034'
-    admin_notes TEXT,                     -- Internal remark notes by admin
-    referrer_code TEXT,                   -- The specific campaign_code used
-    partner_id INTEGER,                   -- Partner credited for this order
+    session_id TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE SET NULL,
     FOREIGN KEY(referrer_code) REFERENCES partner_codes(campaign_code) ON DELETE SET NULL
@@ -95,6 +91,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     specification TEXT NOT NULL,
     unit_price REAL NOT NULL,
     quantity INTEGER NOT NULL,
+    product_id TEXT,
     FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE,
     FOREIGN KEY(spec_id) REFERENCES product_specs(id) ON DELETE SET NULL
 );
@@ -103,13 +100,12 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE TABLE IF NOT EXISTS partner_deductions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     partner_id INTEGER NOT NULL,
-    order_id TEXT NOT NULL,               -- Links to orders.order_number
+    order_id TEXT NOT NULL,                  -- Links to orders.order_number
     amount REAL NOT NULL,
     method TEXT DEFAULT 'Commission Offset',
     status TEXT DEFAULT 'Applied',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE CASCADE,
-    UNIQUE(partner_id, order_id)          -- Prevent double-deduction race condition
+    FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE CASCADE
 );
 
 -- 8. 链接点击流量日志表 (Traffic Clicks)
@@ -124,7 +120,7 @@ CREATE TABLE IF NOT EXISTS traffic_clicks (
     FOREIGN KEY(campaign_code) REFERENCES partner_codes(campaign_code) ON DELETE CASCADE
 );
 
--- 9. 各国物流渠道及首重/续重资费表 (Shipping Channels & Weight Rates)
+-- 9. 各国物流渠道及资费表 (Shipping Rates)
 CREATE TABLE IF NOT EXISTS shipping_rates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     country_code TEXT NOT NULL,               -- E.g. 'US', 'CA', 'GB', 'DE', 'AU', 'DEFAULT'
@@ -140,7 +136,7 @@ CREATE TABLE IF NOT EXISTS shipping_rates (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 8. Articles CMS Table (Markdown Research Publications & Blog Posts)
+-- 10. 文章与研究指南表 (Articles CMS Table)
 CREATE TABLE IF NOT EXISTS articles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slug TEXT UNIQUE NOT NULL,
@@ -159,6 +155,47 @@ CREATE TABLE IF NOT EXISTS articles (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 11. 购物车状态表 (Carts)
+CREATE TABLE IF NOT EXISTS carts (
+    session_id        TEXT PRIMARY KEY,
+    items_json        TEXT NOT NULL DEFAULT '[]',
+    version           INTEGER NOT NULL DEFAULT 1,
+    linked_partner_id INTEGER,
+    created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (linked_partner_id) REFERENCES partners(id) ON DELETE SET NULL
+);
+
+-- 12. 弃购挽回追踪表 (Abandoned Checkouts)
+CREATE TABLE IF NOT EXISTS abandoned_checkouts (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    cart_session_id     TEXT NOT NULL,
+    email               TEXT NOT NULL,
+    customer_name       TEXT,
+    country_code        TEXT,
+    promo_code          TEXT,
+    recovery_token      TEXT UNIQUE NOT NULL,
+    recovery_sent_at    DATETIME,
+    recovery_tier       TEXT DEFAULT 'gentle',
+    recovery_clicked_at DATETIME,
+    email_hash          TEXT NOT NULL,
+    expires_at          DATETIME NOT NULL,
+    merge_resolved      INTEGER DEFAULT 0,
+    status              TEXT DEFAULT 'pending',
+    order_number        TEXT,
+    created_at          DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at          DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 13. 购物车邮箱关联表 (Cart Aliases)
+CREATE TABLE IF NOT EXISTS cart_aliases (
+    email       TEXT NOT NULL,
+    session_id  TEXT NOT NULL,
+    verified    INTEGER DEFAULT 0,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (email, session_id)
+);
+
 -- 索引策略 (Indices for Query Optimization)
 CREATE INDEX IF NOT EXISTS idx_partners_code ON partners(main_code);
 CREATE INDEX IF NOT EXISTS idx_partners_email ON partners(email);
@@ -172,8 +209,13 @@ CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(payment_status);
 CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id);
 CREATE INDEX IF NOT EXISTS idx_items_spec ON order_items(spec_id);
 CREATE INDEX IF NOT EXISTS idx_deductions_partner ON partner_deductions(partner_id);
-CREATE INDEX IF NOT EXISTS idx_shipping_rates_cc ON shipping_rates(country_code);
 CREATE INDEX IF NOT EXISTS idx_clicks_partner ON traffic_clicks(partner_id);
 CREATE INDEX IF NOT EXISTS idx_clicks_code ON traffic_clicks(campaign_code);
+CREATE INDEX IF NOT EXISTS idx_shipping_rates_cc ON shipping_rates(country_code);
 CREATE INDEX IF NOT EXISTS idx_articles_slug ON articles(slug);
 CREATE INDEX IF NOT EXISTS idx_articles_cat ON articles(category);
+CREATE INDEX IF NOT EXISTS idx_carts_partner ON carts(linked_partner_id);
+CREATE INDEX IF NOT EXISTS idx_abandoned_status ON abandoned_checkouts(status);
+CREATE INDEX IF NOT EXISTS idx_abandoned_token ON abandoned_checkouts(recovery_token);
+CREATE INDEX IF NOT EXISTS idx_abandoned_expires ON abandoned_checkouts(expires_at);
+

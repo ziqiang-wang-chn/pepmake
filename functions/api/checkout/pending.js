@@ -1,59 +1,29 @@
-/**
- * GET /api/checkout/pending?sessionId=xxx
- * Checks for any unpaid (Pending) orders for this session.
- * Used when a customer returns to the site.
- */
+import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import { appendCartCookie, getCartSession } from '../../_utils/cart-session.js';
 
 export async function onRequestGet({ request, env }) {
     try {
-        const url = new URL(request.url);
-        const sessionId = (url.searchParams.get('sessionId') || '').trim();
-
-        if (!sessionId) {
-            return new Response(JSON.stringify({ success: false, hasPending: false }), {
-                headers: { 'Content-Type': 'application/json' }
-            });
-        }
-
+        const session = await getCartSession(request, env);
         const order = await env.DB.prepare(`
-            SELECT rowid as id, order_number, customer_name, customer_email, customer_phone,
-                   shipping_country, shipping_address, postal_code,
-                   subtotal, shipping_fee, final_total, created_at
+            SELECT id, order_number, customer_name, customer_email, customer_phone,
+                   shipping_country, shipping_address, postal_code, subtotal,
+                   shipping_fee, credit_offset, final_total, payment_status,
+                   order_status, fulfillment_status, created_at, updated_at
             FROM orders
-            WHERE session_id = ? AND payment_status = 'Pending'
-            ORDER BY created_at DESC LIMIT 1
-        `).bind(sessionId).first();
+            WHERE session_id = ? AND order_status = 'Pending'
+            ORDER BY created_at DESC, id DESC LIMIT 1
+        `).bind(session.sessionId).first();
 
         if (!order) {
-            return new Response(JSON.stringify({ success: true, hasPending: false }), {
-                headers: { 'Content-Type': 'application/json' }
-            });
+            return appendCartCookie(jsonResponse({ success: true, hasPending: false }), session.setCookie);
         }
 
-        // Fetch order items — wrapped in try/catch so order info returns even if items fail
-        let items = [];
-        try {
-            if (order.id) {
-                const itemsRes = await env.DB.prepare(`
-                    SELECT spec_id, product_id, product_name as name, specification, unit_price as price, quantity
-                    FROM order_items WHERE order_id = ?
-                `).bind(order.id).all();
-                if (itemsRes && itemsRes.results) {
-                    items = itemsRes.results.map(item => ({
-                        specId: item.spec_id || 0,
-                        id: item.name || '',
-                        name: item.name || '',
-                        spec: item.specification || '',
-                        price: item.price || 0,
-                        qty: item.quantity || 0
-                    }));
-                }
-            }
-        } catch (itemsErr) {
-            console.error('[PENDING] Items query error (non-fatal):', itemsErr.message);
-        }
+        const itemsResult = await env.DB.prepare(`
+            SELECT spec_id, product_id, product_name, specification, unit_price, quantity
+            FROM order_items WHERE order_id = ? ORDER BY id
+        `).bind(order.id).all();
 
-        return new Response(JSON.stringify({
+        return appendCartCookie(jsonResponse({
             success: true,
             hasPending: true,
             order: {
@@ -66,16 +36,24 @@ export async function onRequestGet({ request, env }) {
                 postalCode: order.postal_code,
                 subtotal: order.subtotal,
                 shippingFee: order.shipping_fee,
+                creditOffset: order.credit_offset,
                 finalTotal: order.final_total,
+                paymentStatus: order.payment_status,
+                orderStatus: order.order_status,
                 createdAt: order.created_at,
-                items: items
-            }
-        }), { headers: { 'Content-Type': 'application/json' } });
-
+                items: (itemsResult.results || []).map(item => ({
+                    specId: item.spec_id,
+                    spec_id: item.spec_id,
+                    id: item.product_id,
+                    name: item.product_name,
+                    spec: item.specification,
+                    price: Number(item.unit_price),
+                    qty: Number(item.quantity),
+                })),
+            },
+        }), session.setCookie);
     } catch (err) {
-        console.error('[PENDING] Error:', err.message);
-        return new Response(JSON.stringify({ success: false, hasPending: false }), {
-            status: 500, headers: { 'Content-Type': 'application/json' }
-        });
+        console.error(JSON.stringify({ event: 'pending_order_load_failed', error: err.message }));
+        return errorResponse('Failed to retrieve pending order.', 500);
     }
 }

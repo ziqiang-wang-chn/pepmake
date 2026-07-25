@@ -22,6 +22,25 @@ export function generateUUID() {
     return crypto.randomUUID();
 }
 
+export async function sha256Hex(value) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(value)));
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function timingSafeEqualHex(provided, expected) {
+    const encoder = new TextEncoder();
+    const [providedHash, expectedHash] = await Promise.all([
+        crypto.subtle.digest('SHA-256', encoder.encode(String(provided || '').toLowerCase())),
+        crypto.subtle.digest('SHA-256', encoder.encode(String(expected || '').toLowerCase())),
+    ]);
+    const providedBytes = new Uint8Array(providedHash);
+    const expectedBytes = new Uint8Array(expectedHash);
+    if (typeof crypto.subtle.timingSafeEqual === 'function') {
+        return crypto.subtle.timingSafeEqual(providedBytes, expectedBytes);
+    }
+    return timingSafeEqualBytes(providedBytes, expectedBytes);
+}
+
 /**
  * Hashes a password using PBKDF2 with a given salt.
  * Returns hex-encoded hash.

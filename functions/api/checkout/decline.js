@@ -1,49 +1,35 @@
-/**
- * POST /api/checkout/decline
- * Marks a pending order as 'Declined' (customer chose not to pay).
- * Only allows declining orders in 'Pending' status.
- */
+import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import { isSameOriginRequest } from '../../_utils/cart-session.js';
+import { getAuthorizedOrder } from '../../_utils/order-access.js';
 
 export async function onRequestPost({ request, env }) {
     try {
+        if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
         const body = await request.json();
-        const orderNumber = (body.orderId || body.orderNumber || '').trim();
+        const orderNumber = String(body.orderId || body.orderNumber || '').trim();
+        if (!/^PM-[A-F0-9]{8}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
 
-        if (!orderNumber || !/^PM-/.test(orderNumber)) {
-            return new Response(JSON.stringify({
-                success: false,
-                error: 'Invalid order ID.'
-            }), { status: 400, headers: { 'Content-Type': 'application/json' } });
-        }
+        const access = await getAuthorizedOrder(request, env, orderNumber);
+        if (!access.order || !access.authorized) return errorResponse('Order not found.', 404);
 
-        // Only decline if currently Pending (state machine guard)
-        const result = await env.DB.prepare(`
-            UPDATE orders
-            SET payment_status = 'Declined'
-            WHERE order_number = ? AND payment_status = 'Pending'
-        `).bind(orderNumber).run();
+        const results = await env.DB.batch([
+            env.DB.prepare(`
+                UPDATE orders
+                SET order_status = 'Abandoned', payment_status = 'Expired',
+                    abandoned_at = datetime('now'), updated_at = datetime('now')
+                WHERE id = ? AND order_status = 'Pending'
+            `).bind(access.order.id),
+            env.DB.prepare(`
+                UPDATE payment_attempts SET status = 'Cancelled', updated_at = datetime('now')
+                WHERE order_id = ? AND status = 'Pending'
+            `).bind(access.order.id),
+            env.DB.prepare(`DELETE FROM partner_deductions WHERE order_id = ?`).bind(orderNumber),
+        ]);
 
-        if (result.meta.changes === 0) {
-            return new Response(JSON.stringify({
-                success: false,
-                error: 'Order not found or already processed.',
-                orderNumber
-            }), { status: 409, headers: { 'Content-Type': 'application/json' } });
-        }
-
-        console.log(`[DECLINE] Order ${orderNumber} → Declined`);
-
-        return new Response(JSON.stringify({
-            success: true,
-            message: `Order ${orderNumber} has been cancelled.`,
-            orderNumber
-        }), { headers: { 'Content-Type': 'application/json' } });
-
+        if (!results[0]?.meta?.changes) return errorResponse('Order is no longer pending.', 409);
+        return jsonResponse({ success: true, orderNumber, orderStatus: 'Abandoned' });
     } catch (err) {
-        console.error(`[DECLINE] Error: ${err.message}`, err.stack);
-        return new Response(JSON.stringify({
-            success: false,
-            error: 'Failed to cancel order.'
-        }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+        console.error(JSON.stringify({ event: 'order_abandon_failed', error: err.message }));
+        return errorResponse('Failed to abandon order.', 500);
     }
 }

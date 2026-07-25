@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy, useRef } from 'react';
+import React, { useState, useEffect, Suspense, lazy, useRef, useCallback } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from './components/Header';
@@ -84,43 +84,35 @@ function App() {
         setTheme(prev => prev === 'light' ? 'dark' : 'light');
     };
 
-    // Cart State — fully D1-backed, no localStorage
+    // Cart state is hydrated from D1. The anonymous cart identity lives in an HttpOnly cookie.
     const [cart, setCart] = useState([]);
     const [cartLoaded, setCartLoaded] = useState(false);
-
-    // Cart session ID (only thing stored in localStorage — identifies the device)
-    const [cartSessionId] = useState(() => {
-        let id = localStorage.getItem('pepmake_cart_session');
-        if (!id) {
-            id = crypto.randomUUID ? crypto.randomUUID() :
-                'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-                    const r = Math.random() * 16 | 0;
-                    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
-                });
-            localStorage.setItem('pepmake_cart_session', id);
-        }
-        return id;
-    });
+    const [cartVersion, setCartVersion] = useState(0);
+    const restoreCart = useCallback((items) => {
+        if (Array.isArray(items)) setCart(items);
+    }, []);
 
     // Load cart from D1 on mount
     useEffect(() => {
-        if (!cartSessionId) return;
-        fetch(`/api/cart/${encodeURIComponent(cartSessionId)}`)
+        const legacySession = localStorage.getItem('pepmake_cart_session');
+        const headers = legacySession ? { 'X-Legacy-Cart-Session': legacySession } : undefined;
+        fetch('/api/cart', { headers })
             .then(res => res.json())
             .then(data => {
                 if (data.success && Array.isArray(data.items)) {
                     setCart(data.items);
+                    setCartVersion(Number(data.version || 0));
+                    localStorage.removeItem('pepmake_cart_session');
                 }
                 setCartLoaded(true);
             })
             .catch(() => setCartLoaded(true));
-    }, [cartSessionId]);
+    }, []);
 
     // Sync cart to D1 on every change (debounced 300ms)
-    const [cartVersion, setCartVersion] = useState(0);
     const initialLoadRef = useRef(true);
     useEffect(() => {
-        if (!cartSessionId || !cartLoaded) return;
+        if (!cartLoaded) return;
         // Skip first sync — cart just loaded from D1, no need to write back same data
         if (initialLoadRef.current) { initialLoadRef.current = false; return; }
 
@@ -130,11 +122,9 @@ function App() {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        sessionId: cartSessionId,
                         items: cart.map(item => ({
-                            id: item.id, name: item.name, chemical: item.chemical,
-                            spec: item.spec, price: item.price, qty: item.qty,
-                            image: item.image, abbreviation: item.abbreviation
+                            specId: item.specId || item.spec_id,
+                            qty: item.qty,
                         })),
                         version: cartVersion
                     })
@@ -151,7 +141,9 @@ function App() {
         }, 300);
 
         return () => clearTimeout(timer);
-    }, [cart, cartSessionId, cartLoaded]);
+    // cartVersion is intentionally read at the time of a cart mutation; version-only updates must not resync.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [cart, cartLoaded]);
 
     // Cart merge helper: dedupe by id+spec, keep higher qty
     function mergeCartItems(local, remote) {
@@ -299,25 +291,20 @@ function App() {
     // Pending order reminder on page entry (D1-based)
     const [pendingOrderModal, setPendingOrderModal] = useState(null);
     const [isDeclining, setIsDeclining] = useState(false);
+    const pendingCheckedRef = useRef(false);
 
     useEffect(() => {
-        // Only check once per session
-        const checkedKey = 'pepmake_pending_checked_v2';
-        if (sessionStorage.getItem(checkedKey)) return;
-
-        const sessionId = localStorage.getItem('pepmake_cart_session');
-        if (!sessionId) return;
-
-        fetch(`/api/checkout/pending?sessionId=${encodeURIComponent(sessionId)}`)
+        if (!cartLoaded || pendingCheckedRef.current) return;
+        pendingCheckedRef.current = true;
+        fetch('/api/checkout/pending')
             .then(res => res.json())
             .then(data => {
                 if (data.success && data.hasPending && data.order) {
-                    sessionStorage.setItem(checkedKey, 'true');
                     setPendingOrderModal(data.order);
                 }
             })
             .catch(() => {});
-    }, []);
+    }, [cartLoaded]);
 
     const handleDeclineOrder = async () => {
         if (!pendingOrderModal) return;
@@ -329,40 +316,31 @@ function App() {
                 body: JSON.stringify({ orderId: pendingOrderModal.orderNumber })
             });
         } catch {}
-        // Clear cart too — items came from the cancelled order
-        setCart([]);
         setPendingOrderModal(null);
         setIsDeclining(false);
     };
 
-    const handleContinueOrder = () => {
+    const handleContinueOrder = async () => {
         const order = pendingOrderModal;
         if (!order || !order.orderNumber) return;
-        // Merge pending order items into main cart so user can modify them
-        if (Array.isArray(order.items) && order.items.length > 0) {
-            const orderItems = order.items.map(item => ({
-                specId: item.specId || 0,
-                id: item.id || item.name || '',
-                name: item.name || '',
-                spec: item.spec || '',
-                price: item.price || 0,
-                qty: item.qty || 1,
-                image: '',
-                chemical: '',
-            }));
-            setCart(prev => {
-                const map = new Map();
-                for (const item of [...prev, ...orderItems]) {
-                    const key = `${item.id}|${item.spec}`;
-                    const existing = map.get(key);
-                    map.set(key, existing ? { ...item, qty: Math.max(existing.qty, item.qty) } : item);
-                }
-                return Array.from(map.values());
+        try {
+            const response = await fetch('/api/checkout/resume-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderId: order.orderNumber }),
             });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                showToast(data.error || 'Unable to resume this order.');
+                return;
+            }
+            setCart(data.cart.items || []);
+            setCartVersion(Number(data.cart.version || 0));
+            setPendingOrderModal(null);
+            navigate(`/checkout?renew=${data.order.orderNumber}`, { state: { pendingOrder: data.order } });
+        } catch {
+            showToast('Unable to resume this order.');
         }
-        setPendingOrderModal(null);
-        // Pass order data via route state so Checkout doesn't need a second API call
-        navigate(`/checkout?renew=${order.orderNumber}`, { state: { pendingOrder: order } });
     };
 
     // Toast Trigger
@@ -570,7 +548,7 @@ function App() {
                             <Route path="/quality" element={<Quality />} />
                             <Route path="/contact" element={<Contact />} />
                             <Route path="/faq" element={<Faq />} />
-                            <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} showToast={showToast} />} />
+                            <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} />} />
                             <Route path="/affiliate" element={<Affiliate showToast={showToast} />} />
                             <Route path="/partner" element={<Affiliate showToast={showToast} />} />
                             <Route path="/partners" element={<Affiliate showToast={showToast} />} />
@@ -977,15 +955,6 @@ function App() {
         </>
     );
 
-    // Expose cart restore for checkout resume flow (GAP #34)
-    useEffect(() => {
-        window.__restoreCart = (items) => {
-            if (Array.isArray(items) && items.length > 0) {
-                setCart(items);
-            }
-        };
-        return () => { delete window.__restoreCart; };
-    }, []);
 }
 
 export default App;

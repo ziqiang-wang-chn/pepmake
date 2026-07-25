@@ -624,7 +624,7 @@ export default function Affiliate({ showToast }) {
                             </p>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                                 <code style={{ flex: 1, minWidth: '250px', padding: '10px 14px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.85rem', fontFamily: 'monospace', wordBreak: 'break-all', color: '#10b981' }}>
-                                    {window.location.origin}/#/checkout?ref={partnerCode}
+                                    {window.location.origin}/checkout?ref={partnerCode}
                                 </code>
                                 <button
                                     type="button"
@@ -648,15 +648,15 @@ export default function Affiliate({ showToast }) {
                                 {[
                                     {
                                         label: 'Short pitch',
-                                        text: `Hi! I've been using PEPMAKE for premium research peptides — 99%+ HPLC purity, verified COA reports, worldwide shipping. Use my code ${partnerCode} for a discount: ${window.location.origin}/#/checkout?ref=${partnerCode}`
+                                        text: `Hi! I've been using PEPMAKE for premium research peptides — 99%+ HPLC purity, verified COA reports, worldwide shipping. Use my code ${partnerCode} for a discount: ${window.location.origin}/checkout?ref=${partnerCode}`
                                     },
                                     {
                                         label: 'Scientist / Lab',
-                                        text: `Lab recommendation: PEPMAKE does custom peptide synthesis with HPLC + MS validation per batch. If you need GMP-grade peptides for your research, use code ${partnerCode} for ${Math.round((partnerInfo?.commissionRate || 0.10) * 100)}% off: ${window.location.origin}/#/checkout?ref=${partnerCode}`
+                                        text: `Lab recommendation: PEPMAKE does custom peptide synthesis with HPLC + MS validation per batch. If you need GMP-grade peptides for your research, use code ${partnerCode} for ${Math.round((partnerInfo?.commissionRate || 0.10) * 100)}% off: ${window.location.origin}/checkout?ref=${partnerCode}`
                                     },
                                     {
                                         label: 'Casual / Community',
-                                        text: `Anyone into biohacking? PEPMAKE has been my go-to for peptides — purity is legit, shipping is discreet. Grab a discount with my code ${partnerCode}: ${window.location.origin}/#/checkout?ref=${partnerCode} 🔬`
+                                        text: `Anyone into biohacking? PEPMAKE has been my go-to for peptides — purity is legit, shipping is discreet. Grab a discount with my code ${partnerCode}: ${window.location.origin}/checkout?ref=${partnerCode} 🔬`
                                     }
                                 ].map((tmpl, idx) => (
                                     <div key={idx} style={{ padding: '16px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)' }}>

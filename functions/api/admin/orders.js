@@ -6,7 +6,7 @@
  * FIX: N+1 query resolved (batch-loaded items). State machine enforced for fulfillment.
  */
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
-import { authenticateAdmin, requireSuperAdmin } from '../../_utils/admin-auth.js';
+import { authenticateAdmin } from '../../_utils/admin-auth.js';
 import { sendEmail, generateUniversalEmailHtml } from '../../_utils/email.js';
 
 // ---- AUDIT LOGGER ----
@@ -135,10 +135,10 @@ export async function onRequestPost({ request, env }) {
             return errorResponse('Order not found.', 404);
         }
 
-        // STATE MACHINE: Only allow Paid → Shipped
-        if (order.payment_status !== 'Paid' && order.payment_status !== 'Completed') {
+        // Only confirmed, paid orders can move into fulfillment.
+        if (order.payment_status !== 'Paid' || order.order_status !== 'Confirmed') {
             return errorResponse(
-                `Order must be in "Paid" status to ship. Current status: "${order.payment_status}".`,
+                `Order must be confirmed and paid before shipping. Current status: "${order.order_status}/${order.payment_status}".`,
                 400
             );
         }
@@ -146,8 +146,8 @@ export async function onRequestPost({ request, env }) {
         // Update with state machine guard
         const updateResult = await env.DB.prepare(`
             UPDATE orders
-            SET payment_status = 'Shipped', carrier = ?, tracking_number = ?
-            WHERE order_number = ? AND payment_status IN ('Paid', 'Completed')
+            SET fulfillment_status = 'Shipped', carrier = ?, tracking_number = ?, updated_at = datetime('now')
+            WHERE order_number = ? AND order_status = 'Confirmed' AND payment_status = 'Paid'
         `).bind(carrier.trim(), trackingNumber.trim(), orderNumber).run();
 
         if (updateResult.meta.changes === 0) {

@@ -1,61 +1,21 @@
-/**
- * GET /api/checkout/status?orderId=PM-XXXXXX
- * Returns order status, shipping info, and line items for the payment return flow.
- * No auth required — only returns non-sensitive fields.
- */
+import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import { getAuthorizedOrder } from '../../_utils/order-access.js';
 
 export async function onRequestGet({ request, env }) {
     try {
-        const url = new URL(request.url);
-        const orderNumber = (url.searchParams.get('orderId') || '').trim();
+        const orderNumber = (new URL(request.url).searchParams.get('orderId') || '').trim();
+        if (!/^PM-[A-F0-9]{8}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
 
-        if (!orderNumber || !/^PM-/.test(orderNumber)) {
-            return new Response(JSON.stringify({
-                success: false,
-                error: 'Invalid order ID.'
-            }), { status: 400, headers: { 'Content-Type': 'application/json' } });
-        }
+        const access = await getAuthorizedOrder(request, env, orderNumber);
+        if (!access.order || !access.authorized) return errorResponse('Order not found.', 404);
+        const order = access.order;
 
-        // Use rowid as id fallback — D1/SQLite auto-generates rowid
-        const order = await env.DB.prepare(`
-            SELECT rowid as id, order_number, customer_name, customer_email, customer_phone,
-                   payment_status, final_total,
-                   shipping_country, shipping_address, postal_code,
-                   subtotal, shipping_fee, created_at
-            FROM orders WHERE order_number = ? LIMIT 1
-        `).bind(orderNumber).first();
+        const itemsResult = await env.DB.prepare(`
+            SELECT spec_id, product_id, product_name, specification, unit_price, quantity
+            FROM order_items WHERE order_id = ? ORDER BY id
+        `).bind(order.id).all();
 
-        if (!order) {
-            return new Response(JSON.stringify({
-                success: false,
-                error: 'Order not found.'
-            }), { status: 404, headers: { 'Content-Type': 'application/json' } });
-        }
-
-        // Get order items — wrapped in try/catch so order status returns even if items fail
-        let items = [];
-        try {
-            if (order.id) {
-                const itemsRes = await env.DB.prepare(`
-                    SELECT spec_id, product_id, product_name as name, specification, unit_price as price, quantity
-                    FROM order_items WHERE order_id = ?
-                `).bind(order.id).all();
-                if (itemsRes && itemsRes.results) {
-                    items = itemsRes.results.map(item => ({
-                        specId: item.spec_id || 0,
-                        id: item.product_id || item.name || '',
-                        name: item.name || '',
-                        spec: item.specification || '',
-                        price: item.price || 0,
-                        qty: item.quantity || 0
-                    }));
-                }
-            }
-        } catch (itemsErr) {
-            console.error('[STATUS] Items query error (non-fatal):', itemsErr.message);
-        }
-
-        return new Response(JSON.stringify({
+        return jsonResponse({
             success: true,
             order: {
                 orderNumber: order.order_number,
@@ -63,22 +23,28 @@ export async function onRequestGet({ request, env }) {
                 customerEmail: order.customer_email,
                 customerPhone: order.customer_phone,
                 paymentStatus: order.payment_status,
-                finalTotal: order.final_total,
+                orderStatus: order.order_status,
+                fulfillmentStatus: order.fulfillment_status,
+                finalTotal: Number(order.final_total),
                 shippingCountry: order.shipping_country,
                 shippingAddress: order.shipping_address,
                 postalCode: order.postal_code,
-                subtotal: order.subtotal,
-                shippingFee: order.shipping_fee,
+                subtotal: Number(order.subtotal),
+                shippingFee: Number(order.shipping_fee),
                 createdAt: order.created_at,
-                items: items
-            }
-        }), { headers: { 'Content-Type': 'application/json' } });
-
+                items: (itemsResult.results || []).map(item => ({
+                    specId: item.spec_id,
+                    spec_id: item.spec_id,
+                    id: item.product_id,
+                    name: item.product_name,
+                    spec: item.specification,
+                    price: Number(item.unit_price),
+                    qty: Number(item.quantity),
+                })),
+            },
+        });
     } catch (err) {
-        console.error('[STATUS] Error:', err.message);
-        return new Response(JSON.stringify({
-            success: false,
-            error: 'Failed to retrieve order status.'
-        }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+        console.error(JSON.stringify({ event: 'order_status_failed', error: err.message }));
+        return errorResponse('Failed to retrieve order status.', 500);
     }
 }

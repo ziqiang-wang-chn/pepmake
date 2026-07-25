@@ -70,9 +70,10 @@ function mergeCartItems(local, remote) {
     return Array.from(map.values());
 }
 
-export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, showToast }) {
+export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, restoreCart, showToast }) {
     const [searchParams] = useSearchParams();
     const location = useLocation();
+    const cartRef = useRef(cart);
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
@@ -86,6 +87,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     const [orderInfo, setOrderInfo] = useState(null);
     const [ruoAccepted, setRuoAccepted] = useState(false);
     const [isLoadingPayment, setIsLoadingPayment] = useState(false);
+    const checkoutAttemptRef = useRef(crypto.randomUUID());
+
+    useEffect(() => {
+        cartRef.current = cart;
+    }, [cart]);
 
     // Referral states
     const [referrerCode, setReferrerCode] = useState(() => {
@@ -121,7 +127,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                     setAppliedPromo(null);
                     setPromoError(data.error || 'Invalid promo code');
                 }
-            } catch (err) {
+            } catch {
                 setAppliedPromo(null);
                 setPromoError(''); // Don't show network error loudly on typing
             } finally {
@@ -146,8 +152,6 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
     // Renew (unpaid order resume) — items already in main cart via App
     const [isRenew, setIsRenew] = useState(false);
     const [renewOrderId, setRenewOrderId] = useState(null);
-    const pollRef = useRef(null);
-    const [pollStatus, setPollStatus] = useState(null);
 
     // Fetch real partner balance from D1 backend (with JWT auth)
     useEffect(() => {
@@ -317,30 +321,36 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         let status = searchParams.get('status');
         let orderIdParam = searchParams.get('orderId');
         let actionParam = searchParams.get('action');
+        let statusTimer = null;
+        let mounted = true;
 
-        if (status === 'success') {
+        if (status === 'success' || status === 'return') {
             setReturnOrderId(orderIdParam || 'PM-PAYMENT');
+            setOrderId(orderIdParam || 'PM-PAYMENT');
             setIsSubmitted(true);
-            clearCart();
-            // Fetch order status to confirm payment
-            fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderIdParam || '')}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
+            const accessToken = searchParams.get('accessToken') || '';
+            const checkReturnedPayment = () => {
+                fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderIdParam || '')}&accessToken=${encodeURIComponent(accessToken)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!mounted || !data.success) return;
                         setOrderInfo(data.order);
-                        setPaymentConfirmed(data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Completed');
-                    } else {
-                        // Fallback: assume paid if OxaPay redirected with success
-                        setPaymentConfirmed(true);
-                    }
-                })
-                .catch(() => {
-                    setPaymentConfirmed(true);
-                });
+                        const confirmed = data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Completed';
+                        setPaymentConfirmed(confirmed);
+                        if (!confirmed && !['Failed', 'Expired', 'Underpaid'].includes(data.order.paymentStatus)) {
+                            statusTimer = window.setTimeout(checkReturnedPayment, 3000);
+                        }
+                    })
+                    .catch(() => {
+                        if (mounted) statusTimer = window.setTimeout(checkReturnedPayment, 3000);
+                    });
+            };
+            checkReturnedPayment();
         } else if (orderIdParam && (actionParam === 'pay' || actionParam === 'repay')) {
             // Unpaid order email link opened — fetch fresh pay link and auto-redirect
             showToast(`Loading payment gateway for order ${orderIdParam}...`);
-            fetch(`/api/checkout/pay-link?orderId=${encodeURIComponent(orderIdParam)}`)
+            const accessToken = searchParams.get('accessToken') || '';
+            fetch(`/api/checkout/pay-link?orderId=${encodeURIComponent(orderIdParam)}&accessToken=${encodeURIComponent(accessToken)}`)
                 .then(res => res.json())
                 .then(data => {
                     if (data.isPaid) {
@@ -348,8 +358,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                         setIsSubmitted(true);
                         showToast(`Order ${orderIdParam} is already paid!`);
                     } else if (data.payLink) {
-                        setPendingPayLink(data.payLink);
-                        setIsRedirecting(true);
+                        setRedirectingModal({
+                            status: `Order ${orderIdParam} - pending payment`,
+                            orderNumber: orderIdParam,
+                            finalTotal: Number(data.finalTotal || 0),
+                            payLink: data.payLink,
+                        });
+                        setPaymentIframeUrl(data.payLink);
                     } else {
                         showToast(data.error || "Unable to retrieve payment link.");
                     }
@@ -359,6 +374,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                     showToast("Failed to load payment link.");
                 });
         }
+        return () => {
+            mounted = false;
+            if (statusTimer) window.clearTimeout(statusTimer);
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams]);
 
@@ -373,25 +392,26 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 if (!data.success) return;
 
                 const remoteItems = data.cartItems || [];
+                const currentCart = cartRef.current;
 
-                if (cart.length > 0 && remoteItems.length > 0) {
+                if (currentCart.length > 0 && remoteItems.length > 0) {
                     // Both carts have items — show merge dialog
                     setMergeDialog({
-                        localItems: [...cart],
+                        localItems: [...currentCart],
                         remoteItems,
                         onMerge: () => {
-                            const merged = mergeCartItems(cart, remoteItems);
-                            window.__restoreCart?.(merged);
+                            const merged = mergeCartItems(currentCart, remoteItems);
+                            restoreCart?.(merged);
                             setMergeDialog(null);
                         },
                         onReplace: () => {
-                            window.__restoreCart?.(remoteItems);
+                            restoreCart?.(remoteItems);
                             setMergeDialog(null);
                         },
                         onKeep: () => setMergeDialog(null),
                     });
                 } else if (remoteItems.length > 0) {
-                    window.__restoreCart?.(remoteItems);
+                    restoreCart?.(remoteItems);
                 }
 
                 // Restore form fields
@@ -405,12 +425,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 if (draft.promoCode) setReferrerCode(draft.promoCode);
             })
             .catch(() => {});
-    }, [resumeToken]);
+    }, [resumeToken, restoreCart]);
 
     // GAP #34: Save checkout draft when country or promo changes (if email is filled)
     useEffect(() => {
-        const sessionId = localStorage.getItem('pepmake_cart_session');
-        if (!sessionId || !email.trim()) return;
+        if (!email.trim()) return;
 
         const timer = setTimeout(async () => {
             try {
@@ -418,7 +437,6 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        sessionId,
                         email: email.trim(),
                         customerName: name || undefined,
                         countryCode: selectedCountry?.code || undefined,
@@ -429,7 +447,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
         }, 1500);
 
         return () => clearTimeout(timer);
-    }, [selectedCountry, appliedPromo]);
+    }, [selectedCountry, appliedPromo, email, name, referrerCode]);
 
     const handleFormSubmit = async (e) => {
         e.preventDefault();
@@ -458,12 +476,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 shippingCountry: selectedCountry.code,
                 shippingAddress: address,
                 postalCode: postcode,
-                items: cart,
                 promoCode: appliedPromo && appliedPromo.valid ? appliedPromo.campaignCode : null,
-                sessionId: localStorage.getItem('pepmake_cart_session') || '',
-                partnerLoggedCode: loggedPartner || null,
                 useCredit: useCredit,
-                creditAmount: useCredit ? Math.min(partnerBalance, subtotalWithShipping) : 0
+                checkoutAttemptId: checkoutAttemptRef.current,
             };
 
             const token = localStorage.getItem('pepmake_partner_token');
@@ -500,14 +515,22 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             const randId = submitData.orderNumber;
             const backendTotal = submitData.finalTotal;
 
-            // If order total is 0 or no payLink, complete order immediately
-            if (backendTotal <= 0 || !submitData.payLink) {
+            // Zero-total orders are confirmed by the server without opening OxaPay.
+            if (backendTotal <= 0 && submitData.paymentStatus === 'Paid') {
                 setOrderId(randId);
                 setIsSubmitted(true);
+                setPaymentConfirmed(true);
                 clearCart();
                 setIsLoadingPayment(false);
                 setRedirectingModal(null);
                 showToast("Order submitted successfully!");
+                return;
+            }
+
+            if (!submitData.payLink) {
+                showToast('Order saved, but the payment link could not be created. Please retry.');
+                setIsLoadingPayment(false);
+                setRedirectingModal(null);
                 return;
             }
 
@@ -547,7 +570,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
             ? encodeURIComponent(`Check out PEPMAKE — premium peptides, 99%+ purity. Use my code ${customerRef} for a discount! 👨‍🔬 ${shareLink}`)
             : '';
 
-        if (paymentConfirmed || returnOrderId) {
+        if (paymentConfirmed) {
             // View 1: Payment success screen (returned from OxaPay)
             const orderNum = orderInfo?.orderNumber || orderId || returnOrderId;
             return (
@@ -616,9 +639,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                 <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
                     <div className="success-card-panel" style={{ padding: '40px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
                         <div className="success-icon" style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', margin: '0 auto 24px auto' }}>✓</div>
-                        <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>Inquiry Submitted Successfully</h2>
+                        <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
+                            {returnOrderId ? 'Waiting for Payment Confirmation' : 'Order Submitted Successfully'}
+                        </h2>
                         <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '24px' }}>
-                            Your quote inquiry reference ID is <strong style={{ color: 'var(--text-primary)' }}>{orderId}</strong>. We have logged your weight parameters (<strong style={{ color: 'var(--text-primary)' }}>{totalWeight.toFixed(2)} kg</strong>) and will send the proforma invoice with customs/freight matching to <span className="text-semibold" style={{ color: 'var(--text-primary)' }}>{email}</span> shortly.
+                            {returnOrderId
+                                ? <>Payment for order <strong style={{ color: 'var(--text-primary)' }}>{orderId}</strong> is still being confirmed by the payment provider. This page updates automatically.</>
+                                : <>Order <strong style={{ color: 'var(--text-primary)' }}>{orderId}</strong> has been saved successfully.</>}
                         </p>
 
                         {/* Referral sharing section */}
@@ -737,6 +764,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                 orderNumber={redirectingModal.orderNumber}
                                 finalTotal={redirectingModal.finalTotal}
                                 payLink={paymentIframeUrl}
+                                accessToken={searchParams.get('accessToken') || ''}
                                 onClose={() => { setRedirectingModal(null); setPaymentIframeUrl(null); }}
                                 showToast={showToast}
                             />
@@ -868,14 +896,12 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
                                                 value={email}
                                                 onChange={(e) => setEmail(e.target.value)}
                                                 onBlur={async () => {
-                                                    const sessionId = localStorage.getItem('pepmake_cart_session');
-                                                    if (!sessionId || !email.trim()) return;
+                                                    if (!email.trim()) return;
                                                     try {
                                                         await fetch('/api/checkout/save-draft', {
                                                             method: 'POST',
                                                             headers: { 'Content-Type': 'application/json' },
                                                             body: JSON.stringify({
-                                                                sessionId,
                                                                 email: email.trim(),
                                                                 customerName: name || undefined,
                                                                 countryCode: selectedCountry?.code || undefined,
@@ -1314,7 +1340,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, sho
 }
 
 // PollingPaymentContent — shows pay link + polls every 5s for payment status
-function PollingPaymentContent({ orderNumber, finalTotal, payLink, onClose, showToast }) {
+function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, onClose, showToast }) {
     const [paymentStatus, setPaymentStatus] = useState('polling'); // polling | paid | failed
     const pollRef = useRef(null);
 
@@ -1322,17 +1348,19 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, onClose, show
         let mounted = true;
         const poll = async () => {
             try {
-                const res = await fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderNumber)}`);
+                const res = await fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderNumber)}&accessToken=${encodeURIComponent(accessToken || '')}`);
                 const data = await res.json();
                 if (!mounted) return;
                 if (data.success) {
                     const status = data.order.paymentStatus;
                     if (status === 'Paid' || status === 'Completed') {
                         setPaymentStatus('paid');
+                        if (pollRef.current) clearInterval(pollRef.current);
                         showToast('✅ Payment received! Thank you.');
                         return; // stop polling
-                    } else if (status === 'Failed' || status === 'Declined') {
+                    } else if (status === 'Failed' || status === 'Expired' || status === 'Underpaid') {
                         setPaymentStatus('failed');
+                        if (pollRef.current) clearInterval(pollRef.current);
                         return;
                     }
                 }
@@ -1348,7 +1376,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, onClose, show
             mounted = false;
             if (pollRef.current) clearInterval(pollRef.current);
         };
-    }, [orderNumber, showToast]);
+    }, [orderNumber, accessToken, showToast]);
 
     if (paymentStatus === 'paid') {
         return (

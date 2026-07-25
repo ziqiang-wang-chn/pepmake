@@ -1,176 +1,161 @@
-/**
- * POST /api/checkout/webhook
- * Handles OxaPay Crypto Payment Gateway callbacks with HMAC-SHA512 verification.
- *
- * SECURITY FIXES:
- * - IDEMPOTENCY: Only updates Pending orders to Paid (prevents replay attacks)
- * - STATE MACHINE: Paid→Shipped is only done via admin fulfillment, not webhook
- * - trackId deduplication: orders with same payment_id won't be re-processed
- */
-
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import { sha256Hex, timingSafeEqualHex } from '../../_utils/crypto.js';
 import { sendEmail, generateUniversalEmailHtml } from '../../_utils/email.js';
 
-export async function onRequestPost({ request, env }) {
+async function calculateHmac(secret, rawBody) {
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+        'raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign'],
+    );
+    const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(rawBody));
+    return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function parsePayload(rawBody) {
     try {
-        const rawBodyText = await request.text();
-        let payload = {};
+        return JSON.parse(rawBody);
+    } catch {
+        return Object.fromEntries(new URLSearchParams(rawBody));
+    }
+}
 
-        try {
-            payload = JSON.parse(rawBodyText);
-        } catch {
-            const params = new URLSearchParams(rawBodyText);
-            for (const [key, value] of params.entries()) {
-                payload[key] = value;
+function queueReceipt(context, env, order, items, trackId) {
+    const html = generateUniversalEmailHtml({
+        type: 'PAYMENT_RECEIVED',
+        title: `Payment Received - Order ${order.order_number}`,
+        subTitle: 'We have received your payment. Your order is now being processed.',
+        order: {
+            orderNumber: order.order_number,
+            customerName: order.customer_name,
+            shippingCountry: order.shipping_country,
+            shippingAddress: order.shipping_address,
+            postalCode: order.postal_code,
+            subtotal: order.subtotal,
+            shippingFee: order.shipping_fee,
+            finalTotal: order.final_total,
+        },
+        payment: { trackId, status: 'Paid', amount: order.final_total },
+        items,
+    });
+    context.waitUntil(sendEmail({
+        env,
+        to: order.customer_email,
+        subject: `[PEPMAKE] Payment Receipt - Order ${order.order_number}`,
+        htmlText: html,
+    }).catch(err => console.error(JSON.stringify({ event: 'receipt_email_failed', orderNumber: order.order_number, error: err.message }))));
+}
+
+export async function onRequestPost(context) {
+    const { request, env } = context;
+    try {
+        if (!env.OXAPAY_WEBHOOK_SECRET) return errorResponse('Webhook is not configured.', 503);
+
+        const signature = request.headers.get('hmac') || request.headers.get('x-oxapay-signature');
+        if (!signature) return errorResponse('Missing webhook signature.', 401);
+
+        const rawBody = await request.text();
+        const expectedSignature = await calculateHmac(env.OXAPAY_WEBHOOK_SECRET, rawBody);
+        if (!(await timingSafeEqualHex(signature, expectedSignature))) {
+            return errorResponse('Invalid webhook signature.', 401);
+        }
+
+        const payload = parsePayload(rawBody);
+        const orderNumber = String(payload.orderId || payload.order_id || '').trim();
+        const trackId = String(payload.trackId || payload.track_id || payload.payment_id || '').trim();
+        const status = String(payload.status || payload.payment_status || '').trim().toLowerCase();
+        if (!/^PM-[A-F0-9]{8}$/.test(orderNumber) || !trackId || !status) {
+            return errorResponse('Invalid webhook payload.', 400);
+        }
+
+        const order = await env.DB.prepare(`SELECT * FROM orders WHERE order_number = ? LIMIT 1`)
+            .bind(orderNumber).first();
+        if (!order) return errorResponse('Order not found.', 404);
+
+        const attempt = await env.DB.prepare(`
+            SELECT * FROM payment_attempts WHERE order_id = ? AND track_id = ? LIMIT 1
+        `).bind(order.id, trackId).first();
+        if (!attempt) return errorResponse('Payment attempt not found.', 409);
+
+        const paidStatuses = new Set(['paid', 'completed', 'confirmed']);
+        const failedStatuses = new Set(['failed', 'expired']);
+        if (!paidStatuses.has(status) && !failedStatuses.has(status)) {
+            return errorResponse('Unsupported payment status.', 400);
+        }
+
+        const currency = String(payload.currency || '').toUpperCase();
+        let amountCents = null;
+        if (paidStatuses.has(status)) {
+            const amount = Number(payload.amount);
+            if (!Number.isFinite(amount) || amount <= 0 || currency !== 'USD') {
+                return errorResponse('Invalid payment amount or currency.', 400);
             }
+            amountCents = Math.round(amount * 100);
         }
 
-        // ---- HMAC-SHA512 Signature Verification ----
-        const hmacHeader = request.headers.get('hmac') || request.headers.get('x-oxapay-signature') || payload.hmac;
-        const apiSecret = env.OXAPAY_API_KEY || env.OXAPAY_MERCHANT_KEY;
+        const eventKey = `${trackId}:${status}`;
+        const payloadHash = await sha256Hex(rawBody);
+        const eventStatement = env.DB.prepare(`
+            INSERT OR IGNORE INTO payment_webhook_events
+                (provider, event_key, order_number, track_id, status, amount_cents, currency, payload_hash, processed_at)
+            VALUES ('OxaPay', ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+        `).bind(eventKey, orderNumber, trackId, status, amountCents, currency || null, payloadHash);
 
-        if (apiSecret && hmacHeader) {
-            const encoder = new TextEncoder();
-            const keyData = encoder.encode(apiSecret);
-            const cryptoKey = await crypto.subtle.importKey(
-                'raw', keyData, { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']
-            );
-            const signatureBuffer = await crypto.subtle.sign('HMAC', cryptoKey, encoder.encode(rawBodyText));
-            const calculatedHmac = Array.from(new Uint8Array(signatureBuffer))
-                .map(b => b.toString(16).padStart(2, '0')).join('');
-
-            if (calculatedHmac.toLowerCase() !== hmacHeader.toLowerCase()) {
-                console.error('[WEBHOOK] Invalid signature');
-                return errorResponse('Invalid signature.', 401);
-            }
-        } else if (!apiSecret) {
-            console.error('[WEBHOOK] API key not configured');
-            return errorResponse('Webhook not configured.', 500);
-        }
-
-        const orderId = payload.orderId || payload.order_id;
-        const trackId = payload.trackId || payload.payment_id || payload.track_id || 'N/A';
-        const rawStatus = (payload.status || payload.payment_status || '').toString().toLowerCase();
-
-        if (!orderId) {
-            return errorResponse('Missing orderId.', 400);
-        }
-
-        // Fetch order
-        const order = await env.DB.prepare(
-            `SELECT *, rowid FROM orders WHERE order_number = ? LIMIT 1`
-        ).bind(orderId.toString()).first();
-
-        const orderRowId = order.rowid || order.id;
-
-        if (!orderRowId) {
-            return errorResponse('Order record corrupt.', 500);
-        }
-
-        if (!order) {
-            return errorResponse('Order not found.', 404);
-        }
-
-        // ---- IDEMPOTENCY GUARD ----
-        // If this exact payment_id was already processed, skip
-        if (trackId !== 'N/A' && order.payment_id === trackId.toString() && order.payment_status !== 'Pending') {
-            console.log(`[WEBHOOK] Duplicate callback for ${orderId} (already ${order.payment_status})`);
-            return jsonResponse({ success: true, message: 'Already processed.' });
-        }
-
-        const isPaid = rawStatus === 'paid' || rawStatus === 'completed' || rawStatus === 'confirmed' || payload.result === 100;
-
-        if (isPaid) {
-            // ---- AMOUNT VERIFICATION ----
-            const paidAmount = parseFloat(payload.amount || payload.payAmount || payload.pay_amount || 0);
-            if (paidAmount > 0 && paidAmount < (order.final_total - 0.10)) {
-                console.warn(`[WEBHOOK] Underpayment: ${orderId}, paid $${paidAmount}, expected $${order.final_total}`);
-
-                // STATE MACHINE: Only mark as Underpaid if currently Pending
-                await env.DB.prepare(
-                    `UPDATE orders SET payment_status = 'Underpaid', payment_id = ? WHERE order_number = ? AND payment_status = 'Pending'`
-                ).bind(trackId.toString(), orderId.toString()).run();
-
-                return jsonResponse({ success: true, message: 'Marked as Underpaid.' });
+        if (paidStatuses.has(status)) {
+            const expectedCents = Number(attempt.amount_cents);
+            if (amountCents < expectedCents - 10) {
+                const results = await env.DB.batch([
+                    eventStatement,
+                    env.DB.prepare(`
+                        UPDATE payment_attempts SET status = 'Underpaid', updated_at = datetime('now') WHERE id = ?
+                    `).bind(attempt.id),
+                    env.DB.prepare(`
+                        UPDATE orders SET payment_status = 'Underpaid', updated_at = datetime('now')
+                        WHERE id = ? AND order_status = 'Pending'
+                    `).bind(order.id),
+                ]);
+                if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
+                return jsonResponse({ success: true, message: 'Payment recorded as underpaid.' });
             }
 
-            // ---- STATE MACHINE: Only Pending → Paid ----
-            const updateResult = await env.DB.prepare(`
+            const results = await env.DB.batch([
+                eventStatement,
+                env.DB.prepare(`
+                    UPDATE payment_attempts SET status = 'Paid', updated_at = datetime('now')
+                    WHERE id = ? AND status IN ('Pending', 'Underpaid')
+                `).bind(attempt.id),
+                env.DB.prepare(`
+                    UPDATE orders
+                    SET payment_status = 'Paid', order_status = 'Confirmed', confirmed_at = datetime('now'),
+                        payment_id = ?, updated_at = datetime('now')
+                    WHERE id = ? AND order_status = 'Pending'
+                `).bind(trackId, order.id),
+            ]);
+            if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
+            if (!results[2]?.meta?.changes) return jsonResponse({ success: true, message: 'Order already processed.' });
+
+            const itemResult = await env.DB.prepare(`
+                SELECT product_name AS name, specification AS specName, unit_price AS price, quantity
+                FROM order_items WHERE order_id = ? ORDER BY id
+            `).bind(order.id).all();
+            queueReceipt(context, env, order, itemResult.results || [], trackId);
+            return jsonResponse({ success: true, message: 'Payment confirmed.' });
+        }
+
+        const nextStatus = status === 'expired' ? 'Expired' : 'Failed';
+        const results = await env.DB.batch([
+            eventStatement,
+            env.DB.prepare(`UPDATE payment_attempts SET status = ?, updated_at = datetime('now') WHERE id = ?`)
+                .bind(nextStatus, attempt.id),
+            env.DB.prepare(`
                 UPDATE orders
-                SET payment_status = 'Paid', payment_id = ?
-                WHERE order_number = ? AND payment_status = 'Pending'
-            `).bind(trackId.toString(), orderId.toString()).run();
-
-            if (updateResult.meta.changes === 0) {
-                console.log(`[WEBHOOK] Order ${orderId} not in Pending state — skipping update`);
-                return jsonResponse({ success: true, message: 'Order already processed.' });
-            }
-
-            console.log(`[WEBHOOK] Order ${orderId} → Paid`);
-
-            // ---- SEND PAYMENT RECEIPT EMAIL ----
-            try {
-                const itemsRes = await env.DB.prepare(
-                    `SELECT product_name as name, specification as specName, unit_price as price, quantity FROM order_items WHERE order_id = ?`
-                ).bind(orderRowId).all();
-
-                const emailHtml = generateUniversalEmailHtml({
-                    type: 'PAYMENT_RECEIVED',
-                    title: `Payment Received - Order ${order.order_number}`,
-                    subTitle: 'We have received your payment. Your order is now being processed.',
-                    order: {
-                        orderNumber: order.order_number,
-                        customerName: order.customer_name,
-                        shippingCountry: order.shipping_country,
-                        shippingAddress: order.shipping_address,
-                        postalCode: order.postal_code,
-                        subtotal: order.subtotal,
-                        shippingFee: order.shipping_fee,
-                        finalTotal: order.final_total
-                    },
-                    payment: {
-                        trackId: trackId.toString(),
-                        status: 'Paid',
-                        amount: order.final_total
-                    },
-                    items: itemsRes.results || []
-                });
-
-                sendEmail({
-                    env,
-                    to: order.customer_email,
-                    subject: `[PEPMAKE] Payment Receipt - Order ${order.order_number}`,
-                    htmlText: emailHtml
-                }).catch(e => console.error('[RESEND] Receipt email error:', e));
-
-            } catch (emailErr) {
-                console.error('[RESEND] Failed to send receipt email:', emailErr);
-            }
-
-            return jsonResponse({
-                success: true,
-                message: `Order ${orderId} → Paid.`,
-                rowsAffected: updateResult.meta.changes,
-            });
-        }
-
-        // ---- Handle failed/expired payments ----
-        if (rawStatus === 'failed' || rawStatus === 'expired') {
-            const updateResult = await env.DB.prepare(`
-                UPDATE orders
-                SET payment_status = 'Failed', payment_id = ?
-                WHERE order_number = ? AND payment_status = 'Pending'
-            `).bind(trackId.toString(), orderId.toString()).run();
-
-            if (updateResult.meta.changes > 0) {
-                console.log(`[WEBHOOK] Order ${orderId} → Failed`);
-            }
-        }
-
-        return jsonResponse({ success: true, message: 'Webhook processed.' });
-
+                SET payment_status = ?, pay_link = NULL, payment_id = NULL, updated_at = datetime('now')
+                WHERE id = ? AND order_status = 'Pending'
+            `).bind(nextStatus, order.id),
+        ]);
+        if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
+        return jsonResponse({ success: true, message: `Payment marked ${nextStatus}.` });
     } catch (err) {
-        console.error(`[WEBHOOK] Error: ${err.message}`, err.stack);
-        return errorResponse('Webhook processing failed.', 500, err.message);
+        console.error(JSON.stringify({ event: 'webhook_failed', error: err.message, stack: err.stack }));
+        return errorResponse('Webhook processing failed.', 500);
     }
 }

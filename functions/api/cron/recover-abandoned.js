@@ -1,4 +1,4 @@
-export async function scheduled(event, env, ctx) {
+export async function scheduled(event, env, _ctx) {
     const now = new Date();
     const hour = now.getUTCHours();
     const TIERS = [
@@ -23,9 +23,15 @@ export async function scheduled(event, env, ctx) {
 
         const sql = `
             SELECT a.id, a.cart_session_id, a.email, a.customer_name,
-                   a.recovery_token, c.items_json
+                   a.recovery_token, a.email_hash,
+                   (SELECT COUNT(*) FROM cart_items ci WHERE ci.cart_session_id = a.cart_session_id) AS item_count,
+                   (SELECT p.name
+                    FROM cart_items ci
+                    JOIN product_specs ps ON ps.id = ci.spec_id
+                    JOIN products p ON p.id = ps.product_id
+                    WHERE ci.cart_session_id = a.cart_session_id
+                    ORDER BY ci.created_at, ci.spec_id LIMIT 1) AS first_item_name
             FROM abandoned_checkouts a
-            JOIN carts c ON c.session_id = a.cart_session_id
             WHERE a.status IN ('pending', 'email_sent')
               AND a.email IS NOT NULL
               AND ${condition}
@@ -37,16 +43,16 @@ export async function scheduled(event, env, ctx) {
         const records = await env.DB.prepare(sql).bind(...params).all();
 
         for (const r of records.results) {
-            const items = JSON.parse(r.items_json || '[]');
-            if (items.length === 0) continue;
+            if (!Number(r.item_count)) continue;
 
             try {
                 await sendRecoveryEmail(env, {
                     email: r.email,
                     name: r.customer_name || 'Researcher',
                     recoveryToken: r.recovery_token,
-                    itemCount: items.length,
-                    firstItemName: items[0].name,
+                    emailHash: r.email_hash,
+                    itemCount: Number(r.item_count),
+                    firstItemName: r.first_item_name || 'research products',
                     tier: tier.label,
                     discountCode: tier.label === 'urgent' ? 'RECOVER5' : null,
                 });
@@ -73,8 +79,8 @@ export async function scheduled(event, env, ctx) {
     }
 }
 
-async function sendRecoveryEmail(env, { email, name, recoveryToken, itemCount, firstItemName, tier, discountCode }) {
-    const recoveryUrl = `https://pepmake.pages.dev/checkout?resume=${recoveryToken}`;
+async function sendRecoveryEmail(env, { email, name, recoveryToken, emailHash, itemCount, firstItemName, tier, discountCode }) {
+    const recoveryUrl = `https://pepmake.pages.dev/checkout?resume=${encodeURIComponent(recoveryToken)}&v=${encodeURIComponent(emailHash)}`;
 
     const subjects = {
         gentle: 'Still deciding? Your peptide cart is saved',
