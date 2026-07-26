@@ -38,7 +38,7 @@ export default function Footer() {
                         <h4 className="footer-col-title">Resources &amp; Network</h4>
                         <ul className="footer-nav-list">
                             <li><Link to="/blog" className="footer-nav-link">Research Articles &amp; Insights</Link></li>
-                            <li><Link to="/affiliate" className="footer-nav-link">Partner Portal &amp; Affiliate</Link></li>
+                            <li><Link to="/partner" className="footer-nav-link">Partner Portal</Link></li>
                             <li><Link to="/about" className="footer-nav-link">About PEPMAKE Laboratory</Link></li>
                             <li><Link to="/faq" className="footer-nav-link">Help Center &amp; FAQ</Link></li>
                         </ul>

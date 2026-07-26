@@ -42,62 +42,38 @@ const getCountryCnName = (str) => {
 };
 
 // Shorthand Cost & Selling Price Dictionary
-const PRODUCT_COST_DICT = {
-    'rt40': { name: 'Retatrutide (瑞他鲁肽) 40mg', costRmb: 800, costUsd: 120, defaultPriceUsd: 880 },
-    'rt': { name: 'Retatrutide (瑞他鲁肽) 40mg', costRmb: 800, costUsd: 120, defaultPriceUsd: 880 },
-    'cp10': { name: 'CagriSema / Compound (卡格列双靶) 10mg', costRmb: 300, costUsd: 45, defaultPriceUsd: 340 },
-    'cp': { name: 'CagriSema / Compound (卡格列双靶) 10mg', costRmb: 300, costUsd: 45, defaultPriceUsd: 340 },
-    'bpc157': { name: 'BPC-157 (五肽) 5mgx10', costRmb: 160, costUsd: 25, defaultPriceUsd: 180 },
-    'bpc': { name: 'BPC-157 (五肽) 5mgx10', costRmb: 160, costUsd: 25, defaultPriceUsd: 180 },
-    'sema10': { name: 'Semaglutide (司美格鲁肽) 10mg', costRmb: 230, costUsd: 35, defaultPriceUsd: 590 },
-    'sema': { name: 'Semaglutide (司美格鲁肽) 10mg', costRmb: 230, costUsd: 35, defaultPriceUsd: 590 },
-    'tirz10': { name: 'Tirzepatide (替尔泊肽) 10mg', costRmb: 430, costUsd: 65, defaultPriceUsd: 680 },
-    'tirz': { name: 'Tirzepatide (替尔泊肽) 10mg', costRmb: 430, costUsd: 65, defaultPriceUsd: 680 },
-    'epi50': { name: 'Epitalon (松果体肽) 50mg', costRmb: 200, costUsd: 30, defaultPriceUsd: 260 },
-    'epi': { name: 'Epitalon (松果体肽) 50mg', costRmb: 200, costUsd: 30, defaultPriceUsd: 260 },
-    'ghk50': { name: 'GHK-Cu (蓝铜胜肽) 50mg', costRmb: 230, costUsd: 35, defaultPriceUsd: 320 },
-    'ghk': { name: 'GHK-Cu (蓝铜胜肽) 50mg', costRmb: 230, costUsd: 35, defaultPriceUsd: 320 }
+let _exchangeRate = 6.75; // fallback, overwritten by site-config fetch
+
+const fetchExchangeRate = async () => {
+    try {
+        const res = await fetch('/api/site-config');
+        const data = await res.json();
+        if (data.success && data.config) {
+            _exchangeRate = parseFloat(data.config.EXCHANGE_RATE_USD_RMB) || 6.75;
+        }
+    } catch {}
 };
 
-const calculateOrderCostAndProfit = (order) => {
-    let itemCostUsd = 0;
+const calculateOrderCostAndProfit = (order, productSpecsMap) => {
     let itemCostRmb = 0;
+    let itemRevenueUsd = 0;
     if (order && order.items && order.items.length > 0) {
         order.items.forEach(it => {
-            const name = (it.name || '').toLowerCase();
-            let unitCostUsd = 25;
-            let unitCostRmb = 160;
-
-            if (name.includes('retatrutide') || name.includes('瑞他鲁肽')) {
-                unitCostUsd = 120; unitCostRmb = 800;
-            } else if (name.includes('cagrisema') || name.includes('compound') || name.includes('卡格列')) {
-                unitCostUsd = 45; unitCostRmb = 300;
-            } else if (name.includes('bpc') || name.includes('五肽')) {
-                unitCostUsd = 25; unitCostRmb = 160;
-            } else if (name.includes('epitalon') || name.includes('松果体')) {
-                unitCostUsd = 30; unitCostRmb = 200;
-            } else if (name.includes('ghk') || name.includes('蓝铜')) {
-                unitCostUsd = 35; unitCostRmb = 230;
-            } else if (name.includes('semaglutide') || name.includes('司美格鲁肽')) {
-                unitCostUsd = 35; unitCostRmb = 230;
-            } else if (name.includes('tirzepatide') || name.includes('替尔泊肽')) {
-                unitCostUsd = 65; unitCostRmb = 430;
-            } else {
-                unitCostUsd = (parseFloat(it.price) || 50) * 0.22;
-                unitCostRmb = unitCostUsd * 6.7;
-            }
-
-            itemCostUsd += unitCostUsd * (it.quantity || 1);
-            itemCostRmb += unitCostRmb * (it.quantity || 1);
+            const spec = productSpecsMap && productSpecsMap.get(it.spec_id);
+            const costRmb = spec ? (spec.cost_rmb || 0) : 0;
+            const priceUsd = parseFloat(it.price) || 0;
+            itemCostRmb += costRmb * (it.quantity || 1);
+            itemRevenueUsd += priceUsd * (it.quantity || 1);
         });
     }
     const shippingCostUsd = parseFloat(order ? order.shipping_fee : 0) || 0;
-    const totalExpenseUsd = itemCostUsd + shippingCostUsd;
+    const totalExpenseRmb = itemCostRmb;
     const revenueUsd = parseFloat(order ? order.final_total : 0) || 0;
-    const netProfitUsd = revenueUsd - totalExpenseUsd;
-    const profitMargin = revenueUsd > 0 ? ((netProfitUsd / revenueUsd) * 100).toFixed(1) : '0.0';
+    const revenueRmb = revenueUsd * EXCHANGE_RATE;
+    const netProfitRmb = revenueRmb - totalExpenseRmb - (shippingCostUsd * EXCHANGE_RATE);
+    const profitMargin = revenueRmb > 0 ? ((netProfitRmb / revenueRmb) * 100).toFixed(1) : '0.0';
 
-    return { itemCostUsd, itemCostRmb, shippingCostUsd, totalExpenseUsd, revenueUsd, netProfitUsd, profitMargin };
+    return { itemCostRmb, itemRevenueUsd, shippingCostUsd, revenueUsd, revenueRmb, netProfitRmb, profitMargin };
 };
 
 const COURIER_OPTIONS = [
@@ -139,6 +115,9 @@ export default function Admin() {
 
     const [courierInput, setCourierInput] = useState(COURIER_OPTIONS[0].value);
     const [trackingInput, setTrackingInput] = useState('');
+    const [selectedOrderForConfirm, setSelectedOrderForConfirm] = useState(null);
+    const [confirmFeedback, setConfirmFeedback] = useState('');
+    const [isConfirming, setIsConfirming] = useState(false);
     const [isFulfilling, setIsFulfilling] = useState(false);
 
     // Shipping rates state
@@ -148,12 +127,29 @@ export default function Admin() {
     const [rateForm, setRateForm] = useState({
         countryCode: '', countryName: '', channelName: '',
         baseWeight: '0.5', basePrice: '48.00', extraWeightUnit: '0.5', extraPrice: '15.00',
-        freeShippingThreshold: '350.00', estimatedDays: '3-5 天'
+        estimatedDays: '3-5 天'
     });
 
     // Partners state
     const [partners, setPartners] = useState([]);
     const [loadingPartners, setLoadingPartners] = useState(false);
+
+    // Product specs with costs for profit calculation
+    const [productSpecsMap, setProductSpecsMap] = useState(new Map());
+    const [productSpecs, setProductSpecs] = useState([]);
+
+    const fetchProductSpecs = async () => {
+        try {
+            const res = await fetch('/api/admin/product-costs', { headers: getAuthHeaders() });
+            const data = await res.json();
+            if (data.success) {
+                setProductSpecs(data.specs || []);
+                const map = new Map();
+                (data.specs || []).forEach(s => map.set(s.id, s));
+                setProductSpecsMap(map);
+            }
+        } catch {}
+    };
 
     // Calculator state
     const [costInputText, setCostInputText] = useState("01 rt40\n01 cp10");
@@ -208,6 +204,7 @@ export default function Admin() {
                 setIsAuthenticated(true);
                 setIsSuperAdmin(data.isSuperAdmin);
                 showToast(data.message || '欢迎进入管理员控制台！');
+                setTimeout(() => fetchProductSpecs(), 500);
             } else {
                 setAuthError(data.error || '密码不正确，请重新输入。');
             }
@@ -276,6 +273,24 @@ export default function Admin() {
         } finally {
             setLoadingPartners(false);
         }
+    };
+
+    const handleManualConfirm = async (action) => {
+        if (action === 'reject' && !confirmFeedback.trim()) { showToast('Please provide feedback when rejecting.'); return; }
+        setIsConfirming(true);
+        try {
+            const res = await fetch('/api/admin/manual-confirm', {
+                method: 'POST', headers: getAuthHeaders(),
+                body: JSON.stringify({ orderNumber: selectedOrderForConfirm.order_number, action, feedback: confirmFeedback }),
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message);
+                setSelectedOrderForConfirm(null); setConfirmFeedback('');
+                fetchOrders(orderFilter);
+            } else { showToast(data.error || 'Failed.'); }
+        } catch { showToast('Network error.'); }
+        finally { setIsConfirming(false); }
     };
 
     const handleFulfillSubmit = async (e) => {
@@ -374,7 +389,6 @@ export default function Admin() {
                 basePrice: rate.base_price.toString(),
                 extraWeightUnit: rate.extra_weight_unit.toString(),
                 extraPrice: rate.extra_price.toString(),
-                freeShippingThreshold: rate.free_shipping_threshold.toString(),
                 estimatedDays: rate.estimated_days
             });
         } else {
@@ -383,7 +397,7 @@ export default function Admin() {
                 id: null,
                 countryCode: '', countryName: '', channelName: '',
                 baseWeight: '0.5', basePrice: '48.00', extraWeightUnit: '0.5', extraPrice: '15.00',
-                freeShippingThreshold: '350.00', estimatedDays: '3-5 天'
+                estimatedDays: '3-5 天'
             });
         }
     };
@@ -431,65 +445,69 @@ export default function Admin() {
         document.body.removeChild(link);
     };
 
-    // Cost & Profit Calculator Parser Logic
+    // Cost & Profit Calculator — uses product_specs from D1
     const parsedCostAnalysis = useMemo(() => {
         const lines = costInputText.split('\n');
         const items = [];
         let totalSalesUsd = 0;
-        let totalCostUsd = 0;
         let totalCostRmb = 0;
+
+        // Build lookup: abbreviation → spec (cheapest match by unit_price)
+        const abbrMap = new Map();
+        for (const s of productSpecs) {
+            const key = (s.abbreviation || s.product_id || '').toLowerCase();
+            if (!abbrMap.has(key) || s.unit_price < abbrMap.get(key).unit_price) {
+                abbrMap.set(key, s);
+            }
+        }
 
         lines.forEach(line => {
             const trimmed = line.trim();
             if (!trimmed) return;
             const parts = trimmed.split(/\s+/);
             if (parts.length < 2) return;
-            
+
             const qty = parseInt(parts[0], 10) || 1;
             const code = parts[1].toLowerCase();
-            const matched = PRODUCT_COST_DICT[code] || {
-                name: `未知规格 (${code.toUpperCase()})`,
-                costRmb: 0,
-                costUsd: 0,
-                defaultPriceUsd: 0
-            };
+            const spec = abbrMap.get(code);
 
-            const lineCostUsd = matched.costUsd * qty;
-            const lineCostRmb = matched.costRmb * qty;
-            const lineSalesUsd = matched.defaultPriceUsd * qty;
+            const unitPriceUsd = spec ? spec.unit_price : 0;
+            const unitCostRmb = spec ? (spec.cost_rmb || 0) : 0;
+            const lineSalesUsd = unitPriceUsd * qty;
+            const lineCostRmb = unitCostRmb * qty;
 
             totalSalesUsd += lineSalesUsd;
-            totalCostUsd += lineCostUsd;
             totalCostRmb += lineCostRmb;
 
             items.push({
                 qty,
                 code: code.toUpperCase(),
-                name: matched.name,
-                unitCostUsd: matched.costUsd,
-                unitCostRmb: matched.costRmb,
-                unitPriceUsd: matched.defaultPriceUsd,
-                lineCostUsd,
-                lineSalesUsd
+                name: spec ? `${spec.product_name} ${spec.specification}` : `未知 (${code.toUpperCase()})`,
+                unitPriceUsd,
+                unitCostRmb,
+                lineSalesUsd,
+                lineCostRmb,
+                found: !!spec
             });
         });
 
         const estShippingUsd = parseFloat(costShippingInput) || 0;
-        const totalExpenseUsd = totalCostUsd + estShippingUsd;
-        const netProfitUsd = totalSalesUsd - totalExpenseUsd;
-        const profitMargin = totalSalesUsd > 0 ? (netProfitUsd / totalSalesUsd * 100).toFixed(1) : '0.0';
+        const totalSalesRmb = totalSalesUsd * EXCHANGE_RATE;
+        const totalExpenseRmb = totalCostRmb + (estShippingUsd * EXCHANGE_RATE);
+        const netProfitRmb = totalSalesRmb - totalExpenseRmb;
+        const profitMargin = totalSalesRmb > 0 ? (netProfitRmb / totalSalesRmb * 100).toFixed(1) : '0.0';
 
         return {
             items,
             totalSalesUsd,
-            totalCostUsd,
+            totalSalesRmb,
             totalCostRmb,
             estShippingUsd,
-            totalExpenseUsd,
-            netProfitUsd,
+            totalExpenseRmb,
+            netProfitRmb,
             profitMargin
         };
-    }, [costInputText, costShippingInput]);
+    }, [costInputText, costShippingInput, productSpecs]);
 
     // Render Login Screen (Simplified Chinese + Native PEPMAKE Theme)
     if (!isAuthenticated) {
@@ -653,6 +671,7 @@ export default function Admin() {
                             {[
                                 { key: 'all', label: '全部订单' },
                                 { key: 'Pending', label: '待支付' },
+                                { key: 'ManualPending', label: '手动待确认' },
                                 { key: 'Paid', label: '已支付 (待发货)' },
                                 { key: 'Shipped', label: '已发货' },
                                 { key: 'Underpaid', label: '少付异常' }
@@ -774,18 +793,19 @@ export default function Admin() {
 
                                             {/* SuperAdmin Cost & Profit Breakdown Column */}
                                             {isSuperAdmin && (() => {
-                                                const costData = calculateOrderCostAndProfit(order);
+                                                const costData = calculateOrderCostAndProfit(order, productSpecsMap);
                                                 return (
                                                     <td style={{ padding: '14px 16px', background: 'rgba(14, 165, 233, 0.04)' }}>
                                                         <div style={{ fontSize: '0.78rem', color: '#ef4444' }}>
-                                                            成本: <strong>${costData.totalExpenseUsd.toFixed(2)}</strong> <span style={{ fontSize: '0.7rem' }}>(￥{costData.itemCostRmb})</span>
+                                                            成本: <strong>￥{costData.itemCostRmb.toFixed(0)}</strong>
                                                         </div>
                                                         <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--accent-color)', marginTop: '2px' }}>
-                                                            纯利: <strong>+${costData.netProfitUsd.toFixed(2)}</strong>
+                                                            纯利: <strong>+￥{costData.netProfitRmb.toFixed(0)}</strong>
                                                         </div>
                                                         <div style={{ fontSize: '0.72rem', color: 'var(--accent-blue)', fontWeight: 700 }}>
                                                             利润率: {costData.profitMargin}%
                                                         </div>
+                                                        {!costData.itemCostRmb && <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>⚠ 未配置成本</div>}
                                                     </td>
                                                 );
                                             })()}
@@ -806,6 +826,16 @@ export default function Admin() {
                                             </td>
 
                                             <td style={{ padding: '14px 16px', textAlign: 'right' }}>
+                                                {(order.payment_status === 'ManualPending' || order.payment_status === 'ProofSubmitted' || order.payment_status === 'ProofRejected') ? (
+                                                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+                                                        <button onClick={() => { setSelectedOrderForConfirm(order); handleManualConfirm('approve'); }}
+                                                            style={{ padding: '6px 10px', background: '#10b981', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}>
+                                                            ✓ Approve</button>
+                                                        <button onClick={() => { setSelectedOrderForConfirm(order); setConfirmFeedback(''); }}
+                                                            style={{ padding: '6px 10px', background: '#ef4444', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}>
+                                                            ✕ Reject</button>
+                                                    </div>
+                                                ) : (
                                                 <button
                                                     onClick={() => { setSelectedOrderForFulfill(order); setTrackingInput(order.tracking_number || ''); }}
                                                     style={{
@@ -815,6 +845,7 @@ export default function Admin() {
                                                 >
                                                     {order.tracking_number ? '修改单号' : '📦 发货 / 填单号'}
                                                 </button>
+                                                )}
                                             </td>
                                         </tr>
                                     ))}
@@ -847,7 +878,6 @@ export default function Admin() {
                                         <th style={{ padding: '14px 16px' }}>渠道专线名称</th>
                                         <th style={{ padding: '14px 16px' }}>首重价格 (0.5kg)</th>
                                         <th style={{ padding: '14px 16px' }}>续重单价 (/0.5kg)</th>
-                                        <th style={{ padding: '14px 16px' }}>包邮门槛</th>
                                         <th style={{ padding: '14px 16px' }}>预计时效</th>
                                         <th style={{ padding: '14px 16px', textAlign: 'right' }}>操作</th>
                                     </tr>
@@ -860,7 +890,6 @@ export default function Admin() {
                                             <td style={{ padding: '14px 16px' }}>{rate.channel_name}</td>
                                             <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--accent-color)' }}>${rate.base_price.toFixed(2)} USD</td>
                                             <td style={{ padding: '14px 16px', fontWeight: 700, color: '#f59e0b' }}>+${rate.extra_price.toFixed(2)} USD</td>
-                                            <td style={{ padding: '14px 16px' }}>${rate.free_shipping_threshold.toFixed(2)} USD</td>
                                             <td style={{ padding: '14px 16px' }}>{rate.estimated_days}</td>
                                             <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                                                 <button onClick={() => openEditRate(rate)} style={{ padding: '6px 12px', background: 'var(--bg-tertiary)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}>
@@ -958,14 +987,20 @@ export default function Admin() {
                             </div>
 
                             <div style={{ background: 'var(--bg-tertiary)', padding: '14px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                                📖 <strong>内置简码参考字典：</strong>
-                                <ul style={{ paddingLeft: '18px', margin: '6px 0 0 0', lineHeight: '1.5' }}>
-                                    <li><code>rt40</code> / <code>rt</code>: 瑞他鲁肽 Retatrutide 40mg (进价 ~$120 USD)</li>
-                                    <li><code>cp10</code> / <code>cp</code>: 卡格列双靶 CagriSema 10mg (进价 ~$45 USD)</li>
-                                    <li><code>bpc157</code> / <code>bpc</code>: 五肽 BPC-157 5mg (进价 ~$25 USD)</li>
-                                    <li><code>sema10</code> / <code>sema</code>: 司美格鲁肽 Semaglutide (进价 ~$35 USD)</li>
-                                    <li><code>tirz10</code> / <code>tirz</code>: 替尔泊肽 Tirzepatide (进价 ~$65 USD)</li>
-                                </ul>
+                                📖 <strong>可用简码（来自 product_specs 表）：</strong>
+                                <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '4px 12px' }}>
+                                    {productSpecs.length === 0 ? (
+                                        <span>正在加载产品数据...</span>
+                                    ) : (
+                                        [...new Set(productSpecs.map(s => s.abbreviation || s.product_id))]
+                                            .filter(Boolean)
+                                            .map(code => (
+                                                <span key={code} style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--accent-blue)' }}>
+                                                    {code.toUpperCase()}
+                                                </span>
+                                            ))
+                                    )}
+                                </div>
                             </div>
                         </div>
 
@@ -974,24 +1009,27 @@ export default function Admin() {
                             {/* Summary Counter Cards */}
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px', marginBottom: '20px' }}>
                                 <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', padding: '16px', borderRadius: 'var(--border-radius-md)' }}>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>预估总售价金额</div>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>预估总售价 (汇率 {EXCHANGE_RATE})</div>
                                     <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>
                                         ${parsedCostAnalysis.totalSalesUsd.toFixed(2)} <span style={{ fontSize: '0.75rem', fontWeight: 400 }}>USD</span>
                                     </div>
+                                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                                        ≈ ￥{parsedCostAnalysis.totalSalesRmb.toFixed(0)} RMB
+                                    </div>
                                 </div>
                                 <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', padding: '16px', borderRadius: 'var(--border-radius-md)' }}>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>货物成本 + 运费总支出</div>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>货物成本 + 运费</div>
                                     <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ef4444' }}>
-                                        ${parsedCostAnalysis.totalExpenseUsd.toFixed(2)} <span style={{ fontSize: '0.75rem', fontWeight: 400 }}>USD</span>
+                                        ￥{parsedCostAnalysis.totalExpenseRmb.toFixed(0)} <span style={{ fontSize: '0.75rem', fontWeight: 400 }}>RMB</span>
                                     </div>
                                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                                        (约 ￥{parsedCostAnalysis.totalCostRmb} RMB + 运费 ${parsedCostAnalysis.estShippingUsd})
+                                        (成本 ￥{parsedCostAnalysis.totalCostRmb.toFixed(0)} + 运费 ${parsedCostAnalysis.estShippingUsd})
                                     </div>
                                 </div>
                                 <div style={{ background: 'rgba(13, 148, 136, 0.1)', border: '1px solid rgba(13, 148, 136, 0.3)', padding: '16px', borderRadius: 'var(--border-radius-md)' }}>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--accent-color)', marginBottom: '4px', fontWeight: 700 }}>预估纯利润 (Net Profit)</div>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--accent-color)', marginBottom: '4px', fontWeight: 700 }}>预估纯利润</div>
                                     <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)' }}>
-                                        +${parsedCostAnalysis.netProfitUsd.toFixed(2)} <span style={{ fontSize: '0.75rem', fontWeight: 400 }}>USD</span>
+                                        +￥{parsedCostAnalysis.netProfitRmb.toFixed(0)} <span style={{ fontSize: '0.75rem', fontWeight: 400 }}>RMB</span>
                                     </div>
                                     <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent-blue)', marginTop: '2px' }}>
                                         纯利润率: {parsedCostAnalysis.profitMargin}%
@@ -1007,10 +1045,10 @@ export default function Admin() {
                                             <th style={{ padding: '12px 14px' }}>数量</th>
                                             <th style={{ padding: '12px 14px' }}>简码</th>
                                             <th style={{ padding: '12px 14px' }}>匹配商品规格</th>
-                                            <th style={{ padding: '12px 14px' }}>单件成本 ($ USD / ￥ RMB)</th>
-                                            <th style={{ padding: '12px 14px' }}>单件零售售价</th>
-                                            <th style={{ padding: '12px 14px' }}>小计总进价</th>
-                                            <th style={{ padding: '12px 14px', textAlign: 'right' }}>小计总售价</th>
+                                            <th style={{ padding: '12px 14px' }}>单价 (USD)</th>
+                                            <th style={{ padding: '12px 14px' }}>成本 (￥RMB)</th>
+                                            <th style={{ padding: '12px 14px' }}>小计售价 (USD)</th>
+                                            <th style={{ padding: '12px 14px', textAlign: 'right' }}>小计利润 (￥RMB)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1018,11 +1056,11 @@ export default function Admin() {
                                             <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
                                                 <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--accent-color)' }}>{it.qty} 盒</td>
                                                 <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-blue)' }}>{it.code}</td>
-                                                <td style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-primary)' }}>{it.name}</td>
-                                                <td style={{ padding: '12px 14px', color: '#ef4444' }}>${it.unitCostUsd} (￥{it.unitCostRmb})</td>
-                                                <td style={{ padding: '12px 14px', color: 'var(--accent-color)', fontWeight: 600 }}>${it.unitPriceUsd}</td>
-                                                <td style={{ padding: '12px 14px', color: '#ef4444', fontWeight: 700 }}>${it.lineCostUsd.toFixed(2)}</td>
-                                                <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700, color: 'var(--text-primary)' }}>${it.lineSalesUsd.toFixed(2)}</td>
+                                                <td style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-primary)' }}>{it.name}{!it.found && <span style={{ color: '#ef4444', fontSize: '0.7rem' }}> ⚠未找到</span>}</td>
+                                                <td style={{ padding: '12px 14px', color: 'var(--accent-color)', fontWeight: 600 }}>${it.unitPriceUsd.toFixed(2)}</td>
+                                                <td style={{ padding: '12px 14px', color: '#ef4444' }}>{it.unitCostRmb > 0 ? `￥${it.unitCostRmb.toFixed(0)}` : <span style={{ color: 'var(--text-muted)' }}>未配置</span>}</td>
+                                                <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-primary)' }}>${it.lineSalesUsd.toFixed(2)}</td>
+                                                <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700, color: 'var(--accent-color)' }}>+￥{(it.lineSalesUsd * EXCHANGE_RATE - it.lineCostRmb).toFixed(0)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -1084,16 +1122,16 @@ export default function Admin() {
 
                         {/* SuperAdmin Cost & Profit Breakdown Card */}
                         {isSuperAdmin && (() => {
-                            const c = calculateOrderCostAndProfit(selectedOrderForItems);
+                            const c = calculateOrderCostAndProfit(selectedOrderForItems, productSpecsMap);
                             return (
                                 <div style={{ background: 'rgba(14, 165, 233, 0.08)', border: '1px solid rgba(14, 165, 233, 0.25)', padding: '14px 16px', borderRadius: 'var(--border-radius-sm)', fontSize: '0.82rem' }}>
                                     <div style={{ fontWeight: 700, color: 'var(--accent-blue)', marginBottom: '6px' }}>
                                         👑 超级管理员本单成本与纯利润拆解：
                                     </div>
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-                                        <div>商品成本: <strong style={{ color: '#ef4444' }}>${c.itemCostUsd.toFixed(2)}</strong> <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>(￥{c.itemCostRmb})</span></div>
-                                        <div>发货运费: <strong style={{ color: '#ef4444' }}>${c.shippingCostUsd.toFixed(2)}</strong></div>
-                                        <div>纯利润: <strong style={{ color: 'var(--accent-color)', fontSize: '0.95rem' }}>+${c.netProfitUsd.toFixed(2)}</strong> <span style={{ fontSize: '0.75rem', color: 'var(--accent-blue)', fontWeight: 700 }}>({c.profitMargin}%)</span></div>
+                                        <div>商品成本: <strong style={{ color: '#ef4444' }}>￥{c.itemCostRmb.toFixed(0)}</strong></div>
+                                        <div>营收RMB: <strong style={{ color: 'var(--accent-color)' }}>￥{c.revenueRmb.toFixed(0)}</strong> <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>(汇率 {EXCHANGE_RATE})</span></div>
+                                        <div>纯利润: <strong style={{ color: 'var(--accent-color)', fontSize: '0.95rem' }}>+￥{c.netProfitRmb.toFixed(0)}</strong> <span style={{ fontSize: '0.75rem', color: 'var(--accent-blue)', fontWeight: 700 }}>({c.profitMargin}%)</span></div>
                                     </div>
                                 </div>
                             );
@@ -1213,11 +1251,7 @@ export default function Admin() {
                                 </div>
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '24px' }}>
-                                <div>
-                                    <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '0.75rem', marginBottom: '4px', fontWeight: 600 }}>包邮门槛 ($ USD)</label>
-                                    <input type="number" step="0.01" value={rateForm.freeShippingThreshold} onChange={e => setRateForm({...rateForm, freeShippingThreshold: e.target.value})} required style={{ width: '100%', padding: '10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)' }} />
-                                </div>
+                            <div style={{ marginBottom: '24px' }}>
                                 <div>
                                     <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '0.75rem', marginBottom: '4px', fontWeight: 600 }}>预计时效</label>
                                     <input type="text" value={rateForm.estimatedDays} onChange={e => setRateForm({...rateForm, estimatedDays: e.target.value})} required style={{ width: '100%', padding: '10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)' }} />
@@ -1248,6 +1282,30 @@ export default function Admin() {
                     🚪 退出后台
                 </button>
             </div>
+
+            {/* MODAL 5: MANUAL CONFIRM (Reject with Feedback) */}
+            {selectedOrderForConfirm && confirmFeedback !== undefined && (
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15,23,42,0.75)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
+                    <div style={{ width: '100%', maxWidth: '460px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '25px', boxShadow: 'var(--shadow-md)' }}>
+                        <h3 style={{ color: '#ef4444', marginTop: 0 }}>✕ Reject Payment — {selectedOrderForConfirm.order_number}</h3>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '16px' }}>Provide feedback to the customer explaining why the payment was rejected.</p>
+                        <div style={{ marginBottom: '20px' }}>
+                            <textarea rows={4} value={confirmFeedback}
+                                onChange={(e) => setConfirmFeedback(e.target.value)}
+                                placeholder="e.g. Payment amount does not match. Please resubmit with the correct amount."
+                                style={{ width: '100%', padding: '10px 14px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none' }} />
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                            <button onClick={() => { setSelectedOrderForConfirm(null); setConfirmFeedback(''); }}
+                                style={{ padding: '8px 16px', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>Cancel</button>
+                            <button onClick={() => handleManualConfirm('reject')} disabled={isConfirming}
+                                style={{ padding: '8px 20px', background: '#ef4444', color: '#fff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer' }}>
+                                {isConfirming ? 'Sending...' : 'Reject & Notify Customer'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* TOAST NOTIFICATION */}
             {toast && (

@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS partners (
     name TEXT NOT NULL,
     role TEXT DEFAULT 'Representative',
     clicks_base INTEGER DEFAULT 0,  -- Seed base clicks for simulation migration
+    social_platform TEXT,
+    social_handle TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -84,6 +86,9 @@ CREATE TABLE IF NOT EXISTS orders (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     abandoned_at DATETIME,
     confirmed_at DATETIME,
+    admin_notes TEXT,
+    carrier TEXT,
+    tracking_number TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE SET NULL,
     FOREIGN KEY(referrer_code) REFERENCES partner_codes(campaign_code) ON DELETE SET NULL
@@ -287,4 +292,41 @@ CREATE INDEX IF NOT EXISTS idx_payment_attempts_order ON payment_attempts(order_
 CREATE INDEX IF NOT EXISTS idx_payment_attempts_status ON payment_attempts(status);
 CREATE INDEX IF NOT EXISTS idx_webhook_events_order ON payment_webhook_events(order_number);
 
+-- Custom peptide synthesis inquiries
+CREATE TABLE IF NOT EXISTS custom_inquiries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    inquiry_id TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    specifications TEXT,
+    file_name TEXT,
+    file_key TEXT,
+    file_url TEXT,
+    file_size INTEGER,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status TEXT DEFAULT 'pending'
+);
 
+-- Contact page messages
+CREATE TABLE IF NOT EXISTS contact_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    message_id TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    channel TEXT DEFAULT 'email',
+    handle TEXT,
+    message TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status TEXT DEFAULT 'unread'
+);
+
+-- Partner login sessions (24h D1-persisted)
+CREATE TABLE IF NOT EXISTS partner_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    partner_id INTEGER NOT NULL,
+    token TEXT UNIQUE NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (partner_id) REFERENCES partners(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_partner_sessions_token ON partner_sessions(token);

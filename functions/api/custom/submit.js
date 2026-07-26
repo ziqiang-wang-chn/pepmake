@@ -5,6 +5,7 @@
  */
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import { getNumber } from '../../_utils/site-config.js';
 
 export async function onRequestOptions() {
     return new Response(null, {
@@ -30,22 +31,9 @@ export async function onRequest(context) {
 
 async function handleCustomSubmit({ request, env }) {
     try {
-        // Ensure D1 custom_inquiries table exists
-        await env.DB.prepare(`
-            CREATE TABLE IF NOT EXISTS custom_inquiries (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                inquiry_id TEXT UNIQUE NOT NULL,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL,
-                specifications TEXT,
-                file_name TEXT,
-                file_key TEXT,
-                file_url TEXT,
-                file_size INTEGER,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                status TEXT DEFAULT 'pending'
-            )
-        `).run();
+        // File size limit from site config
+        const maxMb = await getNumber(env, 'MAX_FILE_UPLOAD_MB');
+        const maxBytes = (Number.isFinite(maxMb) ? maxMb : 25) * 1024 * 1024;
 
         const contentType = request.headers.get('content-type') || '';
         let name = '';
@@ -64,6 +52,9 @@ async function handleCustomSubmit({ request, env }) {
             
             const file = formData.get('file');
             if (file && typeof file === 'object' && file.name && file.size > 0) {
+                if (file.size > maxBytes) {
+                    return errorResponse(`File size exceeds the maximum allowed ${Math.round(maxBytes / 1024 / 1024)}MB.`, 400);
+                }
                 fileName = file.name;
                 fileSize = file.size;
                 

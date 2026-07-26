@@ -7,7 +7,7 @@
  */
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { authenticateAdmin } from '../../_utils/admin-auth.js';
-import { sendEmail, generateUniversalEmailHtml } from '../../_utils/email.js';
+import { sendEmail, orderShippedEmail } from '../../_utils/email.js';
 
 // ---- AUDIT LOGGER ----
 function auditLog(action, admin, detail) {
@@ -162,34 +162,10 @@ export async function onRequestPost({ request, env }) {
                 `SELECT product_name as name, specification as specName, unit_price as price, quantity FROM order_items WHERE order_id = ?`
             ).bind(order.id).all();
 
-            const trackingUrl = carrier.toLowerCase().includes('fedex')
-                ? `https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(trackingNumber)}`
-                : carrier.toLowerCase().includes('dhl')
-                ? `https://www.dhl.com/en/express/tracking.html?AWB=${encodeURIComponent(trackingNumber)}`
-                : `https://parcelsapp.com/en/tracking/${encodeURIComponent(trackingNumber)}`;
-
-            const emailHtml = generateUniversalEmailHtml({
-                type: 'ORDER_SHIPPED',
-                title: `Parcel Shipped - Order ${order.order_number}`,
-                subTitle: `Your order has been packed and handed to ${carrier}.`,
-                order: {
-                    orderNumber: order.order_number,
-                    customerName: order.customer_name,
-                    shippingCountry: order.shipping_country,
-                    shippingAddress: order.shipping_address,
-                    postalCode: order.postal_code,
-                    finalTotal: order.final_total
-                },
-                items: itemsRes.results || [],
-                actionUrl: trackingUrl,
-                actionText: `Track Delivery (${carrier})`,
-                contentBody: `
-                    <div style="background: #1e293b; border-left: 3px solid #10b981; padding: 12px 15px; border-radius: 6px; margin-bottom: 20px;">
-                        <p style="margin: 0; color: #f8fafc; font-size: 14px;"><strong>Carrier:</strong> ${carrier}</p>
-                        <p style="margin: 4px 0 0 0; color: #10b981; font-size: 14px;"><strong>Tracking:</strong> ${trackingNumber}</p>
-                    </div>
-                `
-            });
+            const emailHtml = orderShippedEmail(
+                { ...order, tracking_number: trackingNumber, carrier },
+                itemsRes.results || []
+            );
 
             sendEmail({
                 env,

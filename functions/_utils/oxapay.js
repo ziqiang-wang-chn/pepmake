@@ -1,4 +1,5 @@
 import { sha256Hex } from './crypto.js';
+import { getConfig } from './site-config.js';
 
 export async function createOxaPayment({ request, env, order, accessToken, description }) {
     if (!env.OXAPAY_MERCHANT_KEY) {
@@ -11,14 +12,17 @@ export async function createOxaPayment({ request, env, order, accessToken, descr
     returnUrl.searchParams.set('orderId', order.order_number);
     returnUrl.searchParams.set('accessToken', accessToken);
 
+    const oxaPayUrl = await getConfig(env, 'OXAPAY_API_URL') || 'https://api.oxapay.com/merchants/request';
+    const currency = await getConfig(env, 'DEFAULT_CURRENCY') || 'USD';
+
     try {
-        const response = await fetch('https://api.oxapay.com/merchants/request', {
+        const response = await fetch(oxaPayUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 merchant: env.OXAPAY_MERCHANT_KEY,
                 amount: Number(order.final_total).toFixed(2),
-                currency: 'USD',
+                currency,
                 orderId: order.order_number,
                 description,
                 returnUrl: returnUrl.toString(),

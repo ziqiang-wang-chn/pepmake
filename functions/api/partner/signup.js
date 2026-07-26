@@ -10,6 +10,8 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { createPasswordRecord, generateSalt } from '../../_utils/crypto.js';
 import { validateEmail, validateName } from '../../_utils/validation.js';
+import { getNumber } from '../../_utils/site-config.js';
+import { sendEmail, partnerWelcomeEmail } from '../../_utils/email.js';
 
 export async function onRequestPost({ request, env }) {
     try {
@@ -29,8 +31,13 @@ export async function onRequestPost({ request, env }) {
         const emailTrimmed = emailResult.value;
         const partnerName = nameResult.value;
 
-        // Use provided password or generate a cryptographically secure random one
-        const rawPassword = password || generateSalt(16);
+        // Password is required
+        const minLen = await getNumber(env, 'MIN_PASSWORD_LENGTH');
+        const safeMinLen = Number.isFinite(minLen) ? minLen : 6;
+        if (!password || password.length < safeMinLen) {
+            return errorResponse(`Password must be at least ${safeMinLen} characters.`, 400);
+        }
+        const rawPassword = password;
 
         // Check if email already registered
         const existing = await env.DB.prepare(
@@ -75,22 +82,22 @@ export async function onRequestPost({ request, env }) {
         await env.DB.prepare(
             `INSERT INTO partners (name, email, role, main_code, password_hash, clicks_base, social_platform, social_handle)
              VALUES (?, ?, ?, ?, ?, 0, ?, ?)`
-        ).bind(partnerName, emailTrimmed, 'Affiliate', finalCode, passwordHash, socialPlatform || '', socialHandle || '').run();
+        ).bind(partnerName, emailTrimmed, 'Partner', finalCode, passwordHash, socialPlatform || '', socialHandle || '').run();
 
-        // Create default campaign code (5% discount / 5% commission)
-        await env.DB.prepare(
-            `INSERT INTO partner_codes (partner_id, campaign_code, campaign_name, customer_discount_rate, partner_commission_rate, validity_type)
-             SELECT id, ?, 'Default', 0.05, 0.05, 'permanent' FROM partners WHERE main_code = ?`
-        ).bind(finalCode, finalCode).run();
+        // Send welcome email with commission explainer
+        const defaultRate = await getNumber(env, 'DEFAULT_DISCOUNT_RATE');
+        const safeRate = Number.isFinite(defaultRate) ? defaultRate : 0.10;
+        sendEmail({
+            env,
+            to: emailTrimmed,
+            subject: 'Welcome to PEPMAKE Partner Program!',
+            htmlText: partnerWelcomeEmail(partnerName, finalCode, safeRate, safeRate),
+        }).catch(e => console.error('[SIGNUP] Welcome email failed:', e.message));
 
         return jsonResponse({
             success: true,
             partnerName,
             mainCode: finalCode,
-            discountRate: 0.05,
-            commissionRate: 0.05,
-            // Return the auto-generated password so the user can log in
-            ...(password ? {} : { generatedPassword: rawPassword }),
         });
     } catch (err) {
         console.error(`[SIGNUP] Error: ${err.message}`, err.stack);

@@ -3,15 +3,23 @@
  * All API endpoints should use these helpers for consistent security posture.
  */
 
-// Supports both custom domain and pages.dev subdomain.
-// Update when custom domain (pepmake.com) is fully configured.
-const ALLOWED_ORIGIN = 'https://pepmake.pages.dev';
+import { getConfig } from './site-config.js';
+
+let _allowedOrigin = null;
+let _originLoaded = false;
+
+async function resolveOrigin(env) {
+    if (!_originLoaded) {
+        _allowedOrigin = env?.ALLOWED_ORIGIN || await getConfig(env, 'ALLOWED_ORIGIN') || 'https://pepmake.pages.dev';
+        _originLoaded = true;
+    }
+    return _allowedOrigin;
+}
 
 /**
  * Builds standard security headers applied to every API response.
  */
-function securityHeaders(origin) {
-    const allowedOrigin = origin || ALLOWED_ORIGIN;
+function securityHeaders(allowedOrigin) {
     return {
         'Content-Type': 'application/json',
         'Access-Control-Allow-Origin': allowedOrigin,
@@ -30,26 +38,28 @@ function securityHeaders(origin) {
 /**
  * Returns a successful JSON response with security headers.
  */
-export function jsonResponse(data, status = 200) {
+export function jsonResponse(data, status = 200, env = null) {
+    const origin = env ? (_allowedOrigin || null) : _allowedOrigin;
     return new Response(JSON.stringify(data), {
         status,
-        headers: securityHeaders(),
+        headers: securityHeaders(origin),
     });
 }
 
 /**
  * Returns an error JSON response. Never leaks internal error details.
  */
-export function errorResponse(userMessage, status = 500, logMessage = null) {
+export function errorResponse(userMessage, status = 500, logMessage = null, env = null) {
     if (logMessage) {
         console.error(`[${new Date().toISOString()}] ${logMessage}`);
     }
+    const origin = env ? (_allowedOrigin || null) : _allowedOrigin;
     return new Response(JSON.stringify({
         success: false,
         error: userMessage,
     }), {
         status,
-        headers: securityHeaders(),
+        headers: securityHeaders(origin),
     });
 }
 

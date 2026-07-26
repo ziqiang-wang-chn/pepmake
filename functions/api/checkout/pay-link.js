@@ -16,6 +16,10 @@ export async function onRequestGet({ request, env }) {
         if (order.payment_status === 'Paid' || order.order_status === 'Confirmed') {
             return jsonResponse({ success: true, isPaid: true, orderNumber, paymentStatus: 'Paid' });
         }
+        // Manual payment orders should not generate OxaPay links
+        if (order.payment_method && order.payment_method !== 'OxaPay') {
+            return jsonResponse({ success: true, isPaid: false, paymentMethod: order.payment_method, redirectToManual: true, orderNumber, finalTotal: Number(order.final_total) });
+        }
         if (order.order_status !== 'Pending') return errorResponse('Order can no longer be paid.', 409);
 
         if (order.pay_link && order.payment_status === 'Pending') {

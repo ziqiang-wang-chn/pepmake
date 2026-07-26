@@ -13,11 +13,22 @@ export default function Contact() {
     const [submitted, setSubmitted] = useState(false);
     const [submittedId, setSubmittedId] = useState('');
     const [submitError, setSubmitError] = useState('');
+    const [fieldErrors, setFieldErrors] = useState({});
+
+    const validate = () => {
+        const errors = {};
+        if (!name.trim()) errors.name = 'Please enter your full name.';
+        if (!email.trim()) errors.email = 'Please enter your email address.';
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Please enter a valid email address.';
+        if (!message.trim()) errors.message = 'Please enter your message.';
+        setFieldErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setIsSubmitting(true);
         setSubmitError('');
+        if (!validate()) return;
 
         try {
             const res = await fetch('/api/contact/submit', {
@@ -290,18 +301,17 @@ export default function Contact() {
                                         Leave your message below and a local representative will contact you via your preferred platform.
                                     </p>
 
-                                    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                                    <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                                         {/* Your Name Field */}
                                         <div>
                                             <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>
                                                 Your Full Name *
                                             </label>
-                                            <input 
-                                                type="text" 
-                                                placeholder="e.g. Dr. Jane Doe" 
+                                            <input
+                                                type="text"
+                                                placeholder="e.g. Dr. Jane Doe"
                                                 value={name}
-                                                onChange={(e) => setName(e.target.value)}
-                                                required 
+                                                onChange={(e) => { setName(e.target.value); setFieldErrors(prev => ({...prev, name: ''})); }}
                                                 style={{
                                                     width: '100%',
                                                     height: '44px',
@@ -315,6 +325,7 @@ export default function Contact() {
                                                     lineHeight: 'normal'
                                                 }}
                                             />
+                                            {fieldErrors.name && <div style={{ color: '#ef4444', fontSize: '0.78rem', marginTop: '4px' }}>{fieldErrors.name}</div>}
                                         </div>
 
                                         {/* Email Address Field */}
@@ -322,12 +333,11 @@ export default function Contact() {
                                             <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>
                                                 Email Address *
                                             </label>
-                                            <input 
-                                                type="email" 
-                                                placeholder="e.g. name@institution.edu" 
+                                            <input
+                                                type="email"
+                                                placeholder="e.g. name@institution.edu"
                                                 value={email}
-                                                onChange={(e) => setEmail(e.target.value)}
-                                                required 
+                                                onChange={(e) => { setEmail(e.target.value); setFieldErrors(prev => ({...prev, email: ''})); }}
                                                 style={{
                                                     width: '100%',
                                                     height: '44px',
@@ -341,6 +351,7 @@ export default function Contact() {
                                                     lineHeight: 'normal'
                                                 }}
                                             />
+                                            {fieldErrors.email && <div style={{ color: '#ef4444', fontSize: '0.78rem', marginTop: '4px' }}>{fieldErrors.email}</div>}
                                         </div>
 
                                         {/* Prefer Contact via Dropdown + Handle/Number Grid */}
@@ -408,12 +419,11 @@ export default function Contact() {
                                             <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>
                                                 Message details *
                                             </label>
-                                            <textarea 
+                                            <textarea
                                                 rows="5"
-                                                placeholder="Inquire about batch COAs, sample requests, or bulk order pricing..." 
+                                                placeholder="Inquire about batch COAs, sample requests, or bulk order pricing..."
                                                 value={message}
-                                                onChange={(e) => setMessage(e.target.value)}
-                                                required
+                                                onChange={(e) => { setMessage(e.target.value); setFieldErrors(prev => ({...prev, message: ''})); }}
                                                 style={{
                                                     width: '100%',
                                                     padding: '12px 14px',
@@ -426,6 +436,7 @@ export default function Contact() {
                                                     boxSizing: 'border-box'
                                                 }}
                                             ></textarea>
+                                            {fieldErrors.message && <div style={{ color: '#ef4444', fontSize: '0.78rem', marginTop: '4px' }}>{fieldErrors.message}</div>}
                                         </div>
 
                                         <button 

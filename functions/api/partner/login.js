@@ -8,11 +8,15 @@
  */
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
-import { verifyPassword, createToken } from '../../_utils/crypto.js';
+import { verifyPassword, generateSalt } from '../../_utils/crypto.js';
 import { validateEmail } from '../../_utils/validation.js';
+import { ensurePaymentCartSchema } from '../../_utils/schema.js';
+import { getNumber } from '../../_utils/site-config.js';
 
 export async function onRequestPost({ request, env }) {
     try {
+        await ensurePaymentCartSchema(env);
+
         const { email, password } = await request.json();
 
         if (!email || !password) {
@@ -25,8 +29,6 @@ export async function onRequestPost({ request, env }) {
             return errorResponse('Invalid email or password.', 401);
         }
 
-        const jwtSecret = env.JWT_SECRET || env.ADMIN_JWT_SECRET || 'pepmake-super-secret-jwt-key-2026';
-
         const partner = await env.DB.prepare(
             `SELECT id, name, role, main_code, password_hash, clicks_base
              FROM partners WHERE email = ? LIMIT 1`
@@ -36,7 +38,7 @@ export async function onRequestPost({ request, env }) {
             return errorResponse('Invalid email or password.', 401);
         }
 
-        // CRITICAL FIX #2: PBKDF2 password verification
+        // PBKDF2 password verification
         const passwordValid = await verifyPassword(password, partner.password_hash);
         if (!passwordValid) {
             return errorResponse('Invalid email or password.', 401);
@@ -47,20 +49,21 @@ export async function onRequestPost({ request, env }) {
             `SELECT campaign_code, campaign_name FROM partner_codes WHERE partner_id = ? ORDER BY id`
         ).bind(partner.id).all();
 
-        const token = await createToken(
-            {
-                sub: partner.id.toString(),
-                partnerId: partner.id,
-                mainCode: partner.main_code,
-                name: partner.name,
-                role: partner.role,
-            },
-            jwtSecret
-        );
+        // Generate session token stored in D1 (24h expiry)
+        const sessionTtlHours = await getNumber(env, 'PARTNER_SESSION_TTL_HOURS');
+        const ttlMs = (Number.isFinite(sessionTtlHours) ? sessionTtlHours : 24) * 60 * 60 * 1000;
+        const sessionToken = `psk_${generateSalt(32)}`;
+        const expiresAt = new Date(Date.now() + ttlMs).toISOString();
+
+        // Remove ALL existing sessions for this partner (one session per partner), then insert new one
+        await env.DB.prepare(`DELETE FROM partner_sessions WHERE partner_id = ?`).bind(partner.id).run();
+        await env.DB.prepare(
+            `INSERT INTO partner_sessions (partner_id, token, expires_at) VALUES (?, ?, ?)`
+        ).bind(partner.id, sessionToken, expiresAt).run();
 
         return jsonResponse({
             success: true,
-            token,
+            token: sessionToken,
             partner: {
                 id: partner.id,
                 name: partner.name,

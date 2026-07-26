@@ -1,15 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import '../styles/pages/affiliate.css';
+import '../styles/pages/partner-dashboard.css';
 
 // All partner data is now sourced from Cloudflare D1 via API.
 // No hardcoded credentials or seed data remain in the frontend.
 
-export default function Affiliate({ showToast }) {
+export default function PartnerDashboard({ showToast }) {
     const [loginEmail, setLoginEmail] = useState('');
     const [loginPassword, setLoginPassword] = useState('');
-    const [partnerCode, setPartnerCode] = useState(() => {
-        return localStorage.getItem('pepmake_partner_logged') || '';
+    const [partnerCode, setPartnerCode] = useState('');
+    const [sessionToken, setSessionToken] = useState(() => {
+        // Restore session from localStorage on page load
+        const saved = localStorage.getItem('pepmake_partner_session');
+        const savedCode = localStorage.getItem('pepmake_partner_code');
+        if (saved) {
+            if (savedCode) setPartnerCode(savedCode);
+            return saved;
+        }
+        return '';
     });
     const [orders, setOrders] = useState([]);
     const [deductions, setDeductions] = useState([]);
@@ -19,12 +27,38 @@ export default function Affiliate({ showToast }) {
     const [customCodes, setCustomCodes] = useState([]);
     const [newCodeSuffix, setNewCodeSuffix] = useState('');
     
-    // New states for Custom Ratio model
-    const [discountRate, setDiscountRate] = useState(10); // 0-20 (integer percent)
-    const commissionRate = 20 - discountRate;
+    // Site config from D1 (loaded on mount)
+    const [siteConfig, setSiteConfig] = useState({
+        maxTotalAllocation: 20,    // fallback
+        defaultDiscountRate: 10,
+        defaultCommissionRate: 10,
+    });
+
+    // Fetch public site config on mount
+    useEffect(() => {
+        fetch('/api/site-config')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.config) {
+                    const c = data.config;
+                    setSiteConfig({
+                        maxTotalAllocation: Math.round((parseFloat(c.MAX_TOTAL_ALLOCATION) || 0.20) * 100),
+                        defaultDiscountRate: Math.round((parseFloat(c.DEFAULT_DISCOUNT_RATE) || 0.10) * 100),
+                        defaultCommissionRate: Math.round((parseFloat(c.DEFAULT_COMMISSION_RATE) || 0.10) * 100),
+                    });
+                    setDiscountRate(Math.round((parseFloat(c.DEFAULT_DISCOUNT_RATE) || 0.10) * 100));
+                }
+            })
+            .catch(() => {});
+    }, []);
+
+    // Custom Ratio model
+    const [discountRate, setDiscountRate] = useState(10); // overwritten by config fetch above
+    const commissionRate = siteConfig.maxTotalAllocation - discountRate;
     const [validityType, setValidityType] = useState('permanent'); // permanent, time-bound, one-time
     const [validUntil, setValidUntil] = useState('');
     const [usageLimit, setUsageLimit] = useState('');
+    const [expandedCode, setExpandedCode] = useState(null); // which code row has share panel open
 
     const [dashboardLoading, setDashboardLoading] = useState(false);
 
@@ -32,9 +66,9 @@ export default function Affiliate({ showToast }) {
     const activeTab = activeTabState[0];
     const setActiveTab = activeTabState[1];
 
-    // Load dashboard data from D1 via API whenever partnerCode changes
+    // Load dashboard data via API whenever sessionToken changes
     useEffect(() => {
-        if (!partnerCode) {
+        if (!sessionToken) {
             setPartnerInfo(null);
             setOrders([]);
             setDeductions([]);
@@ -43,31 +77,30 @@ export default function Affiliate({ showToast }) {
             return;
         }
         setDashboardLoading(true);
-        const token = localStorage.getItem('pepmake_partner_token');
-        const headers = { 'Content-Type': 'application/json' };
-        if (token) {
-            headers['Authorization'] = `Bearer ${token}`;
-        }
-        fetch(`/api/partner/dashboard?code=${encodeURIComponent(partnerCode)}`, { headers })
+        const headers = {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${sessionToken}`
+        };
+        fetch(`/api/partner/dashboard`, { headers })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
                     setPartnerInfo(data.partner);
+                    setPartnerCode(data.partner.mainCode);
                     setClicks(data.partner.totalClicks);
                     setOrders(data.orders);
                     setDeductions(data.deductions);
-                    // customCodes now uses the API /api/partner/codes endpoint instead, but we can clear it here.
                     fetchCodes(data.partner.mainCode);
                 } else {
-                    // Token expired or partner removed, force logout
-                    localStorage.removeItem('pepmake_partner_logged');
+                    // Session expired, force logout
+                    setSessionToken('');
                     setPartnerCode('');
                     showToast('Session expired. Please log in again.');
                 }
             })
             .catch(() => showToast('Failed to load dashboard. Please check your connection.'))
             .finally(() => setDashboardLoading(false));
-    }, [partnerCode]);
+    }, [sessionToken]);
 
     const fetchCodes = (code) => {
         fetch(`/api/partner/codes?mainCode=${encodeURIComponent(code)}`)
@@ -89,12 +122,12 @@ export default function Affiliate({ showToast }) {
             });
             const data = await res.json();
             if (data.success) {
-                // Store JWT token (new) and mainCode (backward compat)
-                if (data.token) {
-                    localStorage.setItem('pepmake_partner_token', data.token);
-                }
-                localStorage.setItem('pepmake_partner_logged', data.partner.mainCode);
+                setSessionToken(data.token);
                 setPartnerCode(data.partner.mainCode);
+                localStorage.setItem('pepmake_partner_session', data.token);
+                localStorage.setItem('pepmake_partner_code', data.partner.mainCode);
+                setLoginEmail('');
+                setLoginPassword('');
                 showToast(`Welcome back, ${data.partner.name}!`);
             } else {
                 showToast(data.error || 'Invalid Email or Password. Access Denied.');
@@ -105,9 +138,16 @@ export default function Affiliate({ showToast }) {
     };
 
     const handleLogout = () => {
-        localStorage.removeItem('pepmake_partner_logged');
-        localStorage.removeItem('pepmake_partner_token');
+        if (sessionToken) {
+            fetch('/api/partner/logout', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${sessionToken}` }
+            }).catch(() => {});
+        }
+        setSessionToken('');
         setPartnerCode('');
+        localStorage.removeItem('pepmake_partner_session');
+        localStorage.removeItem('pepmake_partner_code');
         setLoginEmail('');
         setLoginPassword('');
         showToast("Logged out successfully.");
@@ -158,17 +198,10 @@ export default function Affiliate({ showToast }) {
         }
     };
 
-    const copyReferralLink = (codeToCopy = partnerCode) => {
-        const link = `${window.location.origin}${window.location.pathname}#/checkout?ref=${codeToCopy}`;
-        navigator.clipboard.writeText(link);
-        showToast(`Referral link for ${codeToCopy} copied to clipboard!`);
-    };
-
-    // Calculation of metrics
-    const totalWeightReferred = orders.reduce((sum, o) => sum + o.weight, 0);
-    const totalReferredSales = orders.reduce((sum, o) => sum + o.total, 0);
-    const totalPendingCommission = orders.filter(o => o.status === 'Payment Pending').reduce((sum, o) => sum + o.commission, 0);
-    const totalEarnedCommission = orders.filter(o => o.status === 'Completed').reduce((sum, o) => sum + o.commission, 0);
+    // Calculation of metrics — commission excludes shipping
+    const totalReferredSales = orders.reduce((sum, o) => sum + (o.subtotal || 0), 0);
+    const totalPendingCommission = orders.filter(o => o.status !== 'Paid' && o.status !== 'Completed').reduce((sum, o) => sum + o.commission, 0);
+    const totalEarnedCommission = orders.filter(o => o.status === 'Paid' || o.status === 'Completed').reduce((sum, o) => sum + o.commission, 0);
     const totalDeductionsUsed = deductions.reduce((sum, d) => sum + d.amount, 0);
     const availableBalance = totalEarnedCommission - totalDeductionsUsed;
 
@@ -179,13 +212,13 @@ export default function Affiliate({ showToast }) {
         return phone.toLowerCase().includes(phoneSearch.toLowerCase().trim());
     });
 
-    if (!partnerCode) {
+    if (!sessionToken) {
         return (
             <>
             <Helmet>
-                <title>Partner Portal | PEPMAKE — Affiliate Program & Commission Tracking</title>
+                <title>Partner Portal | PEPMAKE — Commission Tracking & Referral Dashboard</title>
                 <meta name="description" content="Join the PEPMAKE partner program. Earn commissions on peptide orders, track clicks and conversions, generate custom discount codes for your audience." />
-                <link rel="canonical" href="https://pepmake.pages.dev/affiliate" />
+                <link rel="canonical" href="https://pepmake.pages.dev/partner" />
             </Helmet>
             <section style={{ padding: '120px 16px 80px 16px', minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ maxWidth: '400px', width: '100%', padding: '32px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
@@ -257,14 +290,9 @@ export default function Affiliate({ showToast }) {
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>Unique page landings</div>
                     </div>
                     <div style={{ padding: '20px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
-                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>REFERRED WEIGHT</div>
-                        <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#10b981', marginTop: '8px' }}>{totalWeightReferred.toFixed(2)} kg</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>Total parcel volume</div>
-                    </div>
-                    <div style={{ padding: '20px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>TOTAL REFERRED SALES</div>
                         <div style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px' }}>${totalReferredSales.toLocaleString()}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>Referred cart value</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>Product subtotal (excl. shipping)</div>
                     </div>
                     <div style={{ padding: '20px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>STORE CREDIT BALANCE</div>
@@ -316,20 +344,6 @@ export default function Affiliate({ showToast }) {
                         }}
                     >
                         My Campaign Links ({customCodes.length})
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('materials')}
-                        style={{
-                            padding: '10px 16px',
-                            background: 'none',
-                            border: 'none',
-                            borderBottom: activeTab === 'materials' ? '2px solid var(--primary-color)' : 'none',
-                            color: activeTab === 'materials' ? 'var(--text-primary)' : 'var(--text-secondary)',
-                            fontWeight: 600,
-                            cursor: 'pointer'
-                        }}
-                    >
-                        📢 Promo Materials
                     </button>
                 </div>
 
@@ -459,22 +473,22 @@ export default function Affiliate({ showToast }) {
                         {/* Link Generator Form */}
                         <div style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
                             <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>Generate Custom Promo Code</h3>
-                            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>Configure your margin split (Max 20% total) and usage limits to create powerful marketing campaigns.</p>
-                            
+                            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>Configure your margin split (Max {siteConfig.maxTotalAllocation}% total) and usage limits to create powerful marketing campaigns.</p>
+
                             <form onSubmit={handleGenerateCode} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                                
-                                {/* 20% Slider */}
+
+                                {/* Margin Allocation Slider */}
                                 <div>
                                     <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                                        <span>Margin Allocation (Total 20%)</span>
+                                        <span>Margin Allocation (Total {siteConfig.maxTotalAllocation}%)</span>
                                         <span style={{ color: 'var(--text-secondary)' }}>{discountRate}% Discount / {commissionRate}% Commission</span>
                                     </label>
-                                    <input 
-                                        type="range" 
-                                        min="0" max="20" step="1" 
-                                        value={discountRate} 
+                                    <input
+                                        type="range"
+                                        min="0" max={siteConfig.maxTotalAllocation} step="1"
+                                        value={discountRate}
                                         onChange={(e) => setDiscountRate(parseInt(e.target.value))}
-                                        style={{ width: '100%', cursor: 'pointer', accentColor: '#10b981' }} 
+                                        style={{ width: '100%', cursor: 'pointer', accentColor: '#10b981' }}
                                     />
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '8px', fontWeight: 600 }}>
                                         <span>Customer gets {discountRate}% Off</span>
@@ -582,7 +596,8 @@ export default function Affiliate({ showToast }) {
                                         </tr>
                                     ) : (
                                         customCodes.map((code, idx) => (
-                                            <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)', fontSize: '0.9rem' }}>
+                                            <React.Fragment key={idx}>
+                                            <tr style={{ borderBottom: '1px solid var(--border-color)', fontSize: '0.9rem' }}>
                                                 <td style={{ padding: '14px 8px', fontWeight: 600, fontFamily: 'monospace', color: '#10b981' }}>{code.campaign_code}</td>
                                                 <td style={{ padding: '14px 8px', fontSize: '0.85rem' }}>
                                                     <span style={{ color: 'var(--text-primary)' }}>{Math.round(code.customer_discount_rate * 100)}%</span> / <span style={{ color: '#f59e0b', fontWeight: 600 }}>{Math.round(code.partner_commission_rate * 100)}%</span>
@@ -595,131 +610,103 @@ export default function Affiliate({ showToast }) {
                                                     {code.usage_count} / {code.usage_limit || '∞'}
                                                 </td>
                                                 <td style={{ padding: '14px 8px', textAlign: 'right' }}>
-                                                    <button 
-                                                        onClick={() => copyReferralLink(code.campaign_code)} 
-                                                        className="btn btn-sm btn-outline" 
-                                                        style={{ fontSize: '0.75rem', padding: '4px 10px', height: '28px' }}
+                                                    <button
+                                                        onClick={() => setExpandedCode(expandedCode === code.campaign_code ? null : code.campaign_code)}
+                                                        className="btn btn-sm btn-outline"
+                                                        style={{ fontSize: '0.75rem', padding: '4px 10px', height: '28px', marginRight: '6px' }}
                                                     >
-                                                        Copy Link
+                                                        {expandedCode === code.campaign_code ? '▲ Hide' : '📢 Share'}
+                                                    </button>
+                                                    <button
+                                                        onClick={async () => {
+                                                            if (!confirm(`Delete code "${code.campaign_code}"? This cannot be undone.`)) return;
+                                                            try {
+                                                                const res = await fetch('/api/partner/codes', {
+                                                                    method: 'DELETE',
+                                                                    headers: { 'Content-Type': 'application/json' },
+                                                                    body: JSON.stringify({ campaignCode: code.campaign_code })
+                                                                });
+                                                                const data = await res.json();
+                                                                if (data.success) {
+                                                                    showToast(`Code ${code.campaign_code} deleted.`);
+                                                                    fetchCodes(partnerCode);
+                                                                } else {
+                                                                    showToast(data.error || 'Failed to delete code.');
+                                                                }
+                                                            } catch {
+                                                                showToast('Failed to delete code. Please check your connection.');
+                                                            }
+                                                        }}
+                                                        className="btn btn-sm"
+                                                        style={{ fontSize: '0.75rem', padding: '4px 10px', height: '28px', color: '#ef4444', border: '1px solid #ef4444', background: 'transparent', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}
+                                                    >
+                                                        Del
                                                     </button>
                                                 </td>
                                             </tr>
+                                            {expandedCode === code.campaign_code && (
+                                                <tr key={`share-${idx}`} style={{ backgroundColor: 'var(--bg-primary)' }}>
+                                                    <td colSpan="5" style={{ padding: '20px 24px' }}>
+                                                        {(() => {
+                                                            const codeLink = `${window.location.origin}/products?ref=${code.campaign_code}`;
+                                                            const discPct = Math.round(code.customer_discount_rate * 100);
+                                                            const commPct = Math.round(code.partner_commission_rate * 100);
+                                                            return (
+                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                                                    <div>
+                                                                        <strong style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>🔗 Referral Link ({discPct}% off / {commPct}% commission)</strong>
+                                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
+                                                                            <code style={{ flex: 1, padding: '8px 12px', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.82rem', fontFamily: 'monospace', wordBreak: 'break-all', color: '#10b981' }}>{codeLink}</code>
+                                                                            <button
+                                                                                type="button"
+                                                                                className="btn btn-sm btn-primary"
+                                                                                style={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}
+                                                                                onClick={() => { navigator.clipboard.writeText(codeLink); showToast('Link copied!'); }}
+                                                                            >📋 Copy</button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div>
+                                                                        <strong style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>💬 WhatsApp Templates</strong>
+                                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' }}>
+                                                                            {[
+                                                                                { label: 'Short pitch', text: `Hi! I've been using PEPMAKE for premium research peptides — 99%+ HPLC purity, verified COA reports, worldwide shipping. Use my code ${code.campaign_code} for ${discPct}% off: ${codeLink}` },
+                                                                                { label: 'Lab / Scientist', text: `Lab recommendation: PEPMAKE does custom peptide synthesis with HPLC + MS validation per batch. If you need GMP-grade peptides for your research, use code ${code.campaign_code} for ${discPct}% off: ${codeLink}` },
+                                                                                { label: 'Casual / Community', text: `Anyone into biohacking? PEPMAKE has been my go-to for peptides — purity is legit, shipping is discreet. Grab ${discPct}% off with code ${code.campaign_code}: ${codeLink} 🔬` }
+                                                                            ].map((tmpl, ti) => (
+                                                                                <div key={ti} style={{ padding: '10px 14px', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)' }}>
+                                                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                                                        <span style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--text-primary)' }}>{tmpl.label}</span>
+                                                                                        <div style={{ display: 'flex', gap: '6px' }}>
+                                                                                            <button
+                                                                                                type="button"
+                                                                                                className="btn btn-sm"
+                                                                                                style={{ fontSize: '0.7rem', padding: '2px 8px', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}
+                                                                                                onClick={() => { navigator.clipboard.writeText(tmpl.text); showToast('Message copied!'); }}
+                                                                                            >📋</button>
+                                                                                            <button
+                                                                                                type="button"
+                                                                                                className="btn btn-sm"
+                                                                                                style={{ fontSize: '0.7rem', padding: '2px 8px', color: '#25D366', border: '1px solid #25D366', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}
+                                                                                                onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(tmpl.text)}`, '_blank')}
+                                                                                            >💬 Send</button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: '1.5', margin: 0 }}>{tmpl.text}</p>
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })()}
+                                                    </td>
+                                                </tr>
+                                            )}
+                                            </React.Fragment>
                                         ))
                                     )}
                                 </tbody>
                             </table>
-                        </div>
-                    </div>
-                )}
-
-                {/* Tab Contents: Promo Materials */}
-                {activeTab === 'materials' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                        <div style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
-                            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                📢 Share Your Referral Link
-                            </h3>
-                            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-                                Copy your checkout referral link. When customers use it, they get a discount and you earn commission.
-                            </p>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                                <code style={{ flex: 1, minWidth: '250px', padding: '10px 14px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.85rem', fontFamily: 'monospace', wordBreak: 'break-all', color: '#10b981' }}>
-                                    {window.location.origin}/checkout?ref={partnerCode}
-                                </code>
-                                <button
-                                    type="button"
-                                    className="btn btn-primary btn-sm"
-                                    onClick={() => copyReferralLink(partnerCode)}
-                                >
-                                    📋 Copy
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* WhatsApp Message Templates */}
-                        <div style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
-                            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                💬 WhatsApp Message Templates
-                            </h3>
-                            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-                                Pre-written messages optimized for conversion. Click to copy and paste into your chats.
-                            </p>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                {[
-                                    {
-                                        label: 'Short pitch',
-                                        text: `Hi! I've been using PEPMAKE for premium research peptides — 99%+ HPLC purity, verified COA reports, worldwide shipping. Use my code ${partnerCode} for a discount: ${window.location.origin}/checkout?ref=${partnerCode}`
-                                    },
-                                    {
-                                        label: 'Scientist / Lab',
-                                        text: `Lab recommendation: PEPMAKE does custom peptide synthesis with HPLC + MS validation per batch. If you need GMP-grade peptides for your research, use code ${partnerCode} for ${Math.round((partnerInfo?.commissionRate || 0.10) * 100)}% off: ${window.location.origin}/checkout?ref=${partnerCode}`
-                                    },
-                                    {
-                                        label: 'Casual / Community',
-                                        text: `Anyone into biohacking? PEPMAKE has been my go-to for peptides — purity is legit, shipping is discreet. Grab a discount with my code ${partnerCode}: ${window.location.origin}/checkout?ref=${partnerCode} 🔬`
-                                    }
-                                ].map((tmpl, idx) => (
-                                    <div key={idx} style={{ padding: '16px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)' }}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                            <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)' }}>{tmpl.label}</span>
-                                            <button
-                                                type="button"
-                                                className="btn btn-sm btn-outline"
-                                                style={{ fontSize: '0.72rem', padding: '4px 10px' }}
-                                                onClick={() => {
-                                                    const waLink = `https://wa.me/?text=${encodeURIComponent(tmpl.text)}`;
-                                                    window.open(waLink, '_blank');
-                                                }}
-                                            >
-                                                💬 Send
-                                            </button>
-                                        </div>
-                                        <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: '1.6', margin: 0 }}>
-                                            {tmpl.text}
-                                        </p>
-                                        <button
-                                            type="button"
-                                            className="btn btn-sm"
-                                            style={{ marginTop: '8px', fontSize: '0.72rem', color: 'var(--accent-color)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
-                                            onClick={() => {
-                                                navigator.clipboard.writeText(tmpl.text);
-                                                showToast('Message copied to clipboard!');
-                                            }}
-                                        >
-                                            📋 Copy message text
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Product Referral Links */}
-                        <div style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
-                            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                🛍️ Product Referral Links
-                            </h3>
-                            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-                                Share the full product catalog with your code attached. Customers browsing from your link will see your code pre-filled at checkout.
-                            </p>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                                <code style={{ flex: 1, minWidth: '250px', padding: '10px 14px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.85rem', fontFamily: 'monospace', wordBreak: 'break-all', color: '#0ea5e9' }}>
-                                    {window.location.origin}/#/products?ref={partnerCode}
-                                </code>
-                                <button
-                                    type="button"
-                                    className="btn btn-primary btn-sm"
-                                    onClick={() => {
-                                        const url = `${window.location.origin}/#/products?ref=${partnerCode}`;
-                                        navigator.clipboard.writeText(url);
-                                        showToast('Product catalog link copied!');
-                                    }}
-                                >
-                                    📋 Copy
-                                </button>
-                            </div>
-                            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '12px' }}>
-                                💡 Tip: Paste this link on Reddit, forums, or your bio. The ref code persists in the users browser and auto-applies at checkout.
-                            </p>
                         </div>
                     </div>
                 )}

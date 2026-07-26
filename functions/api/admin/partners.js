@@ -1,6 +1,7 @@
 /**
  * GET /api/admin/partners
- * Returns all partner accounts, total commission earned, store credit used, and balance.
+ * Returns all partner accounts with aggregated commission, orders, and store credit.
+ * Single-query optimization: JOIN + GROUP BY replaces per-partner N+1 queries.
  *
  * SECURITY: JWT admin auth required.
  * PRIVACY: Partner email is partially masked.
@@ -23,36 +24,34 @@ export async function onRequestGet({ request, env }) {
             return errorResponse(auth.error, 401);
         }
 
-        const partnersRes = await env.DB.prepare(
-            `SELECT p.id, p.name, p.email, p.main_code, p.role, p.created_at FROM partners p ORDER BY p.id ASC`
-        ).all();
+        // Single query: aggregate commission + deductions per partner (no N+1)
+        const rows = await env.DB.prepare(`
+            SELECT
+                p.id, p.name, p.email, p.main_code, p.role, p.created_at,
+                COALESCE(SUM(CASE WHEN o.payment_status IN ('Paid','Completed','Shipped')
+                              THEN o.partner_commission_amount ELSE 0 END), 0) AS total_earned,
+                COUNT(CASE WHEN o.payment_status IN ('Paid','Completed','Shipped')
+                       THEN o.id END) AS total_orders,
+                COALESCE((SELECT SUM(d2.amount) FROM partner_deductions d2 WHERE d2.partner_id = p.id), 0) AS total_deducted
+            FROM partners p
+            LEFT JOIN orders o ON o.partner_id = p.id
+            GROUP BY p.id
+            ORDER BY p.id ASC
+        `).all();
 
-        const partners = partnersRes.results || [];
-
-        for (const partner of partners) {
-            // Earned commission
-            const earnedRes = await env.DB.prepare(
-                `SELECT COALESCE(SUM(partner_commission_amount), 0) as total_earned, COUNT(id) as total_orders
-                 FROM orders WHERE partner_id = ? AND payment_status IN ('Paid', 'Completed', 'Shipped')`
-            ).bind(partner.id).first();
-
-            // Used store credit
-            const deductedRes = await env.DB.prepare(
-                `SELECT COALESCE(SUM(amount), 0) as total_deducted
-                 FROM partner_deductions WHERE partner_id = ?`
-            ).bind(partner.id).first();
-
-            const totalEarned = earnedRes ? earnedRes.total_earned : 0;
-            const totalDeducted = deductedRes ? deductedRes.total_deducted : 0;
-
-            partner.totalOrders = earnedRes ? earnedRes.total_orders : 0;
-            partner.totalEarned = totalEarned;
-            partner.totalDeducted = totalDeducted;
-            partner.storeCreditBalance = Math.max(0, totalEarned - totalDeducted);
-            partner.withdrawalPolicy = 'Store Credit Offset Only (Non-withdrawable as USDT)';
-            // Mask email for privacy
-            partner.email = maskEmail(partner.email);
-        }
+        const partners = (rows.results || []).map(p => ({
+            id: p.id,
+            name: p.name,
+            email: maskEmail(p.email),
+            main_code: p.main_code,
+            role: p.role,
+            created_at: p.created_at,
+            totalOrders: p.total_orders,
+            totalEarned: p.total_earned,
+            totalDeducted: p.total_deducted,
+            storeCreditBalance: Math.max(0, p.total_earned - p.total_deducted),
+            withdrawalPolicy: 'Store Credit Offset Only (Non-withdrawable as USDT)',
+        }));
 
         return jsonResponse({ success: true, partners });
 

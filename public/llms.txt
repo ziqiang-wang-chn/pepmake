@@ -12,7 +12,7 @@
 - FAQ: https://pepmake.pages.dev/faq — Common questions about peptide ordering, shipping, storage, reconstitution, and laboratory handling.
 - About: https://pepmake.pages.dev/about — Company credentials, manufacturing facility standards, quality control processes, and scientific team background.
 - Contact: https://pepmake.pages.dev/contact — Contact form, support email, and business inquiry channels.
-- Affiliate Program: https://pepmake.pages.dev/affiliate — Partner referral program details and commission structure.
+- Partner Program: https://pepmake.pages.dev/partner — Partner referral program details and commission structure.
 
 ## Blog Articles
 

@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 export default function PartnerSignup({ showToast }) {
+    const navigate = useNavigate();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [socialPlatform, setSocialPlatform] = useState('WhatsApp');
     const [socialHandle, setSocialHandle] = useState('');
+    const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [signupResult, setSignupResult] = useState(null);
 
     const handleSignup = async (e) => {
         e.preventDefault();
@@ -23,17 +24,14 @@ export default function PartnerSignup({ showToast }) {
                     email: email.trim(),
                     socialPlatform,
                     socialHandle: socialHandle.trim(),
+                    password: password.trim() || undefined,
                 }),
             });
             const data = await res.json();
 
             if (data.success) {
-                localStorage.setItem('pepmake_partner_logged', data.mainCode);
-                if (data.token) {
-                    localStorage.setItem('pepmake_partner_token', data.token);
-                }
-                setSignupResult(data);
-                if (showToast) showToast(`Welcome, ${data.partnerName}! Your referral code: ${data.mainCode}`);
+                if (showToast) showToast('Registration successful! Please log in with your email and password.');
+                navigate('/partner');
             } else {
                 if (showToast) showToast(data.error || 'Registration failed. Please try again.');
             }
@@ -44,70 +42,12 @@ export default function PartnerSignup({ showToast }) {
         }
     };
 
-    // Already signed up successfully — show referral information
-    if (signupResult) {
-        const referralLink = `${window.location.origin}/checkout?ref=${signupResult.mainCode}`;
-        const whatsappMsg = encodeURIComponent(
-            `Hi! Use my referral code ${signupResult.mainCode} at PEPMAKE to get ${Math.round(signupResult.discountRate * 100)}% off premium peptides. Check it out: ${referralLink}`
-        );
-
-        return (
-            <section className="page-hero" style={{ minHeight: '80vh' }}>
-                <div className="section-container" style={{ maxWidth: '600px', margin: '0 auto', textAlign: 'center' }}>
-                    <div className="success-card-panel" style={{
-                        padding: '40px', backgroundColor: 'var(--bg-secondary)',
-                        borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)'
-                    }}>
-                        <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🎉</div>
-                        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                            You are a Partner Now!
-                        </h2>
-                        <p style={{ color: 'var(--text-secondary)', marginBottom: '24px', lineHeight: '1.6' }}>
-                            Your referral code is{' '}
-                            <strong style={{ fontFamily: 'monospace', fontSize: '1.2rem', color: '#10b981' }}>
-                                {signupResult.mainCode}
-                            </strong>.
-                            Customers using your code get <strong>{Math.round(signupResult.discountRate * 100)}% off</strong>,
-                            and you earn <strong>{Math.round(signupResult.commissionRate * 100)}% commission</strong>.
-                        </p>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center' }}>
-                            <button
-                                type="button"
-                                className="btn btn-primary"
-                                style={{ width: '100%', maxWidth: '320px' }}
-                                onClick={() => {
-                                    navigator.clipboard.writeText(referralLink);
-                                    if (showToast) showToast('Referral link copied!');
-                                }}
-                            >
-                                📋 Copy Your Referral Link
-                            </button>
-                            <a
-                                href={`https://wa.me/?text=${whatsappMsg}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn btn-secondary"
-                                style={{ width: '100%', maxWidth: '320px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-                            >
-                                💬 Share on WhatsApp
-                            </a>
-                            <Link to="/affiliate" className="btn btn-outline" style={{ width: '100%', maxWidth: '320px' }}>
-                                → Go to Dashboard
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        );
-    }
-
     // Registration form
     return (
         <>
             <Helmet>
-                <title>Become a Partner | PEPMAKE — Register Your Affiliate Account</title>
-                <meta name="description" content="Register as a PEPMAKE affiliate partner. Earn commissions promoting research peptides. Free registration, auto-generated referral codes, real-time dashboard." />
+                <title>Become a Partner | PEPMAKE — Register Your Partner Account</title>
+                <meta name="description" content="Register as a PEPMAKE partner. Earn up to 20% commission promoting research peptides. Free registration, custom referral codes, real-time dashboard." />
                 <link rel="canonical" href="https://pepmake.pages.dev/signup" />
             </Helmet>
             <section className="page-hero" style={{ minHeight: '80vh' }}>
@@ -134,10 +74,18 @@ export default function PartnerSignup({ showToast }) {
                             />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Email Address</label>
+                            <label className="form-label">Email Address * <span style={{ fontSize: '0.72rem', color: '#f59e0b', fontWeight: 400 }}>(Your referral code, commission updates, and important notices will be sent here)</span></label>
                             <input
                                 type="email" className="form-input" placeholder="you@email.com"
                                 value={email} onChange={(e) => setEmail(e.target.value)} required
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label className="form-label">Password *</label>
+                            <input
+                                type="password" className="form-input" placeholder="Create a secure login password"
+                                value={password} onChange={(e) => setPassword(e.target.value)}
+                                autoComplete="new-password" required minLength={6}
                             />
                         </div>
                         <div className="form-row">
@@ -162,7 +110,7 @@ export default function PartnerSignup({ showToast }) {
                         </div>
 
                         <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: '1.5', margin: '8px 0 16px 0' }}>
-                            By registering, your auto-generated referral code gives customers <strong>5% off</strong> and you earn <strong>5% commission</strong> per order. You can create custom codes with different rates from your dashboard after signing up.
+                            After registration, log in to your dashboard to create custom promo codes and earn <strong>up to 20% commission</strong> on every referred order.
                         </p>
 
                         <button type="submit" className="btn btn-primary" style={{ width: '100%' }}
@@ -171,7 +119,7 @@ export default function PartnerSignup({ showToast }) {
                         </button>
 
                         <p style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '16px' }}>
-                            Already a partner? <Link to="/affiliate" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Sign In</Link>
+                            Already a partner? <Link to="/partner" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Sign In</Link>
                         </p>
                     </form>
                 </div>

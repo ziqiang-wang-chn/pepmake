@@ -1,6 +1,8 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { sha256Hex, timingSafeEqualHex } from '../../_utils/crypto.js';
-import { sendEmail, generateUniversalEmailHtml } from '../../_utils/email.js';
+import { sendEmail, paymentReceivedEmail, staffNotifyPaymentHtml, sendStaffNotification } from '../../_utils/email.js';
+import { ensurePaymentCartSchema } from '../../_utils/schema.js';
+import { getNumber } from '../../_utils/site-config.js';
 
 async function calculateHmac(secret, rawBody) {
     const encoder = new TextEncoder();
@@ -20,35 +22,24 @@ function parsePayload(rawBody) {
 }
 
 function queueReceipt(context, env, order, items, trackId) {
-    const html = generateUniversalEmailHtml({
-        type: 'PAYMENT_RECEIVED',
-        title: `Payment Received - Order ${order.order_number}`,
-        subTitle: 'We have received your payment. Your order is now being processed.',
-        order: {
-            orderNumber: order.order_number,
-            customerName: order.customer_name,
-            shippingCountry: order.shipping_country,
-            shippingAddress: order.shipping_address,
-            postalCode: order.postal_code,
-            subtotal: order.subtotal,
-            shippingFee: order.shipping_fee,
-            finalTotal: order.final_total,
-        },
-        payment: { trackId, status: 'Paid', amount: order.final_total },
-        items,
-    });
+    const html = paymentReceivedEmail(order, items);
     context.waitUntil(sendEmail({
         env,
         to: order.customer_email,
-        subject: `[PEPMAKE] Payment Receipt - Order ${order.order_number}`,
+        subject: `[PEPMAKE] Payment Confirmed - Order ${order.order_number}`,
         htmlText: html,
     }).catch(err => console.error(JSON.stringify({ event: 'receipt_email_failed', orderNumber: order.order_number, error: err.message }))));
+
+    // Internal staff notification
+    const staffHtml = staffNotifyPaymentHtml(order, items);
+    sendStaffNotification(context, env, `[STAFF] Payment - ${order.order_number} $${parseFloat(order.final_total || 0).toFixed(2)}`, staffHtml);
 }
 
 export async function onRequestPost(context) {
     const { request, env } = context;
     try {
         if (!env.OXAPAY_WEBHOOK_SECRET) return errorResponse('Webhook is not configured.', 503);
+        await ensurePaymentCartSchema(env);
 
         const signature = request.headers.get('hmac') || request.headers.get('x-oxapay-signature');
         if (!signature) return errorResponse('Missing webhook signature.', 401);
@@ -92,17 +83,20 @@ export async function onRequestPost(context) {
             amountCents = Math.round(amount * 100);
         }
 
+        const provider = await getConfig(env, 'PAYMENT_PROVIDER') || 'OxaPay';
         const eventKey = `${trackId}:${status}`;
         const payloadHash = await sha256Hex(rawBody);
         const eventStatement = env.DB.prepare(`
             INSERT OR IGNORE INTO payment_webhook_events
                 (provider, event_key, order_number, track_id, status, amount_cents, currency, payload_hash, processed_at)
-            VALUES ('OxaPay', ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-        `).bind(eventKey, orderNumber, trackId, status, amountCents, currency || null, payloadHash);
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+        `).bind(provider, eventKey, orderNumber, trackId, status, amountCents, currency || null, payloadHash);
 
         if (paidStatuses.has(status)) {
             const expectedCents = Number(attempt.amount_cents);
-            if (amountCents < expectedCents - 10) {
+            const tolerance = await getNumber(env, 'UNDERPAID_TOLERANCE_CENTS');
+            const safeTolerance = Number.isFinite(tolerance) ? tolerance : 200;
+            if (amountCents < expectedCents - safeTolerance) {
                 const results = await env.DB.batch([
                     eventStatement,
                     env.DB.prepare(`

@@ -18,7 +18,7 @@ ALTER TABLE orders ADD COLUMN order_status TEXT NOT NULL DEFAULT 'Pending';
 ALTER TABLE orders ADD COLUMN fulfillment_status TEXT NOT NULL DEFAULT 'Unfulfilled';
 ALTER TABLE orders ADD COLUMN checkout_attempt_id TEXT;
 ALTER TABLE orders ADD COLUMN payment_access_token_hash TEXT;
-ALTER TABLE orders ADD COLUMN updated_at DATETIME DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE orders ADD COLUMN updated_at DATETIME;
 ALTER TABLE orders ADD COLUMN abandoned_at DATETIME;
 ALTER TABLE orders ADD COLUMN confirmed_at DATETIME;
 
@@ -35,7 +35,13 @@ SET order_status = CASE
     payment_status = CASE
         WHEN payment_status = 'Shipped' THEN 'Paid'
         ELSE payment_status
-    END;
+    END,
+    updated_at = COALESCE(updated_at, created_at, datetime('now'));
+
+CREATE TABLE IF NOT EXISTS app_schema_migrations (
+    version TEXT PRIMARY KEY,
+    applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 
 -- Preserve the newest active order if legacy data has duplicates for a cart.
 UPDATE orders
@@ -105,3 +111,48 @@ CREATE TABLE IF NOT EXISTS order_cart_merges (
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     FOREIGN KEY (cart_session_id) REFERENCES carts(session_id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS custom_inquiries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    inquiry_id TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    specifications TEXT,
+    file_name TEXT,
+    file_key TEXT,
+    file_url TEXT,
+    file_size INTEGER,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status TEXT DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    message_id TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    channel TEXT DEFAULT 'email',
+    handle TEXT,
+    message TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status TEXT DEFAULT 'unread'
+);
+
+ALTER TABLE partners ADD COLUMN social_platform TEXT;
+ALTER TABLE partners ADD COLUMN social_handle TEXT;
+ALTER TABLE orders ADD COLUMN admin_notes TEXT;
+ALTER TABLE orders ADD COLUMN carrier TEXT;
+ALTER TABLE orders ADD COLUMN tracking_number TEXT;
+
+CREATE TABLE IF NOT EXISTS partner_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    partner_id INTEGER NOT NULL,
+    token TEXT UNIQUE NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (partner_id) REFERENCES partners(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_partner_sessions_token ON partner_sessions(token);
+
+INSERT OR REPLACE INTO app_schema_migrations (version, applied_at)
+VALUES ('payment-cart-v2', datetime('now'));

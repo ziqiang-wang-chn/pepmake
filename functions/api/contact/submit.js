@@ -30,21 +30,6 @@ export async function onRequest(context) {
 
 async function handleContactSubmit({ request, env }) {
     try {
-        // Ensure D1 contact_messages table exists
-        await env.DB.prepare(`
-            CREATE TABLE IF NOT EXISTS contact_messages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                message_id TEXT UNIQUE NOT NULL,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL,
-                channel TEXT DEFAULT 'email',
-                handle TEXT,
-                message TEXT NOT NULL,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                status TEXT DEFAULT 'unread'
-            )
-        `).run();
-
         let name = '';
         let email = '';
         let channel = 'email';

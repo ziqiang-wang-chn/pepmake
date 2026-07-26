@@ -1,243 +1,331 @@
 /**
- * Shared Resend Email Utility & Universal HTML Email Template Engine
- * Handles order confirmation, payment receipt, shipping notifications, and general announcements.
+ * Resend Email Utility & Universal HTML Email Template Engine
+ *
+ * Template types:
+ *   ORDER_CREATED     — New order, Pay Now button, resume-from-email
+ *   PAYMENT_RECEIVED  — Payment confirmed, support contacts
+ *   ORDER_SHIPPED     — Tracking number, 17Track link, support contacts
+ *   ABANDONED_CART    — 15-min recovery, referral program pitch
+ *   PARTNER_WELCOME   — Registration welcome, commission explainer
+ *   STAFF_NOTIFY      — Internal staff notification on payment
  */
 
-/**
- * Universal Resend Email Sender Function
- */
-export async function sendEmail({ env, to, subject, htmlText }) {
-    const apiKey = env.RESEND_API_KEY;
-    const fromEmail = env.RESEND_FROM_EMAIL || 'PEPMAKE <orders@pepmake.com>';
+import { getConfig } from './site-config.js';
 
-    if (!apiKey) {
-        console.warn('[RESEND] RESEND_API_KEY is not configured in environment. Email sending skipped.');
-        return { success: false, skipped: true, reason: 'RESEND_API_KEY missing' };
-    }
-
-    try {
-        const res = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${apiKey}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                from: fromEmail,
-                to: Array.isArray(to) ? to : [to],
-                subject,
-                html: htmlText
-            })
-        });
-
-        const data = await res.json();
-        if (res.ok) {
-            console.log(`[RESEND] Email sent to ${to} (ID: ${data.id})`);
-            return { success: true, id: data.id };
-        } else {
-            // Don't log full response body — may contain sensitive data
-            console.error(`[RESEND] Failed to send email to ${to} (status: ${res.status})`);
-            return { success: false, error: `Resend API returned status ${res.status}` };
-        }
-    } catch (err) {
-        console.error(`[RESEND] Transport error sending email to ${to}:`, err);
-        return { success: false, error: err.message };
-    }
-}
-
-/**
- * Universal HTML Email Template Generator
- * Produces a responsive, mobile-optimized, premium dark-mode styled HTML email.
- * 
- * @param {Object} options
- * @param {string} options.type - 'ORDER_CREATED' | 'PAYMENT_RECEIVED' | 'ORDER_SHIPPED' | 'GENERAL'
- * @param {string} options.title - Email Banner Title
- * @param {string} options.subTitle - Email Subtitle / Status Summary
- * @param {Object} [options.order] - Order metadata ({ orderNumber, customerName, shippingCountry, shippingAddress, finalTotal, subtotal, shippingFee, discount, payLink })
- * @param {Array} [options.items] - Ordered items array ([{ name, specName, price, quantity }])
- * @param {Object} [options.payment] - Payment info ({ trackId, status, amount, method })
- * @param {string} [options.actionUrl] - Primary CTA Button URL
- * @param {string} [options.actionText] - Primary CTA Button Text
- * @param {string} [options.contentBody] - Additional rich text HTML body for general notifications
- */
-export function generateUniversalEmailHtml({
-    type = 'ORDER_CREATED',
-    title = 'Order Confirmation',
-    subTitle = 'Thank you for your order with PEPMAKE',
-    order = null,
-    items = [],
-    payment = null,
-    actionUrl = null,
-    actionText = null,
-    contentBody = null
-}) {
-    const isOrderType = type === 'ORDER_CREATED' || type === 'PAYMENT_RECEIVED' || type === 'ORDER_SHIPPED';
-
-    // Render Ordered Items Table Rows
-    const itemsHtml = items.map(item => `
-        <tr>
-            <td style="padding: 12px 15px; border-bottom: 1px solid #1e293b; color: #f8fafc; font-size: 14px;">
-                <strong style="color: #38bdf8;">${escapeHtml(item.name || item.product_name || 'Product')}</strong>
-                <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Spec: ${escapeHtml(item.specName || item.specification || 'Standard')}</div>
-            </td>
-            <td style="padding: 12px 15px; border-bottom: 1px solid #1e293b; color: #cbd5e1; font-size: 14px; text-align: center;">
-                x${item.quantity || 1}
-            </td>
-            <td style="padding: 12px 15px; border-bottom: 1px solid #1e293b; color: #10b981; font-size: 14px; text-align: right; font-weight: 600;">
-                $${((item.price || item.unit_price || 0) * (item.quantity || 1)).toFixed(2)}
-            </td>
-        </tr>
-    `).join('');
-
-    // Primary CTA Button
-    let ctaButtonHtml = '';
-    if (actionUrl && actionText) {
-        ctaButtonHtml = `
-            <div style="text-align: center; margin: 30px 0 20px 0;">
-                <a href="${actionUrl}" target="_blank" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);">
-                    ${escapeHtml(actionText)} →
-                </a>
-            </div>
-        `;
-    }
-
-    return `
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${escapeHtml(title)} - PEPMAKE</title>
-</head>
-<body style="margin: 0; padding: 0; background-color: #0b0f19; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e2e8f0; -webkit-font-smoothing: antialiased;">
-    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #0b0f19; padding: 40px 10px;">
-        <tr>
-            <td align="center">
-                <!-- Email Main Container -->
-                <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 620px; background-color: #0f172a; border-radius: 12px; border: 1px solid #1e293b; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
-                    
-                    <!-- Header Bar -->
-                    <tr>
-                        <td style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 30px; border-bottom: 2px solid #10b981; text-align: center;">
-                            <div style="font-size: 24px; font-weight: 800; tracking: 1px; color: #ffffff; margin-bottom: 5px;">
-                                PEP<span style="color: #10b981;">MAKE</span>
-                            </div>
-                            <h1 style="color: #f8fafc; font-size: 20px; margin: 15px 0 5px 0; font-weight: 700;">${escapeHtml(title)}</h1>
-                            <p style="color: #94a3b8; font-size: 13px; margin: 0;">${escapeHtml(subTitle)}</p>
-                        </td>
-                    </tr>
-
-                    <!-- Body Content -->
-                    <tr>
-                        <td style="padding: 30px 25px;">
-                            
-                            ${contentBody ? `<div style="margin-bottom: 25px; line-height: 1.6; color: #cbd5e1; font-size: 14px;">${contentBody}</div>` : ''}
-
-                            ${isOrderType && order ? `
-                            <!-- Order Header Metadata -->
-                            <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background: #1e293b; border-radius: 8px; padding: 15px; margin-bottom: 25px;">
-                                <tr>
-                                    <td style="font-size: 13px; color: #94a3b8;">
-                                        Order Number: <strong style="color: #f8fafc; font-size: 14px;">${escapeHtml(order.orderNumber)}</strong>
-                                    </td>
-                                    <td align="right" style="font-size: 13px; color: #94a3b8;">
-                                        Country: <strong style="color: #cbd5e1;">${escapeHtml(order.shippingCountry || 'US')}</strong>
-                                    </td>
-                                </tr>
-                                ${payment && payment.trackId ? `
-                                <tr>
-                                    <td colspan="2" style="font-size: 12px; color: #10b981; padding-top: 8px; border-top: 1px dashed #334155; margin-top: 8px;">
-                                        ✔ Payment ID (Track ID): <strong>${escapeHtml(payment.trackId)}</strong>
-                                    </td>
-                                </tr>
-                                ` : ''}
-                            </table>
-                            ` : ''}
-
-                            ${isOrderType && items.length > 0 ? `
-                            <!-- Order Items Table -->
-                            <div style="font-size: 14px; font-weight: 700; color: #f8fafc; margin-bottom: 12px; border-left: 3px solid #10b981; padding-left: 10px;">
-                                Items Summary
-                            </div>
-                            <table width="100%" border="0" cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-bottom: 25px; background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; overflow: hidden;">
-                                <thead>
-                                    <tr style="background: #1e293b; color: #94a3b8; font-size: 12px; text-transform: uppercase;">
-                                        <th style="padding: 10px 15px; text-align: left;">Product</th>
-                                        <th style="padding: 10px 15px; text-align: center;">Qty</th>
-                                        <th style="padding: 10px 15px; text-align: right;">Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${itemsHtml}
-                                </tbody>
-                            </table>
-                            ` : ''}
-
-                            ${isOrderType && order ? `
-                            <!-- Cost Totals Breakdown -->
-                            <table width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 25px; font-size: 14px; color: #cbd5e1;">
-                                ${order.subtotal !== undefined ? `
-                                <tr>
-                                    <td style="padding: 4px 0; color: #94a3b8;">Subtotal:</td>
-                                    <td align="right" style="padding: 4px 0;">$${parseFloat(order.subtotal).toFixed(2)}</td>
-                                </tr>
-                                ` : ''}
-                                ${order.shippingFee !== undefined ? `
-                                <tr>
-                                    <td style="padding: 4px 0; color: #94a3b8;">Shipping Fee:</td>
-                                    <td align="right" style="padding: 4px 0;">${order.shippingFee === 0 ? '<span style="color:#10b981;">FREE</span>' : `$${parseFloat(order.shippingFee).toFixed(2)}`}</td>
-                                </tr>
-                                ` : ''}
-                                ${order.creditApplied ? `
-                                <tr>
-                                    <td style="padding: 4px 0; color: #10b981;">Store Credit Applied:</td>
-                                    <td align="right" style="padding: 4px 0; color: #10b981;">-$${parseFloat(order.creditApplied).toFixed(2)}</td>
-                                </tr>
-                                ` : ''}
-                                <tr style="border-top: 1px solid #1e293b; font-weight: bold; font-size: 16px; color: #ffffff;">
-                                    <td style="padding: 12px 0 4px 0; color: #ffffff;">Final Total:</td>
-                                    <td align="right" style="padding: 12px 0 4px 0; color: #10b981; font-size: 18px;">$${parseFloat(order.finalTotal || 0).toFixed(2)} USD</td>
-                                </tr>
-                            </table>
-                            ` : ''}
-
-                            ${ctaButtonHtml}
-
-                            <!-- Shipping Address Card -->
-                            ${isOrderType && order && order.shippingAddress ? `
-                            <div style="background: #1e293b; padding: 15px; border-radius: 8px; font-size: 13px; color: #94a3b8; margin-top: 20px;">
-                                <strong style="color: #cbd5e1; display: block; margin-bottom: 5px;">Shipping Destination:</strong>
-                                ${escapeHtml(order.customerName || 'Customer')}<br>
-                                ${escapeHtml(order.shippingAddress)}<br>
-                                ${escapeHtml(order.shippingCountry || '')} (${escapeHtml(order.postalCode || '')})
-                            </div>
-                            ` : ''}
-
-                        </td>
-                    </tr>
-
-                    <!-- Footer Section -->
-                    <tr>
-                        <td style="background-color: #090d16; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #1e293b;">
-                            <p style="margin: 0 0 8px 0;">PEPMAKE Official Store</p>
-                            <p style="margin: 0;">For assistance or order tracking inquiries, reply directly to this email or contact support.</p>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
-</body>
-</html>
-    `;
-}
+// ── Utils ────────────────────────────────────────────
 
 function escapeHtml(str) {
     if (!str) return '';
     return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+function trackingUrl(number, carrier) {
+    return `https://t.17track.net/en#nums=${encodeURIComponent(number)}`;
+}
+
+// ── Send ─────────────────────────────────────────────
+
+export async function sendEmail({ env, to, subject, htmlText }) {
+    const apiKey = env.RESEND_API_KEY;
+    const fromEmail = env.RESEND_FROM_EMAIL || await getConfig(env, 'RESEND_FROM_EMAIL') || 'PEPMAKE <orders@pepmake.com>';
+
+    if (!apiKey) {
+        console.warn('[RESEND] RESEND_API_KEY not configured. Email skipped.');
+        return { success: false, skipped: true, reason: 'RESEND_API_KEY missing' };
+    }
+
+    const resendUrl = await getConfig(env, 'RESEND_API_URL') || 'https://api.resend.com/emails';
+
+    try {
+        const res = await fetch(resendUrl, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ from: fromEmail, to: Array.isArray(to) ? to : [to], subject, html: htmlText })
+        });
+        const data = await res.json();
+        if (res.ok) { console.log(`[RESEND] Sent to ${Array.isArray(to) ? to.join(',') : to} (ID:${data.id})`); return { success: true, id: data.id }; }
+        console.error(`[RESEND] Failed (${res.status})`); return { success: false, error: `Status ${res.status}` };
+    } catch (err) { console.error('[RESEND] Transport error:', err); return { success: false, error: err.message }; }
+}
+
+export function sendStaffNotification(ctx, env, subject, html) {
+    const to = env.STAFF_NOTIFY_EMAIL || env.RESEND_FROM_EMAIL || 'orders@pepmake.com';
+    const promise = sendEmail({ env, to, subject, htmlText: html }).catch(e => console.error('[RESEND] Staff notify error:', e.message));
+    if (ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(promise);
+    }
+    return promise;
+}
+
+// ── Template Engine ──────────────────────────────────
+
+export function generateUniversalEmailHtml(opts = {}) {
+    const type = opts.type || 'GENERAL';
+    const title = opts.title || '';
+    const subTitle = opts.subTitle || '';
+    const order = opts.order || null;
+    const items = opts.items || [];
+    const actionUrl = opts.actionUrl || null;
+    const actionText = opts.actionText || null;
+    const contentBody = opts.contentBody || null;
+    const isOrder = ['ORDER_CREATED','PAYMENT_RECEIVED','ORDER_SHIPPED','ABANDONED_CART'].includes(type);
+
+    // Items table
+    const itemsHtml = items.map(it => `
+        <tr>
+            <td style="padding:12px 15px;border-bottom:1px solid #1e293b;color:#f8fafc;font-size:14px;">
+                <strong style="color:#38bdf8;">${escapeHtml(it.name || it.product_name || 'Product')}</strong>
+                <div style="font-size:12px;color:#94a3b8;margin-top:2px;">${escapeHtml(it.specName || it.specification || 'Standard')}</div>
+            </td>
+            <td style="padding:12px 15px;border-bottom:1px solid #1e293b;color:#cbd5e1;font-size:14px;text-align:center;">x${it.quantity || 1}</td>
+            <td style="padding:12px 15px;border-bottom:1px solid #1e293b;color:#10b981;font-size:14px;text-align:right;font-weight:600;">$${((it.price || it.unit_price || 0) * (it.quantity || 1)).toFixed(2)}</td>
+        </tr>
+    `).join('');
+
+    // CTA button
+    let cta = '';
+    if (actionUrl && actionText) {
+        cta = `<div style="text-align:center;margin:30px 0 20px 0;">
+            <a href="${actionUrl}" target="_blank" style="background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:bold;font-size:15px;display:inline-block;box-shadow:0 4px 14px rgba(16,185,129,0.4);">${escapeHtml(actionText)} →</a>
+        </div>`;
+    }
+
+    // Support contact footer for order/shipping emails
+    let supportFooter = '';
+    if (['PAYMENT_RECEIVED','ORDER_SHIPPED'].includes(type)) {
+        supportFooter = `
+        <div style="background:#1e293b;padding:16px;border-radius:8px;font-size:13px;color:#94a3b8;margin-top:20px;text-align:center;">
+            <strong style="color:#cbd5e1;display:block;margin-bottom:8px;">📞 Need Help?</strong>
+            <a href="https://wa.me/8613800000000" target="_blank" style="color:#25D366;text-decoration:none;margin:0 8px;">💬 WhatsApp</a>
+            <a href="https://t.me/pepmake_official" target="_blank" style="color:#24A1DE;text-decoration:none;margin:0 8px;">💬 Telegram</a>
+            <a href="mailto:support@pepmake.com" style="color:#cbd5e1;text-decoration:none;margin:0 8px;">📧 Email</a>
+        </div>`;
+    }
+
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#0b0f19;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#e2e8f0;-webkit-font-smoothing:antialiased;">
+<table width="100%" cellspacing="0" cellpadding="0" style="background:#0b0f19;padding:40px 10px;"><tr><td align="center">
+<table width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#0f172a;border-radius:12px;border:1px solid #1e293b;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.5);">
+
+<tr><td style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);padding:30px;border-bottom:2px solid #10b981;text-align:center;">
+    <div style="font-size:24px;font-weight:800;color:#fff;margin-bottom:5px;">PEP<span style="color:#10b981;">MAKE</span></div>
+    <h1 style="color:#f8fafc;font-size:20px;margin:15px 0 5px 0;font-weight:700;">${escapeHtml(title)}</h1>
+    <p style="color:#94a3b8;font-size:13px;margin:0;">${escapeHtml(subTitle)}</p>
+</td></tr>
+
+<tr><td style="padding:30px 25px;">
+    ${contentBody ? `<div style="margin-bottom:25px;line-height:1.6;color:#cbd5e1;font-size:14px;">${contentBody}</div>` : ''}
+
+    ${isOrder && order ? `
+    <table width="100%" cellspacing="0" cellpadding="0" style="background:#1e293b;border-radius:8px;padding:15px;margin-bottom:25px;">
+        <tr><td style="font-size:13px;color:#94a3b8;">Order: <strong style="color:#f8fafc;font-size:14px;">${escapeHtml(order.orderNumber)}</strong></td>
+            <td align="right" style="font-size:13px;color:#94a3b8;">${escapeHtml(order.createdAt || '')}</td></tr>
+        ${order.customerName ? `<tr><td colspan="2" style="font-size:13px;color:#94a3b8;padding-top:4px;">Customer: <strong style="color:#f8fafc;">${escapeHtml(order.customerName)}</strong></td></tr>` : ''}
+    </table>` : ''}
+
+    ${isOrder && items.length > 0 ? `
+    <div style="font-size:14px;font-weight:700;color:#f8fafc;margin-bottom:12px;border-left:3px solid #10b981;padding-left:10px;">Items Summary</div>
+    <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin-bottom:25px;background:#0f172a;border:1px solid #1e293b;border-radius:8px;overflow:hidden;">
+        <thead><tr style="background:#1e293b;color:#94a3b8;font-size:12px;text-transform:uppercase;">
+            <th style="padding:10px 15px;text-align:left;">Product</th><th style="padding:10px 15px;text-align:center;">Qty</th><th style="padding:10px 15px;text-align:right;">Total</th>
+        </tr></thead>
+        <tbody>${itemsHtml}</tbody>
+    </table>` : ''}
+
+    ${isOrder && order ? `
+    <table width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:25px;font-size:14px;color:#cbd5e1;">
+        ${order.subtotal ? `<tr><td style="padding:4px 0;color:#94a3b8;">Subtotal:</td><td align="right">$${parseFloat(order.subtotal).toFixed(2)}</td></tr>` : ''}
+        ${order.discount ? `<tr><td style="padding:4px 0;color:#f59e0b;">Discount:</td><td align="right" style="color:#f59e0b;">-$${parseFloat(order.discount).toFixed(2)}</td></tr>` : ''}
+        ${order.shippingFee !== undefined ? `<tr><td style="padding:4px 0;color:#94a3b8;">Shipping:</td><td align="right">${order.shippingFee == 0 ? '<span style="color:#10b981;">FREE</span>' : '$'+parseFloat(order.shippingFee).toFixed(2)}</td></tr>` : ''}
+        ${order.creditApplied > 0 ? `<tr><td style="padding:4px 0;color:#10b981;">Store Credit:</td><td align="right" style="color:#10b981;">-$${parseFloat(order.creditApplied).toFixed(2)}</td></tr>` : ''}
+        <tr style="border-top:1px solid #1e293b;font-weight:bold;font-size:16px;color:#fff;">
+            <td style="padding:12px 0 4px 0;">Total:</td><td align="right" style="color:#10b981;font-size:18px;">$${parseFloat(order.finalTotal || 0).toFixed(2)} USD</td></tr>
+    </table>` : ''}
+
+    ${cta}
+
+    ${type === 'ORDER_SHIPPED' && order && order.trackingNumber ? `
+    <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);padding:16px;border-radius:8px;text-align:center;margin-top:10px;">
+        <strong style="color:#10b981;font-size:14px;">📦 Tracking: ${escapeHtml(order.trackingNumber)}</strong>
+        <div style="margin-top:6px;"><a href="${trackingUrl(order.trackingNumber, order.carrier)}" target="_blank" style="color:#38bdf8;font-size:13px;">Track on 17Track →</a></div>
+    </div>` : ''}
+
+    ${isOrder && order && order.shippingAddress ? `
+    <div style="background:#1e293b;padding:15px;border-radius:8px;font-size:13px;color:#94a3b8;margin-top:20px;">
+        <strong style="color:#cbd5e1;display:block;margin-bottom:5px;">Shipping to:</strong>
+        ${escapeHtml(order.customerName || '')}<br>${escapeHtml(order.shippingAddress)}<br>${escapeHtml(order.shippingCountry || '')} (${escapeHtml(order.postalCode || '')})
+    </div>` : ''}
+
+    ${supportFooter}
+
+</td></tr>
+
+<tr><td style="background:#090d16;padding:20px;text-align:center;font-size:12px;color:#64748b;border-top:1px solid #1e293b;">
+    <p style="margin:0 0 4px 0;">PEPMAKE — Premium Research Peptides</p>
+    <p style="margin:0;">For assistance, reply to this email or contact support.</p>
+</td></tr>
+
+</table></td></tr></table></body></html>`;
+}
+
+// ── Convenience builders ─────────────────────────────
+
+export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0) {
+    return generateUniversalEmailHtml({
+        type: 'ORDER_CREATED',
+        title: `Order Confirmed — ${order.order_number}`,
+        subTitle: order.payment_status === 'Paid'
+            ? 'Your order is confirmed and is now being processed.'
+            : 'Your order has been saved. Complete your payment anytime via the button below.',
+        order: { ...order, discount: order.discount || 0, creditApplied },
+        items,
+        actionUrl,
+        actionText: order.payment_status === 'Paid' ? 'View Order' : 'Pay Now via Crypto →',
+    });
+}
+
+export function paymentReceivedEmail(order, items) {
+    return generateUniversalEmailHtml({
+        type: 'PAYMENT_RECEIVED',
+        title: `Payment Confirmed — ${order.order_number}`,
+        subTitle: 'Your payment has been verified. Your order is now queued for dispatch.',
+        order,
+        items,
+    });
+}
+
+export function orderShippedEmail(order, items) {
+    return generateUniversalEmailHtml({
+        type: 'ORDER_SHIPPED',
+        title: `Order Shipped — ${order.order_number}`,
+        subTitle: 'Your parcel has been dispatched. Track it anytime via the link below.',
+        order: { ...order, trackingNumber: order.tracking_number, carrier: order.carrier },
+        items,
+        actionUrl: trackingUrl(order.tracking_number, order.carrier),
+        actionText: 'Track on 17Track →',
+    });
+}
+
+export function abandonedCartEmail(customerName, orderNumber, resumeUrl) {
+    return generateUniversalEmailHtml({
+        type: 'ABANDONED_CART',
+        title: 'Your Cart is Waiting',
+        subTitle: `Hi ${escapeHtml(customerName || 'Researcher')}, your selections are still reserved.`,
+        order: orderNumber ? { orderNumber, customerName } : null,
+        contentBody: `
+            <p style="line-height:1.7;">Complete your order now and you'll unlock access to our <strong>Partner Referral Program</strong> —
+            earn <strong>up to 20% commission</strong> by sharing your unique referral code after your first purchase.</p>
+            <p style="line-height:1.7;">Every order comes with HPLC-verified purity reports and discreet worldwide shipping.</p>
+        `,
+        actionUrl: resumeUrl,
+        actionText: 'Complete My Order →',
+    });
+}
+
+export function partnerWelcomeEmail(name, mainCode, discountRate, commissionRate) {
+    const disc = Math.round(discountRate * 100);
+    const comm = Math.round(commissionRate * 100);
+    return generateUniversalEmailHtml({
+        type: 'PARTNER_WELCOME',
+        title: 'Welcome to the PEPMAKE Partner Program!',
+        subTitle: `Hi ${escapeHtml(name)}, your partner account is now active.`,
+        contentBody: `
+            <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);padding:16px;border-radius:8px;margin-bottom:20px;text-align:center;">
+                <div style="font-size:13px;color:#94a3b8;margin-bottom:4px;">Your Referral Code</div>
+                <div style="font-family:monospace;font-size:22px;font-weight:800;color:#10b981;letter-spacing:2px;">${escapeHtml(mainCode)}</div>
+            </div>
+            <p style="line-height:1.7;"><strong>How it works:</strong></p>
+            <ul style="padding-left:18px;line-height:1.8;color:#cbd5e1;">
+                <li>Customers using your code get <strong style="color:#10b981;">${disc}% off</strong> their order</li>
+                <li>You earn <strong style="color:#f59e0b;">${comm}% commission</strong> on every referred order</li>
+                <li>Commission is credited as Store Credit — redeemable on future purchases</li>
+                <li>Create custom campaign codes with different rates from your dashboard</li>
+                <li>Track clicks, orders, and earnings in real-time</li>
+            </ul>
+            <p style="line-height:1.7;color:#94a3b8;">Share your code on social media, forums, or directly with colleagues. The more you share, the more you earn.</p>
+        `,
+        actionUrl: null,
+        actionText: null,
+    });
+}
+
+export function proofSubmittedEmail(order) {
+    return generateUniversalEmailHtml({
+        type: 'PAYMENT_RECEIVED',
+        title: `Proof Received — ${order.order_number}`,
+        subTitle: 'Your payment proof has been received. Our team will review and confirm your order shortly.',
+        order: { orderNumber: order.order_number, customerName: order.customer_name, finalTotal: order.final_total },
+        contentBody: `<p style="line-height:1.7;color:#cbd5e1;">We'll verify your payment and send a confirmation email once approved. This typically takes <strong>1-4 hours</strong> during business days.</p>
+        <div style="background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;padding:12px 15px;border-radius:6px;margin-top:16px;color:#f59e0b;font-size:13px;">⚠️ <strong>Reminder:</strong> You may include your name and shipping address for order matching. Do <strong>NOT</strong> mention any product names (peptide, Tirzepatide, BPC-157, etc.).</div>`,
+        items: [],
+    });
+}
+
+export function staffProofNotifyHtml(order) {
+    let itemsHtml = '';
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#0b0f19;font-family:monospace;color:#f8fafc;">
+<div style="max-width:500px;margin:20px auto;padding:20px;background:#0f172a;border:2px solid #f59e0b;border-radius:8px;">
+    <h2 style="color:#f59e0b;margin:0 0 16px 0;">🔔 Manual Confirmation Needed</h2>
+    <table style="width:100%;color:#cbd5e1;font-size:13px;">
+        <tr><td style="padding:4px 0;color:#64748b;">Order:</td><td style="color:#f8fafc;font-weight:bold;">${escapeHtml(order.order_number)}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Customer:</td><td>${escapeHtml(order.customer_name || '')}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Email:</td><td>${escapeHtml(order.customer_email || '')}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Total:</td><td style="color:#10b981;font-weight:bold;font-size:16px;">$${parseFloat(order.final_total || 0).toFixed(2)}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Method:</td><td><span style="background:#1e293b;padding:2px 8px;border-radius:4px;">${escapeHtml(order.payment_method || 'Manual')}</span></td></tr>
+        ${order.transfer_amount ? `<tr><td style="padding:4px 0;color:#64748b;">Transfer Amount:</td><td style="color:#f8fafc;font-weight:bold;">$${parseFloat(order.transfer_amount).toFixed(2)}</td></tr>` : ''}
+        ${order.transaction_ref ? `<tr><td style="padding:4px 0;color:#64748b;">Transaction Ref:</td><td style="color:#f8fafc;">${escapeHtml(order.transaction_ref)}</td></tr>` : ''}
+        ${order.payment_proof_url ? `<tr><td style="padding:4px 0;color:#64748b;">Proof:</td><td><a href="${escapeHtml(order.payment_proof_url)}" style="color:#38bdf8;">View Proof →</a></td></tr>` : ''}
+        ${order.payment_proof_note ? `<tr><td style="padding:4px 0;color:#64748b;">Note:</td><td>${escapeHtml(order.payment_proof_note)}</td></tr>` : ''}
+    </table>
+    <p style="margin-top:16px;font-size:12px;color:#64748b;">→ Go to <a href="#" style="color:#38bdf8;">Admin Dashboard</a> to confirm or reject.</p>
+</div></body></html>`;
+}
+
+export function manualApprovedEmail(order) {
+    return generateUniversalEmailHtml({
+        type: 'PAYMENT_RECEIVED',
+        title: `Order Confirmed — ${order.order_number}`,
+        subTitle: 'Your payment has been verified manually. Your order is now being prepared for dispatch.',
+        order: { orderNumber: order.order_number, customerName: order.customer_name, finalTotal: order.final_total, shippingCountry: order.shipping_country, shippingAddress: order.shipping_address, postalCode: order.postal_code },
+        contentBody: `<p style="line-height:1.7;color:#cbd5e1;">Your order is now in the <strong style="color:#10b981;">processing queue</strong>. You will receive a tracking number once it ships.</p>`,
+        items: [],
+    });
+}
+
+export function manualRejectedEmail(order, reason) {
+    return generateUniversalEmailHtml({
+        type: 'GENERAL',
+        title: `Order Update — ${order.order_number}`,
+        subTitle: 'Your payment could not be verified. Please review the feedback below.',
+        order: { orderNumber: order.order_number, customerName: order.customer_name, finalTotal: order.final_total },
+        contentBody: `<div style="background:rgba(239,68,68,0.1);border-left:3px solid #ef4444;padding:14px 16px;border-radius:6px;margin-bottom:16px;color:#fca5a5;font-size:14px;">
+            <strong>Staff Feedback:</strong><br>${escapeHtml(reason || 'Please contact support for more information.')}</div>
+            <p style="line-height:1.7;color:#cbd5e1;">You may resubmit your payment proof or choose a different payment method. Your order is still saved.</p>`,
+        items: [],
+        actionUrl: null,
+        actionText: null,
+    });
+}
+
+export function staffNotifyPaymentHtml(order, items) {
+    let itemsHtml = (items || []).map(i =>
+        `<tr><td style="padding:6px 10px;border-bottom:1px solid #1e293b;">${escapeHtml(i.name || i.product_name)}</td><td style="padding:6px 10px;border-bottom:1px solid #1e293b;">${escapeHtml(i.specName || '')}</td><td style="padding:6px 10px;border-bottom:1px solid #1e293b;">x${i.quantity || 1}</td><td style="padding:6px 10px;border-bottom:1px solid #1e293b;text-align:right;">$${((i.price || 0) * (i.quantity || 1)).toFixed(2)}</td></tr>`
+    ).join('');
+
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;background:#0b0f19;font-family:monospace;color:#10b981;">
+<div style="max-width:500px;margin:20px auto;padding:20px;background:#0f172a;border:1px solid #1e293b;border-radius:8px;">
+    <h2 style="color:#f8fafc;margin-top:0;">💰 Payment Received</h2>
+    <table style="width:100%;color:#cbd5e1;font-size:13px;">
+        <tr><td style="padding:4px 0;color:#64748b;">Order:</td><td style="color:#f8fafc;font-weight:bold;">${escapeHtml(order.order_number)}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Customer:</td><td>${escapeHtml(order.customer_name || '')}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Email:</td><td>${escapeHtml(order.customer_email || '')}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Total:</td><td style="color:#10b981;font-weight:bold;font-size:16px;">$${parseFloat(order.final_total || 0).toFixed(2)}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Country:</td><td>${escapeHtml(order.shipping_country || '')}</td></tr>
+    </table>
+    ${itemsHtml ? `<table style="width:100%;margin-top:12px;border-collapse:collapse;color:#cbd5e1;font-size:12px;">${itemsHtml}</table>` : ''}
+    <p style="margin-top:16px;font-size:12px;color:#64748b;">→ Process this order in <a href="#" style="color:#38bdf8;">Admin Dashboard</a></p>
+</div></body></html>`;
 }

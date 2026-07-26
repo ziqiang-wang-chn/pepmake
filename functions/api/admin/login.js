@@ -5,10 +5,12 @@
  */
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { createToken } from '../../_utils/crypto.js';
+import { getNumber } from '../../_utils/site-config.js';
 
-// Simple in-memory rate limiter for admin login
-const LOGIN_WINDOW = 5 * 60_000; // 5 min
-const LOGIN_MAX = 5;
+// Rate limiter — defaults from site config
+let LOGIN_WINDOW = 5 * 60_000;
+let LOGIN_MAX = 5;
+let _configLoaded = false;
 const loginRateMap = new Map();
 
 function checkLoginRate(ip) {
@@ -22,6 +24,15 @@ function checkLoginRate(ip) {
 
 export async function onRequestPost({ request, env }) {
     try {
+        // Load rate-limit config once
+        if (!_configLoaded) {
+            const winMin = await getNumber(env, 'LOGIN_RATE_WINDOW_MINUTES');
+            const max = await getNumber(env, 'LOGIN_RATE_MAX');
+            LOGIN_WINDOW = (Number.isFinite(winMin) ? winMin : 5) * 60_000;
+            LOGIN_MAX = Number.isFinite(max) ? max : 5;
+            _configLoaded = true;
+        }
+
         const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
         if (!checkLoginRate(clientIp)) {
             return errorResponse('Too many login attempts. Please try again later.', 429);
@@ -50,7 +61,9 @@ export async function onRequestPost({ request, env }) {
             return errorResponse('Invalid password.', 401);
         }
 
-        // Generate signed JWT (30 minute expiry)
+        // Generate signed JWT (expiry from site config)
+        const ttl = await getNumber(env, 'ADMIN_JWT_TTL');
+        const safeTtl = Number.isFinite(ttl) ? ttl : 1800;
         const token = await createToken(
             {
                 sub: 'admin',
@@ -59,7 +72,7 @@ export async function onRequestPost({ request, env }) {
                 role: isSuperAdmin ? 'super_admin' : 'admin',
             },
             adminJwtSecret,
-            1800 // 30 minutes
+            safeTtl
         );
 
         return jsonResponse({

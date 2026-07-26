@@ -290,9 +290,9 @@
 | UI-093 | P1 | 邮箱已注册 | 重复邮箱 | 提交 | Toast 错误提示 |
 | UI-094 | P1 | 必填字段 | 空 name 或 email | 提交 | HTML5 required 拦截 |
 | UI-095 | P1 | Loading 状态 | — | 提交后等待 | 按钮文字变为 "Registering..." |
-| UI-096 | P1 | 已有账号链接 | — | 点击 "Sign In" | 跳转到 `#/affiliate` |
+| UI-096 | P1 | 已有账号链接 | — | 点击 "Sign In" | 跳转到 `/partner` |
 
-### 2.10 Affiliate 合伙人看板 (`#/affiliate`)
+### 2.10 Partner 合伙人看板 (`/partner`)
 
 | ID | 优先级 | 组件/状态 | 前置条件 | 操作 | 预期结果 |
 |----|--------|----------|---------|------|---------|

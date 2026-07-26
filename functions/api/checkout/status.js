@@ -23,6 +23,7 @@ export async function onRequestGet({ request, env }) {
                 customerEmail: order.customer_email,
                 customerPhone: order.customer_phone,
                 paymentStatus: order.payment_status,
+                paymentMethod: order.payment_method || 'OxaPay',
                 orderStatus: order.order_status,
                 fulfillmentStatus: order.fulfillment_status,
                 finalTotal: Number(order.final_total),

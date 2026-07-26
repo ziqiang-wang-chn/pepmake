@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env }) {
         const session = await getCartSession(request, env);
         const order = await env.DB.prepare(`
             SELECT * FROM orders
-            WHERE order_number = ? AND session_id = ? AND order_status = 'Pending'
+            WHERE order_number = ? AND session_id = ? AND order_status = 'Pending' AND payment_status = 'Pending'
             LIMIT 1
         `).bind(orderNumber, session.sessionId).first();
         if (!order) return errorResponse('Pending order not found.', 404);

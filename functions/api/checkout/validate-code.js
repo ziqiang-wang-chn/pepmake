@@ -8,6 +8,7 @@
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { validatePromoCode } from '../../_utils/validation.js';
+import { getNumber } from '../../_utils/site-config.js';
 
 // Simple in-memory rate limiter (resets on Worker restart)
 // In production, use Cloudflare Rate Limiting or D1-backed counters
@@ -109,8 +110,8 @@ export async function onRequestGet({ request, env }) {
                 mainCode: masterPartner.main_code,
                 partnerId: masterPartner.id,
                 partnerName: masterPartner.name,
-                discountRate: 0.10,
-                commissionRate: 0.10,
+                discountRate: (dr => Number.isFinite(dr) ? dr : 0.10)(await getNumber(env, 'DEFAULT_DISCOUNT_RATE')),
+                commissionRate: (cr => Number.isFinite(cr) ? cr : 0.10)(await getNumber(env, 'DEFAULT_COMMISSION_RATE')),
             });
         }
 

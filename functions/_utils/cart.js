@@ -63,25 +63,52 @@ export async function loadCheckoutCart(env, sessionId) {
     }));
 }
 
-async function resolveSpec(env, item) {
-    const specId = Number.parseInt(item?.specId ?? item?.spec_id ?? 0, 10);
-    if (specId > 0) {
-        return env.DB.prepare(`
-            SELECT ps.id, ps.product_id
-            FROM product_specs ps WHERE ps.id = ? LIMIT 1
-        `).bind(specId).first();
+async function resolveSpecsBatch(env, items) {
+    const specIds = new Set();
+    const textSpecs = [];
+
+    for (const item of items) {
+        const specId = Number.parseInt(item?.specId ?? item?.spec_id ?? 0, 10);
+        if (specId > 0) {
+            specIds.add(specId);
+        } else {
+            const productId = String(item?.id || item?.productId || '').trim().toLowerCase();
+            const spec = String(item?.spec || item?.specification || '').trim();
+            if (productId && spec) {
+                const normalized = `${productId}|${spec.replace(/\s+/g, '').toLowerCase()}`;
+                textSpecs.push({ normalized, productId, spec, idx: textSpecs.length });
+            }
+        }
     }
 
-    const productId = String(item?.id || item?.productId || '').trim();
-    const specification = String(item?.spec || item?.specification || '').trim();
-    if (!productId || !specification) return null;
+    const specMap = new Map();
 
-    return env.DB.prepare(`
-        SELECT id, product_id FROM product_specs
-        WHERE LOWER(product_id) = LOWER(?)
-          AND LOWER(REPLACE(specification, ' ', '')) = LOWER(REPLACE(?, ' ', ''))
-        LIMIT 1
-    `).bind(productId, specification).first();
+    // Batch 1: resolve all numeric specIds at once
+    if (specIds.size > 0) {
+        const ids = Array.from(specIds);
+        const placeholders = ids.map(() => '?').join(',');
+        const rows = await env.DB.prepare(
+            `SELECT id, product_id FROM product_specs WHERE id IN (${placeholders})`
+        ).bind(...ids).all();
+        for (const row of (rows.results || [])) {
+            specMap.set(row.id, row);
+        }
+    }
+
+    // Batch 2: resolve text specs using specification_normalized index
+    if (textSpecs.length > 0) {
+        const normalizedList = textSpecs.map(t => t.normalized);
+        const placeholders = normalizedList.map(() => '?').join(',');
+        const rows = await env.DB.prepare(
+            `SELECT id, product_id, specification_normalized FROM product_specs
+             WHERE specification_normalized IN (${placeholders})`
+        ).bind(...normalizedList).all();
+        for (const row of (rows.results || [])) {
+            specMap.set(row.id, row);
+        }
+    }
+
+    return specMap;
 }
 
 export async function validateCartItems(env, items) {
@@ -89,17 +116,44 @@ export async function validateCartItems(env, items) {
         return { valid: false, error: 'Cart must contain no more than 50 items.' };
     }
 
-    const quantities = new Map();
+    // Validate quantities first
     for (const item of items) {
         const quantity = Number.parseInt(item?.qty ?? item?.quantity ?? 0, 10);
         if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) {
             return { valid: false, error: 'Cart quantity must be between 1 and 999.' };
         }
-        const spec = await resolveSpec(env, item);
-        if (!spec) return { valid: false, error: 'A cart item is no longer available.' };
-        const nextQuantity = (quantities.get(spec.id) || 0) + quantity;
+    }
+
+    // Batch-resolve all specs (2 queries max, regardless of item count)
+    const specMap = await resolveSpecsBatch(env, items);
+
+    const quantities = new Map();
+    for (const item of items) {
+        const specId = Number.parseInt(item?.specId ?? item?.spec_id ?? 0, 10);
+        const quantity = Number.parseInt(item?.qty ?? item?.quantity ?? 0, 10);
+
+        let resolved = null;
+        if (specId > 0) {
+            resolved = specMap.get(specId);
+        } else {
+            // Find by product_id + normalized spec
+            for (const [id, row] of specMap) {
+                if (row.product_id && row.specification_normalized) {
+                    const productId = String(item?.id || item?.productId || '').trim().toLowerCase();
+                    const spec = String(item?.spec || item?.specification || '').trim();
+                    const expected = `${productId}|${spec.replace(/\s+/g, '').toLowerCase()}`;
+                    if (row.specification_normalized === expected) {
+                        resolved = row;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!resolved) return { valid: false, error: 'A cart item is no longer available.' };
+        const nextQuantity = (quantities.get(resolved.id) || 0) + quantity;
         if (nextQuantity > 999) return { valid: false, error: 'Combined item quantity exceeds 999.' };
-        quantities.set(spec.id, nextQuantity);
+        quantities.set(resolved.id, nextQuantity);
     }
 
     return {

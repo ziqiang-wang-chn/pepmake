@@ -7,6 +7,8 @@ CREATE TABLE partners (
     name TEXT NOT NULL,
     role TEXT DEFAULT 'Representative',
     clicks_base INTEGER DEFAULT 0,  -- Seed base clicks for simulation migration
+    social_platform TEXT,
+    social_handle TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE partner_codes (
@@ -59,6 +61,7 @@ CREATE TABLE orders (
     referrer_code TEXT,                     -- The specific campaign_code used
     partner_id INTEGER,                     -- Master partner credited for this order
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP, partner_commission_amount REAL DEFAULT 0.0, session_id TEXT, order_status TEXT NOT NULL DEFAULT 'Pending', fulfillment_status TEXT NOT NULL DEFAULT 'Unfulfilled', checkout_attempt_id TEXT, payment_access_token_hash TEXT, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, abandoned_at DATETIME, confirmed_at DATETIME,
+    admin_notes TEXT, carrier TEXT, tracking_number TEXT,
     FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE SET NULL,
     FOREIGN KEY(referrer_code) REFERENCES partner_codes(campaign_code) ON DELETE SET NULL
 );
@@ -236,3 +239,39 @@ CREATE INDEX idx_orders_fulfillment_status ON orders(fulfillment_status);
 CREATE INDEX idx_payment_attempts_order ON payment_attempts(order_id);
 CREATE INDEX idx_payment_attempts_status ON payment_attempts(status);
 CREATE INDEX idx_webhook_events_order ON payment_webhook_events(order_number);
+
+CREATE TABLE custom_inquiries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    inquiry_id TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    specifications TEXT,
+    file_name TEXT,
+    file_key TEXT,
+    file_url TEXT,
+    file_size INTEGER,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status TEXT DEFAULT 'pending'
+);
+
+CREATE TABLE contact_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    message_id TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    channel TEXT DEFAULT 'email',
+    handle TEXT,
+    message TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status TEXT DEFAULT 'unread'
+);
+
+CREATE TABLE partner_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    partner_id INTEGER NOT NULL,
+    token TEXT UNIQUE NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (partner_id) REFERENCES partners(id) ON DELETE CASCADE
+);
+CREATE INDEX idx_partner_sessions_token ON partner_sessions(token);

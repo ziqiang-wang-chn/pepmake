@@ -13,7 +13,7 @@ const Quality = lazy(() => import('./pages/Quality'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Faq = lazy(() => import('./pages/Faq'));
 const Checkout = lazy(() => import('./pages/Checkout'));
-const Affiliate = lazy(() => import('./pages/Affiliate'));
+const PartnerDashboard = lazy(() => import('./pages/Affiliate'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
@@ -28,8 +28,17 @@ function App() {
     // Parse referral code if present in URL search params
     useEffect(() => {
         const getRefFromUrl = () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            let refCode = urlParams.get('ref');
+            // Parse ref from both query string and hash fragment (hash-based routing)
+            const searchParams = new URLSearchParams(window.location.search);
+            let refCode = searchParams.get('ref');
+
+            if (!refCode && window.location.hash) {
+                const hashQuery = window.location.hash.split('?')[1];
+                if (hashQuery) {
+                    const hashParams = new URLSearchParams(hashQuery);
+                    refCode = hashParams.get('ref');
+                }
+            }
 
             if (refCode) {
                 const cleanCode = refCode.toUpperCase().trim().replace(/[^A-Z0-9-]/g, '').slice(0, 50);
@@ -49,7 +58,7 @@ function App() {
                         });
                 }
 
-                // Track click in D1 backend once per session per code
+                // Track click in D1 backend — once per session per code
                 const sessionKey = `pepmake_click_tracked_${cleanCode}`;
                 if (!sessionStorage.getItem(sessionKey)) {
                     sessionStorage.setItem(sessionKey, 'true');
@@ -549,16 +558,13 @@ function App() {
                             <Route path="/contact" element={<Contact />} />
                             <Route path="/faq" element={<Faq />} />
                             <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} />} />
-                            <Route path="/affiliate" element={<Affiliate showToast={showToast} />} />
-                            <Route path="/partner" element={<Affiliate showToast={showToast} />} />
-                            <Route path="/partners" element={<Affiliate showToast={showToast} />} />
-                            <Route path="/partner/dashboard" element={<Affiliate showToast={showToast} />} />
+                            <Route path="/partner" element={<PartnerDashboard showToast={showToast} />} />
                             <Route path="/signup" element={<PartnerSignup showToast={showToast} />} />
                             <Route path="/partner-signup" element={<PartnerSignup showToast={showToast} />} />
                             <Route path="/partner/signup" element={<PartnerSignup showToast={showToast} />} />
                             <Route path="/terms" element={<Terms />} />
                             <Route path="/privacy" element={<Privacy />} />
-                            <Route path="/admin" element={<Admin />} />
+                            <Route path="/bossx" element={<Admin />} />
                             <Route path="/blog" element={<Blog />} />
                             <Route path="/blog/:slug" element={<Blog />} />
                             <Route path="/about" element={<About />} />

@@ -9,6 +9,7 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { verifyToken } from '../../_utils/crypto.js';
 import { validatePromoCode } from '../../_utils/validation.js';
+import { getNumber } from '../../_utils/site-config.js';
 
 /**
  * POST — Generate a new campaign code.
@@ -27,14 +28,20 @@ export async function onRequestPost({ request, env }) {
             return errorResponse('Suffix can only contain letters, numbers, and hyphens (max 30 chars).', 400);
         }
 
-        // Validate rates
-        const disc = parseFloat(discountRate) || 0.10;
-        const comm = parseFloat(commissionRate) || 0.10;
-        if (disc + comm > 0.2001) {
-            return errorResponse('Total margin (discount + commission) cannot exceed 20%.', 400);
+        // Validate rates (from site config)
+        const defaultRate = await getNumber(env, 'DEFAULT_COMMISSION_RATE');
+        const maxTotal = await getNumber(env, 'MAX_TOTAL_ALLOCATION');
+        const maxSingle = await getNumber(env, 'MAX_SINGLE_RATE');
+        const safeDefault = Number.isFinite(defaultRate) ? defaultRate : 0.10;
+        const safeMaxTotal = Number.isFinite(maxTotal) ? maxTotal : 0.20;
+        const safeMaxSingle = Number.isFinite(maxSingle) ? maxSingle : 0.20;
+        const disc = parseFloat(discountRate) || safeDefault;
+        const comm = parseFloat(commissionRate) || safeDefault;
+        if (disc + comm > safeMaxTotal + 0.0001) {
+            return errorResponse(`Total margin (discount + commission) cannot exceed ${Math.round(safeMaxTotal * 100)}%.`, 400);
         }
-        if (disc < 0 || comm < 0 || disc > 0.20 || comm > 0.20) {
-            return errorResponse('Rates must be between 0% and 20%.', 400);
+        if (disc < 0 || comm < 0 || disc > safeMaxSingle || comm > safeMaxSingle) {
+            return errorResponse(`Rates must be between 0% and ${Math.round(safeMaxSingle * 100)}%.`, 400);
         }
 
         const valType = validityType || 'permanent';
@@ -78,6 +85,27 @@ export async function onRequestPost({ request, env }) {
         return jsonResponse({ success: true, campaignCode });
     } catch (err) {
         console.error(`[CODES] POST Error: ${err.message}`, err.stack);
+        return errorResponse('An unexpected error occurred.', 500, err.message);
+    }
+}
+
+/**
+ * DELETE — Remove a campaign code.
+ */
+export async function onRequestDelete({ request, env }) {
+    try {
+        const { campaignCode } = await request.json();
+        if (!campaignCode) {
+            return errorResponse('campaignCode is required.', 400);
+        }
+
+        await env.DB.prepare(
+            `DELETE FROM partner_codes WHERE campaign_code = ?`
+        ).bind(campaignCode.toUpperCase()).run();
+
+        return jsonResponse({ success: true });
+    } catch (err) {
+        console.error(`[CODES] DELETE Error: ${err.message}`, err.stack);
         return errorResponse('An unexpected error occurred.', 500, err.message);
     }
 }
