@@ -7,7 +7,9 @@ import { generateUUID, generateSalt, sha256Hex, verifyToken } from './crypto.js'
 import { appendCartCookie, getCartSession, isSameOriginRequest } from './cart-session.js';
 import { loadCart, loadCheckoutCart, replaceCartItems } from './cart.js';
 import { createOxaPayment } from './oxapay.js';
-import { sendEmail, generateUniversalEmailHtml } from './email.js';
+import { sendEmail, orderCreatedEmail } from './email.js';
+import { ensurePaymentCartSchema } from './schema.js';
+import { getNumber } from './site-config.js';
 
 function dollars(cents) {
     return Number((cents / 100).toFixed(2));
@@ -48,9 +50,11 @@ async function getPromotion(env, promoCode, customerEmail) {
     ).bind(promoCode).first();
     if (!partner) return { discountRate: 0, commissionRate: 0, partnerId: null, campaignCode: null, isCustom: false, isSelfReferral: false };
 
+    const defaultRate = await getNumber(env, 'DEFAULT_DISCOUNT_RATE');
+    const rate = Number.isFinite(defaultRate) ? defaultRate : 0.10;
     return {
-        discountRate: 0.10,
-        commissionRate: 0.10,
+        discountRate: rate,
+        commissionRate: rate,
         partnerId: partner.id,
         campaignCode: null,
         isCustom: false,
@@ -69,7 +73,11 @@ async function calculateShippingCents(env, country, weight) {
             FROM shipping_rates WHERE country_code = 'DEFAULT' AND is_active = 1 LIMIT 1
         `).first();
     }
-    if (!rule) return country === 'US' ? 4800 : 7100;
+    if (!rule) {
+        const usFallback = await getNumber(env, 'US_FALLBACK_SHIPPING_CENTS');
+        const intlFallback = await getNumber(env, 'INTL_FALLBACK_SHIPPING_CENTS');
+        return country === 'US' ? (Number.isFinite(usFallback) ? usFallback : 4800) : (Number.isFinite(intlFallback) ? intlFallback : 7000);
+    }
 
     let fee = Number(rule.base_price);
     if (weight > Number(rule.base_weight)) {
@@ -114,32 +122,12 @@ async function applyPartnerCredit(env, order, partnerId, requestedCents) {
 }
 
 function queueOrderEmail(context, env, order, items, appliedCreditCents, actionUrl) {
-    const html = generateUniversalEmailHtml({
-        type: 'ORDER_CREATED',
-        title: `Order Confirmed - ${order.order_number}`,
-        subTitle: order.payment_status === 'Paid'
-            ? 'Your order is confirmed and is now being processed.'
-            : 'Your order has been saved. Complete your payment below.',
-        order: {
-            orderNumber: order.order_number,
-            customerName: order.customer_name,
-            shippingCountry: order.shipping_country,
-            shippingAddress: order.shipping_address,
-            postalCode: order.postal_code,
-            subtotal: order.subtotal,
-            shippingFee: order.shipping_fee,
-            creditApplied: dollars(appliedCreditCents),
-            finalTotal: order.final_total,
-        },
-        items: items.map(item => ({
-            name: item.name,
-            specName: item.specName,
-            price: dollars(item.unitPriceCents),
-            quantity: item.quantity,
-        })),
+    const html = orderCreatedEmail(
+        { ...order, discount: order.discount || null },
+        items.map(i => ({ name: i.name, specName: i.specName, price: dollars(i.unitPriceCents), quantity: i.quantity })),
         actionUrl,
-        actionText: order.payment_status === 'Paid' ? 'View Order' : 'Pay Now via Crypto (OxaPay)',
-    });
+        appliedCreditCents
+    );
 
     const promise = sendEmail({
         env,
@@ -166,6 +154,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
     const { request, env } = context;
     try {
         if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
+        await ensurePaymentCartSchema(env);
         const body = await request.json();
         const session = await getCartSession(request, env);
         const checkoutAttemptId = String(body.checkoutAttemptId || '').trim();
@@ -177,7 +166,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             SELECT * FROM orders WHERE checkout_attempt_id = ? AND session_id = ? LIMIT 1
         `).bind(checkoutAttemptId, session.sessionId).first();
         if (priorAttempt) {
-            if (priorAttempt.payment_status === 'Paid' || priorAttempt.pay_link) {
+            if (priorAttempt.payment_status === 'Paid' || (priorAttempt.pay_link && priorAttempt.payment_status === 'Pending')) {
                 return appendCartCookie(jsonResponse(orderResponse(priorAttempt, { payLink: priorAttempt.pay_link || null })), session.setCookie);
             }
         }
@@ -188,6 +177,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         const country = validateCountryCode(body.shippingCountry || '');
         const address = validateAddress(body.shippingAddress || '');
         const postal = validatePostalCode(body.postalCode || '');
+        const paymentMethod = ['OxaPay','Wise','PayPal'].includes(body.paymentMethod) ? body.paymentMethod : 'OxaPay';
         for (const result of [name, email, phone, country, address, postal]) {
             if (!result.valid) return appendCartCookie(errorResponse(result.error, 400), session.setCookie);
         }
@@ -227,15 +217,15 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                     subtotal, shipping_fee, credit_offset, final_total,
                     partner_commission_amount, referrer_code, partner_id,
                     payment_status, order_status, fulfillment_status,
-                    session_id, checkout_attempt_id, created_at, updated_at
+                    session_id, checkout_attempt_id, payment_method, created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?,
-                          'Pending', 'Pending', 'Unfulfilled', ?, ?, datetime('now'), datetime('now'))
+                          'Pending', 'Pending', 'Unfulfilled', ?, ?, ?, datetime('now'), datetime('now'))
             `).bind(
                 orderNumber, name.value, email.value, phone.value,
                 country.value, address.value, postal.value, totalWeight,
                 dollars(subtotalCents), dollars(shippingCents), dollars(beforeCreditCents),
                 dollars(commissionCents), promo.campaignCode, promo.partnerId,
-                session.sessionId, checkoutAttemptId,
+                session.sessionId, checkoutAttemptId, paymentMethod,
             ).run();
         }
 
@@ -282,7 +272,12 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
 
         const requestedCreditCents = body.useCredit ? beforeCreditCents : 0;
         const appliedCreditCents = await applyPartnerCredit(env, order, creditPartnerId, requestedCreditCents);
-        const finalCents = Math.max(0, beforeCreditCents - appliedCreditCents);
+        let finalCents = Math.max(0, beforeCreditCents - appliedCreditCents);
+
+        // PayPal: add 5% platform fee
+        if (paymentMethod === 'PayPal' && finalCents > 0) {
+            finalCents = Math.round(finalCents * 1.05);
+        }
         await env.DB.prepare(`
             UPDATE orders SET credit_offset = ?, final_total = ?, updated_at = datetime('now') WHERE id = ?
         `).bind(dollars(appliedCreditCents), dollars(finalCents), order.id).run();
@@ -290,6 +285,8 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
 
         const accessToken = generateSalt(32);
         let payment = { success: true, payLink: null };
+        const isManual = paymentMethod === 'Wise' || paymentMethod === 'PayPal';
+
         if (finalCents === 0) {
             const accessTokenHash = await sha256Hex(accessToken);
             await env.DB.batch([
@@ -304,13 +301,21 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                     VALUES (?, 'StoreCredit', 0, 'USD', 'Paid', datetime('now'), datetime('now'))
                 `).bind(order.id),
             ]);
+        } else if (isManual) {
+            // Manual payment: store accessToken hash, return raw token to frontend
+            const accessTokenHash = await sha256Hex(accessToken);
+            await env.DB.prepare(`
+                UPDATE orders SET payment_status = 'ManualPending',
+                    payment_access_token_hash = ?, updated_at = datetime('now')
+                WHERE id = ?
+            `).bind(accessTokenHash, order.id).run();
+            payment.manualAccessToken = accessToken;
         } else {
             payment = await createOxaPayment({
                 request, env, order, accessToken,
                 description: `Order ${order.order_number} - PEPMAKE`,
             });
             if (!payment.success) {
-                // The original cart is still present, so mark it as already containing this order snapshot.
                 await env.DB.prepare(`
                     INSERT OR IGNORE INTO order_cart_merges (order_id, cart_session_id, merged_at)
                     VALUES (?, ?, datetime('now'))
@@ -330,13 +335,17 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         order = await env.DB.prepare(`SELECT * FROM orders WHERE id = ?`).bind(order.id).first();
 
         const origin = new URL(request.url).origin;
-        const actionUrl = finalCents === 0
-            ? `${origin}/checkout?status=return&orderId=${encodeURIComponent(order.order_number)}&accessToken=${encodeURIComponent(accessToken)}`
-            : `${origin}/checkout?orderId=${encodeURIComponent(order.order_number)}&action=pay&accessToken=${encodeURIComponent(accessToken)}`;
+        const actionUrl = isManual
+            ? `${origin}/checkout?orderId=${encodeURIComponent(order.order_number)}&action=manual&accessToken=${encodeURIComponent(accessToken)}`
+            : finalCents === 0
+                ? `${origin}/checkout?status=return&orderId=${encodeURIComponent(order.order_number)}&accessToken=${encodeURIComponent(accessToken)}`
+                : `${origin}/checkout?orderId=${encodeURIComponent(order.order_number)}&action=pay&accessToken=${encodeURIComponent(accessToken)}`;
         queueOrderEmail(context, env, order, cartItems, appliedCreditCents, actionUrl);
 
         return appendCartCookie(jsonResponse(orderResponse(order, {
             payLink: payment.payLink,
+            paymentMethod,
+            manualAccessToken: payment.manualAccessToken || null,
             discountApplied: promo.discountRate > 0,
             isSelfReferral: promo.isSelfReferral,
         })), session.setCookie);

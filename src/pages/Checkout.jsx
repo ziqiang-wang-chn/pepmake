@@ -86,6 +86,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const [returnOrderId, setReturnOrderId] = useState('');
     const [orderInfo, setOrderInfo] = useState(null);
     const [ruoAccepted, setRuoAccepted] = useState(false);
+    const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('OxaPay');
+    const [manualPaymentSubmitted, setManualPaymentSubmitted] = useState(false);
+    const [uploadingProof, setUploadingProof] = useState(false);
+    const [proofFiles, setProofFiles] = useState([]);
+    const [proofNote, setProofNote] = useState('');
+    const [transferAmount, setTransferAmount] = useState('');
+    const [transactionRef, setTransactionRef] = useState('');
     const [isLoadingPayment, setIsLoadingPayment] = useState(false);
     const checkoutAttemptRef = useRef(crypto.randomUUID());
 
@@ -103,6 +110,54 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const [appliedPromo, setAppliedPromo] = useState(null);
     const [promoError, setPromoError] = useState('');
     const [isValidatingPromo, setIsValidatingPromo] = useState(false);
+
+    // Recover order from URL or localStorage on page load
+    useEffect(() => {
+        const searchParams = new URLSearchParams(window.location.search);
+        const urlOrderId = searchParams.get('orderId');
+        const urlAction = searchParams.get('action');
+
+        // Already handled by action=manual handler — skip
+        if (urlOrderId && urlAction === 'manual') return;
+
+        // Try localStorage recovery (for manual payment orders after refresh)
+        if (!urlOrderId) {
+            try {
+                const saved = JSON.parse(localStorage.getItem('pepmake_active_order') || 'null');
+                if (saved && saved.orderId && (saved.paymentMethod === 'Wise' || saved.paymentMethod === 'PayPal')) {
+                    // Only recover orders less than 24h old
+                    if (Date.now() - saved.timestamp < 24 * 60 * 60 * 1000) {
+                        fetch(`/api/checkout/status?orderId=${encodeURIComponent(saved.orderId)}${saved.accessToken ? '&accessToken=' + encodeURIComponent(saved.accessToken) : ''}`)
+                            .then(res => res.json())
+                            .then(data => {
+                                if (!data.success) { localStorage.removeItem('pepmake_active_order'); return; }
+                                setOrderId(data.order.orderNumber);
+                                setOrderInfo({ finalTotal: data.order.finalTotal, paymentMethod: data.order.paymentMethod || saved.paymentMethod, customerName: data.order.customerName, shippingAddress: data.order.shippingAddress, postalCode: data.order.postalCode, shippingCountry: data.order.shippingCountry, paymentStatus: data.order.paymentStatus });
+                                setSelectedPaymentMethod(data.order.paymentMethod || saved.paymentMethod);
+                                if (data.order.customerName) {
+                                    setName(data.order.customerName || '');
+                                    setAddress(data.order.shippingAddress || '');
+                                    setPostcode(data.order.postalCode || '');
+                                }
+                                if (data.order.paymentStatus === 'ProofSubmitted') setManualPaymentSubmitted(true);
+                                if (data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Confirmed') setPaymentConfirmed(true);
+                                // Only show submitted view for orders still in a relevant state
+                                if (data.order.paymentStatus === 'Pending' || data.order.paymentStatus === 'ProofSubmitted' || data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Confirmed' || data.order.paymentStatus === 'Completed') {
+                                    setIsSubmitted(true);
+                                } else {
+                                    // Order is in a terminal non-pending state — clean up and let user start fresh
+                                    localStorage.removeItem('pepmake_active_order');
+                                    showToast(`Order ${data.order.orderNumber} is ${data.order.paymentStatus}. Starting a new order.`);
+                                }
+                            })
+                            .catch(() => {});
+                    } else {
+                        localStorage.removeItem('pepmake_active_order');
+                    }
+                }
+            } catch {}
+        }
+    }, []);
 
     // GAP #34: Cart merge dialog state
     const [mergeDialog, setMergeDialog] = useState(null);
@@ -139,38 +194,34 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         return () => clearTimeout(timer);
     }, [referrerCode]);
 
-    // Logged in partner credit offset states & helpers
+    // Logged in partner credit offset states & helpers (D1 session-based)
     const [loggedPartner] = useState(() => {
-        return localStorage.getItem('pepmake_partner_logged') || '';
+        return localStorage.getItem('pepmake_partner_code') || '';
     });
     const [useCredit, setUseCredit] = useState(false);
-    const [partnerBalance, setPartnerBalance] = useState(0); // From D1 API
+    const [partnerBalance, setPartnerBalance] = useState(0);
     const [partnerBalanceLoaded, setPartnerBalanceLoaded] = useState(false);
     const [redirectingModal, setRedirectingModal] = useState(null);
     const [paymentIframeUrl, setPaymentIframeUrl] = useState(null);
 
-    // Renew (unpaid order resume) — items already in main cart via App
+    // Renew (unpaid order resume)
     const [isRenew, setIsRenew] = useState(false);
     const [renewOrderId, setRenewOrderId] = useState(null);
 
-    // Fetch real partner balance from D1 backend (with JWT auth)
+    // Fetch partner balance from D1 backend (Bearer auth via session token)
     useEffect(() => {
         if (!loggedPartner) {
             setPartnerBalance(0);
             setPartnerBalanceLoaded(true);
             return;
         }
-        const token = localStorage.getItem('pepmake_partner_token');
+        const token = localStorage.getItem('pepmake_partner_session');
         const headers = { 'Content-Type': 'application/json' };
-        if (token) {
-            headers['Authorization'] = `Bearer ${token}`;
-        }
-        fetch(`/api/partner/dashboard?code=${encodeURIComponent(loggedPartner)}`, { headers })
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        fetch('/api/partner/dashboard', { headers })
             .then(res => res.json())
             .then(data => {
-                if (data.success) {
-                    setPartnerBalance(data.partner.availableBalance || 0);
-                }
+                if (data.success) setPartnerBalance(data.partner.availableBalance || 0);
                 setPartnerBalanceLoaded(true);
             })
             .catch(() => setPartnerBalanceLoaded(true));
@@ -335,9 +386,12 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     .then(data => {
                         if (!mounted || !data.success) return;
                         setOrderInfo(data.order);
+                        if (data.order.paymentMethod) setSelectedPaymentMethod(data.order.paymentMethod);
+                        const isManual = data.order.paymentMethod === 'Wise' || data.order.paymentMethod === 'PayPal';
                         const confirmed = data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Completed';
+                        if (isManual && data.order.paymentStatus === 'ProofSubmitted') setManualPaymentSubmitted(true);
                         setPaymentConfirmed(confirmed);
-                        if (!confirmed && !['Failed', 'Expired', 'Underpaid'].includes(data.order.paymentStatus)) {
+                        if (!confirmed && data.order.paymentStatus === 'Pending') {
                             statusTimer = window.setTimeout(checkReturnedPayment, 3000);
                         }
                     })
@@ -373,6 +427,41 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     console.error("Pay link fetch error:", err);
                     showToast("Failed to load payment link.");
                 });
+        } else if (orderIdParam && actionParam === 'manual') {
+            // Manual payment email link — load order and show proof upload
+            const accessToken = searchParams.get('accessToken') || '';
+            fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderIdParam)}&accessToken=${encodeURIComponent(accessToken)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) { showToast('Order not found.'); return; }
+                    const o = data.order;
+                    setOrderId(orderIdParam);
+                    setOrderInfo({
+                        finalTotal: o.finalTotal, paymentMethod: o.paymentMethod || 'Wise',
+                        customerName: o.customerName, shippingAddress: o.shippingAddress,
+                        postalCode: o.postalCode, shippingCountry: o.shippingCountry,
+                        paymentStatus: o.paymentStatus,
+                    });
+                    setSelectedPaymentMethod(o.paymentMethod || 'Wise');
+                    // Pre-fill form state for copy button
+                    if (o.customerName) {
+                        setName(o.customerName || '');
+                        setAddress(o.shippingAddress || '');
+                        setPostcode(o.postalCode || '');
+                    }
+                    if (o.paymentStatus === 'Paid' || o.paymentStatus === 'Confirmed') {
+                        setPaymentConfirmed(true);
+                    } else if (o.paymentStatus === 'ProofSubmitted') {
+                        setManualPaymentSubmitted(true);
+                    }
+                    // Only show submitted view for orders still in a relevant state
+                    if (o.paymentStatus === 'Pending' || o.paymentStatus === 'ProofSubmitted' || o.paymentStatus === 'Paid' || o.paymentStatus === 'Confirmed' || o.paymentStatus === 'Completed') {
+                        setIsSubmitted(true);
+                    } else {
+                        showToast(`Order ${orderIdParam} is ${o.paymentStatus}. Cannot continue.`);
+                    }
+                })
+                .catch(() => showToast('Failed to load order.'));
         }
         return () => {
             mounted = false;
@@ -449,6 +538,40 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         return () => clearTimeout(timer);
     }, [selectedCountry, appliedPromo, email, name, referrerCode]);
 
+    const handleUploadProof = async () => {
+        if (proofFiles.length === 0) { showToast('Please select at least one payment proof image.'); return; }
+        setUploadingProof(true);
+        try {
+            const formData = new FormData();
+            formData.append('orderNumber', orderId);
+            for (const file of proofFiles) {
+                formData.append('proof', file);
+            }
+            formData.append('note', proofNote);
+            formData.append('transferAmount', transferAmount);
+            formData.append('transactionRef', transactionRef);
+            const res = await fetch('/api/checkout/upload-proof', {
+                method: 'POST', body: formData, credentials: 'same-origin',
+            });
+            const data = await res.json();
+            if (data.success) {
+                setManualPaymentSubmitted(true);
+                // Update localStorage recovery with new status
+                try {
+                    const saved = JSON.parse(localStorage.getItem('pepmake_active_order') || 'null');
+                    if (saved) { saved.status = 'ProofSubmitted'; localStorage.setItem('pepmake_active_order', JSON.stringify(saved)); }
+                } catch {}
+                showToast('Payment proof submitted! We will review and confirm your order shortly.');
+            } else {
+                showToast(data.error || 'Failed to upload proof.');
+            }
+        } catch {
+            showToast('Network error while uploading proof.');
+        } finally {
+            setUploadingProof(false);
+        }
+    };
+
     const handleFormSubmit = async (e) => {
         e.preventDefault();
         if (!selectedCountry) {
@@ -469,6 +592,18 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
         // Submit order to backend
         try {
+            // Sync cart before checkout (non-blocking — continue even on conflict)
+            fetch('/api/cart/sync', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    items: cart.map(item => ({
+                        specId: item.specId || item.spec_id,
+                        qty: item.qty,
+                    })),
+                }),
+            }).catch(() => {}); // fire-and-forget
+
             const payload = {
                 customerName: name,
                 customerEmail: email,
@@ -479,13 +614,12 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 promoCode: appliedPromo && appliedPromo.valid ? appliedPromo.campaignCode : null,
                 useCredit: useCredit,
                 checkoutAttemptId: checkoutAttemptRef.current,
+                paymentMethod: selectedPaymentMethod,
             };
 
-            const token = localStorage.getItem('pepmake_partner_token');
+            const token = localStorage.getItem('pepmake_partner_session');
             const submitHeaders = { 'Content-Type': 'application/json' };
-            if (token) {
-                submitHeaders['Authorization'] = `Bearer ${token}`;
-            }
+            if (token) submitHeaders['Authorization'] = `Bearer ${token}`;
 
             let submitData;
             if (isRenew && renewOrderId) {
@@ -527,6 +661,26 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 return;
             }
 
+            // Manual payment (Wise/PayPal): no payLink, show instructions + proof upload
+            if (submitData.paymentMethod === 'Wise' || submitData.paymentMethod === 'PayPal') {
+                setOrderId(randId);
+                setOrderInfo({ finalTotal: backendTotal, paymentMethod: submitData.paymentMethod });
+                setIsSubmitted(true);
+                setManualPaymentSubmitted(false);
+                // Persist to localStorage for page refresh recovery
+                const recovery = { orderId: randId, paymentMethod: submitData.paymentMethod, finalTotal: backendTotal, accessToken: submitData.manualAccessToken || '', timestamp: Date.now() };
+                localStorage.setItem('pepmake_active_order', JSON.stringify(recovery));
+                // Update browser URL so refresh + email link both work
+                if (submitData.manualAccessToken) {
+                    const newUrl = `${window.location.pathname}?orderId=${encodeURIComponent(randId)}&action=manual&accessToken=${encodeURIComponent(submitData.manualAccessToken)}`;
+                    window.history.replaceState(null, '', newUrl);
+                }
+                clearCart();
+                setIsLoadingPayment(false);
+                setRedirectingModal(null);
+                return;
+            }
+
             if (!submitData.payLink) {
                 showToast('Order saved, but the payment link could not be created. Please retry.');
                 setIsLoadingPayment(false);
@@ -545,24 +699,199 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             });
             setPaymentIframeUrl(submitData.payLink);
 
-            // Clean up from localStorage
-            try {
-                const saved = JSON.parse(localStorage.getItem('pepmake_pending_orders') || '[]');
-                const updated = saved.filter(o => o.orderNumber !== randId);
-                localStorage.setItem('pepmake_pending_orders', JSON.stringify(updated));
-            } catch {}
-
         } catch (err) {
             console.error("Checkout submit error:", err);
             setIsLoadingPayment(false);
             setRedirectingModal(null);
-            showToast("An error occurred during checkout.");
+            showToast(err.message || "An error occurred during checkout.");
         }
     };
 
     if (isSubmitted) {
+        const effectiveMethod = selectedPaymentMethod || orderInfo?.paymentMethod || 'OxaPay';
+        const isManual = effectiveMethod === 'Wise' || effectiveMethod === 'PayPal';
+
+        // Manual payment — show proof upload UI
+        if (isManual && !manualPaymentSubmitted && !paymentConfirmed) {
+            return (
+                <section className="page-hero" style={{ padding: '80px 16px 60px 16px', minHeight: '60vh' }}>
+                    <div style={{ maxWidth: '520px', margin: '0 auto', textAlign: 'center' }}>
+                        <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📤</div>
+                        <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>Upload Your Payment Proof</h2>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '24px' }}>
+                            Order <strong style={{ color: 'var(--accent-color)' }}>{orderId}</strong> has been saved.
+                            Complete your {selectedPaymentMethod} payment, then upload the proof below.
+                        </p>
+
+                        {selectedPaymentMethod === 'Wise' ? (
+                            <div style={{ padding: '20px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', textAlign: 'left', marginBottom: '20px', fontSize: '0.85rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+                                <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '10px' }}>💱 Wise Transfer Details</strong>
+                                {[
+                                    { label: 'Account Holder', value: 'PEPMAKE LTD' },
+                                    { label: 'IBAN', value: 'BE71 9670 3528 7149' },
+                                    { label: 'BIC/SWIFT', value: 'TRWIBEB1XXX' },
+                                    { label: 'Amount', value: `$${orderInfo?.finalTotal || '—'} USD` },
+                                ].map(row => (
+                                    <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>
+                                        <span style={{ color: '#94a3b8', fontSize: '0.8rem' }}>{row.label}:</span>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <strong style={{ fontSize: '0.85rem' }}>{row.value}</strong>
+                                            <button onClick={() => { navigator.clipboard.writeText(row.value); showToast(`${row.label} copied!`); }}
+                                                style={{ padding: '2px 8px', fontSize: '0.7rem', cursor: 'pointer', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '3px', color: 'var(--text-secondary)' }}>📋</button>
+                                        </div>
+                                    </div>
+                                ))}
+                                <div style={{ marginTop: '10px', color: '#ef4444', fontWeight: 600, fontSize: '0.8rem' }}>⚠ Ref: Your name &amp; address only — no product names</div>
+                            </div>
+                        ) : (
+                            <div style={{ padding: '20px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', textAlign: 'left', marginBottom: '20px', fontSize: '0.85rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+                                <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '10px' }}>🅿️ PayPal Transfer Details</strong>
+                                {[
+                                    { label: 'Send to', value: 'payments@pepmake.com' },
+                                    { label: 'Amount', value: `$${orderInfo?.finalTotal || '—'} USD` },
+                                ].map(row => (
+                                    <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>
+                                        <span style={{ color: '#94a3b8', fontSize: '0.8rem' }}>{row.label}:</span>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <strong style={{ fontSize: '0.85rem' }}>{row.value}</strong>
+                                            <button onClick={() => { navigator.clipboard.writeText(row.value); showToast(`${row.label} copied!`); }}
+                                                style={{ padding: '2px 8px', fontSize: '0.7rem', cursor: 'pointer', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '3px', color: 'var(--text-secondary)' }}>📋</button>
+                                        </div>
+                                    </div>
+                                ))}
+                                <div style={{ marginTop: '10px', color: '#ef4444', fontWeight: 600, fontSize: '0.8rem' }}>⚠ Ref: Your name &amp; address only — no product names</div>
+                            </div>
+                        )}
+
+                        <div style={{ padding: '16px', backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.78rem', color: '#ef4444', marginBottom: '20px', lineHeight: 1.5 }}>
+                            ⚠️ <strong>You may write your name and shipping address.</strong> Do NOT write peptide, Tirzepatide, BPC-157, or any chemical names. Your shipping address is on file in this order — no need to repeat it in the payment. Your order number is sufficient for matching.
+                        </div>
+
+                        {/* Quick Copy for Payment Note */}
+                        <div style={{ padding: '16px', backgroundColor: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.25)', borderRadius: 'var(--border-radius-sm)', textAlign: 'left', marginBottom: '20px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                <strong style={{ fontSize: '0.85rem', color: '#10b981' }}>📋 Copy for Payment Note</strong>
+                                <button
+                                    onClick={() => {
+                                        const text = [
+                                            name,
+                                            address,
+                                            `${postcode} ${selectedCountry?.name || selectedCountry?.code || ''}`,
+                                            `Order: ${orderId}`,
+                                        ].filter(Boolean).join('\n');
+                                        navigator.clipboard.writeText(text);
+                                        showToast('Payment note copied!');
+                                    }}
+                                    className="btn btn-sm"
+                                    style={{ padding: '4px 12px', fontSize: '0.75rem', fontWeight: 600, color: '#10b981', border: '1px solid #10b981', borderRadius: '4px', cursor: 'pointer', background: 'transparent' }}
+                                >📋 Copy</button>
+                            </div>
+                            <code style={{ display: 'block', padding: '8px 12px', backgroundColor: 'var(--bg-primary)', borderRadius: '4px', fontSize: '0.78rem', fontFamily: 'monospace', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap', lineHeight: 1.4 }}>
+                                {[name, address, `${postcode} ${selectedCountry?.name || selectedCountry?.code || ''}`, `Order: ${orderId}`].filter(Boolean).join('\n') || '(Fill form fields above first)'}
+                            </code>
+                        </div>
+
+                        {/* Multi-File Upload Zone */}
+                        <div
+                            onDragOver={(e) => { e.preventDefault(); e.currentTarget.style.borderColor = '#10b981'; }}
+                            onDragLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-color)'; }}
+                            onDrop={(e) => {
+                                e.preventDefault();
+                                e.currentTarget.style.borderColor = 'var(--border-color)';
+                                const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/') || f.type === 'application/pdf');
+                                setProofFiles(prev => [...prev, ...files]);
+                            }}
+                            style={{ padding: '30px 20px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '2px dashed var(--border-color)', marginBottom: '16px', textAlign: 'center', cursor: 'pointer', transition: 'border-color 0.2s' }}
+                            onClick={() => document.getElementById('proof-file-input').click()}
+                        >
+                            <input
+                                id="proof-file-input"
+                                type="file"
+                                accept="image/*,.pdf"
+                                multiple
+                                onChange={(e) => {
+                                    const files = Array.from(e.target.files || []);
+                                    setProofFiles(prev => [...prev, ...files]);
+                                }}
+                                style={{ display: 'none' }}
+                            />
+                            <div style={{ fontSize: '2rem', marginBottom: '8px' }}>📎</div>
+                            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '4px' }}>Drop payment proof here or click to browse</div>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>PNG, JPG, PDF — up to 10MB each</div>
+                        </div>
+
+                        {/* File List */}
+                        {proofFiles.length > 0 && (
+                            <div style={{ marginBottom: '16px' }}>
+                                <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                                    {proofFiles.length} file{proofFiles.length > 1 ? 's' : ''} selected:
+                                </div>
+                                {proofFiles.map((f, i) => (
+                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', backgroundColor: 'var(--bg-secondary)', borderRadius: '4px', border: '1px solid var(--border-color)', marginBottom: '4px', fontSize: '0.82rem' }}>
+                                        <span style={{ color: 'var(--text-primary)' }}>
+                                            {f.type.startsWith('image/') ? '🖼️' : '📄'} {f.name}
+                                            <span style={{ color: 'var(--text-muted)', marginLeft: '8px' }}>({(f.size / 1024).toFixed(0)} KB)</span>
+                                        </span>
+                                        <button
+                                            onClick={() => setProofFiles(prev => prev.filter((_, j) => j !== i))}
+                                            style={{ padding: '2px 8px', fontSize: '0.7rem', cursor: 'pointer', background: 'transparent', border: '1px solid #ef4444', borderRadius: '3px', color: '#ef4444' }}
+                                        >✕</button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                            <div>
+                                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', marginBottom: '6px', color: 'var(--text-secondary)' }}>Amount Sent (optional)</label>
+                                <input type="number" step="0.01" placeholder="e.g. 105.00" value={transferAmount}
+                                    onChange={(e) => setTransferAmount(e.target.value)}
+                                    style={{ width: '100%', padding: '10px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)', fontSize: '0.85rem' }} />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', marginBottom: '6px', color: 'var(--text-secondary)' }}>Transaction Ref (optional)</label>
+                                <input type="text" placeholder="e.g. WISE-12345678" value={transactionRef}
+                                    onChange={(e) => setTransactionRef(e.target.value)}
+                                    style={{ width: '100%', padding: '10px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)', fontSize: '0.85rem' }} />
+                            </div>
+                        </div>
+
+                        <div className="form-group" style={{ marginBottom: '16px' }}>
+                            <textarea className="form-input" rows="2" placeholder="Additional note (optional)" value={proofNote}
+                                onChange={(e) => setProofNote(e.target.value)}
+                                style={{ width: '100%', padding: '10px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)', fontSize: '0.85rem' }} />
+                        </div>
+
+                        <button onClick={handleUploadProof} disabled={uploadingProof} className="btn btn-primary"
+                            style={{ width: '100%', height: '48px', fontSize: '0.95rem' }}>
+                            {uploadingProof ? 'Uploading...' : '📤 Submit Payment Proof'}
+                        </button>
+                    </div>
+                </section>
+            );
+        }
+
+        // Manual payment proof submitted or order already in ProofSubmitted state
+        if (isManual && (manualPaymentSubmitted || orderInfo?.paymentStatus === 'ProofSubmitted') && !paymentConfirmed) {
+            return (
+                <section className="page-hero" style={{ padding: '80px 16px 60px 16px', minHeight: '60vh' }}>
+                    <div style={{ maxWidth: '480px', margin: '0 auto', textAlign: 'center' }}>
+                        <div style={{ fontSize: '3rem', marginBottom: '12px' }}>✅</div>
+                        <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>Proof Submitted — Awaiting Confirmation</h2>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '16px' }}>
+                            We've received your payment proof for order <strong style={{ color: 'var(--accent-color)' }}>{orderId}</strong>.
+                            Our team will review it within <strong>1-4 hours</strong>. You'll receive a confirmation email once approved.
+                        </p>
+                        <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+                            Order saved — you can close this page. Check your email for updates.
+                        </p>
+                    </div>
+                </section>
+            );
+        }
+
         const customerRef = localStorage.getItem('pepmake_ref') || '';
-        const isPartnerLogged = !!localStorage.getItem('pepmake_partner_logged');
+        const isPartnerLogged = !!localStorage.getItem('pepmake_partner_code');
         const shareLink = customerRef
             ? `${window.location.origin}/products?ref=${customerRef}`
             : `${window.location.origin}/signup`;
@@ -633,7 +962,39 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             );
         }
 
-        // View 2: Order submitted successfully (pending payment)
+        // Check for non-pending payment statuses (Expired, Failed, Cancelled, etc.)
+        const paymentStatus = orderInfo?.paymentStatus || '';
+        const isNonPendingTerminal = paymentStatus && paymentStatus !== 'Pending' && paymentStatus !== 'Paid' && paymentStatus !== 'Completed' && paymentStatus !== 'ProofSubmitted';
+
+        if (isNonPendingTerminal) {
+            // View 2b: Order is in a non-pending, non-paid terminal state
+            const statusMessages = {
+                'Failed': { icon: '✕', title: 'Payment Failed', desc: `Payment for order ${orderId || ''} could not be completed.` },
+                'Expired': { icon: '⏰', title: 'Payment Expired', desc: `The payment window for order ${orderId || ''} has expired.` },
+                'Underpaid': { icon: '⚠️', title: 'Payment Underpaid', desc: `The payment received for order ${orderId || ''} was less than the required amount.` },
+                'Cancelled': { icon: '🚫', title: 'Order Cancelled', desc: `Order ${orderId || ''} has been cancelled.` },
+                'Refunded': { icon: '↩️', title: 'Order Refunded', desc: `Order ${orderId || ''} has been refunded.` },
+                'ManualPending': { icon: '⏳', title: 'Manual Review Pending', desc: `Your payment proof for order ${orderId || ''} is under review.` },
+            };
+            const sm = statusMessages[paymentStatus] || { icon: '📋', title: `Order Status: ${paymentStatus}`, desc: `Order ${orderId || ''} is currently in "${paymentStatus}" status.` };
+            return (
+                <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
+                    <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
+                        <div className="success-card-panel" style={{ padding: '40px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
+                            <div style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', margin: '0 auto 24px auto' }}>{sm.icon}</div>
+                            <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>{sm.title}</h2>
+                            <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '24px' }}>{sm.desc}</p>
+                            <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
+                                <Link to="/products" className="btn btn-primary">Browse Products</Link>
+                                <Link to="/" className="btn btn-outline">Back to Home</Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // View 2: Order submitted successfully (pending payment — only reached when paymentStatus is Pending or empty)
         return (
             <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
                 <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
@@ -1105,6 +1466,35 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         ></textarea>
                                     </div>
 
+                                    {/* Payment Method Selector */}
+                                    <div className="form-group" style={{ marginBottom: '20px' }}>
+                                        <label className="form-label" style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', fontWeight: 600 }}>Payment Method</label>
+                                        <div style={{ display: 'flex', gap: '10px' }}>
+                                            {['OxaPay','Wise','PayPal'].map(m => (
+                                                <label key={m} style={{
+                                                    flex: 1, padding: '12px', textAlign: 'center',
+                                                    border: `2px solid ${selectedPaymentMethod === m ? '#10b981' : 'var(--border-color)'}`,
+                                                    borderRadius: 'var(--border-radius-sm)',
+                                                    backgroundColor: selectedPaymentMethod === m ? 'rgba(16,185,129,0.08)' : 'var(--bg-secondary)',
+                                                    cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem',
+                                                    color: selectedPaymentMethod === m ? '#10b981' : 'var(--text-secondary)',
+                                                    transition: 'all 0.2s'
+                                                }}>
+                                                    <input type="radio" name="paymentMethod" value={m}
+                                                        checked={selectedPaymentMethod === m}
+                                                        onChange={() => setSelectedPaymentMethod(m)}
+                                                        style={{ display: 'none' }} />
+                                                    {m === 'OxaPay' ? '₿ Crypto' : m === 'Wise' ? '💱 Wise' : '🅿️ PayPal (+5%)'}
+                                                </label>
+                                            ))}
+                                        </div>
+                                        {(selectedPaymentMethod === 'Wise' || selectedPaymentMethod === 'PayPal') && (
+                                            <div style={{ marginTop: '10px', padding: '12px 14px', backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.78rem', color: '#ef4444', lineHeight: 1.5 }}>
+                                                ⚠️ <strong>You may include your name and shipping address for order matching.</strong> Your shipping address will be taken from this order form. Do <strong>NOT</strong> mention peptide, research chemicals, Tirzepatide, or any product names — this will cause the payment to be rejected or the account to be frozen. Your order number <strong>{orderId || 'will be shown after submission'}</strong> is sufficient for identification.
+                                            </div>
+                                        )}
+                                    </div>
+
                                     {/* RUO Disclaimer Checkbox */}
                                     <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                                         <input 
@@ -1141,10 +1531,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             {isLoadingPayment ? (
                                                 <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                                     <span className="spinner-border" style={{ display: 'inline-block', width: '14px', height: '14px', border: '2px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
-                                                    Generating Crypto Invoice...
+                                                    Processing Order...
                                                 </span>
-                                            ) : (
+                                            ) : selectedPaymentMethod === 'OxaPay' ? (
                                                 "Submit & Pay with Crypto"
+                                            ) : selectedPaymentMethod === 'Wise' ? (
+                                                "Submit & Pay with Wise"
+                                            ) : (
+                                                "Submit & Pay with PayPal"
                                             )}
                                         </button>
                                     </div>
@@ -1357,10 +1751,16 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                         setPaymentStatus('paid');
                         if (pollRef.current) clearInterval(pollRef.current);
                         showToast('✅ Payment received! Thank you.');
-                        return; // stop polling
-                    } else if (status === 'Failed' || status === 'Expired' || status === 'Underpaid') {
-                        setPaymentStatus('failed');
+                        return;
+                    } else if (status === 'Failed' || status === 'Expired' || status === 'Underpaid' || status === 'ManualPending' || status === 'ProofSubmitted' || status === 'ProofRejected') {
+                        setPaymentStatus(status.toLowerCase());
                         if (pollRef.current) clearInterval(pollRef.current);
+                        return;
+                    } else if (status !== 'Pending') {
+                        // Unrecognized non-pending status — stop polling and show the status
+                        setPaymentStatus(status.toLowerCase());
+                        if (pollRef.current) clearInterval(pollRef.current);
+                        showToast(`Order status: ${status}`);
                         return;
                     }
                 }
@@ -1444,6 +1844,47 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                 </h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
                     The payment for order <strong>{orderNumber}</strong> was not completed. You can try again or contact support.
+                </p>
+                <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={onClose}
+                    style={{ padding: '12px 32px', fontSize: '0.95rem', cursor: 'pointer' }}
+                >
+                    Close
+                </button>
+            </div>
+        );
+    }
+
+    // Handle other non-polling terminal statuses (expired, underpaid, cancelled, refunded, manualpending, proofsubmitted, proofrejected, etc.)
+    if (paymentStatus !== 'polling') {
+        const statusLabels = {
+            'expired': 'Payment Expired',
+            'underpaid': 'Payment Underpaid',
+            'cancelled': 'Order Cancelled',
+            'refunded': 'Order Refunded',
+            'manualpending': 'Manual Review Pending',
+            'proofsubmitted': 'Proof Submitted',
+            'proofrejected': 'Proof Rejected',
+        };
+        const label = statusLabels[paymentStatus] || `Order Status: ${paymentStatus}`;
+        return (
+            <div style={{ padding: '36px 24px', textAlign: 'center' }}>
+                <div style={{
+                    width: '64px', height: '64px', borderRadius: '50%',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    color: '#ef4444', fontSize: '2rem',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    margin: '0 auto 20px auto'
+                }}>
+                    ⚠
+                </div>
+                <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                    {label}
+                </h3>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
+                    Order <strong>{orderNumber}</strong> is no longer pending payment. Current status: <strong>{paymentStatus}</strong>.
                 </p>
                 <button
                     type="button"

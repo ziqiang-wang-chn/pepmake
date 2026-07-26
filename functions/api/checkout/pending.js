@@ -1,8 +1,10 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { appendCartCookie, getCartSession } from '../../_utils/cart-session.js';
+import { ensurePaymentCartSchema } from '../../_utils/schema.js';
 
 export async function onRequestGet({ request, env }) {
     try {
+        await ensurePaymentCartSchema(env);
         const session = await getCartSession(request, env);
         const order = await env.DB.prepare(`
             SELECT id, order_number, customer_name, customer_email, customer_phone,
@@ -10,7 +12,7 @@ export async function onRequestGet({ request, env }) {
                    shipping_fee, credit_offset, final_total, payment_status,
                    order_status, fulfillment_status, created_at, updated_at
             FROM orders
-            WHERE session_id = ? AND order_status = 'Pending'
+            WHERE session_id = ? AND order_status = 'Pending' AND payment_status = 'Pending'
             ORDER BY created_at DESC, id DESC LIMIT 1
         `).bind(session.sessionId).first();
 
