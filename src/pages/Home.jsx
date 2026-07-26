@@ -1,8 +1,33 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CountryFlagSVG from '../components/CountryFlagSVG';
 import '../styles/pages/home.css';
+
+/** Renders children only when scrolled near the viewport (300px threshold). */
+function LazySection({ children, minHeight = '400px' }) {
+    const [visible, setVisible] = useState(false);
+    const sentinelRef = useRef(null);
+
+    useEffect(() => {
+        const el = sentinelRef.current;
+        if (!el) return;
+        const obs = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setVisible(true);
+                    obs.disconnect();
+                }
+            },
+            { rootMargin: '300px' }
+        );
+        obs.observe(el);
+        return () => obs.disconnect();
+    }, []);
+
+    if (visible) return children;
+    return <div ref={sentinelRef} style={{ minHeight, width: '100%' }} aria-hidden="true" />;
+}
 
 const processSteps = [
     {
@@ -202,9 +227,46 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const [partnerIndex, setPartnerIndex] = useState(0);
     const [partnerTouchStartX, setPartnerTouchStartX] = useState(0);
     const [partnerIsDragging, setPartnerIsDragging] = useState(false);
+    const [partners, setPartners] = useState(partnerData);
     const partnerDragStartX = useRef(0);
     const chartRef = useRef(null);
+    const chartObserverRef = useRef(null);
     const heroCardRef = useRef(null);
+
+    // Callback ref: fires when the chart element mounts (including after LazySection renders it).
+    // Creates an IntersectionObserver immediately on DOM attachment to trigger the draw animation.
+    const onChartMount = useCallback((node) => {
+        // Cleanup previous observer
+        if (chartObserverRef.current) {
+            chartObserverRef.current.disconnect();
+            chartObserverRef.current = null;
+        }
+        chartRef.current = node;
+        if (!node) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.15 }
+        );
+        observer.observe(node);
+        chartObserverRef.current = observer;
+    }, []);
+
+    // Cleanup observer on unmount
+    useEffect(() => {
+        return () => {
+            if (chartObserverRef.current) {
+                chartObserverRef.current.disconnect();
+            }
+        };
+    }, []);
 
     const [realProducts, setRealProducts] = useState(hotProductsData.slice(0, 3));
     const [hotSelectedSpecs, setHotSelectedSpecs] = useState({});
@@ -220,6 +282,20 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             })
             .catch(err => {
                 console.warn("Failed to fetch real DB products for Home, using fallback:", err);
+            });
+    }, []);
+
+    // Fetch regional partners from D1
+    useEffect(() => {
+        fetch('/api/regional-partners')
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.success && Array.isArray(data.partners) && data.partners.length > 0) {
+                    setPartners(data.partners);
+                }
+            })
+            .catch(err => {
+                console.warn("Failed to fetch regional partners, using fallback:", err);
             });
     }, []);
 
@@ -243,13 +319,13 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     // Auto-advance partner carousel slowly
     useEffect(() => {
         const timer = setInterval(() => {
-            setPartnerIndex(prev => (prev + 1) % partnerData.length);
+            setPartnerIndex(prev => (prev + 1) % partners.length);
         }, 5500);
         return () => clearInterval(timer);
     }, []);
 
-    const nextPartner = () => setPartnerIndex(prev => (prev + 1) % partnerData.length);
-    const prevPartner = () => setPartnerIndex(prev => (prev - 1 + partnerData.length) % partnerData.length);
+    const nextPartner = () => setPartnerIndex(prev => (prev + 1) % partners.length);
+    const prevPartner = () => setPartnerIndex(prev => (prev - 1 + partners.length) % partners.length);
 
     const handlePartnerTouchStart = (e) => {
         setPartnerTouchStartX(e.touches[0].clientX);
@@ -292,25 +368,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
         return () => clearInterval(slideInterval);
     }, []);
 
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('animate');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            { threshold: 0.15 }
-        );
-
-        if (chartRef.current) {
-            observer.observe(chartRef.current);
-        }
-
-        return () => observer.disconnect();
-    }, []);
 
     useEffect(() => {
         if (window.location.hash.includes('assurance')) {
@@ -478,6 +535,10 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                     <span className="feature-num">24h</span>
                                     <span className="feature-label">Assessment response</span>
                                 </div>
+                                <div className="hero-feature-item">
+                                    <span className="feature-num">100%</span>
+                                    <span className="feature-label">Refund if substandard</span>
+                                </div>
                             </div>
                         </div>
 
@@ -551,6 +612,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             </section>
 
             {/* Hot Peptides Module (Top 4 Trending) */}
+            <LazySection minHeight="2000px">
             <section id="hot-peptides" className="hot-peptides-section">
                 <div className="section-container">
                     <div className="hot-peptides-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
@@ -672,7 +734,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                     {/* Bottom Center View All Peptides Action Button */}
                     <div className="hot-peptides-bottom-action">
                         <Link to="/products" className="btn btn-primary view-all-main-btn">
-                            View All Peptides (120+) &rarr;
+                            View All Peptides &rarr;
                         </Link>
                     </div>
                 </div>
@@ -707,7 +769,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             </div>
                         </div>
 
-                        <div ref={chartRef} className="assurance-chart-container">
+                        <div ref={onChartMount} className="assurance-chart-container">
                             <div className="chart-header">
                                 <div className="chart-title-group">
                                     <span className="chart-title">Peptide quality analysis spectrum (HPLC-UV 220nm)</span>
@@ -972,7 +1034,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                     transform: `translateX(-${partnerIndex * (100 / (window.innerWidth <= 600 ? 1 : (window.innerWidth <= 992 ? 2 : 3)))}%)`
                                 }}
                             >
-                            {partnerData.map((partner, idx) => {
+                            {partners.map((partner, idx) => {
                                 const dist = idx - partnerIndex;
                                 const isMobile = window.innerWidth <= 600;
                                 const isTablet = window.innerWidth <= 992;
@@ -1056,7 +1118,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
                     {/* Navigation Dots */}
                     <div className="partner-dots-nav">
-                        {partnerData.map((_, idx) => (
+                        {partners.map((_, idx) => (
                             <button 
                                 key={idx} 
                                 type="button" 
@@ -1153,6 +1215,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                     `}</style>
                 </div>
             </section>
+            </LazySection>
         </>
     );
 }

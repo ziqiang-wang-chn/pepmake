@@ -27,7 +27,7 @@ export default function Footer() {
                     <div className="footer-col">
                         <h4 className="footer-col-title">Products &amp; Synthesis</h4>
                         <ul className="footer-nav-list">
-                            <li><Link to="/products" className="footer-nav-link">Research Peptide Catalog (120+)</Link></li>
+                            <li><Link to="/products" className="footer-nav-link">Research Peptide Catalog</Link></li>
                             <li><Link to="/custom" className="footer-nav-link">Custom Sequence Synthesis</Link></li>
                             <li><Link to="/products" className="footer-nav-link">Bulk &amp; Wholesale Procurement</Link></li>
                         </ul>

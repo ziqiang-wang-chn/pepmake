@@ -361,6 +361,25 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                     <span><strong>Research Use Only (RUO):</strong> Compound sold strictly for laboratory R&amp;D experimentation. Not intended for human or animal therapeutic use.</span>
                                 </div>
 
+                                {/* Quality Refund Guarantee */}
+                                <div style={{
+                                    marginTop: '14px',
+                                    padding: '10px 14px',
+                                    borderRadius: 'var(--border-radius-sm)',
+                                    backgroundColor: 'rgba(13, 148, 136, 0.06)',
+                                    border: '1px solid rgba(13, 148, 136, 0.2)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    fontSize: '0.82rem',
+                                    fontWeight: 700,
+                                    color: 'var(--accent-color)',
+                                    textAlign: 'center',
+                                    justifyContent: 'center'
+                                }}>
+                                    🛡️ Not 99%+ Pure? Full Refund. Instantly.
+                                </div>
+
                                 {/* Requirement 2: Clear CTA Hierarchy (Primary: Add to Cart, Secondary: Buy Now) */}
                                 <div className="detail-action-buttons" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '100%', marginTop: '16px' }}>
                                     <button 

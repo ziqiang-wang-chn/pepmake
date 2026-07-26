@@ -342,7 +342,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                 }} 
                                 style={{ background: 'none', border: 'none', color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', cursor: 'pointer', padding: 0, fontSize: '0.78rem' }}
                             >
-                                View Full Product Catalog (120+) &rarr;
+                                View Full Product Catalog &rarr;
                             </button>
                         </div>
                     </div>

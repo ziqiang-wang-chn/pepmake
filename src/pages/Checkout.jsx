@@ -1510,6 +1510,22 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         </label>
                                     </div>
 
+                                    {/* Quality Refund Guarantee */}
+                                    <div style={{
+                                        marginTop: '18px',
+                                        padding: '10px 0',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '6px',
+                                        fontSize: '0.82rem',
+                                        fontWeight: 700,
+                                        color: 'var(--accent-color)',
+                                        textAlign: 'center'
+                                    }}>
+                                        🛡️ Not 99%+ Pure? Full Refund. Instantly.
+                                    </div>
+
                                     {/* Centered Submit Button */}
                                     <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', width: '100%' }}>
                                         <button 

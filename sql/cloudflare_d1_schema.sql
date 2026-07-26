@@ -275,3 +275,22 @@ CREATE TABLE partner_sessions (
     FOREIGN KEY (partner_id) REFERENCES partners(id) ON DELETE CASCADE
 );
 CREATE INDEX idx_partner_sessions_token ON partner_sessions(token);
+
+-- 18. 区域合作伙伴展示表 (Regional Partners Display)
+CREATE TABLE IF NOT EXISTS regional_partners (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    title TEXT NOT NULL,
+    code TEXT NOT NULL,
+    country TEXT NOT NULL,
+    region TEXT NOT NULL,
+    avatar TEXT,
+    description TEXT,
+    caps_json TEXT DEFAULT '[]',
+    email TEXT,
+    linkedin TEXT,
+    sort_order INTEGER DEFAULT 0,
+    is_active BOOLEAN DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_regional_partners_sort ON regional_partners(sort_order, is_active);
