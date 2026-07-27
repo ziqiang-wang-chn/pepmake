@@ -42,14 +42,14 @@ const getCountryCnName = (str) => {
 };
 
 // Shorthand Cost & Selling Price Dictionary
-let _exchangeRate = 6.75; // fallback, overwritten by site-config fetch
+let EXCHANGE_RATE = 6.75; // fallback, overwritten by site-config fetch
 
 const fetchExchangeRate = async () => {
     try {
         const res = await fetch('/api/site-config');
         const data = await res.json();
         if (data.success && data.config) {
-            _exchangeRate = parseFloat(data.config.EXCHANGE_RATE_USD_RMB) || 6.75;
+            EXCHANGE_RATE = parseFloat(data.config.EXCHANGE_RATE_USD_RMB) || 6.75;
         }
     } catch {}
 };
@@ -117,6 +117,8 @@ export default function Admin() {
     const [trackingInput, setTrackingInput] = useState('');
     const [selectedOrderForConfirm, setSelectedOrderForConfirm] = useState(null);
     const [confirmFeedback, setConfirmFeedback] = useState('');
+    const [approveMessage, setApproveMessage] = useState('');
+    const [confirmAction, setConfirmAction] = useState('approve');
     const [isConfirming, setIsConfirming] = useState(false);
     const [isFulfilling, setIsFulfilling] = useState(false);
 
@@ -276,19 +278,37 @@ export default function Admin() {
     };
 
     const handleManualConfirm = async (action) => {
+        if (!selectedOrderForConfirm) return;
         if (action === 'reject' && !confirmFeedback.trim()) { showToast('Please provide feedback when rejecting.'); return; }
         setIsConfirming(true);
         try {
+            const payload = {
+                orderNumber: selectedOrderForConfirm.order_number,
+                action,
+            };
+            if (action === 'approve') {
+                payload.message = approveMessage;
+            } else {
+                payload.feedback = confirmFeedback;
+            }
             const res = await fetch('/api/admin/manual-confirm', {
                 method: 'POST', headers: getAuthHeaders(),
-                body: JSON.stringify({ orderNumber: selectedOrderForConfirm.order_number, action, feedback: confirmFeedback }),
+                body: JSON.stringify(payload),
             });
             const data = await res.json();
             if (data.success) {
                 showToast(data.message);
-                setSelectedOrderForConfirm(null); setConfirmFeedback('');
+                setSelectedOrderForConfirm(null); setConfirmFeedback(''); setApproveMessage('');
                 fetchOrders(orderFilter);
-            } else { showToast(data.error || 'Failed.'); }
+            } else {
+                if (res.status === 409) {
+                    showToast('该订单已被处理，列表已刷新。');
+                    setSelectedOrderForConfirm(null); setConfirmFeedback(''); setApproveMessage('');
+                    fetchOrders(orderFilter);
+                } else {
+                    showToast(data.error || 'Failed.');
+                }
+            }
         } catch { showToast('Network error.'); }
         finally { setIsConfirming(false); }
     };
@@ -783,11 +803,11 @@ export default function Admin() {
                                             <td style={{ padding: '14px 16px' }}>
                                                 <span style={{
                                                     padding: '4px 12px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 700,
-                                                    background: order.fulfillment_status === 'Shipped' ? 'rgba(14, 165, 233, 0.15)' : order.payment_status === 'Paid' ? 'rgba(13, 148, 136, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                                                    color: order.fulfillment_status === 'Shipped' ? 'var(--accent-blue)' : order.payment_status === 'Paid' ? 'var(--accent-color)' : '#f59e0b',
+                                                    background: order.fulfillment_status === 'Shipped' ? 'rgba(14, 165, 233, 0.15)' : order.payment_status === 'Paid' || order.payment_status === 'Confirmed' ? 'rgba(13, 148, 136, 0.15)' : order.payment_status === 'ProofRejected' || order.payment_status === 'Failed' || order.payment_status === 'Expired' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(245, 158, 11, 0.15)',
+                                                    color: order.fulfillment_status === 'Shipped' ? 'var(--accent-blue)' : order.payment_status === 'Paid' || order.payment_status === 'Confirmed' ? 'var(--accent-color)' : order.payment_status === 'ProofRejected' || order.payment_status === 'Failed' || order.payment_status === 'Expired' ? '#ef4444' : '#f59e0b',
                                                     border: '1px solid rgba(0,0,0,0.05)'
                                                 }}>
-                                                    {order.fulfillment_status === 'Shipped' ? '已发货' : order.payment_status === 'Paid' ? '已支付 (待发货)' : order.payment_status === 'Pending' ? '待支付' : order.order_status === 'Abandoned' ? '已放弃' : order.payment_status}
+                                                    {{Pending:'待支付',ManualPending:'待审核',ProofSubmitted:'凭证已提交',ProofRejected:'凭证被拒',Paid:'已支付',Confirmed:'已确认',Completed:'已完成',Failed:'支付失败',Expired:'已过期',Underpaid:'少付异常',Cancelled:'已取消',Refunded:'已退款',Shipped:'已发货'}[order.payment_status] || order.payment_status}
                                                 </span>
                                             </td>
 
@@ -826,26 +846,32 @@ export default function Admin() {
                                             </td>
 
                                             <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                                                {(order.payment_status === 'ManualPending' || order.payment_status === 'ProofSubmitted' || order.payment_status === 'ProofRejected') ? (
-                                                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-                                                        <button onClick={() => { setSelectedOrderForConfirm(order); handleManualConfirm('approve'); }}
-                                                            style={{ padding: '6px 10px', background: '#10b981', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}>
-                                                            ✓ Approve</button>
-                                                        <button onClick={() => { setSelectedOrderForConfirm(order); setConfirmFeedback(''); }}
-                                                            style={{ padding: '6px 10px', background: '#ef4444', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}>
-                                                            ✕ Reject</button>
-                                                    </div>
-                                                ) : (
-                                                <button
-                                                    onClick={() => { setSelectedOrderForFulfill(order); setTrackingInput(order.tracking_number || ''); }}
-                                                    style={{
-                                                        padding: '8px 14px', background: 'var(--accent-color)', color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer', fontSize: '0.8rem',
-                                                        boxShadow: 'var(--shadow-sm)', transition: 'var(--transition-smooth)'
-                                                    }}
-                                                >
-                                                    {order.tracking_number ? '修改单号' : '📦 发货 / 填单号'}
-                                                </button>
-                                                )}
+                                                {(() => {
+                                                    // Approve/Reject for pending manual review
+                                                    if (order.payment_status === 'ManualPending' || order.payment_status === 'ProofSubmitted') {
+                                                        return (
+                                                            <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+                                                                <button onClick={() => { setSelectedOrderForConfirm(order); setConfirmAction('approve'); setApproveMessage(''); }}
+                                                                    style={{ padding: '6px 10px', background: '#10b981', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}>
+                                                                    ✓ Approve</button>
+                                                                <button onClick={() => { setSelectedOrderForConfirm(order); setConfirmAction('reject'); setConfirmFeedback(''); }}
+                                                                    style={{ padding: '6px 10px', background: '#ef4444', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}>
+                                                                    ✕ Reject</button>
+                                                            </div>
+                                                        );
+                                                    }
+                                                    // Paid — active ship button
+                                                    if (order.payment_status === 'Paid' || order.payment_status === 'Confirmed') {
+                                                        return (
+                                                            <button onClick={() => { setSelectedOrderForFulfill(order); setTrackingInput(order.tracking_number || ''); }}
+                                                                style={{ padding: '8px 14px', background: 'var(--accent-color)', color: '#fff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer', fontSize: '0.8rem', boxShadow: 'var(--shadow-sm)' }}>
+                                                                {order.tracking_number ? '修改单号' : '📦 发货 / 填单号'}
+                                                            </button>
+                                                        );
+                                                    }
+                                                    // Pending / other — no actions available
+                                                    return null;
+                                                })()}
                                             </td>
                                         </tr>
                                     ))}
@@ -1283,24 +1309,33 @@ export default function Admin() {
                 </button>
             </div>
 
-            {/* MODAL 5: MANUAL CONFIRM (Reject with Feedback) */}
+            {/* MODAL 5: MANUAL CONFIRM (Approve / Reject with optional notes) */}
             {selectedOrderForConfirm && confirmFeedback !== undefined && (
                 <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15,23,42,0.75)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
                     <div style={{ width: '100%', maxWidth: '460px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '25px', boxShadow: 'var(--shadow-md)' }}>
-                        <h3 style={{ color: '#ef4444', marginTop: 0 }}>✕ Reject Payment — {selectedOrderForConfirm.order_number}</h3>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '16px' }}>Provide feedback to the customer explaining why the payment was rejected.</p>
+                        <h3 style={{ color: confirmAction === 'approve' ? '#10b981' : '#ef4444', marginTop: 0 }}>
+                            {confirmAction === 'approve' ? '✓' : '✕'} {confirmAction === 'approve' ? 'Approve' : 'Reject'} Payment — {selectedOrderForConfirm.order_number}
+                        </h3>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '16px' }}>
+                            {confirmAction === 'approve'
+                                ? 'Add an optional message to the customer. This will be included in the confirmation email.'
+                                : 'Provide feedback to the customer explaining why the payment was rejected. (Required)'}
+                        </p>
                         <div style={{ marginBottom: '20px' }}>
-                            <textarea rows={4} value={confirmFeedback}
-                                onChange={(e) => setConfirmFeedback(e.target.value)}
-                                placeholder="e.g. Payment amount does not match. Please resubmit with the correct amount."
+                            <textarea rows={4}
+                                value={confirmAction === 'approve' ? approveMessage : confirmFeedback}
+                                onChange={(e) => confirmAction === 'approve' ? setApproveMessage(e.target.value) : setConfirmFeedback(e.target.value)}
+                                placeholder={confirmAction === 'approve'
+                                    ? 'Optional message to customer (e.g. Your payment has been verified. Thank you for your order!)'
+                                    : 'e.g. Payment amount does not match. Please resubmit with the correct amount.'}
                                 style={{ width: '100%', padding: '10px 14px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none' }} />
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                            <button onClick={() => { setSelectedOrderForConfirm(null); setConfirmFeedback(''); }}
+                            <button onClick={() => { setSelectedOrderForConfirm(null); setConfirmFeedback(''); setApproveMessage(''); }}
                                 style={{ padding: '8px 16px', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>Cancel</button>
-                            <button onClick={() => handleManualConfirm('reject')} disabled={isConfirming}
-                                style={{ padding: '8px 20px', background: '#ef4444', color: '#fff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer' }}>
-                                {isConfirming ? 'Sending...' : 'Reject & Notify Customer'}
+                            <button onClick={() => handleManualConfirm(confirmAction)} disabled={isConfirming}
+                                style={{ padding: '8px 20px', background: confirmAction === 'approve' ? '#10b981' : '#ef4444', color: '#fff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer' }}>
+                                {isConfirming ? 'Sending...' : confirmAction === 'approve' ? 'Approve & Notify Customer' : 'Reject & Notify Customer'}
                             </button>
                         </div>
                     </div>

@@ -283,13 +283,17 @@ export function staffProofNotifyHtml(order) {
 </div></body></html>`;
 }
 
-export function manualApprovedEmail(order) {
+export function manualApprovedEmail(order, note) {
+    const noteHtml = note ? `
+        <div style="background:rgba(16,185,129,0.08);border-left:3px solid #10b981;padding:12px 15px;border-radius:6px;margin-top:12px;color:#cbd5e1;font-size:13px;line-height:1.6;">
+            <strong style="color:#10b981;">📝 Staff Note:</strong><br>${escapeHtml(note)}
+        </div>` : '';
     return generateUniversalEmailHtml({
         type: 'PAYMENT_RECEIVED',
         title: `Order Confirmed — ${order.order_number}`,
         subTitle: 'Your payment has been verified manually. Your order is now being prepared for dispatch.',
         order: { orderNumber: order.order_number, customerName: order.customer_name, finalTotal: order.final_total, shippingCountry: order.shipping_country, shippingAddress: order.shipping_address, postalCode: order.postal_code },
-        contentBody: `<p style="line-height:1.7;color:#cbd5e1;">Your order is now in the <strong style="color:#10b981;">processing queue</strong>. You will receive a tracking number once it ships.</p>`,
+        contentBody: `<p style="line-height:1.7;color:#cbd5e1;">Your order is now in the <strong style="color:#10b981;">processing queue</strong>. You will receive a tracking number once it ships.</p>${noteHtml}`,
         items: [],
     });
 }
@@ -302,7 +306,7 @@ export function manualRejectedEmail(order, reason) {
         order: { orderNumber: order.order_number, customerName: order.customer_name, finalTotal: order.final_total },
         contentBody: `<div style="background:rgba(239,68,68,0.1);border-left:3px solid #ef4444;padding:14px 16px;border-radius:6px;margin-bottom:16px;color:#fca5a5;font-size:14px;">
             <strong>Staff Feedback:</strong><br>${escapeHtml(reason || 'Please contact support for more information.')}</div>
-            <p style="line-height:1.7;color:#cbd5e1;">You may resubmit your payment proof or choose a different payment method. Your order is still saved.</p>`,
+            <p style="line-height:1.7;color:#cbd5e1;">You may place a <strong style="color:#38bdf8;">new order</strong> with an alternative payment method. Any payment already sent will be <strong style="color:#10b981;">refunded to your original payment account</strong>. If you paid via Wise or PayPal, the funds will be returned automatically — no action needed from your side.</p>`,
         items: [],
         actionUrl: null,
         actionText: null,

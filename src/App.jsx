@@ -383,6 +383,7 @@ function App() {
                     spec_id: selectedSpec.specId || selectedSpec.spec_id || selectedSpec.id || null,
                     specId: selectedSpec.specId || selectedSpec.spec_id || selectedSpec.id || null,
                     price: typeof selectedSpec.price === 'string' ? parseFloat(selectedSpec.price.replace(/,/g, '')) : Number(selectedSpec.price),
+                    unitWeight: Number(selectedSpec.unitWeight) || 0.12,
                     qty: quantity,
                     image: product.image,
                     abbreviation: selectedSpec.abbreviation || product.abbreviation || 'PEPM'

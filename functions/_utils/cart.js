@@ -11,7 +11,7 @@ function toCartItem(row) {
         qty: Number(row.quantity),
         abbreviation: row.abbreviation || '',
         chemical: '',
-        image: `/product/${row.product_id}.webp`,
+        image: `/r2/product/${row.product_id}.webp`,
     };
 }
 

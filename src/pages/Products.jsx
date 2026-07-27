@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import InquiryModal from '../components/InquiryModal';
@@ -148,7 +149,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                 observer.unobserve(currentSentinel);
             }
         };
-    }, [loading, filteredProducts.length]);
+    }, [loading, filteredProducts.length, visibleCount]);
 
     if (loading) {
         return (
@@ -454,7 +455,24 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             </Helmet>
             <section className="products-showcase" style={{ paddingTop: '80px' }}>
                 <div className="section-container">
-                    
+
+                    {/* Vial Cap Color Notice */}
+                    <div style={{
+                        padding: '10px 16px',
+                        marginBottom: '16px',
+                        borderRadius: 'var(--border-radius-sm)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                        border: '1px solid rgba(245, 158, 11, 0.2)',
+                        fontSize: '0.82rem',
+                        color: 'var(--text-secondary)',
+                        textAlign: 'center',
+                        lineHeight: 1.5
+                    }}>
+                        💊 Vial cap colors are for reference only. Actual colors vary by production batch.{' '}
+                        For custom cap color requests, please{' '}
+                        <Link to="/contact" style={{ fontWeight: 700, color: 'var(--accent-color)', textDecoration: 'underline' }}>contact our team</Link>.
+                    </div>
+
                     {/* Catalog Search Toolbar (Unified Search Bar System) */}
                     <div className="unified-search-wrapper">
                         <span className="unified-search-icon">🔍</span>
@@ -634,23 +652,83 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             </section>
 
 
-            {/* Image Lightbox */}
-            {lightboxImage && (
-                <div className="image-lightbox-overlay" onClick={() => setLightboxImage(null)}>
-                    <button
-                        type="button"
-                        className="image-lightbox-close"
-                        onClick={() => setLightboxImage(null)}
-                        aria-label="Close image preview"
-                    >
-                        &times;
-                    </button>
-                    <img
-                        src={lightboxImage}
-                        alt="Product preview"
+            {/* Image Preview Modal */}
+            {lightboxImage && createPortal(
+                <div
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        zIndex: 99999,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '20px'
+                    }}
+                    onClick={() => setLightboxImage(null)}
+                >
+                    {/* Backdrop */}
+                    <div style={{
+                        position: 'absolute',
+                        inset: 0,
+                        backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                        backdropFilter: 'blur(8px)',
+                        WebkitBackdropFilter: 'blur(8px)'
+                    }} />
+                    {/* Modal card */}
+                    <div
+                        style={{
+                            position: 'relative',
+                            maxWidth: 'min(92vw, 600px)',
+                            maxHeight: '90vh',
+                            backgroundColor: 'var(--bg-primary)',
+                            borderRadius: 'var(--border-radius-lg)',
+                            boxShadow: '0 24px 64px rgba(0,0,0,0.4)',
+                            overflow: 'hidden',
+                            display: 'flex',
+                            flexDirection: 'column'
+                        }}
                         onClick={(e) => e.stopPropagation()}
-                    />
-                </div>
+                    >
+                        {/* Close button */}
+                        <button
+                            type="button"
+                            onClick={() => setLightboxImage(null)}
+                            aria-label="Close preview"
+                            style={{
+                                position: 'absolute',
+                                top: '10px',
+                                right: '10px',
+                                zIndex: 2,
+                                width: '36px',
+                                height: '36px',
+                                borderRadius: '50%',
+                                border: 'none',
+                                background: 'rgba(0,0,0,0.5)',
+                                color: '#fff',
+                                fontSize: '1.3rem',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                lineHeight: 1
+                            }}
+                        >
+                            &times;
+                        </button>
+                        <img
+                            src={lightboxImage}
+                            alt="Product preview"
+                            style={{
+                                width: '100%',
+                                height: 'auto',
+                                maxHeight: '85vh',
+                                objectFit: 'contain',
+                                display: 'block'
+                            }}
+                        />
+                    </div>
+                </div>,
+                document.body
             )}
 
             <InquiryModal

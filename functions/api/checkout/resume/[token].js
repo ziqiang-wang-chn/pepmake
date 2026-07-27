@@ -75,7 +75,7 @@ export async function onRequestGet({ request, env, params }) {
                 price: Number(item.price),
                 qty: Number(item.quantity),
                 abbreviation: item.abbreviation || '',
-                image: `/product/${item.product_id}.webp`,
+                image: `/r2/product/${item.product_id}.webp`,
             })),
             draft,
         });

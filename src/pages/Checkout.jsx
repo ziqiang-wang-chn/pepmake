@@ -111,56 +111,130 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const [promoError, setPromoError] = useState('');
     const [isValidatingPromo, setIsValidatingPromo] = useState(false);
 
-    // Recover order from URL or localStorage on page load
+    // URL-based order recovery only (email links, OxaPay return)
+    // localStorage recovery is handled separately — never blocks the checkout form
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
         const urlOrderId = searchParams.get('orderId');
         const urlAction = searchParams.get('action');
 
-        // Already handled by action=manual handler — skip
-        if (urlOrderId && urlAction === 'manual') return;
+        if (!urlOrderId) return;
 
-        // Try localStorage recovery (for manual payment orders after refresh)
-        if (!urlOrderId) {
-            try {
-                const saved = JSON.parse(localStorage.getItem('pepmake_active_order') || 'null');
-                if (saved && saved.orderId && (saved.paymentMethod === 'Wise' || saved.paymentMethod === 'PayPal')) {
-                    // Only recover orders less than 24h old
-                    if (Date.now() - saved.timestamp < 24 * 60 * 60 * 1000) {
-                        fetch(`/api/checkout/status?orderId=${encodeURIComponent(saved.orderId)}${saved.accessToken ? '&accessToken=' + encodeURIComponent(saved.accessToken) : ''}`)
-                            .then(res => res.json())
-                            .then(data => {
-                                if (!data.success) { localStorage.removeItem('pepmake_active_order'); return; }
-                                setOrderId(data.order.orderNumber);
-                                setOrderInfo({ finalTotal: data.order.finalTotal, paymentMethod: data.order.paymentMethod || saved.paymentMethod, customerName: data.order.customerName, shippingAddress: data.order.shippingAddress, postalCode: data.order.postalCode, shippingCountry: data.order.shippingCountry, paymentStatus: data.order.paymentStatus });
-                                setSelectedPaymentMethod(data.order.paymentMethod || saved.paymentMethod);
-                                if (data.order.customerName) {
-                                    setName(data.order.customerName || '');
-                                    setAddress(data.order.shippingAddress || '');
-                                    setPostcode(data.order.postalCode || '');
-                                }
-                                if (data.order.paymentStatus === 'ProofSubmitted') setManualPaymentSubmitted(true);
-                                if (data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Confirmed') setPaymentConfirmed(true);
-                                // Only show submitted view for orders still in a relevant state
-                                if (data.order.paymentStatus === 'Pending' || data.order.paymentStatus === 'ProofSubmitted' || data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Confirmed' || data.order.paymentStatus === 'Completed') {
-                                    setIsSubmitted(true);
-                                } else {
-                                    // Order is in a terminal non-pending state — clean up and let user start fresh
-                                    localStorage.removeItem('pepmake_active_order');
-                                    showToast(`Order ${data.order.orderNumber} is ${data.order.paymentStatus}. Starting a new order.`);
-                                }
-                            })
-                            .catch(() => {});
-                    } else {
-                        localStorage.removeItem('pepmake_active_order');
-                    }
-                }
-            } catch {}
+        // action=manual: email link for Wise/PayPal proof upload
+        if (urlAction === 'manual') return; // handled below in the action=manual block
+
+        // action=pay or repay: OxaPay retry from email link
+        if (urlAction === 'pay' || urlAction === 'repay') return; // handled below
+
+        // OxaPay return (no action param but has orderId): check payment status
+        if (!urlAction) {
+            const orderIdParam = searchParams.get('orderId') || '';
+            setOrderId(orderIdParam || 'PM-PAYMENT');
+            setIsSubmitted(true);
+            const accessToken = searchParams.get('accessToken') || '';
+            const checkReturnedPayment = () => {
+                fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderIdParam || '')}&accessToken=${encodeURIComponent(accessToken)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!mounted || !data.success) return;
+                        setOrderInfo(data.order);
+                        if (data.order.paymentMethod) setSelectedPaymentMethod(data.order.paymentMethod);
+                        const isManual = data.order.paymentMethod === 'Wise' || data.order.paymentMethod === 'PayPal';
+                        const confirmed = data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Completed';
+                        if (isManual && data.order.paymentStatus === 'ProofSubmitted') setManualPaymentSubmitted(true);
+                        setPaymentConfirmed(confirmed);
+                        if (!confirmed && data.order.paymentStatus === 'Pending') {
+                            statusTimer = window.setTimeout(checkReturnedPayment, 3000);
+                        }
+                    })
+                    .catch(() => {
+                        if (mounted) statusTimer = window.setTimeout(checkReturnedPayment, 3000);
+                    });
+            };
+            checkReturnedPayment();
         }
     }, []);
 
     // GAP #34: Cart merge dialog state
     const [mergeDialog, setMergeDialog] = useState(null);
+
+    // Pending order recovery from localStorage (never blocks new checkout form)
+    const [pendingRecovery, setPendingRecovery] = useState(null);
+    const [recoveryDismissed, setRecoveryDismissed] = useState(false);
+    const recoveryFetchedRef = useRef(false);
+
+    // Check localStorage for an incomplete Wise/PayPal order
+    // Does NOT auto-submit — only stores data for conditional rendering later
+    useEffect(() => {
+        if (recoveryFetchedRef.current) return;
+        const searchParams = new URLSearchParams(window.location.search);
+        if (searchParams.get('orderId')) return; // URL-driven flow takes priority
+        try {
+            const saved = JSON.parse(localStorage.getItem('pepmake_active_order') || 'null');
+            if (saved && saved.orderId && (saved.paymentMethod === 'Wise' || saved.paymentMethod === 'PayPal')) {
+                if (Date.now() - saved.timestamp < 24 * 60 * 60 * 1000) {
+                    recoveryFetchedRef.current = true;
+                    fetch(`/api/checkout/status?orderId=${encodeURIComponent(saved.orderId)}${saved.accessToken ? '&accessToken=' + encodeURIComponent(saved.accessToken) : ''}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (!data.success) { localStorage.removeItem('pepmake_active_order'); return; }
+                            const status = data.order.paymentStatus;
+                            // Only keep active statuses
+                            if (status === 'Pending') {
+                                setPendingRecovery({
+                                    orderId: data.order.orderNumber,
+                                    finalTotal: data.order.finalTotal,
+                                    paymentMethod: data.order.paymentMethod || saved.paymentMethod,
+                                    paymentStatus: status,
+                                    accessToken: saved.accessToken || '',
+                                    customerName: data.order.customerName,
+                                    shippingAddress: data.order.shippingAddress,
+                                    postalCode: data.order.postalCode,
+                                    shippingCountry: data.order.shippingCountry,
+                                });
+                            } else {
+                                localStorage.removeItem('pepmake_active_order');
+                            }
+                        })
+                        .catch(() => {});
+                } else {
+                    localStorage.removeItem('pepmake_active_order');
+                }
+            }
+        } catch {}
+    }, []);
+
+    // Helper: resume a recovered order into the submitted view
+    const handleResumeRecovery = () => {
+        if (!pendingRecovery) return;
+        setOrderId(pendingRecovery.orderId);
+        setOrderInfo({
+            finalTotal: pendingRecovery.finalTotal,
+            paymentMethod: pendingRecovery.paymentMethod,
+            customerName: pendingRecovery.customerName,
+            shippingAddress: pendingRecovery.shippingAddress,
+            postalCode: pendingRecovery.postalCode,
+            shippingCountry: pendingRecovery.shippingCountry,
+            paymentStatus: pendingRecovery.paymentStatus,
+        });
+        setSelectedPaymentMethod(pendingRecovery.paymentMethod);
+        if (pendingRecovery.customerName) {
+            setName(pendingRecovery.customerName);
+            setAddress(pendingRecovery.shippingAddress || '');
+            setPostcode(pendingRecovery.postalCode || '');
+        }
+        if (pendingRecovery.paymentStatus === 'ProofSubmitted') setManualPaymentSubmitted(true);
+        if (pendingRecovery.paymentStatus === 'Paid' || pendingRecovery.paymentStatus === 'Confirmed') setPaymentConfirmed(true);
+        setIsSubmitted(true);
+        setPendingRecovery(null);
+    };
+
+    // Helper: dismiss the recovery prompt and clear LS
+    const handleDismissRecovery = () => {
+        localStorage.removeItem('pepmake_active_order');
+        setPendingRecovery(null);
+        setRecoveryDismissed(true);
+    };
 
     // Validate Promo Code dynamically
     useEffect(() => {
@@ -239,10 +313,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
     const [shippingInfo, setShippingInfo] = useState(null);
 
-    // Calculate total weight
+    // Calculate total weight (uses DB unitWeight from spec, fallback to 0.12)
     const totalWeight = cart.reduce((sum, item) => {
-        const weight = getUnitWeight(item);
-        return sum + ((weight || 0) * (item.qty || 1));
+        const weight = item.unitWeight || 0.12;
+        return sum + (weight * (item.qty || 1));
     }, 0);
 
     // Fetch dynamic shipping fee & rule breakdown from D1 API
@@ -759,6 +833,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         </div>
                                     </div>
                                 ))}
+                                <div style={{ marginTop: '10px', padding: '10px 12px', backgroundColor: 'rgba(100, 116, 139, 0.08)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                    ℹ️ The amount above includes a <strong>5% processing fee</strong> collected by the PayPal platform, not by PEPMAKE.
+                                </div>
                                 <div style={{ marginTop: '10px', color: '#ef4444', fontWeight: 600, fontSize: '0.8rem' }}>⚠ Ref: Your name &amp; address only — no product names</div>
                             </div>
                         )}
@@ -793,11 +870,12 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                         {/* Multi-File Upload Zone */}
                         <div
-                            onDragOver={(e) => { e.preventDefault(); e.currentTarget.style.borderColor = '#10b981'; }}
-                            onDragLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-color)'; }}
+                            className="proof-upload-zone"
+                            onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add('drag-active'); }}
+                            onDragLeave={(e) => { e.currentTarget.classList.remove('drag-active'); }}
                             onDrop={(e) => {
                                 e.preventDefault();
-                                e.currentTarget.style.borderColor = 'var(--border-color)';
+                                e.currentTarget.classList.remove('drag-active');
                                 const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/') || f.type === 'application/pdf');
                                 setProofFiles(prev => [...prev, ...files]);
                             }}
@@ -815,9 +893,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 }}
                                 style={{ display: 'none' }}
                             />
-                            <div style={{ fontSize: '2rem', marginBottom: '8px' }}>📎</div>
-                            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '4px' }}>Drop payment proof here or click to browse</div>
-                            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>PNG, JPG, PDF — up to 10MB each</div>
+                            <div style={{ fontSize: '2rem', marginBottom: '8px' }}>📸</div>
+                            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '6px' }}>
+                                Upload a screenshot of your <strong style={{ color: '#10b981' }}>successful payment confirmation</strong>
+                            </div>
+                            <div style={{ fontSize: '0.8rem', color: '#f59e0b', fontWeight: 600, marginBottom: '4px', padding: '6px 10px', backgroundColor: 'rgba(245,158,11,0.08)', borderRadius: '4px', display: 'inline-block' }}>
+                                ⚠️ Please include the full payment success page showing the amount, date, and transaction ID
+                            </div>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px' }}>PNG, JPG, PDF — up to 10MB each</div>
                         </div>
 
                         {/* File List */}
@@ -827,7 +910,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     {proofFiles.length} file{proofFiles.length > 1 ? 's' : ''} selected:
                                 </div>
                                 {proofFiles.map((f, i) => (
-                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', backgroundColor: 'var(--bg-secondary)', borderRadius: '4px', border: '1px solid var(--border-color)', marginBottom: '4px', fontSize: '0.82rem' }}>
+                                    <div key={i} className="proof-file-item" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', backgroundColor: 'var(--bg-secondary)', borderRadius: '4px', border: '1px solid var(--border-color)', marginBottom: '4px', fontSize: '0.82rem' }}>
                                         <span style={{ color: 'var(--text-primary)' }}>
                                             {f.type.startsWith('image/') ? '🖼️' : '📄'} {f.name}
                                             <span style={{ color: 'var(--text-muted)', marginLeft: '8px' }}>({(f.size / 1024).toFixed(0)} KB)</span>
@@ -863,8 +946,48 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         </div>
 
                         <button onClick={handleUploadProof} disabled={uploadingProof} className="btn btn-primary"
-                            style={{ width: '100%', height: '48px', fontSize: '0.95rem' }}>
-                            {uploadingProof ? 'Uploading...' : '📤 Submit Payment Proof'}
+                            style={{
+                                width: '100%', height: '48px', fontSize: '0.95rem',
+                                position: 'relative', overflow: 'hidden',
+                                transition: 'all 0.3s ease'
+                            }}>
+                            {uploadingProof ? (
+                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                    <span className="upload-spinner" style={{
+                                        display: 'inline-block', width: '18px', height: '18px',
+                                        border: '2.5px solid rgba(255,255,255,0.3)',
+                                        borderTopColor: '#fff', borderRadius: '50%',
+                                        animation: 'spin 0.7s linear infinite'
+                                    }} />
+                                    Uploading & Securing...
+                                </span>
+                            ) : (
+                                '📤 Submit Payment Proof'
+                            )}
+                        </button>
+
+                        <button
+                            onClick={() => {
+                                localStorage.removeItem('pepmake_active_order');
+                                setIsSubmitted(false);
+                                setManualPaymentSubmitted(false);
+                                setOrderId('');
+                                setOrderInfo(null);
+                            }}
+                            style={{
+                                width: '100%',
+                                marginTop: '12px',
+                                padding: '10px 24px',
+                                fontSize: '0.85rem',
+                                fontWeight: 600,
+                                borderRadius: 'var(--border-radius-sm)',
+                                border: '1px solid var(--border-color)',
+                                backgroundColor: 'var(--bg-secondary)',
+                                color: 'var(--text-primary)',
+                                cursor: 'pointer'
+                            }}
+                        >
+                            🛒 Place a New Order
                         </button>
                     </div>
                 </section>
@@ -885,6 +1008,28 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                             Order saved — you can close this page. Check your email for updates.
                         </p>
+                        <button
+                            onClick={() => {
+                                localStorage.removeItem('pepmake_active_order');
+                                setIsSubmitted(false);
+                                setManualPaymentSubmitted(false);
+                                setOrderId('');
+                                setOrderInfo(null);
+                            }}
+                            style={{
+                                marginTop: '24px',
+                                padding: '10px 24px',
+                                fontSize: '0.85rem',
+                                fontWeight: 600,
+                                borderRadius: 'var(--border-radius-sm)',
+                                border: '1px solid var(--border-color)',
+                                backgroundColor: 'var(--bg-secondary)',
+                                color: 'var(--text-primary)',
+                                cursor: 'pointer'
+                            }}
+                        >
+                            🛒 Place a New Order
+                        </button>
                     </div>
                 </section>
             );
@@ -1065,6 +1210,43 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         );
     }
 
+    // Renders either the empty-cart view or the pending-order recovery page
+    const CartEmptyOrRecovery = () => {
+        if (pendingRecovery) {
+            return (
+                <div style={{ padding: '60px 20px', textAlign: 'center', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)' }}>
+                    <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📋</div>
+                    <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>
+                        You have an unpaid order
+                    </h3>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '6px' }}>
+                        Order <strong style={{ color: 'var(--accent-color)' }}>{pendingRecovery.orderId}</strong>
+                    </p>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '24px' }}>
+                        ${parseFloat(pendingRecovery.finalTotal || 0).toFixed(2)} USD via {pendingRecovery.paymentMethod}
+                        {pendingRecovery.paymentStatus === 'ProofSubmitted' ? ' — Awaiting review' : ' — Payment pending'}
+                    </p>
+                    <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                        <button onClick={handleResumeRecovery} className="btn btn-primary">
+                            {pendingRecovery.paymentStatus === 'ProofSubmitted' ? '📤 View Progress' : '💳 Complete Payment'}
+                        </button>
+                        <button onClick={handleDismissRecovery} className="btn btn-secondary">
+                            🛒 Start New Order
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+        return (
+            <div style={{ padding: '60px 20px', textAlign: 'center', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)' }}>
+                <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🛒</div>
+                <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>Your quote list is empty</h3>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>Choose peptide specifications from our catalogue to calculate your shipping quote.</p>
+                <Link to="/products" className="btn btn-primary">Browse Catalogue</Link>
+            </div>
+        );
+    };
+
     return (
         <>
             <Helmet>
@@ -1200,18 +1382,33 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         position: static;
                     }
                 }
+
+                /* Proof upload zone animations */
+                .proof-upload-zone {
+                    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
+                }
+                .proof-upload-zone.drag-active {
+                    border-color: #10b981 !important;
+                    background-color: rgba(16, 185, 129, 0.06) !important;
+                    transform: scale(1.01);
+                }
+                .proof-file-item {
+                    animation: fileSlideIn 0.3s ease both;
+                }
+                @keyframes fileSlideIn {
+                    from { opacity: 0; transform: translateY(-8px); }
+                    to   { opacity: 1; transform: translateY(0); }
+                }
+                .upload-spinner {
+                    display: inline-block;
+                }
             `}</style>
 
             <div className="section-container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 16px' }}>
                 <h1 className="page-title" style={{ marginBottom: '24px', fontSize: isMobile ? '1.5rem' : '2rem' }}>Checkout & Customs Quota</h1>
 
                 {cart.length === 0 ? (
-                    <div style={{ padding: '60px 20px', textAlign: 'center', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)' }}>
-                        <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🛒</div>
-                        <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>Your quote list is empty</h3>
-                        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>Choose peptide specifications from our catalogue to calculate your shipping quote.</p>
-                        <Link to="/products" className="btn btn-primary">Browse Catalogue</Link>
-                    </div>
+                    <CartEmptyOrRecovery />
                 ) : (
                     <div className="checkout-flex-container">
                         
@@ -1226,6 +1423,67 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             <strong style={{ color: 'var(--text-primary)' }}>Resuming unpaid order {renewOrderId}.</strong>
                                             {' '}You can modify the form below before submitting.
                                         </span>
+                                    </div>
+                                )}
+
+                                {/* Pending order banner — cart has items but an old order exists in LS */}
+                                {!isSubmitted && pendingRecovery && !recoveryDismissed && (
+                                    <div style={{
+                                        marginBottom: '20px',
+                                        padding: '14px 18px',
+                                        backgroundColor: 'rgba(13, 148, 136, 0.06)',
+                                        border: '1px solid rgba(13, 148, 136, 0.2)',
+                                        borderRadius: 'var(--border-radius-sm)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        gap: '12px',
+                                        fontSize: '0.85rem',
+                                        color: 'var(--text-secondary)',
+                                        flexWrap: 'wrap'
+                                    }}>
+                                        <span>
+                                            📋 You have an unpaid order{' '}
+                                            <strong style={{ color: 'var(--accent-color)' }}>{pendingRecovery.orderId}</strong>
+                                            {' '}({pendingRecovery.paymentMethod}, ${parseFloat(pendingRecovery.finalTotal || 0).toFixed(2)}
+                                            {pendingRecovery.paymentStatus === 'ProofSubmitted' ? ', awaiting review' : ''})
+                                        </span>
+                                        <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                                            <button
+                                                type="button"
+                                                onClick={handleResumeRecovery}
+                                                style={{
+                                                    padding: '6px 14px',
+                                                    fontSize: '0.8rem',
+                                                    fontWeight: 700,
+                                                    borderRadius: 'var(--border-radius-sm)',
+                                                    border: 'none',
+                                                    backgroundColor: 'var(--accent-color)',
+                                                    color: '#fff',
+                                                    cursor: 'pointer',
+                                                    whiteSpace: 'nowrap'
+                                                }}
+                                            >
+                                                Resume
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={handleDismissRecovery}
+                                                style={{
+                                                    padding: '6px 14px',
+                                                    fontSize: '0.8rem',
+                                                    fontWeight: 600,
+                                                    borderRadius: 'var(--border-radius-sm)',
+                                                    border: '1px solid var(--border-color)',
+                                                    backgroundColor: 'var(--bg-primary)',
+                                                    color: 'var(--text-secondary)',
+                                                    cursor: 'pointer',
+                                                    whiteSpace: 'nowrap'
+                                                }}
+                                            >
+                                                ✕ Dismiss
+                                            </button>
+                                        </div>
                                     </div>
                                 )}
 
@@ -1484,7 +1742,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                         checked={selectedPaymentMethod === m}
                                                         onChange={() => setSelectedPaymentMethod(m)}
                                                         style={{ display: 'none' }} />
-                                                    {m === 'OxaPay' ? '₿ Crypto' : m === 'Wise' ? '💱 Wise' : '🅿️ PayPal (+5%)'}
+                                                    {m === 'OxaPay' ? '₿ Crypto' : m === 'Wise' ? '💱 Wise' : '🅿️ PayPal (+5% platform fee)'}
                                                 </label>
                                             ))}
                                         </div>
@@ -1603,7 +1861,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                             {getCatNo(item)}
                                                         </span>
                                                         <span>{item.spec}</span>
-                                                        <span>{getUnitWeight(item).toFixed(2)} kg</span>
+                                                        <span>{(item.unitWeight || 0.12).toFixed(2)} kg</span>
                                                     </div>
                                                 </div>
                                                 <div style={{ textAlign: 'right', minWidth: '80px' }}>

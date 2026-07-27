@@ -1,103 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CONTACT_CONFIG from '../config/contactConfig';
 import '../styles/pages/quality.css';
 
-const coaData = {
-    epitalon: {
-        name: "Epitalon",
-        formula: "C14H22N4O9",
-        mw: "390.35 g/mol",
-        cas: "307297-39-8",
-        batch: "PM-EPI-202607",
-        purity: "99.24%",
-        date: "July 12, 2026",
-        tests: [
-            { item: "Appearance", standard: "White Lyophilized Powder", result: "Conforms" },
-            { item: "Identity (by ESI-MS)", standard: "Matches theoretical MW (390.35 ± 1)", result: "Conforms (390.31)" },
-            { item: "Purity (by HPLC)", standard: "≥ 99.0%", result: "99.24% (HPLC Area)" },
-            { item: "Water Content (Karl Fischer)", standard: "≤ 5.0%", result: "1.2%" },
-            { item: "Endotoxin (LAL method)", standard: "≤ 0.1 EU/mg", result: "0.03 EU/mg (Passed)" },
-            { item: "Acetate Content", standard: "≤ 15.0%", result: "6.8%" }
-        ],
-        hplcPeak: { rt: "12.45 min", area: "99.24%" }
-    },
-    bpc157: {
-        name: "BPC-157",
-        formula: "C62H98N16O22",
-        mw: "1419.56 g/mol",
-        cas: "137525-51-0",
-        batch: "PM-BPC-202607",
-        purity: "99.51%",
-        date: "July 15, 2026",
-        tests: [
-            { item: "Appearance", standard: "White Lyophilized Powder", result: "Conforms" },
-            { item: "Identity (by ESI-MS)", standard: "Matches theoretical MW (1419.56 ± 2)", result: "Conforms (1419.51)" },
-            { item: "Purity (by HPLC)", standard: "≥ 99.0%", result: "99.51% (HPLC Area)" },
-            { item: "Water Content (Karl Fischer)", standard: "≤ 5.0%", result: "0.9%" },
-            { item: "Endotoxin (LAL method)", standard: "≤ 0.1 EU/mg", result: "0.02 EU/mg (Passed)" },
-            { item: "TFA Content", standard: "≤ 1.0% (TFA-free converted)", result: "0.15% (Passed)" }
-        ],
-        hplcPeak: { rt: "14.12 min", area: "99.51%" }
-    },
-    ghkcu: {
-        name: "GHK-Cu (Copper Peptide)",
-        formula: "C14H22CuN6O4",
-        mw: "401.91 g/mol",
-        cas: "89030-95-5",
-        batch: "PM-GHK-202607",
-        purity: "99.05%",
-        date: "July 10, 2026",
-        tests: [
-            { item: "Appearance", standard: "Blue Lyophilized Powder", result: "Conforms (Deep Blue)" },
-            { item: "Identity (by ESI-MS)", standard: "Matches theoretical MW (401.91)", result: "Conforms" },
-            { item: "Purity (by HPLC)", standard: "≥ 98.0%", result: "99.05% (HPLC Area)" },
-            { item: "Copper Content (AAS)", standard: "14.0% - 17.0%", result: "15.4%" },
-            { item: "Water Content (Karl Fischer)", standard: "≤ 8.0%", result: "4.1%" },
-            { item: "Endotoxin (LAL method)", standard: "≤ 0.2 EU/mg", result: "0.05 EU/mg (Passed)" }
-        ],
-        hplcPeak: { rt: "8.92 min", area: "99.05%" }
-    },
-    research: {
-        name: "GLP-1 Reference Standard (Semaglutide)",
-        formula: "C187H291N45O59",
-        mw: "4113.58 g/mol",
-        cas: "910463-68-2",
-        batch: "PM-GLP-202607",
-        purity: "99.82%",
-        date: "July 18, 2026",
-        tests: [
-            { item: "Appearance", standard: "White Lyophilized Powder", result: "Conforms" },
-            { item: "Identity (by ESI-MS)", standard: "Matches theoretical MW (4113.58 ± 4)", result: "Conforms (4113.48)" },
-            { item: "Purity (by HPLC)", standard: "≥ 99.5%", result: "99.82% (HPLC Area)" },
-            { item: "Water Content (Karl Fischer)", standard: "≤ 5.0%", result: "0.6%" },
-            { item: "Endotoxin (LAL method)", standard: "≤ 0.05 EU/mg", result: "0.01 EU/mg (Passed)" },
-            { item: "Purity Release Status", standard: "Reference release standard", result: "Passed" }
-        ],
-        hplcPeak: { rt: "16.82 min", area: "99.82%" }
-    }
-};
-
 export default function Quality() {
-    const [selectedId, setSelectedId] = useState('epitalon');
     const [batchQuery, setBatchQuery] = useState('');
     const [playingVideoId, setPlayingVideoId] = useState(null);
+    const [coaList, setCoaList] = useState([]);
+    const [loadingCoas, setLoadingCoas] = useState(true);
+    const [selectedId, setSelectedId] = useState(null);
+    const [activePdfUrl, setActivePdfUrl] = useState(null);
 
-    // Filter active batches based on search query
-    const filteredKeys = Object.keys(coaData).filter(key => {
+    // Fetch COA list from R2 bucket
+    useEffect(() => {
+        fetch('/api/coa-list')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.coas && data.coas.length > 0) {
+                    setCoaList(data.coas);
+                    setSelectedId(data.coas[0].key);
+                    setActivePdfUrl(data.coas[0].url);
+                }
+                setLoadingCoas(false);
+            })
+            .catch(() => setLoadingCoas(false));
+    }, []);
+
+    const handleSelectCoa = (coaItem) => {
+        setSelectedId(coaItem.key);
+        setActivePdfUrl(coaItem.url);
+    };
+
+    const filteredCoas = coaList.filter(c => {
         const query = batchQuery.toLowerCase().trim();
         if (!query) return true;
-        const c = coaData[key];
-        if (!c) return false;
-        const nameMatch = c.name ? c.name.toLowerCase().includes(query) : false;
-        const batchMatch = c.batch ? c.batch.toLowerCase().includes(query) : false;
-        const casMatch = c.cas ? c.cas.toLowerCase().includes(query) : false;
-        return nameMatch || batchMatch || casMatch;
+        return (c.name || '').toLowerCase().includes(query);
     });
 
-    const activeId = filteredKeys.includes(selectedId) ? selectedId : (filteredKeys[0] || null);
-    const coa = activeId ? coaData[activeId] : null;
+    const activeCoa = coaList.find(c => c.key === selectedId);
 
     return (
         <>
@@ -106,7 +47,7 @@ export default function Quality() {
                 <meta name="description" content="Verify peptide batch purity with our COA portal. HPLC chromatograms, ESI-MS data, endotoxin test results, and full analytical release documentation for every batch." />
                 <link rel="canonical" href="https://pepmake.pages.dev/quality" />
             </Helmet>
-            {/* 1. CERTIFIED FACTORY & LABORATORY TOUR (4 REAL VIDEOS AT TOP HERO ZONE) */}
+            {/* 1. CERTIFIED FACTORY & LABORATORY TOUR */}
             <section className="facility-video-section" style={{ paddingTop: '80px', paddingBottom: '50px', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
                 <div className="section-container">
                     <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 36px auto' }}>
@@ -119,15 +60,13 @@ export default function Quality() {
                         </p>
                     </div>
 
-                    {/* 4 Video Cards Grid (Responsive 4-col / 2-col / 1-col) */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' }}>
                         {CONTACT_CONFIG.factoryVideos.map((video, idx) => {
                             const isPlaying = playingVideoId === video.id;
                             const youtubeThumbnail = `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
-                            const directUrl = video.url || `https://youtube.com/shorts/${video.youtubeId}`;
 
                             return (
-                                <div 
+                                <div
                                     key={video.id}
                                     style={{
                                         borderRadius: 'var(--border-radius-md)',
@@ -141,86 +80,41 @@ export default function Quality() {
                                     }}
                                 >
                                     {isPlaying ? (
-                                        /* In-Place Embedded YouTube Video Player (Zero Redirect) */
                                         <div style={{ position: 'relative', width: '100%', height: '360px', backgroundColor: '#000' }}>
-                                            <iframe 
-                                                src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(typeof window !== 'undefined' ? window.location.origin : '')}`}
+                                            <iframe
+                                                src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0`}
                                                 title={`PEPMAKE Factory Video ${idx + 1}`}
                                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                                referrerPolicy="strict-origin-when-cross-origin"
                                                 allowFullScreen
                                                 style={{ width: '100%', height: '100%', border: 'none' }}
-                                            ></iframe>
-                                            <button 
+                                            />
+                                            <button
                                                 type="button"
                                                 onClick={() => setPlayingVideoId(null)}
                                                 style={{
-                                                    position: 'absolute',
-                                                    top: '8px',
-                                                    right: '8px',
-                                                    backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                                                    color: '#ffffff',
-                                                    border: 'none',
-                                                    borderRadius: '4px',
-                                                    padding: '4px 10px',
-                                                    fontSize: '0.78rem',
-                                                    fontWeight: 700,
-                                                    cursor: 'pointer',
-                                                    zIndex: 10,
-                                                    boxShadow: '0 2px 6px rgba(0,0,0,0.4)'
+                                                    position: 'absolute', top: '8px', right: '8px',
+                                                    backgroundColor: 'rgba(15, 23, 42, 0.85)', color: '#fff',
+                                                    border: 'none', borderRadius: '4px', padding: '4px 10px',
+                                                    fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', zIndex: 10
                                                 }}
-                                            >
-                                                ✕ Close
-                                            </button>
+                                            >✕ Close</button>
                                         </div>
                                     ) : (
-                                        /* Pure Video Card Cover (In-Place Embed Click - Zero Redirect) */
-                                        <div 
-                                            onClick={() => setPlayingVideoId(video.id)}
-                                            style={{ position: 'relative', width: '100%', height: '260px', backgroundColor: '#000', overflow: 'hidden', cursor: 'pointer', display: 'block' }}
-                                        >
-                                            <img 
-                                                src={youtubeThumbnail} 
-                                                alt={`PEPMAKE Factory Video ${idx + 1}`} 
-                                                style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9, transition: 'transform 0.3s ease' }} 
-                                            />
-                                            
-                                            {/* YouTube Red Play Button Badge */}
+                                        <div onClick={() => setPlayingVideoId(video.id)}
+                                            style={{ position: 'relative', width: '100%', height: '260px', backgroundColor: '#000', overflow: 'hidden', cursor: 'pointer' }}>
+                                            <img src={youtubeThumbnail} alt={`Video ${idx + 1}`}
+                                                style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9 }} />
                                             <div style={{
-                                                position: 'absolute',
-                                                top: '50%',
-                                                left: '50%',
-                                                transform: 'translate(-50%, -50%)',
-                                                width: '60px',
-                                                height: '60px',
-                                                borderRadius: '50%',
-                                                backgroundColor: '#FF0000',
-                                                color: '#ffffff',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                boxShadow: '0 4px 20px rgba(255, 0, 0, 0.5)',
-                                                fontSize: '1.5rem',
-                                                transition: 'transform 0.2s ease'
-                                            }}>
-                                                ▶
-                                            </div>
-
-                                            {/* Video Badge */}
+                                                position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
+                                                width: '60px', height: '60px', borderRadius: '50%', backgroundColor: '#FF0000',
+                                                color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                boxShadow: '0 4px 20px rgba(255, 0, 0, 0.5)', fontSize: '1.5rem'
+                                            }}>▶</div>
                                             <span style={{
-                                                position: 'absolute',
-                                                top: '10px',
-                                                left: '10px',
-                                                backgroundColor: 'rgba(13, 148, 136, 0.9)',
-                                                color: '#ffffff',
-                                                fontSize: '0.72rem',
-                                                fontWeight: 700,
-                                                padding: '3px 10px',
-                                                borderRadius: '12px',
-                                                boxShadow: '0 2px 6px rgba(0,0,0,0.3)'
-                                            }}>
-                                                Video #{idx + 1}
-                                            </span>
+                                                position: 'absolute', top: '10px', left: '10px',
+                                                backgroundColor: 'rgba(13, 148, 136, 0.9)', color: '#fff',
+                                                fontSize: '0.72rem', fontWeight: 700, padding: '3px 10px', borderRadius: '12px'
+                                            }}>Video #{idx + 1}</span>
                                         </div>
                                     )}
                                 </div>
@@ -230,145 +124,86 @@ export default function Quality() {
                 </div>
             </section>
 
-            {/* 2. BATCH COA CERTIFICATES SECTION */}
-            <section className="coa-showcase-section" style={{ paddingTop: '50px' }}>
+            {/* 2. BATCH COA CERTIFICATES — Dynamic from R2 */}
+            <section className="coa-showcase-section" style={{ paddingTop: '50px', paddingBottom: '60px' }}>
                 <div className="section-container">
-                    
-                    {/* Batch Search Verification Bar (Unified Search Bar System) */}
+
                     <div className="unified-search-wrapper">
                         <span className="unified-search-icon">🔍</span>
                         <input
                             type="text"
                             className="unified-search-input"
-                            placeholder="Verify Batch Number or Product Name (e.g. PM-EPI-202607, Epitalon)..."
+                            placeholder="Search COA by product name or batch number..."
                             value={batchQuery}
                             onChange={(e) => setBatchQuery(e.target.value)}
                         />
                         {batchQuery && (
-                            <button
-                                type="button"
-                                className="unified-search-clear"
-                                onClick={() => setBatchQuery('')}
-                                aria-label="Clear batch search"
-                            >
-                                ✕
-                            </button>
+                            <button type="button" className="unified-search-clear"
+                                onClick={() => setBatchQuery('')} aria-label="Clear search">✕</button>
                         )}
                     </div>
 
-                    {/* Mobile Batch Selection Pills (Request 4: 替换粗糙的下拉选择器) */}
+                    {/* Mobile pills */}
                     <div className="coa-mobile-selector" style={{ marginBottom: '20px' }}>
-                        <label className="form-label" style={{ marginBottom: '8px', fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
-                            🧪 Select Batch to Inspect Certificate:
+                        <label style={{ marginBottom: '8px', fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>
+                            🧪 Select Batch Certificate:
                         </label>
-                        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', WebkitOverflowScrolling: 'touch' }}>
-                            {filteredKeys.map(key => {
-                                const isSelected = activeId === key;
-                                const item = coaData[key];
-                                if (!item) return null;
-                                const shortName = item.name ? item.name.split(' ')[0] : key;
-
-                                return (
-                                    <button
-                                        key={key}
-                                        type="button"
-                                        onClick={() => setSelectedId(key)}
-                                        style={{
-                                            padding: '10px 16px',
-                                            borderRadius: 'var(--border-radius-sm)',
-                                            border: isSelected ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
-                                            backgroundColor: isSelected ? 'var(--accent-color)' : 'var(--bg-secondary)',
-                                            color: isSelected ? '#ffffff' : 'var(--text-primary)',
-                                            fontWeight: 700,
-                                            fontSize: '0.85rem',
-                                            whiteSpace: 'nowrap',
-                                            cursor: 'pointer',
-                                            boxShadow: isSelected ? '0 4px 12px rgba(13, 148, 136, 0.25)' : 'none',
-                                            transition: 'all 0.2s ease'
-                                        }}
-                                    >
-                                        {shortName} <span style={{ opacity: 0.8, fontSize: '0.75rem', marginLeft: '4px' }}>({item.batch || ''})</span>
-                                    </button>
-                                );
-                            })}
+                        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px' }}>
+                            {filteredCoas.map(c => (
+                                <button key={c.key} type="button" onClick={() => handleSelectCoa(c)}
+                                    style={{
+                                        padding: '10px 16px', borderRadius: 'var(--border-radius-sm)',
+                                        border: selectedId === c.key ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
+                                        backgroundColor: selectedId === c.key ? 'var(--accent-color)' : 'var(--bg-secondary)',
+                                        color: selectedId === c.key ? '#fff' : 'var(--text-primary)',
+                                        fontWeight: 700, fontSize: '0.85rem', whiteSpace: 'nowrap', cursor: 'pointer'
+                                    }}>
+                                    📄 {c.name}
+                                </button>
+                            ))}
                         </div>
                     </div>
 
                     <div className="coa-layout-grid">
-                        
-                        {/* Left Side: Product Selection Sidebar */}
+
+                        {/* Left: COA list */}
                         <div className="coa-sidebar">
-                            <h3 className="sidebar-group-title">Select Active Batch</h3>
-                            {filteredKeys.length === 0 ? (
-                                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>No matching batches found.</p>
+                            <h3 className="sidebar-group-title">📁 Batch COA Library</h3>
+                            {loadingCoas ? (
+                                <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                                    <p style={{ fontSize: '0.85rem' }}>Loading certificates...</p>
+                                </div>
+                            ) : filteredCoas.length === 0 ? (
+                                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', padding: '12px' }}>
+                                    {coaList.length === 0 ? 'No COA PDFs found in the bucket. Upload files to R2 coa/ to populate.' : 'No matching certificates.'}
+                                </p>
                             ) : (
                                 <div className="coa-menu-links">
-                                    {filteredKeys.map((key) => {
-                                        const isActive = activeId === key;
-                                        const item = coaData[key];
-                                        if (!item) return null;
-
-                                        const purity = parseFloat(item.purity) || 0;
-                                        const purityColor = purity >= 99.5 ? '#10b981' : purity >= 99.0 ? '#0ea5e9' : '#f59e0b';
+                                    {filteredCoas.map(c => {
+                                        const isActive = selectedId === c.key;
+                                        const sizeMb = c.size ? (c.size / 1024 / 1024).toFixed(1) : '?';
                                         return (
-                                            <button
-                                                key={key}
-                                                type="button"
-                                                onClick={() => setSelectedId(key)}
+                                            <button key={c.key} type="button" onClick={() => handleSelectCoa(c)}
                                                 style={{
-                                                    display: 'flex',
-                                                    flexDirection: 'column',
-                                                    alignItems: 'flex-start',
-                                                    width: '100%',
-                                                    padding: '14px 16px',
-                                                    marginBottom: '10px',
+                                                    display: 'flex', flexDirection: 'column', alignItems: 'flex-start',
+                                                    width: '100%', padding: '14px 16px', marginBottom: '10px',
                                                     borderRadius: '10px',
                                                     border: isActive ? '2px solid var(--accent-color)' : '1px solid var(--border-color)',
                                                     backgroundColor: isActive ? 'rgba(13,148,136,0.08)' : 'var(--bg-secondary)',
-                                                    cursor: 'pointer',
-                                                    transition: 'all 0.2s ease',
-                                                    textAlign: 'left',
-                                                    boxShadow: isActive ? '0 2px 12px rgba(13,148,136,0.12)' : 'none',
-                                                    position: 'relative'
-                                                }}
-                                                onMouseEnter={(e) => {
-                                                    if (!isActive) {
-                                                        e.currentTarget.style.borderColor = 'var(--accent-color)';
-                                                        e.currentTarget.style.backgroundColor = 'rgba(13,148,136,0.04)';
-                                                    }
-                                                }}
-                                                onMouseLeave={(e) => {
-                                                    if (!isActive) {
-                                                        e.currentTarget.style.borderColor = 'var(--border-color)';
-                                                        e.currentTarget.style.backgroundColor = 'var(--bg-secondary)';
-                                                    }
-                                                }}
-                                            >
+                                                    cursor: 'pointer', transition: 'all 0.2s ease', textAlign: 'left',
+                                                    boxShadow: isActive ? '0 2px 12px rgba(13,148,136,0.12)' : 'none'
+                                                }}>
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '6px' }}>
-                                                    <span style={{ fontWeight: 700, fontSize: '0.92rem', color: isActive ? 'var(--accent-color)' : 'var(--text-primary)' }}>
-                                                        {item.name}
+                                                    <span style={{ fontWeight: 700, fontSize: '0.9rem', color: isActive ? 'var(--accent-color)' : 'var(--text-primary)' }}>
+                                                        📄 {c.name}
                                                     </span>
-                                                    <span style={{
-                                                        fontSize: '0.7rem',
-                                                        fontWeight: 700,
-                                                        padding: '2px 8px',
-                                                        borderRadius: '12px',
-                                                        backgroundColor: purityColor,
-                                                        color: '#ffffff',
-                                                        whiteSpace: 'nowrap'
-                                                    }}>
-                                                        {item.purity}
+                                                    <span style={{ fontSize: '0.7rem', fontWeight: 600, padding: '2px 8px', borderRadius: '10px', backgroundColor: 'rgba(14,165,233,0.12)', color: '#0ea5e9' }}>
+                                                        {sizeMb} MB
                                                     </span>
                                                 </div>
-                                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                                                    <span>Batch: {item.batch}</span>
-                                                    <span>{item.date}</span>
+                                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                                    {c.size ? (c.size / 1024 / 1024).toFixed(1) + ' MB' : ''}
                                                 </div>
-                                                {isActive && (
-                                                    <span style={{ position: 'absolute', top: '-1px', right: '-1px', width: '0', height: '0', borderStyle: 'solid', borderWidth: '0 20px 20px 0', borderColor: 'transparent var(--accent-color) transparent transparent' }}>
-                                                        <span style={{ position: 'absolute', top: '1px', right: '-19px', fontSize: '9px', color: '#fff' }}>✓</span>
-                                                    </span>
-                                                )}
                                             </button>
                                         );
                                     })}
@@ -376,198 +211,42 @@ export default function Quality() {
                             )}
                         </div>
 
-                        {/* Right Side: Certificate Panel (Request 9: 缩放防过大) */}
-                        <div className="coa-sheet-panel" style={{ maxWidth: '100%', overflowX: 'hidden' }}>
-                            {coa ? (
-                                <div className="coa-paper-frame" style={{ maxWidth: '100%', boxSizing: 'border-box', padding: '20px' }}>
-                                    <div className="coa-watermark">PEPMAKE PASSED</div>
-                                    
-                                    <div className="coa-sheet-header">
-                                        <div className="coa-title-block">
-                                            <h2>CERTIFICATE OF ANALYSIS</h2>
-                                            <span className="coa-subtitle">PepMake Quality Assurance Laboratory</span>
+                        {/* Right: PDF Viewer */}
+                        <div style={{ flex: 1, borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', boxShadow: 'var(--shadow-md)', minHeight: '85vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                            {activePdfUrl ? (
+                                <>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                                        <div>
+                                            <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                                                {activeCoa?.name || 'COA'}
+                                            </h3>
+                                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Batch-verified analytical certificate</span>
                                         </div>
-                                        <div className="coa-stamp-pass">RELEASED</div>
+                                        <a href={activePdfUrl} target="_blank" rel="noopener noreferrer"
+                                            style={{
+                                                display: 'inline-flex', alignItems: 'center', gap: '6px',
+                                                padding: '8px 16px', fontSize: '0.82rem', fontWeight: 700,
+                                                borderRadius: 'var(--border-radius-sm)', textDecoration: 'none',
+                                                backgroundColor: 'var(--accent-color)', color: '#fff', whiteSpace: 'nowrap'
+                                            }}>
+                                            📥 Download PDF
+                                        </a>
                                     </div>
-
-                                    <div className="coa-metadata-grid">
-                                        <div className="coa-meta-item">
-                                            <span className="coa-lbl">Product Name:</span>
-                                            <span className="coa-val text-bold">{coa.name}</span>
-                                        </div>
-                                        <div className="coa-meta-item">
-                                            <span className="coa-lbl">Batch Number:</span>
-                                            <span className="coa-val">{coa.batch}</span>
-                                        </div>
-                                        <div className="coa-meta-item">
-                                            <span className="coa-lbl">CAS Number:</span>
-                                            <span className="coa-val">{coa.cas}</span>
-                                        </div>
-                                        <div className="coa-meta-item">
-                                            <span className="coa-lbl">Analysis Date:</span>
-                                            <span className="coa-val">{coa.date}</span>
-                                        </div>
-                                        <div className="coa-meta-item">
-                                            <span className="coa-lbl">Molecular Formula:</span>
-                                            <span className="coa-val">{coa.formula}</span>
-                                        </div>
-                                        <div className="coa-meta-item">
-                                            <span className="coa-lbl">Molecular Weight:</span>
-                                            <span className="coa-val">{coa.mw}</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="coa-swipe-hint">Swipe left/right to view full tests ➔</div>
-                                    <div className="coa-table-wrapper" style={{ overflowX: 'auto' }}>
-                                        <table className="coa-data-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>Test Item</th>
-                                                    <th>Specification Standard</th>
-                                                    <th>Analytical Result</th>
-                                                    <th>Status</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {coa.tests.map((test, index) => (
-                                                    <tr key={index}>
-                                                        <td className="text-semibold">{test.item}</td>
-                                                        <td>{test.standard}</td>
-                                                        <td className="text-success text-bold">{test.result}</td>
-                                                        <td className="text-success">Conforms</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    {/* HPLC Chromatrogram section inside COA */}
-                                    <div className="coa-chromatogram-block">
-                                        <h4 className="chrom-title">High-Performance Liquid Chromatography (HPLC) Profile</h4>
-                                        <div className="coa-chart-box">
-                                            <svg className="coa-hplc-svg" viewBox="0 0 500 150" style={{ overflow: 'visible' }}>
-                                                <defs>
-                                                    <filter id="peak-glow" x="-30%" y="-30%" width="160%" height="160%">
-                                                        <feGaussianBlur stdDeviation="3.5" result="blur" />
-                                                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                                                    </filter>
-                                                    <linearGradient id="hplc-gradient" x1="0" y1="0" x2="0" y2="1">
-                                                        <stop offset="0%" stopColor="#0d9488" stopOpacity="0.22" />
-                                                        <stop offset="100%" stopColor="#0d9488" stopOpacity="0.0" />
-                                                    </linearGradient>
-                                                </defs>
-                                                
-                                                <line x1="30" y1="10" x2="30" y2="130" stroke="var(--border-color)" strokeWidth="1" />
-                                                <line x1="30" y1="130" x2="470" y2="130" stroke="var(--border-color)" strokeWidth="1" />
-                                                
-                                                {/* Gradient Area under curve */}
-                                                <path d="M 30 130 L 100 130 L 140 130 L 180 130 L 210 130 L 230 128 L 246 122 L 250 20 L 254 120 L 265 130 L 310 130 L 370 130 L 470 130 Z" fill="url(#hplc-gradient)" />
-                                                <path d="M 30 130 L 100 130 L 140 130 L 180 130 L 210 130 L 230 128 L 246 122 L 250 20 L 254 120 L 265 130 L 310 130 L 370 130 L 470 130" fill="none" stroke="var(--accent-color)" strokeWidth="2.5" filter="url(#peak-glow)" />
-                                                
-                                                <circle cx="250" cy="20" r="4" fill="var(--accent-color)" />
-                                                <line x1="250" y1="20" x2="250" y2="130" stroke="var(--accent-color)" strokeWidth="1" strokeDasharray="3 3" />
-                                                
-                                                <text x="250" y="12" fill="var(--accent-color)" fontSize="11" fontWeight="bold" textAnchor="middle">
-                                                    Peak Purity: {coa.purity}
-                                                </text>
-                                                <text x="30" y="145" fill="var(--text-muted)" fontSize="9">0 min</text>
-                                                <text x="250" y="145" fill="var(--text-muted)" fontSize="9">RT: {coa.hplcPeak ? coa.hplcPeak.rt : '14.12 min'}</text>
-                                                <text x="470" y="145" fill="var(--text-muted)" fontSize="9">25 min</text>
-                                            </svg>
-                                        </div>
-                                    </div>
-
-                                    <div className="coa-sheet-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border-color)' }}>
-                                        <div className="coa-signatures">
-                                            <div className="sig-item">
-                                                <span className="sig-line">Dr. Marcus Vance</span>
-                                                <span className="sig-title">Head of Analytical Quality Control</span>
-                                            </div>
-                                        </div>
-
-                                        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                                            <button 
-                                                type="button"
-                                                className="btn btn-secondary btn-sm"
-                                                style={{ 
-                                                    display: 'inline-flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    gap: '6px',
-                                                    height: '38px',
-                                                    padding: '0 16px',
-                                                    fontSize: '0.85rem',
-                                                    fontWeight: 600,
-                                                    borderRadius: 'var(--border-radius-sm)',
-                                                    boxSizing: 'border-box',
-                                                    lineHeight: '1',
-                                                    cursor: 'pointer',
-                                                    border: '1px solid var(--border-color)',
-                                                    backgroundColor: 'var(--bg-secondary)',
-                                                    color: 'var(--text-primary)',
-                                                    transition: 'all 0.2s ease'
-                                                }}
-                                                onClick={() => {
-                                                    const coaText = [
-                                                        `PEPMAKE CERTIFICATE OF ANALYSIS`,
-                                                        `Product: ${coa.name}`,
-                                                        `Batch: ${coa.batch}`,
-                                                        `CAS: ${coa.cas}`,
-                                                        `Analysis Date: ${coa.date}`,
-                                                        `Purity (HPLC): ${coa.purity}`,
-                                                        `Status: PASSED & RELEASED`,
-                                                        `---------------------------------------`,
-                                                        ...coa.tests.map(t => `${t.item}: ${t.result} (Standard: ${t.standard})`)
-                                                    ].join('\n');
-                                                    const blob = new Blob([coaText], { type: 'text/plain;charset=utf-8' });
-                                                    const url = URL.createObjectURL(blob);
-                                                    const link = document.createElement('a');
-                                                    link.href = url;
-                                                    link.download = `COA_${coa.batch}_${coa.name.replace(/\s+/g, '_')}.txt`;
-                                                    document.body.appendChild(link);
-                                                    link.click();
-                                                    document.body.removeChild(link);
-                                                    URL.revokeObjectURL(url);
-                                                }}
-                                            >
-                                                📥 Download PDF COA
-                                            </button>
-
-                                            <Link 
-                                                to={`/checkout?product=${coaData[activeId]?.name.toLowerCase().split(' ')[0] || 'epitalon'}`}
-                                                className="btn btn-primary btn-sm btn-order-batch"
-                                                style={{ 
-                                                    display: 'inline-flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    gap: '6px',
-                                                    height: '38px',
-                                                    padding: '0 18px',
-                                                    fontSize: '0.85rem',
-                                                    fontWeight: 700,
-                                                    borderRadius: 'var(--border-radius-sm)',
-                                                    boxSizing: 'border-box',
-                                                    lineHeight: '1',
-                                                    cursor: 'pointer',
-                                                    textDecoration: 'none',
-                                                    border: '1px solid var(--accent-color)',
-                                                    backgroundColor: 'var(--accent-color)',
-                                                    color: '#ffffff',
-                                                    boxShadow: '0 4px 14px rgba(13, 148, 136, 0.35)',
-                                                    transition: 'all 0.2s ease'
-                                                }}
-                                                title={`Directly order certified batch ${coa.batch}`}
-                                            >
-                                                🛒 Order This Batch (In Stock)
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
+                                    <iframe src={`${activePdfUrl}#toolbar=0&navpanes=0`}
+                                        style={{ flex: 1, width: '100%', border: 'none', backgroundColor: '#f8fafc' }}
+                                        title="COA PDF Viewer" />
+                                </>
                             ) : (
-                                <div className="coa-empty-search" style={{ textAlign: 'center', padding: '60px 20px', backgroundColor: 'var(--bg-primary)', border: '1px dashed var(--border-color)', borderRadius: 'var(--border-radius-md)' }}>
-                                    <span style={{ fontSize: '3rem', display: 'block', marginBottom: '16px' }}>🔬</span>
-                                    <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>No Certificate Matches Search</h4>
-                                    <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Could not find a batch labeled with your query. Please enter a valid batch (e.g. PM-EPI-202607) or select from the list.</p>
+                                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', color: 'var(--text-muted)', padding: '40px 20px' }}>
+                                    <div>
+                                        <span style={{ fontSize: '3rem', display: 'block', marginBottom: '16px' }}>📂</span>
+                                        <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>
+                                            {loadingCoas ? 'Loading COA library...' : 'No COA certificates yet'}
+                                        </h4>
+                                        <p style={{ fontSize: '0.85rem' }}>
+                                            {loadingCoas ? 'Fetching batch certificates from server...' : 'Upload COA PDFs to the R2 coa/ folder to display them here.'}
+                                        </p>
+                                    </div>
                                 </div>
                             )}
                         </div>

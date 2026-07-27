@@ -123,7 +123,20 @@ async function applyPartnerCredit(env, order, partnerId, requestedCents) {
 
 function queueOrderEmail(context, env, order, items, appliedCreditCents, actionUrl) {
     const html = orderCreatedEmail(
-        { ...order, discount: order.discount || null },
+        {
+            order_number: order.order_number,
+            customerName: order.customer_name,
+            subtotal: Number(order.subtotal || 0),
+            discount: 0,
+            shippingFee: Number(order.shipping_fee || 0),
+            creditApplied: 0,
+            finalTotal: Number(order.final_total || 0),
+            shippingAddress: order.shipping_address,
+            shippingCountry: order.shipping_country,
+            postalCode: order.postal_code,
+            payment_status: order.payment_status,
+            createdAt: order.created_at,
+        },
         items.map(i => ({ name: i.name, specName: i.specName, price: dollars(i.unitPriceCents), quantity: i.quantity })),
         actionUrl,
         appliedCreditCents
@@ -305,7 +318,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             // Manual payment: store accessToken hash, return raw token to frontend
             const accessTokenHash = await sha256Hex(accessToken);
             await env.DB.prepare(`
-                UPDATE orders SET payment_status = 'ManualPending',
+                UPDATE orders SET payment_status = 'Pending',
                     payment_access_token_hash = ?, updated_at = datetime('now')
                 WHERE id = ?
             `).bind(accessTokenHash, order.id).run();

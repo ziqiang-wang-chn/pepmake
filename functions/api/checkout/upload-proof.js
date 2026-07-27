@@ -24,7 +24,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         if (!access.order || !access.authorized) return errorResponse('Order not found or access denied.', 404);
 
         const order = access.order;
-        if (order.payment_status === 'Paid' || order.order_status === 'Confirmed') {
+        if (order.payment_status === 'Paid') {
             return errorResponse('Order is already paid.', 409);
         }
 
