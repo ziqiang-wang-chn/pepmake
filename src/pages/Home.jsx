@@ -211,14 +211,7 @@ const hotProductsData = [
     }
 ];
 
-const proofItems = [
-    { img: '/images/proof/shipping-1.webp', label: 'US Delivery — FedEx Priority', desc: 'Cold-chain package arrived intact within 5 days.' },
-    { img: '/images/proof/shipping-2.webp', label: 'EU Customs Clearance', desc: 'Successful customs processing with full documentation.' },
-    { img: '/images/proof/shipping-3.webp', label: 'LATAM Express Delivery', desc: 'Temperature-controlled shipping to Paraguay.' },
-    { img: '/images/proof/feedback-1.webp', label: 'Research Lab Feedback', desc: '"HPLC purity matched the COA exactly. Will reorder."' },
-    { img: '/images/proof/feedback-2.webp', label: 'University Procurement', desc: '"Smooth B2B process. Invoices matched proforma exactly."' },
-    { img: '/images/proof/feedback-3.webp', label: 'Repeat Customer', desc: '"Third order. Consistency across all three batches."' },
-];
+const feedbackImages = [1,2,3,4,5,6,7,8,9].map(i => `/r2/feedback/${i}-watermarked.webp`);
 
 export default function Home({ addToCart, showToast, checkoutNow }) {
     const navigate = useNavigate();
@@ -232,6 +225,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const chartRef = useRef(null);
     const chartObserverRef = useRef(null);
     const heroCardRef = useRef(null);
+    const [lightboxImage, setLightboxImage] = useState(null);
 
     // Callback ref: fires when the chart element mounts (including after LazySection renders it).
     // Creates an IntersectionObserver immediately on DOM attachment to trigger the draw animation.
@@ -1152,11 +1146,11 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         <div style={{
                             display: 'flex',
                             gap: '24px',
-                            animation: 'scrollProof 30s linear infinite',
+                            animation: 'scrollProof 60s linear infinite',
                             width: 'max-content'
                         }}>
                             {/* Double the items for seamless loop */}
-                            {[...proofItems, ...proofItems].map((item, idx) => (
+                            {[...feedbackImages, ...feedbackImages].map((item, idx) => (
                                 <div
                                     key={idx}
                                     style={{
@@ -1178,25 +1172,18 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
                                     }}
                                 >
-                                    <div style={{ height: '200px', overflow: 'hidden', backgroundColor: 'var(--bg-tertiary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <div style={{ height: '280px', overflow: 'hidden', backgroundColor: 'var(--bg-tertiary)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-in' }}
+                                        onClick={() => setLightboxImage(item)}>
                                         <img
-                                            src={item.img}
-                                            alt={item.label}
+                                            src={item}
+                                            alt="Customer Feedback"
                                             loading="lazy"
-                                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                            style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
                                             onError={(e) => {
                                                 e.target.style.display = 'none';
                                                 e.target.parentElement.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-muted);font-size:0.85rem;padding:20px">📸</div>';
                                             }}
                                         />
-                                    </div>
-                                    <div style={{ padding: '16px' }}>
-                                        <h4 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
-                                            {item.label}
-                                        </h4>
-                                        <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.4, margin: 0 }}>
-                                            {item.desc}
-                                        </p>
                                     </div>
                                 </div>
                             ))}
@@ -1216,6 +1203,30 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                 </div>
             </section>
             </LazySection>
+
+            {/* Feedback image lightbox */}
+            {lightboxImage && (
+                <div
+                    onClick={() => setLightboxImage(null)}
+                    style={{
+                        position: 'fixed', inset: 0, zIndex: 99999,
+                        backgroundColor: 'rgba(15,23,42,0.9)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        cursor: 'zoom-out', padding: '20px'
+                    }}>
+                    <button onClick={() => setLightboxImage(null)}
+                        style={{
+                            position: 'absolute', top: '20px', right: '24px',
+                            width: '40px', height: '40px', borderRadius: '50%',
+                            background: 'rgba(255,255,255,0.15)', border: 'none',
+                            color: '#fff', fontSize: '1.5rem', cursor: 'pointer', zIndex: 2
+                        }}>&times;</button>
+                    <img src={lightboxImage} alt="Feedback"
+                        onClick={e => e.stopPropagation()}
+                        style={{ maxWidth: '92vw', maxHeight: '90vh', objectFit: 'contain', borderRadius: '8px' }} />
+                </div>
+            )}
+
         </>
     );
 }

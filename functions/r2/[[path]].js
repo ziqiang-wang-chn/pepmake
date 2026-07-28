@@ -36,6 +36,10 @@ export async function onRequestGet({ request, params, env }) {
 
                 const headers = new Headers();
                 headers.set('Content-Type', contentType);
+                if (ext === 'pdf') {
+                    headers.set('Content-Disposition', 'inline');
+                    headers.set('X-Frame-Options', 'SAMEORIGIN');
+                }
                 headers.set('Cache-Control', 'public, max-age=31536000, immutable');
                 headers.set('Access-Control-Allow-Origin', '*');
                 headers.set('X-Content-Type-Options', 'nosniff');

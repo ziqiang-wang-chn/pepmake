@@ -211,8 +211,8 @@ export default function Quality() {
                             )}
                         </div>
 
-                        {/* Right: PDF Viewer */}
-                        <div style={{ flex: 1, borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', boxShadow: 'var(--shadow-md)', minHeight: '85vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                        {/* Right: PDF Viewer — 85vh desktop, 70vh mobile */}
+                        <div className="coa-pdf-viewer" style={{ flex: 1, borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', boxShadow: 'var(--shadow-md)', minHeight: '85vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                             {activePdfUrl ? (
                                 <>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
@@ -232,9 +232,28 @@ export default function Quality() {
                                             📥 Download PDF
                                         </a>
                                     </div>
+                                    {/* Desktop: inline iframe */}
                                     <iframe src={`${activePdfUrl}#toolbar=0&navpanes=0`}
+                                        className="coa-pdf-iframe"
                                         style={{ flex: 1, width: '100%', border: 'none', backgroundColor: '#f8fafc' }}
                                         title="COA PDF Viewer" />
+                                    {/* Mobile: direct open button (Safari blocks iframe PDFs) */}
+                                    <div className="coa-pdf-mobile-fallback" style={{ display: 'none', flex: 1, alignItems: 'center', justifyContent: 'center', padding: '40px 20px', textAlign: 'center' }}>
+                                        <div>
+                                            <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📄</div>
+                                            <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px' }}>{activeCoa?.name || 'COA'}</h4>
+                                            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '20px' }}>Tap below to view the certificate</p>
+                                            <a href={activePdfUrl} target="_blank" rel="noopener noreferrer"
+                                                style={{
+                                                    display: 'inline-flex', alignItems: 'center', gap: '8px',
+                                                    padding: '14px 28px', fontSize: '0.95rem', fontWeight: 700,
+                                                    borderRadius: 'var(--border-radius-sm)', textDecoration: 'none',
+                                                    backgroundColor: 'var(--accent-color)', color: '#fff'
+                                                }}>
+                                                📋 View COA PDF
+                                            </a>
+                                        </div>
+                                    </div>
                                 </>
                             ) : (
                                 <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', color: 'var(--text-muted)', padding: '40px 20px' }}>
@@ -254,6 +273,20 @@ export default function Quality() {
                     </div>
                 </div>
             </section>
+
+            <style>{`
+                @media (max-width: 768px) {
+                    .coa-pdf-viewer {
+                        min-height: auto !important;
+                    }
+                    .coa-pdf-iframe {
+                        display: none !important;
+                    }
+                    .coa-pdf-mobile-fallback {
+                        display: flex !important;
+                    }
+                }
+            `}</style>
         </>
     );
 }
