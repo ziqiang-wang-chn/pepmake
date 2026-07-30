@@ -1084,21 +1084,10 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                             </div>
                                             
                                             <div className="agent-contacts" style={{ marginTop: '16px' }}>
-                                                <Link to="/contact" className="btn-agent-whatsapp" title="Contact Partner">
-                                                    <svg className="whatsapp-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z" />
-                                                    </svg>
-                                                    <span>Contact</span>
-                                                </Link>
-                                                <a href={`mailto:${partner.email}`} className="btn-agent-social" title="Send Email">
+                                                <a href={`mailto:${partner.email}`} className="btn-agent-email" title="Send Email">
                                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                         <rect x="2" y="4" width="20" height="16" rx="2" />
                                                         <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                                                    </svg>
-                                                </a>
-                                                <a href={partner.linkedin} target="_blank" rel="noopener noreferrer" className="btn-agent-social" title="LinkedIn Profile">
-                                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                                                     </svg>
                                                 </a>
                                             </div>
