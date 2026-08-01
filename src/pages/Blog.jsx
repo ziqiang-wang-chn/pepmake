@@ -173,29 +173,14 @@ Epitalon consists of four amino acids arranged in the sequence **L-Alanyl-L-alph
     }
 ];
 
-// Helper to return related in-stock research products for CRO conversion
+// Parse related products from comma-separated names (e.g. "BPC157, GHK-CU, TB4")
 const getRelatedProducts = (article) => {
-    const slug = (article.slug || article.id || '').toLowerCase();
-    if (slug.includes('retatrutide') || slug.includes('glp')) {
-        return [
-            { name: 'Retatrutide', cas: '2381089-83-2', id: 'retatrutide' },
-            { name: 'Semaglutide', cas: '910463-68-2', id: 'semaglutide' }
-        ];
-    } else if (slug.includes('bpc') || slug.includes('tb-500') || slug.includes('repair')) {
-        return [
-            { name: 'BPC-157', cas: '137525-51-0', id: 'bpc157' },
-            { name: 'GHK-Cu', cas: '89030-95-5', id: 'ghkcu' }
-        ];
-    } else if (slug.includes('epitalon') || slug.includes('aging')) {
-        return [
-            { name: 'Epitalon', cas: '307297-39-8', id: 'epitalon' },
-            { name: 'GHK-Cu', cas: '89030-95-5', id: 'ghkcu' }
-        ];
-    }
-    return [
-        { name: 'Epitalon', cas: '307297-39-8', id: 'epitalon' },
-        { name: 'BPC-157', cas: '137525-51-0', id: 'bpc157' }
-    ];
+    const raw = (article.relatedProducts || article.related_products || '').trim();
+    if (!raw) return [];
+    return raw.split(',').map(s => {
+        const name = s.trim();
+        return { name, id: name };
+    }).filter(p => p.name);
 };
 
 // --- LIGHTWEIGHT MARKDOWN RENDERER ---
@@ -388,59 +373,6 @@ export default function Blog() {
     const [toastMessage, setToastMessage] = useState('');
     const [lightboxImage, setLightboxImage] = useState(null);
 
-    // Rate Limiting State: Track PDF download timestamps in past 60 seconds (Max 2 downloads per minute)
-    const [downloadTimestamps, setDownloadTimestamps] = useState([]);
-
-    // Download full publication PDF handler with 2 downloads / 1 min rate limit
-    const handleDownloadPDF = (article) => {
-        const now = Date.now();
-        const oneMinuteAgo = now - 60000;
-        const recentDownloads = downloadTimestamps.filter(t => t > oneMinuteAgo);
-
-        if (recentDownloads.length >= 2) {
-            setToastMessage(`⚠️ Download limit reached (Max 2 downloads per minute). Please try again shortly.`);
-            setTimeout(() => setToastMessage(''), 4500);
-            return;
-        }
-
-        const paperText = [
-            `PEPMAKE SCIENTIFIC RESEARCH PUBLICATION`,
-            `=============================================================`,
-            `Title: ${article.title}`,
-            `Author: ${article.author} (${article.authorRole})`,
-            `Published Date: ${article.publishedAt}`,
-            `Category: ${article.category}`,
-            `Tags: ${article.tags.join(', ')}`,
-            `DOI / URL: https://pepmake.com/blog?slug=${article.slug}`,
-            `=============================================================`,
-            ``,
-            `ABSTRACT / EXCERPT:`,
-            `${article.excerpt}`,
-            ``,
-            `=============================================================`,
-            `FULL PUBLICATION CONTENT:`,
-            ``,
-            article.content ? article.content.replace(/#+\s/g, '').replace(/\*+/g, '') : '',
-            ``,
-            `=============================================================`,
-            `PEPMAKE Research Labs — Analytical Quality & Custom Synthesis`,
-            `COA Verification: https://pepmake.com/quality`
-        ].join('\n');
-
-        const blob = new Blob([paperText], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${article.slug}_Full_Paper.txt`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-
-        setDownloadTimestamps([...recentDownloads, now]);
-        setToastMessage(`📄 Full paper for "${article.title.substring(0, 30)}..." downloaded! (${recentDownloads.length + 1}/2 per min)`);
-        setTimeout(() => setToastMessage(''), 4000);
-    };
 
     // Fetch articles dynamically from Cloudflare D1 API (/api/articles)
     useEffect(() => {
@@ -462,7 +394,8 @@ export default function Blog() {
                         publishedAt: a.published_at || new Date().toISOString().split('T')[0],
                         readTime: a.read_time || '5 min read',
                         tags: Array.isArray(a.tags) ? a.tags : (a.tags ? a.tags.split(',') : []),
-                        image: a.cover_image || 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80'
+                        image: a.cover_image || 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80',
+                        relatedProducts: a.related_products || ''
                     }));
                     setArticles(formatted);
                 } else {
@@ -675,7 +608,7 @@ export default function Blog() {
                             {getRelatedProducts(activeArticle).map((comp, idx) => (
                                 <Link
                                     key={idx}
-                                    to={`/checkout?product=${comp.id}`}
+                                    to={`/products?q=${encodeURIComponent(comp.name)}`}
                                     style={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
@@ -715,27 +648,6 @@ export default function Blog() {
                         <SimpleMarkdownRenderer content={activeArticle.content} />
                     </article>
 
-                    {/* Action Bar: Download PDF with Rate Limiting (2 per minute) */}
-                    <div style={{ marginTop: '30px', padding: '20px', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
-                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                            {activeArticle.tags.map((t, idx) => (
-                                <span key={idx} style={{ background: 'var(--bg-tertiary)', color: 'var(--accent-color)', padding: '4px 10px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: 600 }}>
-                                    #{t}
-                                </span>
-                            ))}
-                        </div>
-
-                        <div>
-                            <button
-                                type="button"
-                                className="btn btn-secondary btn-sm"
-                                onClick={() => handleDownloadPDF(activeArticle)}
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '0.85rem', padding: '8px 18px' }}
-                            >
-                                📄 Download Full Paper (PDF)
-                            </button>
-                        </div>
-                    </div>
 
                     {/* CTA Box to Products */}
                     <div style={{ marginTop: '40px', background: 'var(--accent-light)', border: '1px solid var(--border-color)', padding: '30px', borderRadius: 'var(--border-radius-md)', textAlign: 'center' }}>
@@ -775,24 +687,6 @@ export default function Blog() {
                                     ✕
                                 </button>
                             )}
-                        </div>
-                        {/* Category Pills */}
-                        <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', overflowY: 'hidden', paddingBottom: '20px', marginBottom: '20px', maxWidth: '100%', WebkitOverflowScrolling: 'touch' }}>
-                            {categories.map(cat => (
-                                <button
-                                    key={cat}
-                                    type="button"
-                                    onClick={() => setSelectedCategory(cat)}
-                                    style={{
-                                        padding: '8px 18px', borderRadius: '20px', border: '1px solid var(--border-color)',
-                                        background: selectedCategory === cat ? 'var(--accent-color)' : 'var(--bg-secondary)',
-                                        color: selectedCategory === cat ? '#ffffff' : 'var(--text-secondary)',
-                                        fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', transition: 'var(--transition-smooth)', whiteSpace: 'nowrap'
-                                    }}
-                                >
-                                    {cat}
-                                </button>
-                            ))}
                         </div>
 
                         {/* Search Result Count */}
@@ -880,7 +774,7 @@ export default function Blog() {
                                                 {getRelatedProducts(art).map((comp, cIdx) => (
                                                     <Link
                                                         key={cIdx}
-                                                        to={`/checkout?product=${comp.id}`}
+                                                        to={`/products?q=${encodeURIComponent(comp.name)}`}
                                                         style={{
                                                             display: 'inline-flex',
                                                             alignItems: 'center',
@@ -904,19 +798,8 @@ export default function Blog() {
                                                 ))}
                                             </div>
 
-                                            {/* Article Action Footer: Download PDF Button with Rate Limiting */}
-                                            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', width: '100%', boxSizing: 'border-box' }}>
-                                                <div>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDownloadPDF(art)}
-                                                        style={{ padding: '6px 12px', fontSize: '0.78rem', fontWeight: 700, borderRadius: '4px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                                                        title="Download Full Publication PDF (Max 2 downloads per minute)"
-                                                    >
-                                                        📄 Download PDF
-                                                    </button>
-                                                </div>
-
+                                            {/* Article Action Footer */}
+                                            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-color)', width: '100%', textAlign: 'right' }}>
                                                 <Link
                                                     to={`/blog?slug=${art.slug}`}
                                                     style={{ color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.82rem' }}

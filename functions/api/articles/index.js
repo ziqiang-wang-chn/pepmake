@@ -24,7 +24,7 @@ export async function onRequestGet({ request, env }) {
         // 1. Single Article Detail View by Slug
         if (slug) {
             const article = await env.DB.prepare(
-                `SELECT id, slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, views_count
+                `SELECT id, slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, views_count, related_products
                  FROM articles 
                  WHERE slug = ? AND is_published = 1 
                  LIMIT 1`
@@ -50,7 +50,7 @@ export async function onRequestGet({ request, env }) {
         }
 
         // 2. Article Catalog List View
-        let query = `SELECT id, slug, title, excerpt, category, author, author_role, published_at, read_time, tags, cover_image, views_count
+        let query = `SELECT id, slug, title, excerpt, category, author, author_role, published_at, read_time, tags, cover_image, views_count, related_products
                      FROM articles 
                      WHERE is_published = 1`;
         const params = [];

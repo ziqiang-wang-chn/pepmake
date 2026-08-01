@@ -82,7 +82,7 @@ export const CONTACT_GROUPS = [
         contacts: [
             {
                 label: 'Zane ',
-                value: '@@pepmake',
+                value: '@pepmake',
                 url: 'https://t.me/pepmake',
                 subtitle: 'Direct chat with PEPMAKE · 24h response'
             }

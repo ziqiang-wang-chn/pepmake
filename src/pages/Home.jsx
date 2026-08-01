@@ -909,7 +909,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         {standardCards.map((card, idx) => (
                             <div key={idx} className="standard-card">
                                 <div className="standard-card-image-wrapper">
-                                    <img src={card.image} alt="Cleanroom Facility" className="standard-card-image" loading="lazy" />
+                                    <img src={card.image} alt="Cleanroom Facility" className="standard-card-image" />
                                 </div>
                             </div>
                         ))}
