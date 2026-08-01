@@ -348,3 +348,28 @@ export function staffNotifyPaymentHtml(order, items) {
     <p style="margin-top:16px;font-size:12px;color:#64748b;">→ Process this order in <a href="#" style="color:#38bdf8;">Admin Dashboard</a></p>
 </div></body></html>`;
 }
+
+/**
+ * Sent to a regional partner (company alias inbox) after a staff member
+ * confirms a partner contact request. Contains only the customer's details.
+ */
+export function partnerContactLeadEmail(partner, req) {
+    const contactLabel = req.contact_type === 'whatsapp' ? 'WhatsApp' : 'Telegram';
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;background:#0b0f19;font-family:'Segoe UI',Arial,sans-serif;color:#e2e8f0;">
+<div style="max-width:560px;margin:24px auto;padding:28px;background:#0f172a;border:1px solid #1e293b;border-radius:12px;">
+    <div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:4px;">PEP<span style="color:#10b981;">MAKE</span></div>
+    <p style="color:#94a3b8;font-size:13px;margin:0 0 18px 0;">New regional contact request — ${escapeHtml(partner.name)}</p>
+    <table style="width:100%;color:#cbd5e1;font-size:14px;line-height:1.8;">
+        <tr><td style="padding:6px 0;color:#64748b;width:120px;">Customer</td><td><strong style="color:#f8fafc;">${escapeHtml(req.customer_name)}</strong></td></tr>
+        <tr><td style="padding:6px 0;color:#64748b;">Email</td><td><a href="mailto:${escapeHtml(req.email)}" style="color:#38bdf8;">${escapeHtml(req.email)}</a></td></tr>
+        <tr><td style="padding:6px 0;color:#64748b;">${contactLabel}</td><td style="color:#f8fafc;">${escapeHtml(req.contact_value)}</td></tr>
+        ${req.country ? `<tr><td style="padding:6px 0;color:#64748b;">Country</td><td>${escapeHtml(req.country)}</td></tr>` : ''}
+        <tr><td style="padding:6px 0;color:#64748b;">Requirement</td><td style="color:#f8fafc;">${escapeHtml(req.requirement)}</td></tr>
+    </table>
+    <div style="margin-top:20px;padding:14px 16px;background:rgba(16,185,129,0.08);border-left:3px solid #10b981;border-radius:6px;font-size:13px;color:#94a3b8;line-height:1.7;">
+        Please contact this customer within 1 business day. This inquiry was routed through the PEPMAKE platform.
+    </div>
+    <p style="margin-top:18px;font-size:12px;color:#64748b;">For laboratory research use only. Not for human or animal consumption.</p>
+</div></body></html>`;
+}

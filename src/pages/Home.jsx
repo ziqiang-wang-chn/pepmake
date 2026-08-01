@@ -1030,15 +1030,14 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                             transition: 'opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)'
                                         }}
                                     >
-                                        <div className="agent-card">
+                                        <div className="agent-card" onClick={() => { if (!partnerIsDragging) navigate(`/contact?tab=partner&country=${encodeURIComponent(partner.country)}&partner=${partner.id}`); }} style={{ cursor: 'pointer' }}>
                                             <div className="agent-header">
                                                 <div className="agent-meta">
                                                     <h4 className="agent-name">
                                                         {partner.name}
                                                         <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
                                                     </h4>
-                                                    <span className="agent-title">{partner.title}</span>
-                                                </div>
+                                                    </div>
                                                 <div className="agent-avatar">
                                                     <img src={partner.avatar} alt={partner.name} className="partner-img" loading="lazy" />
                                                 </div>
@@ -1061,14 +1060,12 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                                 </div>
                                             </div>
                                             
-                                            <div className="agent-contacts" style={{ marginTop: '16px' }}>
-                                                <a href={`mailto:${partner.email}`} className="btn-agent-email" title="Send Email">
-                                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                                        <rect x="2" y="4" width="20" height="16" rx="2" />
-                                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                                                    </svg>
-                                                </a>
-                                            </div>
+                                            <div className="agent-contacts" style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                                    <button type="button" className="btn btn-primary" style={{ width: '100%', padding: '12px 18px', fontSize: '0.85rem' }}>
+                                                        {t('home.partnerCta')}
+                                                    </button>
+                                                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: 'center' }}>{t('home.partnerViaPepmake')}</span>
+                                                </div>
                                         </div>
                                     </div>
                                 );

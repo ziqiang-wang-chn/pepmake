@@ -17,18 +17,17 @@ export async function onRequestGet({ env }) {
              ORDER BY sort_order ASC, created_at ASC`
         ).all();
 
+        // NOTE: only non-contact fields are exposed to the public. email/linkedin
+        // stay in the DB and are used server-side for partner notifications only.
         const result = partners.results.map(p => ({
             id: p.id,
             name: p.name,
-            title: p.title,
             code: p.code,
             country: p.country,
             region: p.region,
             avatar: p.avatar,
             desc: p.description,
             caps: JSON.parse(p.caps_json || '[]'),
-            email: p.email,
-            linkedin: p.linkedin,
         }));
 
         return jsonResponse({ success: true, partners: result }, 200, env);

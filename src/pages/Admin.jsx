@@ -189,7 +189,96 @@ export default function Admin() {
         if (activeTab === 'orders') fetchOrders(orderFilter);
         if (activeTab === 'shipping') fetchShippingRates();
         if (activeTab === 'partners') fetchPartners();
+        if (activeTab === 'partnerRequests') fetchPartnerRequests();
+        if (activeTab === 'regionalPartners') fetchRegionalPartners();
     }, [isAuthenticated, activeTab, orderFilter]);
+
+        const [partnerRequests, setPartnerRequests] = useState([]);
+    const [rpPartners, setRpPartners] = useState([]);
+    const [reqFilter, setReqFilter] = useState('all');
+    const [reqNote, setReqNote] = useState('');
+    const [rpForm, setRpForm] = useState({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', sort_order: '', is_active: true });
+
+    const inputStyle = { width: '100%', height: 38, padding: '0 10px', fontSize: '0.82rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', background: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' };
+
+    const fetchPartnerRequests = async () => {
+        try {
+            const res = await fetch('/api/admin/partner-requests?status=' + reqFilter, { headers: getAuthHeaders() });
+            const data = await res.json();
+            if (data.success) setPartnerRequests(data.requests || []);
+            else showToast(data.error || 'Load failed.');
+        } catch { showToast('Load failed.'); }
+    };
+
+    const confirmPartnerRequest = async (id) => {
+        if (!window.confirm('Send the partner notification email and confirm this request?')) return;
+        try {
+            const res = await fetch('/api/admin/partner-requests', {
+                method: 'POST', headers: getAuthHeaders(),
+                body: JSON.stringify({ id, action: 'confirm', note: reqNote })
+            });
+            const data = await res.json();
+            if (data.success) { showToast(data.message); setReqNote(''); fetchPartnerRequests(); }
+            else showToast(data.error || 'Failed.');
+        } catch { showToast('Failed.'); }
+    };
+
+    const closePartnerRequest = async (id) => {
+        try {
+            const res = await fetch('/api/admin/partner-requests', {
+                method: 'POST', headers: getAuthHeaders(),
+                body: JSON.stringify({ id, action: 'close', note: reqNote })
+            });
+            const data = await res.json();
+            if (data.success) { showToast(data.message); setReqNote(''); fetchPartnerRequests(); }
+            else showToast(data.error || 'Failed.');
+        } catch { showToast('Failed.'); }
+    };
+
+    const fetchRegionalPartners = async () => {
+        try {
+            const res = await fetch('/api/admin/regional-partners', { headers: getAuthHeaders() });
+            const data = await res.json();
+            if (data.success) setRpPartners(data.partners || []);
+            else showToast(data.error || 'Load failed.');
+        } catch { showToast('Load failed.'); }
+    };
+
+    const saveRegionalPartner = async (action) => {
+        const payload = { action, ...rpForm, caps: rpForm.caps ? rpForm.caps.split(',').map(x => x.trim()).filter(Boolean) : [] };
+        try {
+            const res = await fetch('/api/admin/regional-partners', {
+                method: 'POST', headers: getAuthHeaders(),
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.success) { showToast(data.message); setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', sort_order: '', is_active: true }); fetchRegionalPartners(); }
+            else showToast(data.error || 'Failed.');
+        } catch { showToast('Failed.'); }
+    };
+
+    const toggleRegionalPartner = async (id) => {
+        try {
+            const res = await fetch('/api/admin/regional-partners', {
+                method: 'POST', headers: getAuthHeaders(),
+                body: JSON.stringify({ action: 'toggle', id })
+            });
+            const data = await res.json();
+            if (data.success) { showToast(data.message); fetchRegionalPartners(); } else showToast(data.error || 'Failed.');
+        } catch { showToast('Failed.'); }
+    };
+
+    const deleteRegionalPartner = async (id) => {
+        if (!window.confirm('Delete this regional partner?')) return;
+        try {
+            const res = await fetch('/api/admin/regional-partners', {
+                method: 'POST', headers: getAuthHeaders(),
+                body: JSON.stringify({ action: 'delete', id })
+            });
+            const data = await res.json();
+            if (data.success) { showToast(data.message); fetchRegionalPartners(); } else showToast(data.error || 'Failed.');
+        } catch { showToast('Failed.'); }
+    };
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -665,6 +754,30 @@ export default function Admin() {
                     >
                         👥 合伙人抵扣余额监控
                     </button>
+                    <button
+                        onClick={() => setActiveTab('partnerRequests')}
+                        style={{
+                            padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
+                            background: activeTab === 'partnerRequests' ? 'var(--accent-color)' : 'var(--bg-secondary)',
+                            borderColor: activeTab === 'partnerRequests' ? 'var(--accent-color)' : 'var(--border-color)',
+                            color: activeTab === 'partnerRequests' ? '#ffffff' : 'var(--text-secondary)',
+                            transition: 'var(--transition-smooth)'
+                        }}
+                    >
+                        ????
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('regionalPartners')}
+                        style={{
+                            padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
+                            background: activeTab === 'regionalPartners' ? 'var(--accent-color)' : 'var(--bg-secondary)',
+                            borderColor: activeTab === 'regionalPartners' ? 'var(--accent-color)' : 'var(--border-color)',
+                            color: activeTab === 'regionalPartners' ? '#ffffff' : 'var(--text-secondary)',
+                            transition: 'var(--transition-smooth)'
+                        }}
+                    >
+                        ??????
+                    </button>
                     {isSuperAdmin && (
                         <button
                             onClick={() => setActiveTab('calculator')}
@@ -975,6 +1088,92 @@ export default function Admin() {
             )}
 
             {/* TAB 4: SUPERADMIN COST & PROFIT CALCULATOR */}
+            {activeTab === 'partnerRequests' && (
+                <div>
+                    <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 18px 0' }}>??????</h2>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px', alignItems: 'center' }}>
+                        {['all','pending','confirmed','closed'].map(st => (
+                            <button key={st} type="button" onClick={() => { setReqFilter(st); setTimeout(fetchPartnerRequests, 0); }} style={{ padding: '6px 14px', borderRadius: '20px', border: '1px solid var(--border-color)', fontSize: '0.8rem', cursor: 'pointer', background: reqFilter === st ? 'var(--accent-color)' : 'var(--bg-secondary)', color: reqFilter === st ? '#fff' : 'var(--text-secondary)', fontWeight: 600 }}>
+                                {st === 'all' ? '??' : st === 'pending' ? '???' : st === 'confirmed' ? '???' : '???'}
+                            </button>
+                        ))}
+                        <input value={reqNote} onChange={e => setReqNote(e.target.value)} placeholder="??????/?????" style={{ flex: 1, minWidth: '180px', height: 36, padding: '0 12px', fontSize: '0.85rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }} />
+                    </div>
+                    {partnerRequests.length === 0 ? (
+                        <p style={{ color: 'var(--text-muted)' }}>?????</p>
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                            {partnerRequests.map(rq => (
+                                <div key={rq.id} style={{ padding: '18px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', background: 'var(--bg-primary)' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                                        <strong style={{ color: 'var(--text-primary)' }}>#{rq.id} {rq.customer_name}</strong>
+                                        <span style={{ fontSize: '0.78rem', padding: '3px 10px', borderRadius: '12px', background: rq.status === 'pending' ? 'rgba(245,158,11,0.15)' : (rq.status === 'confirmed' ? 'rgba(16,185,129,0.15)' : 'rgba(148,163,184,0.15)' ), color: rq.status === 'pending' ? '#f59e0b' : (rq.status === 'confirmed' ? '#10b981' : '#94a3b8'), fontWeight: 700 }}>{rq.status === 'pending' ? '???' : rq.status === 'confirmed' ? '???' : '???'}</span>
+                                    </div>
+                                    <div style={{ fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-secondary)' }}>
+                                        ???{rq.partner_name}?{rq.partner_country}?<br />
+                                        ???{rq.email} ? {(rq.contact_type === 'whatsapp' ? 'WhatsApp' : 'Telegram')}?{rq.contact_value}<br />
+                                        ???{rq.country || '-'} ? ???{rq.requirement}
+                                        {rq.admin_note ? <div style={{ marginTop: '6px', color: 'var(--text-muted)', fontSize: '0.8rem' }}>???{rq.admin_note}</div> : null}
+                                    </div>
+                                    <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
+                                        {rq.status === 'pending' && (
+                                            <button type="button" onClick={() => confirmPartnerRequest(rq.id)} style={{ padding: '8px 16px', background: '#10b981', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}>???????</button>
+                                        )}
+                                        {rq.status !== 'closed' && (
+                                            <button type="button" onClick={() => closePartnerRequest(rq.id)} style={{ padding: '8px 16px', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}>??</button>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {activeTab === 'regionalPartners' && (
+                <div>
+                    <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 18px 0' }}>??????</h2>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', padding: '18px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', marginBottom: '20px', background: 'var(--bg-primary)' }}>
+                        <input placeholder="??" value={rpForm.name} onChange={e => setRpForm({ ...rpForm, name: e.target.value })} style={inputStyle} />
+                        <input placeholder="??" value={rpForm.title} onChange={e => setRpForm({ ...rpForm, title: e.target.value })} style={inputStyle} />
+                        <input placeholder="???? (US)" value={rpForm.code} onChange={e => setRpForm({ ...rpForm, code: e.target.value })} style={inputStyle} />
+                        <input placeholder="??" value={rpForm.country} onChange={e => setRpForm({ ...rpForm, country: e.target.value })} style={inputStyle} />
+                        <input placeholder="??" value={rpForm.region} onChange={e => setRpForm({ ...rpForm, region: e.target.value })} style={inputStyle} />
+                        <input placeholder="????" value={rpForm.avatar} onChange={e => setRpForm({ ...rpForm, avatar: e.target.value })} style={inputStyle} />
+                        <input placeholder="??" value={rpForm.description} onChange={e => setRpForm({ ...rpForm, description: e.target.value })} style={inputStyle} />
+                        <input placeholder="????(????)" value={rpForm.caps} onChange={e => setRpForm({ ...rpForm, caps: e.target.value })} style={inputStyle} />
+                        <input placeholder="????" value={rpForm.email} onChange={e => setRpForm({ ...rpForm, email: e.target.value })} style={inputStyle} />
+                        <input placeholder="??" value={rpForm.sort_order} onChange={e => setRpForm({ ...rpForm, sort_order: e.target.value })} style={inputStyle} />
+                        <div style={{ display: 'flex', gap: '8px', gridColumn: '1 / -1' }}>
+                            <button type="button" onClick={() => saveRegionalPartner(rpForm.id ? 'update' : 'create')} style={{ padding: '10px 20px', background: 'var(--accent-color)', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}>{rpForm.id ? '????' : '????'}</button>
+                            {rpForm.id && <button type="button" onClick={() => setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', sort_order: '', is_active: true })} style={{ padding: '10px 20px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}>??</button>}
+                        </div>
+                    </div>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
+                        <thead>
+                            <tr style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
+                                <th style={{ padding: '8px' }}>??</th><th style={{ padding: '8px' }}>??</th><th style={{ padding: '8px' }}>??</th><th style={{ padding: '8px' }}>??</th><th style={{ padding: '8px' }}>??</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {rpPartners.map(p => (
+                                <tr key={p.id} style={{ borderTop: '1px solid var(--border-color)' }}>
+                                    <td style={{ padding: '8px', color: 'var(--text-primary)', fontWeight: 600 }}>{p.name}</td>
+                                    <td style={{ padding: '8px' }}>{p.country}</td>
+                                    <td style={{ padding: '8px' }}>{p.region}</td>
+                                    <td style={{ padding: '8px', color: p.is_active ? '#10b981' : '#ef4444' }}>{p.is_active ? '??' : '??'}</td>
+                                    <td style={{ padding: '8px', display: 'flex', gap: '6px' }}>
+                                        <button type="button" onClick={() => setRpForm({ id: String(p.id), name: p.name || '', title: p.title || '', code: p.code || '', country: p.country || '', region: p.region || '', avatar: p.avatar || '', description: p.description || '', caps: (p.caps || []).join(', '), email: p.email || '', linkedin: p.linkedin || '', sort_order: String(p.sort_order || ''), is_active: !!p.is_active })} style={{ padding: '5px 10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '5px', cursor: 'pointer' }}>??</button>
+                                        <button type="button" onClick={() => toggleRegionalPartner(p.id)} style={{ padding: '5px 10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '5px', cursor: 'pointer' }}>{p.is_active ? '??' : '??'}</button>
+                                        <button type="button" onClick={() => deleteRegionalPartner(p.id)} style={{ padding: '5px 10px', background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '5px', cursor: 'pointer' }}>??</button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
             {activeTab === 'calculator' && isSuperAdmin && (
                 <div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '25px' }}>
