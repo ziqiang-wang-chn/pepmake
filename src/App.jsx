@@ -22,6 +22,7 @@ const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Blog = lazy(() => import('./pages/Blog'));
 const About = lazy(() => import('./pages/About'));
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
 
 function App() {
     const location = useLocation();
@@ -564,6 +565,7 @@ function App() {
                             <Route path="/blog" element={<Blog />} />
                             <Route path="/blog/:slug" element={<Blog />} />
                             <Route path="/about" element={<About />} />
+                            <Route path="/category/:category" element={<CategoryPage />} />
                             {/* Catch-all: redirect unknown paths to home */}
                             <Route path="*" element={<Home />} />
                         </Routes>

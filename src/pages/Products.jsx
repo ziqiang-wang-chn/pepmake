@@ -75,6 +75,13 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         if (activeDetailId && ap) {
             document.title = ap.name + ' Research Peptide (?99% HPLC) | PEPMAKE';
             if (md) md.setAttribute('content', ap.name + ' lyophilized research compound ? ?99% purity, HPLC & Mass Spectrometry batch-verified, COA included. For laboratory research use only.');
+            let og = document.querySelector('meta[property="og:image"]');
+            if (!og) {
+                og = document.createElement('meta');
+                og.setAttribute('property', 'og:image');
+                document.head.appendChild(og);
+            }
+            og.setAttribute('content', 'https://pepmake.com' + (ap.image || ''));
         } else {
             document.title = 'Research Peptide Catalog (76+ Compounds) | PEPMAKE ? HPLC & MS Verified';
             if (md) md.setAttribute('content', 'Browse 76+ research-grade peptides: GLP-1 agonists, metabolic research peptides, tissue repair compounds, longevity research peptides, and custom synthesis. Every batch HPLC & Mass Spectrometry verified with COA.');
@@ -485,6 +492,28 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         <>
             <section className="products-showcase" style={{ paddingTop: '80px' }}>
                 <div className="section-container">
+
+                    {/* Browse by research category (internal SEO links) */}
+                    <nav aria-label="Research categories" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', marginBottom: '20px' }}>
+                        {[
+                            ['glp-1-research', 'GLP-1 Research'],
+                            ['tissue-repair-research', 'Tissue Repair'],
+                            ['longevity-research', 'Longevity'],
+                            ['metabolic-research', 'Metabolic'],
+                            ['neuropeptide-research', 'Neuropeptides'],
+                            ['nootropic-research', 'Nootropics'],
+                            ['growth-hormone-research', 'Growth Hormone'],
+                            ['copper-peptide-research', 'Copper Peptides'],
+                            ['mitochondrial-research', 'Mitochondrial'],
+                            ['antioxidant-research', 'Antioxidants'],
+                            ['research-blends', 'Blends'],
+                            ['lab-supplies', 'Supplies'],
+                        ].map(([slug, label]) => (
+                            <Link key={slug} to={`/category/${slug}`} style={{ fontSize: '0.78rem', fontWeight: 600, padding: '6px 12px', borderRadius: '999px', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', background: 'var(--bg-secondary)' }}>
+                                {label}
+                            </Link>
+                        ))}
+                    </nav>
 
                     {/* Vial Cap Color Notice */}
                     <div style={{

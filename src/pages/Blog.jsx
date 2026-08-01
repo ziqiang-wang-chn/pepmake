@@ -772,7 +772,7 @@ const categories = ['All', 'GLP-1 & Metabolic Research', 'Tissue Repair Research
                                                 {art.publishedAt} • {art.readTime}
                                             </div>
                                             <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: 'var(--text-primary)', margin: '0 0 10px 0', lineHeight: 1.35 }}>
-                                                <Link to={`/blog?slug=${art.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                                                <Link to={`/blog/${art.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                                                     {art.title}
                                                 </Link>
                                             </h2>
@@ -813,7 +813,7 @@ const categories = ['All', 'GLP-1 & Metabolic Research', 'Tissue Repair Research
                                             {/* Article Action Footer */}
                                             <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-color)', width: '100%', textAlign: 'right' }}>
                                                 <Link
-                                                    to={`/blog?slug=${art.slug}`}
+                                                    to={`/blog/${art.slug}`}
                                                     style={{ color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.82rem' }}
                                                 >
                                                     Read Article &rarr;

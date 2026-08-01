@@ -4,6 +4,7 @@
  * Resolves ALLOWED_ORIGIN from env → D1 site_config on first request.
  */
 import { getConfig } from './_utils/site-config.js';
+import { PRERENDER_ROUTES } from './_utils/prerender-routes.js';
 
 let _origin = null;
 
@@ -31,8 +32,40 @@ export async function onRequestOptions(context) {
  * Attach security headers to all API responses.
  */
 export async function onRequest(context) {
-    const response = await context.next();
     const url = new URL(context.request.url);
+
+    // Serve prerendered HTML snapshots at their original URLs (no redirects).
+    // Direct access to the /prerender/ tree is blocked to prevent duplicate indexing.
+    if (url.pathname.startsWith('/prerender/')) {
+        return new Response('Not Found', {
+            status: 404,
+            headers: { 'X-Content-Type-Options': 'nosniff' },
+        });
+    }
+
+    const routeKey = url.pathname === '/' ? '/' : url.pathname.replace(/^\//, '').replace(/\/$/, '');
+    if (PRERENDER_ROUTES.has(routeKey) && context.env.ASSETS) {
+        try {
+            const assetPath = routeKey === '/' ? '/prerender/index.html' : `/prerender/${routeKey}.html`;
+            const asset = await context.env.ASSETS.fetch(new Request(`https://${url.host}${assetPath}`));
+            if (asset.ok) {
+                return new Response(asset.body, {
+                    status: 200,
+                    headers: {
+                        'Content-Type': 'text/html; charset=utf-8',
+                        'X-Content-Type-Options': 'nosniff',
+                        'X-Frame-Options': 'DENY',
+                        'Referrer-Policy': 'strict-origin-when-cross-origin',
+                        'Cache-Control': 'public, max-age=0, must-revalidate',
+                    },
+                });
+            }
+        } catch (err) {
+            console.error('[PRERENDER] asset fetch failed:', err.message);
+        }
+    }
+
+    const response = await context.next();
 
     // Only add security headers to API routes
     if (url.pathname.startsWith('/api/')) {

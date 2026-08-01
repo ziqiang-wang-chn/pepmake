@@ -1,10 +1,23 @@
 import { getCartSession, getLegacyCartSession } from './cart-session.js';
 
+function slugifyProductName(name) {
+    return String(name || '')
+        .toLowerCase()
+        .replace(/\+/g, ' plus ')
+        .replace(/([a-z])(\d)/g, '$1-$2')
+        .replace(/(\d)([a-z])/g, '$1-$2')
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+}
+
 function toCartItem(row) {
     return {
         specId: row.spec_id,
         spec_id: row.spec_id,
         id: row.product_id,
+        slug: slugifyProductName(row.product_name),
         name: row.product_name,
         spec: row.specification,
         price: Number(row.price),

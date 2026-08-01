@@ -278,7 +278,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                                 key={item.id}
                                                 onClick={() => {
                                                     handleCloseSearchModal();
-                                                    navigate(`/products?detail=${item.id}`);
+                                                    navigate(`/products/${item.slug || item.id}`);
                                                 }}
                                                 style={{
                                                     display: 'flex',

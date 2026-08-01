@@ -153,6 +153,7 @@ const standardCards = [
 const hotProductsData = [
     {
         id: 'bpc-157',
+        slug: 'bpc-157',
         name: 'BPC-157 Research Kit',
         chemical: 'Pentadecapeptide',
         purity: '99.2%',
@@ -164,6 +165,7 @@ const hotProductsData = [
     },
     {
         id: 'retatrutide',
+        slug: 'retatrutide',
         name: 'Retatrutide Triple Agonist',
         chemical: 'GIP/GLP-1/GCGR Co-Agonist',
         purity: '99.7%',
@@ -175,6 +177,7 @@ const hotProductsData = [
     },
     {
         id: 'semaglutide',
+        slug: 'semaglutide',
         name: 'Semaglutide GLP-1 Kit',
         chemical: 'GLP-1 Receptor Agonist',
         purity: '99.5%',
@@ -598,7 +601,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                     <div 
                                         className="product-image-wrapper compact-image-wrapper" 
                                         style={{ cursor: 'pointer' }}
-                                        onClick={() => navigate(`/products?detail=${prod.id}`)}
+                                        onClick={() => navigate(`/products/${prod.slug || prod.id}`)}
                                         title="Click to view details"
                                     >
                                         <img 
@@ -619,7 +622,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         <h3 
                                             className="product-name compact-title"
                                             style={{ cursor: 'pointer', textAlign: 'center' }}
-                                            onClick={() => navigate(`/products?detail=${prod.id}`)}
+                                            onClick={() => navigate(`/products/${prod.slug || prod.id}`)}
                                         >
                                             {prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()}
                                         </h3>
@@ -686,7 +689,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                                 style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem', textDecoration: 'none', textAlign: 'center', cursor: 'pointer' }}
                                                 onClick={(e) => {
                                                     e.preventDefault();
-                                                    navigate(`/products?detail=${prod.id}`);
+                                                    navigate(`/products/${prod.slug || prod.id}`);
                                                 }}
                                             >
                                                 Details
