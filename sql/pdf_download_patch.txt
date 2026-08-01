@@ -1,0 +1,29 @@
+    // Open print-friendly PDF view with watermark
+    const handleDownloadPDF = (article) => {
+        const now = Date.now();
+        const oneMinuteAgo = now - 60000;
+        const recentDownloads = downloadTimestamps.filter(t => t > oneMinuteAgo);
+
+        if (recentDownloads.length >= 2) {
+            setToastMessage('Download limit reached (Max 2 per minute).');
+            setTimeout(() => setToastMessage(''), 4500);
+            return;
+        }
+
+        const cleanContent = article.content
+            .replace(/^#{1,6}\s+/gm, '')
+            .replace(/\*\*(.*?)\*\*/g, '$1')
+            .replace(/\*(.*?)\*/g, '$1')
+            .replace(/`([^`]+)`/g, '$1')
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            .replace(/\n>/g, '\n')
+            .replace(/^>\s?/gm, '');
+
+        const printWin = window.open('', '_blank', 'width=900,height=700');
+        printWin.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + article.title + '</title><style>@page{size:A4;margin:2cm}body{font-family:Georgia,serif;color:#1a1a1a;line-height:1.7;max-width:800px;margin:0 auto;padding:40px 20px}h1{font-size:1.6rem;border-bottom:2px solid #0d9488;padding-bottom:12px}h2{font-size:1.2rem;color:#0d9488;margin-top:28px}h3{font-size:1.05rem}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left;font-size:.9rem}th{background:#f1f5f9}blockquote{border-left:3px solid #0d9488;margin:12px 0;padding:8px 16px;background:#f0fdfa;color:#0f766e}.watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:5rem;font-weight:900;color:rgba(13,148,136,.06);pointer-events:none;z-index:9999;white-space:nowrap;user-select:none}.footer{margin-top:40px;padding-top:16px;border-top:1px solid #ddd;font-size:.8rem;color:#888;text-align:center}@media print{body{padding:0}}</style></head><body><div class="watermark">PEPMAKE.COM</div><h1>' + article.title + '</h1><div style="color:#666;font-size:.85rem;margin-bottom:24px">' + article.author + ' | ' + article.publishedAt + ' | ' + article.readTime + '</div><div>' + cleanContent.replace(/\n/g, '<br>') + '</div><div class="footer">PEPMAKE.COM | COA Verification: https://pepmake.com/quality</div><p style="text-align:center;margin-top:20px;color:#888">Use Ctrl+P / Cmd+P to Save as PDF</p><script>window.onload=function(){window.print()}<\/script></body></html>');
+        printWin.document.close();
+
+        setDownloadTimestamps([...recentDownloads, now]);
+        setToastMessage('Print dialog opened — Save as PDF to download.');
+        setTimeout(() => setToastMessage(''), 4000);
+    };

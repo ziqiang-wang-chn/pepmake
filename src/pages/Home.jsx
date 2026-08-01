@@ -4,31 +4,6 @@ import { Helmet } from 'react-helmet-async';
 import CountryFlagSVG from '../components/CountryFlagSVG';
 import '../styles/pages/home.css';
 
-/** Renders children only when scrolled near the viewport (300px threshold). */
-function LazySection({ children, minHeight = '400px' }) {
-    const [visible, setVisible] = useState(false);
-    const sentinelRef = useRef(null);
-
-    useEffect(() => {
-        const el = sentinelRef.current;
-        if (!el) return;
-        const obs = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setVisible(true);
-                    obs.disconnect();
-                }
-            },
-            { rootMargin: '300px' }
-        );
-        obs.observe(el);
-        return () => obs.disconnect();
-    }, []);
-
-    if (visible) return children;
-    return <div ref={sentinelRef} style={{ minHeight, width: '100%' }} aria-hidden="true" />;
-}
-
 const processSteps = [
     {
         title: "Solid-phase Synthesis",
@@ -227,7 +202,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const heroCardRef = useRef(null);
     const [lightboxImage, setLightboxImage] = useState(null);
 
-    // Callback ref: fires when the chart element mounts (including after LazySection renders it).
+    // Callback ref: fires when the chart element mounts.
     // Creates an IntersectionObserver immediately on DOM attachment to trigger the draw animation.
     const onChartMount = useCallback((node) => {
         // Cleanup previous observer
@@ -606,7 +581,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             </section>
 
             {/* Hot Peptides Module (Top 4 Trending) */}
-            <LazySection minHeight="2000px">
             <section id="hot-peptides" className="hot-peptides-section">
                 <div className="section-container">
                     <div className="hot-peptides-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
@@ -1191,7 +1165,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                     `}</style>
                 </div>
             </section>
-            </LazySection>
 
             {/* Feedback image lightbox */}
             {lightboxImage && (

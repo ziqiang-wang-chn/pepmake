@@ -4,9 +4,11 @@ import { Helmet } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
+import Home from './pages/Home';
 
 // Lazy-loaded page components (code-split per route)
-const Home = lazy(() => import('./pages/Home'));
+// Note: Home is intentionally eager (landing page) to avoid a Suspense fallback
+// paint + re-render that pushes the footer down (causes CLS) and delays LCP.
 const Products = lazy(() => import('./pages/Products'));
 const Custom = lazy(() => import('./pages/Custom'));
 const Quality = lazy(() => import('./pages/Quality'));

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import '../styles/pages/blog.css';
 
@@ -365,6 +365,7 @@ function SimpleMarkdownRenderer({ content }) {
 
 export default function Blog() {
     const [searchParams] = useSearchParams();
+    const { slug: slugParam } = useParams();
     const [articles, setArticles] = useState([]);
     const [loadingArticles, setLoadingArticles] = useState(true);
     const [selectedSlug, setSelectedSlug] = useState(null);
@@ -451,9 +452,9 @@ export default function Blog() {
 
     // Parse URL slug parameter on mount / URL change
     useEffect(() => {
-        const slug = searchParams.get('slug');
+        const slug = searchParams.get('slug') || slugParam || null;
         setSelectedSlug(slug || null);
-    }, [searchParams]);
+    }, [searchParams, slugParam]);
 
     // SEO Injection
     useEffect(() => {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import InquiryModal from '../components/InquiryModal';
 import '../styles/pages/products.css';
@@ -8,6 +8,7 @@ import '../styles/pages/products.css';
 export default function Products({ addToCart, showToast, checkoutNow }) {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
+    const { productId: productIdParam } = useParams();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedSpecs, setSelectedSpecs] = useState({
@@ -90,7 +91,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
     };
 
     useEffect(() => {
-        const productQuery = searchParams.get('detail') || searchParams.get('product') || searchParams.get('id');
+        const productQuery = searchParams.get('detail') || searchParams.get('product') || searchParams.get('id') || productIdParam;
         if (productQuery && products.length > 0) {
             const match = products.find(
                 p => p.id.toLowerCase() === productQuery.toLowerCase() ||
@@ -101,7 +102,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                 window.scrollTo({ top: 0, behavior: 'instant' });
             }
         }
-    }, [searchParams, products]);
+    }, [searchParams, products, productIdParam]);
 
     const [visibleCount, setVisibleCount] = useState(12);
     const sentinelRef = useRef(null);

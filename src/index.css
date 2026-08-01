@@ -3247,14 +3247,11 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
     color: var(--text-primary);
 }
 
-/* Page Transition Keyframes (GPU-Accelerated Smooth Fade-In + Subtle Slide) */
-@keyframes pageFadeInUp {
-    0%   { opacity: 0; }
-    100% { opacity: 1; }
-}
-
+/* Page transition wrapper.
+   NOTE: No opacity fade here on purpose: an opacity animation makes Chrome's
+   Largest Contentful Paint ignore the hero text painted mid-animation, letting
+   a later (smaller) overlay like the cookie banner become the LCP element. */
 .page-transition-wrapper {
-    animation: pageFadeInUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     min-height: 75vh;
 }
 
