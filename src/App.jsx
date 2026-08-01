@@ -488,7 +488,7 @@ function App() {
                 {/* Open Graph */}
                 <meta property="og:type" content="website" />
                 <meta property="og:site_name" content="PEPMAKE" />
-                <meta property="og:image" content="https://pepmake.com/r2/product/bpc-157.webp" />
+                <meta property="og:image" content="https://pepmake.com/r2/product/bpc-157.webp?v=2" />
                 <meta property="og:url" content={`https://pepmake.com${location.pathname}`} />
 
                 {/* Twitter Card */}

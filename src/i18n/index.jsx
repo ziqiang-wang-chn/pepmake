@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import en from './en.js';
 import es from './es.js';
 
@@ -46,28 +46,52 @@ export function useI18n() {
 
 export function LanguageSwitcher({ style }) {
     const { lang, setLang } = useI18n();
+    const [open, setOpen] = useState(false);
+    const ref = useRef(null);
+
+    useEffect(() => {
+        const onDocClick = (e) => {
+            if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+        };
+        document.addEventListener('mousedown', onDocClick);
+        return () => document.removeEventListener('mousedown', onDocClick);
+    }, []);
+
+    const options = [
+        { code: 'en', label: 'English' },
+        { code: 'es', label: 'Español' },
+    ];
+
     return (
-        <div style={{ display: 'inline-flex', gap: '4px', alignItems: 'center', ...(style || {}) }}>
-            {['en', 'es'].map(code => (
-                <button
-                    key={code}
-                    type="button"
-                    onClick={() => setLang(code)}
-                    aria-label={code === 'en' ? 'English' : 'Español'}
-                    style={{
-                        cursor: 'pointer',
-                        border: lang === code ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
-                        background: lang === code ? 'rgba(13,148,136,0.12)' : 'transparent',
-                        color: lang === code ? 'var(--accent-color)' : 'var(--text-secondary)',
-                        fontWeight: lang === code ? 700 : 500,
-                        fontSize: '0.72rem',
-                        padding: '3px 8px',
-                        borderRadius: '6px',
-                    }}
-                >
-                    {code.toUpperCase()}
-                </button>
-            ))}
+        <div className="lang-switcher" ref={ref} style={style}>
+            <button
+                type="button"
+                className="lang-switcher-btn"
+                aria-label="Change language"
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                onClick={() => setOpen(o => !o)}
+            >
+                <span>{lang.toUpperCase()}</span>
+                <span className="lang-chevron">▾</span>
+            </button>
+            {open && (
+                <div className="lang-dropdown" role="listbox">
+                    {options.map(opt => (
+                        <button
+                            key={opt.code}
+                            type="button"
+                            role="option"
+                            aria-selected={lang === opt.code}
+                            className={`lang-option ${lang === opt.code ? 'active' : ''}`}
+                            onClick={() => { setLang(opt.code); setOpen(false); }}
+                        >
+                            <span>{opt.label}</span>
+                            {lang === opt.code && <span>✓</span>}
+                        </button>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

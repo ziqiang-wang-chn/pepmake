@@ -304,7 +304,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                                 }}
                                             >
                                                 <div style={{ width: '48px', height: '48px', borderRadius: '6px', overflow: 'hidden', flexShrink: 0, backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}>
-                                                    <img src={item.image || `/r2/product/${item.id}.webp`} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                                    <img src={item.image || `/r2/product/${item.id}.webp?v=2`} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                                 </div>
 
                                                 <div style={{ flex: 1 }}>

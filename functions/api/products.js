@@ -69,7 +69,7 @@ export async function onRequestGet(context) {
 
         // Merge products with specs and resolve image URLs
         const result = products.results.map(p => {
-            const imageUrl = `/r2/product/${p.id}.webp`;
+            const imageUrl = `/r2/product/${p.id}.webp?v=2`;
             const cleanName = (p.name || '').replace(/[一-龥]/g, '').trim();
             const cleanAbbr = (p.abbreviation || '').replace(/[一-龥]/g, '').trim();
 

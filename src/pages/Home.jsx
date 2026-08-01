@@ -158,7 +158,7 @@ const hotProductsData = [
         name: 'BPC-157 Research Kit',
         chemical: 'Pentadecapeptide',
         purity: '99.2%',
-        image: '/product/bpc-157.webp',
+        image: '/r2/product/BPC.webp?v=2',
         specs: [
             { qty: '5mg/vial x 10 vials', price: 230.00 },
             { qty: '10mg/vial x 10 vials', price: 390.00 }
@@ -170,7 +170,7 @@ const hotProductsData = [
         name: 'Retatrutide Triple Agonist',
         chemical: 'GIP/GLP-1/GCGR Co-Agonist',
         purity: '99.7%',
-        image: '/product/rt20.webp',
+        image: '/r2/product/RT.webp?v=2',
         specs: [
             { qty: '10mg/vial x 10 vials', price: 880.00 },
             { qty: '20mg/vial x 10 vials', price: 1560.00 }
@@ -182,7 +182,7 @@ const hotProductsData = [
         name: 'Semaglutide GLP-1 Kit',
         chemical: 'GLP-1 Receptor Agonist',
         purity: '99.5%',
-        image: '/product/sm5.webp',
+        image: '/r2/product/SM.webp?v=2',
         specs: [
             { qty: '5mg/vial x 10 vials', price: 340.00 },
             { qty: '10mg/vial x 10 vials', price: 590.00 }

@@ -90,6 +90,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const [ruoAccepted, setRuoAccepted] = useState(false);
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('OxaPay');
     const [manualPaymentSubmitted, setManualPaymentSubmitted] = useState(false);
+    const [cryptoHelpOpen, setCryptoHelpOpen] = useState(false);
     const [uploadingProof, setUploadingProof] = useState(false);
     const [proofFiles, setProofFiles] = useState([]);
     const [proofNote, setProofNote] = useState('');
@@ -1733,7 +1734,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                                     {/* Payment Method Selector */}
                                     <div className="form-group" style={{ marginBottom: '20px' }}>
-                                        <label className="form-label" style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', fontWeight: 600 }}>Payment Method</label>
+                                        <label className="form-label" style={{ display: 'block', marginBottom: '8px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.paymentMethodLabel')}</label>
                                         <div style={{ display: 'flex', gap: '10px' }}>
                                             {['OxaPay','Wise','PayPal'].map(m => (
                                                 <label key={m} style={{
@@ -1760,7 +1761,26 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         )}
                                     </div>
 
-                                    {/* RUO Disclaimer Checkbox */}
+                                                                            {selectedPaymentMethod === 'OxaPay' && (
+                                            <div style={{ marginTop: '12px', padding: '14px 16px', backgroundColor: 'rgba(13,148,136,0.06)', border: '1px solid rgba(13,148,136,0.25)', borderRadius: 'var(--border-radius-sm)' }}>
+                                                <button type="button" onClick={() => setCryptoHelpOpen(o => !o)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem', color: 'var(--accent-color)', width: '100%', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                    <span>? {t('checkout.cryptoHow')}</span>
+                                                    <span>{cryptoHelpOpen ? '?' : '+'}</span>
+                                                </button>
+                                                {cryptoHelpOpen && (
+                                                    <>
+                                                        <ol style={{ margin: '10px 0 0 0', paddingLeft: '18px', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.8 }}>
+                                                            <li>{t('checkout.cryptoStep1')}</li>
+                                                            <li>{t('checkout.cryptoStep2')}</li>
+                                                            <li>{t('checkout.cryptoStep3')}</li>
+                                                        </ol>
+                                                        <p style={{ margin: '10px 0 0 0', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>{t('checkout.cryptoNote')}</p>
+                                                        <p style={{ margin: '6px 0 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>?? {t('checkout.cryptoSupport')}</p>
+                                                    </>
+                                                )}
+                                            </div>
+                                        )}
+{/* RUO Disclaimer Checkbox */}
                                     <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                                         <input 
                                             type="checkbox" 
@@ -1771,7 +1791,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             required 
                                         />
                                         <label htmlFor="ruo-checkbox" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4', cursor: 'pointer', userSelect: 'none' }}>
-                                            I confirm that all items in this order are strictly for <strong style={{ color: 'var(--text-primary)' }}>laboratory research use only</strong> and are not intended for human consumption, clinical diagnostic trials, or any therapeutic purposes. I agree to comply with all biological safety guidelines.
+                                            {t('checkout.ruoCheckbox')}
                                         </label>
                                     </div>
 

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PEPMAKE | Premium Peptides & Custom Synthesis</title>
+    <link rel="alternate" hreflang="x-default" href="https://pepmake.com/" />
+    <link rel="alternate" hreflang="en" href="https://pepmake.com/" />
+
+    <!-- Open Graph / Facebook / WhatsApp Social Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PEPMAKE" />
+    <meta property="og:title" content="PEPMAKE | Premium Peptides & Custom Synthesis" />
+    <meta property="og:description" content="High-purity premium peptides (>99% purity) and custom synthesis services. Certified HPLC & Mass Spectrometry analysis." />
+    <meta property="og:image" content="https://pepmake.com/r2/product/bpc-157.webp" />
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PEPMAKE | Premium Peptides & Custom Synthesis" />
+    <meta name="twitter:description" content="High-purity premium peptides (>99% purity) and custom synthesis services." />
+    <meta name="twitter:image" content="https://pepmake.com/r2/product/bpc-157.webp" />
+
+    <!-- 预加载核心 LCP 图像 -->
+    <link rel="preload" href="/images/hero_pepmake_lab_kit.webp" as="image" type="image/webp" fetchpriority="high" />
+
+    <!-- 预加载本地字体（替代远程 Google Fonts） -->
+    <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Outfit.woff2" as="font" type="font/woff2" crossorigin />
+
+        <!-- Cloudflare Web Analytics -->
+    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "54f104ff23e34415bca443549987cf1a"}'></script>
+    <!-- End Cloudflare Web Analytics -->
+    <script type="module" crossorigin src="/assets/index-Bg8xP0pJ.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-BwKqro0g.js">
+    <link rel="modulepreload" crossorigin href="/assets/react-helmet-AJP6-Ohz.js">
+    <link rel="modulepreload" crossorigin href="/assets/react-vendor-DnqApnO-.js">
+    <link rel="modulepreload" crossorigin href="/assets/react-router-D0A4HFF1.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-C_MqyagZ.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

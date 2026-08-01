@@ -6,150 +6,38 @@ import '../styles/pages/faq.css';
 import { useI18n } from '../i18n';
 
 const faqList = [
-    // ── Research Basics ──
-    {
-        category: "basics",
-        q: "What are research peptides and what are they used for?",
-        a: "Research peptides are short chains of amino acids synthesized for laboratory investigation. They are used to study receptor binding, signal transduction pathways, enzyme kinetics, and molecular interaction networks. Peptides like BPC-157, Semaglutide, and GHK-Cu are widely studied in preclinical models for wound healing, metabolic regulation, and tissue remodeling. All PEPMAKE products are sold strictly for in-vitro research purposes only."
-    },
-    {
-        category: "basics",
-        q: "What does 'Research Use Only' (RUO) mean?",
-        a: "RUO means our products are exclusively intended for laboratory and scientific research — not for human or animal therapeutic, diagnostic, clinical, or nutritional applications. By purchasing, you certify that all compounds will be used strictly in controlled laboratory settings by qualified personnel, in compliance with your institution's biosafety protocols and local regulatory requirements."
-    },
-    {
-        category: "basics",
-        q: "Are peptides legal to purchase for research purposes?",
-        a: "In most jurisdictions worldwide, lyophilized peptides sold for laboratory research are legal to import and possess when accompanied by proper documentation including HS customs codes, Certificates of Analysis, and commercial invoices clearly labeled 'Research Use Only — Not for Human Consumption.' However, regulations vary by country. We strongly recommend verifying your local import requirements before ordering."
-    },
-
-    // ── Quality & Testing ──
-    {
-        category: "quality",
-        q: "How is the purity of custom peptides verified?",
-        a: "Every peptide batch undergoes rigorous validation via High-Performance Liquid Chromatography (HPLC) for purity assessment and Electrospray Ionization Mass Spectrometry (ESI-MS) for molecular weight confirmation. A certified Certificate of Analysis (COA) is shipped with each order. You can also verify batch authenticity online on our Quality Assurance page."
-    },
-    {
-        category: "quality",
-        q: "How should I store peptides?",
-        a: "Lyophilized (freeze-dried, unreconstituted) peptides are inherently stable and can be kept at room temperature in a dry environment. For optimal long-term preservation, we recommend storing them in a freezer at −20°C and protected from light. Once reconstituted in solution, peptides MUST be kept refrigerated at 2–8°C in a light-protected container. Do NOT freeze reconstituted peptides — freeze-thaw cycles will degrade the peptide chains. Always aliquot into single-use vials to minimize handling."
-    },
-    {
-        category: "quality",
-        q: "How do I properly reconstitute lyophilized peptides?",
-        a: "Please refer to our detailed peptide reconstitution guide for step-by-step instructions, solubility tips, and solvent recommendations. This covers everything from selecting the right solvent (bacteriostatic water, acetic acid, DMSO) to proper aliquoting technique."
-    },
-    {
-        category: "quality",
-        q: "Why do vial cap colors vary between different batches?",
-        a: "Vial cap colors are for reference only and may vary depending on production batch and supplier availability. The cap color does not indicate product type, concentration, or quality. For custom cap color requests on bulk orders, please contact our team."
-    },
-    {
-        category: "quality",
-        q: "How can I verify the authenticity of a Certificate of Analysis?",
-        a: "Every COA includes a unique batch identifier (format: PM-XXX-YYYYMM) that can be cross-referenced on our Certificate of Analysis Portal. Simply enter the batch number to view the corresponding HPLC chromatogram, mass spectrometry data, and full analytical test results. For additional verification, contact our QA team directly."
-    },
-
-    // ── First Order Guide ──
-    {
-        category: "first-order",
-        q: "How do I place my first order?",
-        a: "Visit our Product Catalogue, select your desired peptide and specification, add to cart, and proceed to checkout. You will need to provide your shipping address and select a payment method. Orders are processed within 24 hours of payment confirmation. For bulk or institutional orders, contact our commercial team directly."
-    },
-
-    // ── Shipping & Customs ──
-    {
-        category: "shipping",
-        q: "How long does shipping take and which carriers do you use?",
-        a: "We ship via major international carriers including UPS, FedEx, DHL, and dedicated country-specific express lines. Delivery times vary significantly by destination country. Please refer to our Shipping Reference Table for estimated delivery times to your country. During checkout, you will also see real-time shipping estimates based on your selected destination."
-    },
-    {
-        category: "shipping",
-        q: "Do you ship to my country?",
-        a: "We ship to most countries worldwide including the United States, Canada, United Kingdom, European Union, Australia, Japan, South Korea, Singapore, UAE, and many more. During checkout, select your country from our shipping calculator to view available delivery options and estimated costs. If your country is not listed, please contact us for a custom shipping assessment."
-    },
-    {
-        category: "shipping",
-        q: "How are customs clearance and import duties handled?",
-        a: "All shipments are labeled as 'Research Peptides — Not for Human Consumption' with full HS customs codes and commercial invoices. Import duties, taxes, and customs clearance fees are the buyer's responsibility. We recommend checking your country's import regulations before placing an order. Customer in South America — especially Paraguay — please contact our support team before ordering for customs guidance. We can provide customs clearance assistance upon request."
-    },
-
-    // ── Payment & Ordering ──
-    {
-        category: "payment",
-        q: "What payment methods do you accept?",
-        a: "We accept cryptocurrency payments via OxaPay (BTC, ETH, USDT, and more), bank wire transfers via Wise, and PayPal transfers. All transactions are processed through encrypted payment gateways. Institutional purchase orders may be available for accredited universities and research organizations upon approval."
-    },
-    {
-        category: "payment",
-        q: "What is your return and refund policy?",
-        a: "Due to the temperature-sensitive and analytical nature of our products, we do not accept returns of shipped peptides. However, if a quality discrepancy is identified and verified through independent third-party HPLC or MS analysis, we will issue a full refund or re-synthesize the batch at no cost. Claims must be submitted within 14 days of delivery with supporting analytical evidence."
-    },
-    {
-        category: "payment",
-        q: "Do you offer academic or institutional discounts?",
-        a: "Yes, we provide 5–15% academic discounts for verified university, hospital, and non-profit research institutions. Eligibility requires submission of a valid institutional email address and Principal Investigator confirmation. Multi-year research partnership agreements with preferred pricing are also available."
-    },
-    {
-        category: "payment",
-        q: "Are there minimum order quantities and bulk pricing discounts?",
-        a: "Our minimum order is typically 5 mg for standard peptides, though some complex sequences may require a 10 mg minimum due to synthesis yield constraints. Bulk discounts of 10–30% are available for gram-scale and kilogram-scale orders. Contact our commercial team for a bulk quotation."
-    },
-
-    // ── Custom Synthesis ──
-    {
-        category: "custom",
-        q: "How do I request a custom sequence quote?",
-        a: "Navigate to our Custom Synthesis page and submit your desired sequence, length, purity target, scale, and any modifications. Our synthesis director reviews each inquiry and sends a formal PDF quotation with estimated lead times within 24 hours."
-    },
-    {
-        category: "custom",
-        q: "What is the minimum order for custom peptide synthesis?",
-        a: "Custom synthesis typically starts at 10–20 mg scale depending on sequence length and complexity. For research-grade purity (>95%), we recommend a minimum of 20 mg. Milligram-scale orders (5–10 mg) are available for simple sequences. Bulk synthesis from grams to kilograms is available for larger projects."
-    },
-    {
-        category: "custom",
-        q: "How long does custom peptide synthesis take?",
-        a: "Standard custom peptides (10–30 amino acids) are typically synthesized within 2–3 weeks including purification and quality control. Longer sequences (>40 residues), cyclic peptides, or highly modified sequences may require 3–5 weeks. Rush synthesis options (7–10 days) are available for an additional fee."
-    },
-
-    // ── Compliance & Legal ──
-    {
-        category: "compliance",
-        q: "How are peptide shipments labeled for customs?",
-        a: "All international shipments include a commercial invoice with HS code 2933.99 (heterocyclic compounds), clearly labeled 'Research Peptides — Lyophilized Powder — Not for Human or Veterinary Use.' We provide complete documentation for customs clearance. If your institution requires specific import permits or documentation, please contact us before placing your order."
-    },
-    {
-        category: "compliance",
-        q: "What safety disclaimer applies to PEPMAKE products?",
-        a: "All PEPMAKE peptides are sold strictly as research-grade compounds for in-vitro laboratory experimentation and analytical reference standards. Our products are NOT intended for human or animal therapeutic, diagnostic, or nutritional use. Buyers assume full responsibility for compliance with institutional safety protocols, biosafety guidelines, and local regulatory requirements."
-    }
+    { id: 1, category: 'basics', qKey: 'faq.q1', aKey: 'faq.a1' },
+    { id: 2, category: 'basics', qKey: 'faq.q2', aKey: 'faq.a2' },
+    { id: 3, category: 'basics', qKey: 'faq.q3', aKey: 'faq.a3' },
+    { id: 4, category: 'quality', qKey: 'faq.q4', aKey: 'faq.a4' },
+    { id: 5, category: 'quality', qKey: 'faq.q5', aKey: 'faq.a5' },
+    { id: 6, category: 'quality', qKey: 'faq.q6', aKey: 'faq.a6' },
+    { id: 7, category: 'quality', qKey: 'faq.q7', aKey: 'faq.a7' },
+    { id: 8, category: 'quality', qKey: 'faq.q8', aKey: 'faq.a8' },
+    { id: 9, category: 'first-order', qKey: 'faq.q9', aKey: 'faq.a9' },
+    { id: 10, category: 'shipping', qKey: 'faq.q10', aKey: 'faq.a10' },
+    { id: 11, category: 'shipping', qKey: 'faq.q11', aKey: 'faq.a11' },
+    { id: 12, category: 'shipping', qKey: 'faq.q12', aKey: 'faq.a12' },
+    { id: 13, category: 'payment', qKey: 'faq.q13', aKey: 'faq.a13' },
+    { id: 14, category: 'payment', qKey: 'faq.q14', aKey: 'faq.a14' },
+    { id: 15, category: 'payment', qKey: 'faq.q15', aKey: 'faq.a15' },
+    { id: 16, category: 'payment', qKey: 'faq.q16', aKey: 'faq.a16' },
+    { id: 17, category: 'custom', qKey: 'faq.q17', aKey: 'faq.a17' },
+    { id: 18, category: 'custom', qKey: 'faq.q18', aKey: 'faq.a18' },
+    { id: 19, category: 'custom', qKey: 'faq.q19', aKey: 'faq.a19' },
+    { id: 20, category: 'compliance', qKey: 'faq.q20', aKey: 'faq.a20' },
+    { id: 21, category: 'compliance', qKey: 'faq.q21', aKey: 'faq.a21' },
+    { id: 22, category: 'payment', qKey: 'faq.q22', aKey: 'faq.a22' },
+    { id: 23, category: 'payment', qKey: 'faq.q23', aKey: 'faq.a23' },
 ];
-
-const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqList.map(faq => ({
-        "@type": "Question",
-        "name": faq.q,
-        "acceptedAnswer": {
-            "@type": "Answer",
-            "text": faq.a.replace(/<[^>]+>/g, '')
-        }
-    }))
-};
 
 export default function Faq() {
     const { t } = useI18n();
-    const [openFaq, setOpenFaq] = useState(null);
-    const [searchTerm, setSearchTerm] = useState('');
     const [activeCategory, setActiveCategory] = useState('All');
+    const [searchTerm, setSearchTerm] = useState('');
+    const [openFaq, setOpenFaq] = useState(null);
 
-    const toggleFaq = (idx) => {
-        setOpenFaq(openFaq === idx ? null : idx);
-    };
-
-    const categories = [
+const categories = [
         { id: 'All', label: t('faq.tabAll') },
         { id: 'basics', label: t('faq.tabBasics') },
         { id: 'first-order', label: t('faq.tabFirstOrder') },
@@ -163,9 +51,22 @@ export default function Faq() {
     const filteredFaqs = faqList.filter(item => {
         const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
         const query = searchTerm.toLowerCase().trim();
-        const matchesSearch = !query || item.q.toLowerCase().includes(query) || item.a.toLowerCase().includes(query);
+        const matchesSearch = !query || t(item.qKey).toLowerCase().includes(query) || t(item.aKey).toLowerCase().includes(query);
         return matchesCategory && matchesSearch;
     });
+
+    const faqSchema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqList.map(faq => ({
+            "@type": "Question",
+            "name": t(faq.qKey),
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": t(faq.aKey).replace(/<[^>]+>/g, '')
+            }
+        }))
+    };
 
     return (
         <>
@@ -293,7 +194,7 @@ export default function Faq() {
                                                 color: isOpen ? 'var(--accent-color)' : 'var(--text-primary)',
                                                 transition: 'color 0.2s ease'
                                             }}>
-                                            <span>{faq.q}</span>
+                                            <span>{t(faq.qKey)}</span>
                                             <span style={{
                                                 fontSize: '1.2rem', color: 'var(--accent-color)',
                                                 marginLeft: '14px', flexShrink: 0,
@@ -308,7 +209,7 @@ export default function Faq() {
                                                 fontSize: '0.9rem', lineHeight: '1.65',
                                                 borderTop: '1px solid var(--border-light)'
                                             }}>
-                                                {faq.a}
+                                                {t(faq.aKey)}
                                             </div>
                                         )}
                                     </div>
