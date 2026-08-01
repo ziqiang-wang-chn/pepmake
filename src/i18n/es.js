@@ -61,8 +61,9 @@ export default {
     'home.faqCta': 'Ver todas las FAQ',
 
     // ---------- Products ----------
-    'products.catalogTitle': 'Catálogo de péptidos de investigación (76+ compuestos) | PEPMAKE — Verificado HPLC y MS',
-    'products.catalogDesc': 'Explore más de 76 péptidos de grado investigación: agonistas GLP-1, péptidos para investigación metabólica, compuestos para investigación de reparación tisular y síntesis personalizada. Cada lote verificado por HPLC y espectrometría de masas con COA.',
+    'products.catalogTitle': 'Catálogo de péptidos de investigación | PEPMAKE — Verificado HPLC y MS',
+    'products.catalogDesc': 'Explore péptidos de grado investigación: agonistas GLP-1, péptidos para investigación metabólica, compuestos para investigación de reparación tisular y síntesis personalizada. Cada lote verificado por HPLC y espectrometría de masas con COA.',
+    'products.catalogH1': 'Catálogo de péptidos de investigación',
     'products.searchPlaceholder': 'Buscar por nombre de péptido, abreviatura, compuesto químico o etiqueta (p. ej. BPC-157, RET, SEMA, Epitalon)...',
     'products.vialNote': '💊 Los colores de las tapas de los viales son solo de referencia. Los colores reales varían según el lote de producción.',
     'products.catGlp1': 'GLP-1',

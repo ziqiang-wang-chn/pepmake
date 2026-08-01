@@ -64,8 +64,9 @@ export default {
     'home.faqCta': 'View All FAQ',
 
     // ---------- Products ----------
-    'products.catalogTitle': 'Research Peptide Catalog (76+ Compounds) | PEPMAKE — HPLC & MS Verified',
-    'products.catalogDesc': 'Browse 76+ research-grade peptides: GLP-1 agonists, metabolic research peptides, tissue repair compounds, longevity research peptides, and custom synthesis. Every batch HPLC & Mass Spectrometry verified with COA.',
+    'products.catalogTitle': 'Research Peptide Catalog | PEPMAKE — HPLC & MS Verified',
+    'products.catalogDesc': 'Browse research-grade peptides: GLP-1 agonists, metabolic research peptides, tissue repair compounds, longevity research peptides, and custom synthesis. Every batch HPLC & Mass Spectrometry verified with COA.',
+    'products.catalogH1': 'Research Peptide Catalog',
     'products.searchPlaceholder': 'Search by peptide name, abbreviation, chemical, or tag (e.g. BPC-157, RET, SEMA, Epitalon)...',
     'products.vialNote': '💊 Vial cap colors are for reference only. Actual colors vary by production batch.',
     'products.catGlp1': 'GLP-1 Research',

@@ -495,6 +495,9 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             <section className="products-showcase" style={{ paddingTop: '80px' }}>
                 <div className="section-container">
 
+                    <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', fontWeight: 700, color: 'var(--text-primary)', textAlign: 'center', margin: '0 0 6px 0' }}>{t('products.catalogH1')}</h1>
+                    <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: '20px' }}>{t('products.catalogDesc')}</p>
+
                     {/* Browse by research category (internal SEO links) */}
                     <nav aria-label="Research categories" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', marginBottom: '20px' }}>
                         {[

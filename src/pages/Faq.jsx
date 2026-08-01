@@ -36,6 +36,7 @@ export default function Faq() {
     const [activeCategory, setActiveCategory] = useState('All');
     const [searchTerm, setSearchTerm] = useState('');
     const [openFaq, setOpenFaq] = useState(null);
+    const toggleFaq = (idx) => setOpenFaq(openFaq === idx ? null : idx);
 
 const categories = [
         { id: 'All', label: t('faq.tabAll') },
