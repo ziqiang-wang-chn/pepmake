@@ -681,15 +681,6 @@ export default function Admin() {
                     )}
                 </div>
 
-                <button
-                    onClick={handleLogout}
-                    style={{
-                        padding: '10px 18px', background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)',
-                        borderRadius: 'var(--border-radius-sm)', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem'
-                    }}
-                >
-                    🚪 退出系统
-                </button>
             </div>
 
             {/* TAB 1: ORDERS FULFILLMENT */}
@@ -1302,22 +1293,6 @@ export default function Admin() {
                     </div>
                 </div>
             )}
-
-            {/* FLOATING LOGOUT BUTTON AT BOTTOM-RIGHT */}
-            <div style={{ position: 'fixed', bottom: '25px', left: '25px', zIndex: 1500 }}>
-                <button
-                    onClick={handleLogout}
-                    title="点击随时安全退出管理员控制台"
-                    style={{
-                        padding: '10px 18px', background: '#ef4444', color: '#ffffff', border: 'none',
-                        borderRadius: '30px', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer',
-                        boxShadow: '0 8px 20px rgba(239, 68, 68, 0.4)', transition: 'var(--transition-smooth)',
-                        display: 'flex', alignItems: 'center', gap: '6px'
-                    }}
-                >
-                    🚪 退出后台
-                </button>
-            </div>
 
             {/* MODAL 5: MANUAL CONFIRM (Approve / Reject with optional notes) */}
             {selectedOrderForConfirm && confirmFeedback !== undefined && (
