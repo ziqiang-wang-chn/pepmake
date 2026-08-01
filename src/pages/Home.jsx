@@ -202,6 +202,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const [partnerIsDragging, setPartnerIsDragging] = useState(false);
     const [partners, setPartners] = useState(partnerData);
     const partnerDragStartX = useRef(0);
+    const partnerTouchStartXRef = useRef(0);
     const chartRef = useRef(null);
     const chartObserverRef = useRef(null);
     const heroCardRef = useRef(null);
@@ -302,11 +303,11 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const prevPartner = () => setPartnerIndex(prev => (prev - 1 + partners.length) % partners.length);
 
     const handlePartnerTouchStart = (e) => {
-        setPartnerTouchStartX(e.touches[0].clientX);
+        partnerTouchStartXRef.current = e.touches[0].clientX;
     };
 
     const handlePartnerTouchEnd = (e) => {
-        const diff = partnerTouchStartX - e.changedTouches[0].clientX;
+        const diff = partnerTouchStartXRef.current - e.changedTouches[0].clientX;
         if (diff > 40) nextPartner();
         else if (diff < -40) prevPartner();
     };
@@ -997,6 +998,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             onTouchEnd={handlePartnerTouchEnd}
                             onMouseDown={handlePartnerMouseDown}
                             onMouseUp={handlePartnerMouseUp}
+                            style={{ touchAction: 'pan-y' }}
                         >
                             <div 
                                 className="partner-carousel-track"
@@ -1103,29 +1105,31 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
                     <div style={{
                         marginTop: '48px',
-                        overflow: 'hidden',
+                        overflowX: 'auto',
                         position: 'relative',
-                        maskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)',
-                        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)'
+                        scrollSnapType: 'x mandatory',
+                        WebkitOverflowScrolling: 'touch',
+                        scrollbarWidth: 'none',
+                        paddingBottom: '4px'
                     }}>
                         <div style={{
                             display: 'flex',
-                            gap: '24px',
-                            animation: 'scrollProof 60s linear infinite',
+                            gap: '20px',
                             width: 'max-content'
                         }}>
-                            {/* Double the items for seamless loop */}
-                            {[...feedbackImages, ...feedbackImages].map((item, idx) => (
+                            {feedbackImages.map((item, idx) => (
                                 <div
                                     key={idx}
                                     style={{
                                         minWidth: '300px',
                                         maxWidth: '300px',
+                                        scrollSnapAlign: 'start',
                                         backgroundColor: 'var(--bg-secondary)',
                                         border: '1px solid var(--border-color)',
                                         borderRadius: 'var(--border-radius-md)',
                                         overflow: 'hidden',
                                         flexShrink: 0,
+                                        WebkitScrollSnapAlign: 'start',
                                         transition: 'transform 0.3s ease, box-shadow 0.3s ease'
                                     }}
                                     onMouseEnter={(e) => {
@@ -1154,17 +1158,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             ))}
                         </div>
                     </div>
-                    <style>{`
-                        @keyframes scrollProof {
-                            0% { transform: translateX(0); }
-                            100% { transform: translateX(-50%); }
-                        }
-                        @media (prefers-reduced-motion: reduce) {
-                            .customer-proof-section [style*="animation: scrollProof"] {
-                                animation: none !important;
-                            }
-                        }
-                    `}</style>
                 </div>
             </section>
 

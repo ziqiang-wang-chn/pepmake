@@ -659,6 +659,13 @@
     font-size: 0.95rem;
 }
 
+/* Category chips: comfortable touch targets on mobile */
+nav[aria-label="Research categories"] a {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+}
+
 /* ===== Product Card Image Hover Zoom + Lightbox ===== */
 .product-image-wrapper {
     overflow: hidden;

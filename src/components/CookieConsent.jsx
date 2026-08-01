@@ -181,7 +181,8 @@ export default function CookieConsent() {
                             cursor: 'pointer',
                             fontSize: '0.8rem',
                             textDecoration: 'underline',
-                            padding: '8px 4px',
+                            padding: '10px 6px',
+                            minHeight: '36px',
                         }}
                     >
                         {showDetails ? '← Hide details' : 'Customize preferences'}
@@ -192,6 +193,7 @@ export default function CookieConsent() {
                             onClick={handleAcceptNecessary}
                             style={{
                                 padding: '9px 18px',
+                                minHeight: '40px',
                                 background: 'var(--bg-tertiary, #1e293b)',
                                 color: 'var(--text-secondary, #cbd5e1)',
                                 border: '1px solid var(--border-color, #334155)',
@@ -210,6 +212,7 @@ export default function CookieConsent() {
                                 onClick={handleSavePreferences}
                                 style={{
                                     padding: '9px 18px',
+                                minHeight: '40px',
                                     background: 'var(--accent-color, #0d9488)',
                                     color: '#fff',
                                     border: 'none',
@@ -227,6 +230,7 @@ export default function CookieConsent() {
                                 onClick={handleAcceptAll}
                                 style={{
                                     padding: '9px 18px',
+                                minHeight: '40px',
                                     background: 'var(--accent-color, #0d9488)',
                                     color: '#fff',
                                     border: 'none',

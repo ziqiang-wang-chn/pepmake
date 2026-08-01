@@ -1155,6 +1155,9 @@ img, svg {
     font-size: 0.8rem;
     text-decoration: none;
     transition: color 0.2s ease;
+    display: inline-block;
+    padding: 10px 6px;
+    min-height: 36px;
 }
 
 .legal-link:hover {
@@ -1450,6 +1453,8 @@ img, svg {
     color: var(--text-muted);
     cursor: pointer;
     transition: var(--transition-smooth);
+    min-width: 44px;
+    min-height: 44px;
 }
 
 .cart-drawer-close:hover {
