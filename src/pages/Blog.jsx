@@ -506,7 +506,7 @@ export default function Blog() {
                     'name': 'PEPMAKE Research Labs',
                     'logo': {
                         '@type': 'ImageObject',
-                        'url': 'https://pepmake.pages.dev/favicon.svg'
+                        'url': 'https://pepmake.com/favicon.svg'
                     }
                 }
             };

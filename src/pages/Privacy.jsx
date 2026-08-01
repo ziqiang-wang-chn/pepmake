@@ -8,7 +8,7 @@ export default function Privacy() {
             <Helmet>
                 <title>Privacy Policy | PEPMAKE — GDPR & CCPA Compliant Data Protection</title>
                 <meta name="description" content="PEPMAKE Privacy Policy: How we collect, use, store, and protect your personal data. GDPR and CCPA compliant. PBKDF2-SHA256 password hashing, TLS 1.3 encryption, D1 encryption at rest." />
-                <link rel="canonical" href="https://pepmake.pages.dev/privacy" />
+                <link rel="canonical" href="https://pepmake.com/privacy" />
             </Helmet>
             <section style={{ padding: '120px 20px 80px 20px', minHeight: '80vh', backgroundColor: 'var(--bg-primary)' }}>
             <div style={{ maxWidth: '800px', margin: '0 auto' }}>

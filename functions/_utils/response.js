@@ -10,7 +10,7 @@ let _originLoaded = false;
 
 async function resolveOrigin(env) {
     if (!_originLoaded) {
-        _allowedOrigin = env?.ALLOWED_ORIGIN || await getConfig(env, 'ALLOWED_ORIGIN') || 'https://pepmake.pages.dev';
+        _allowedOrigin = env?.ALLOWED_ORIGIN || await getConfig(env, 'ALLOWED_ORIGIN') || 'https://pepmake.com';
         _originLoaded = true;
     }
     return _allowedOrigin;

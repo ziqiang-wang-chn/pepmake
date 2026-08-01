@@ -1252,7 +1252,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             <Helmet>
                 <title>Secure Checkout | PEPMAKE — Complete Your Peptide Order</title>
                 <meta name="description" content="Complete your peptide order securely. Review your cart, enter shipping details, apply promo codes, and pay via encrypted OxaPay gateway." />
-                <link rel="canonical" href="https://pepmake.pages.dev/checkout" />
+                <link rel="canonical" href="https://pepmake.com/checkout" />
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
             <section className="checkout-page-section" style={{ padding: '100px 0 60px 0' }}>

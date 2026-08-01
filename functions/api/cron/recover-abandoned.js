@@ -25,7 +25,7 @@ export async function scheduled(event, env, _ctx) {
     for (const r of (records.results || [])) {
         if (!Number(r.item_count)) continue;
         try {
-            const resumeUrl = `https://pepmake.pages.dev/checkout?resume=${encodeURIComponent(r.recovery_token)}&v=${encodeURIComponent(r.email_hash)}`;
+            const resumeUrl = `https://pepmake.com/checkout?resume=${encodeURIComponent(r.recovery_token)}&v=${encodeURIComponent(r.email_hash)}`;
             const html = abandonedCartEmail(r.customer_name || 'Researcher', null, resumeUrl);
 
             await sendEmail({

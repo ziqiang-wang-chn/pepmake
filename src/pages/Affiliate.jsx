@@ -218,7 +218,7 @@ export default function PartnerDashboard({ showToast }) {
             <Helmet>
                 <title>Partner Portal | PEPMAKE — Commission Tracking & Referral Dashboard</title>
                 <meta name="description" content="Join the PEPMAKE partner program. Earn commissions on peptide orders, track clicks and conversions, generate custom discount codes for your audience." />
-                <link rel="canonical" href="https://pepmake.pages.dev/partner" />
+                <link rel="canonical" href="https://pepmake.com/partner" />
             </Helmet>
             <section style={{ padding: '120px 16px 80px 16px', minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ maxWidth: '400px', width: '100%', padding: '32px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>

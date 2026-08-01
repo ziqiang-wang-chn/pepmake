@@ -60,10 +60,10 @@ export default function About() {
                     {JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "Organization",
-                        "@id": "https://pepmake.pages.dev/#organization",
+                        "@id": "https://pepmake.com/#organization",
                         "name": "PEPMAKE",
-                        "url": "https://pepmake.pages.dev",
-                        "logo": "https://pepmake.pages.dev/favicon.svg",
+                        "url": "https://pepmake.com",
+                        "logo": "https://pepmake.com/favicon.svg",
                         "description": "Premium research peptides (>99% purity) with HPLC & Mass Spectrometry verification. Custom synthesis, GMP-grade lyophilized powders.",
                         "foundingDate": "2024",
                         "slogan": "Unlock Cellular Potential, Accelerate R&D",

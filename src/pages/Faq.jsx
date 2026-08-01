@@ -170,7 +170,7 @@ export default function Faq() {
             <Helmet>
                 <title>FAQ — Research Peptides, Shipping, Quality & Ordering | PEPMAKE</title>
                 <meta name="description" content="Find answers to common questions about research peptides — purity testing, shipping, custom synthesis, payment methods, storage protocols, compliance, and more." />
-                <link rel="canonical" href="https://pepmake.pages.dev/faq" />
+                <link rel="canonical" href="https://pepmake.com/faq" />
                 <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
             </Helmet>
 

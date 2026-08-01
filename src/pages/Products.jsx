@@ -189,7 +189,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                         {JSON.stringify({
                             "@context": "https://schema.org",
                             "@type": "ImageObject",
-                            "contentUrl": `https://pepmake.pages.dev${activeSpec?.image || activeProduct?.image || ''}`,
+                            "contentUrl": `https://pepmake.com${activeSpec?.image || activeProduct?.image || ''}`,
                             "name": activeProduct?.name || '',
                             "description": activeProduct?.desc || '',
                             "caption": `${activeProduct?.name} — ${activeProduct?.purity || '>99%'} purity, HPLC & MS verified research peptide from PEPMAKE`
@@ -201,7 +201,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                             "@type": "Product",
                             "name": activeProduct?.name || '',
                             "description": activeProduct?.desc || '',
-                            "image": `https://pepmake.pages.dev${activeSpec?.image || activeProduct?.image || ''}`,
+                            "image": `https://pepmake.com${activeSpec?.image || activeProduct?.image || ''}`,
                             "sku": activeProduct?.abbreviation || activeProduct?.id || '',
                             "brand": { "@type": "Brand", "name": "PEPMAKE" },
                             "offers": {
@@ -209,7 +209,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                 "price": activeSpec?.price?.toString() || '0',
                                 "priceCurrency": "CNY",
                                 "availability": "https://schema.org/InStock",
-                                "url": "https://pepmake.pages.dev/products"
+                                "url": "https://pepmake.com/products"
                             }
                         })}
                     </script>
@@ -451,7 +451,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             <Helmet>
                 <title>Research Peptide Catalog (76+ Compounds) | PEPMAKE — HPLC & MS Verified</title>
                 <meta name="description" content="Browse 76+ research-grade peptides: GLP-1 agonists, recovery peptides, anti-aging compounds, and custom synthesis. Every batch HPLC & Mass Spectrometry verified with COA." />
-                <link rel="canonical" href="https://pepmake.pages.dev/products" />
+                <link rel="canonical" href="https://pepmake.com/products" />
             </Helmet>
             <section className="products-showcase" style={{ paddingTop: '80px' }}>
                 <div className="section-container">

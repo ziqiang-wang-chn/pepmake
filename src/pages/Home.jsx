@@ -493,7 +493,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                 <title>PEPMAKE | Premium Peptides &amp; Custom Synthesis — Research-Grade Quality</title>
                 <meta name="description" content="Premium research peptides of uncompromised purity (99%+). HPLC &amp; Mass Spectrometry verified. Custom synthesis, GMP-grade lyophilized powders. Serving researchers worldwide." />
                 <meta name="keywords" content="peptides, BPC-157, TB-500, Semaglutide, Tirzepatide, custom peptide synthesis, research peptides, HPLC verified" />
-                <link rel="canonical" href="https://pepmake.pages.dev/" />
+                <link rel="canonical" href="https://pepmake.com/" />
             </Helmet>
             {/* Hero Section */}
             <section className="hero">

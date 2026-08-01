@@ -30,4 +30,4 @@ Disallow: /
 User-agent: cohere-ai
 Disallow: /
 
-Sitemap: https://pepmake.pages.dev/sitemap.xml
+Sitemap: https://pepmake.com/sitemap.xml

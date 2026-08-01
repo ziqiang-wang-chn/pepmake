@@ -9,7 +9,7 @@ let _origin = null;
 
 async function getOrigin(env) {
     if (!_origin) {
-        _origin = env?.ALLOWED_ORIGIN || await getConfig(env, 'ALLOWED_ORIGIN') || 'https://pepmake.pages.dev';
+        _origin = env?.ALLOWED_ORIGIN || await getConfig(env, 'ALLOWED_ORIGIN') || 'https://pepmake.com';
     }
     return _origin;
 }

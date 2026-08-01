@@ -45,7 +45,7 @@ export default function Quality() {
             <Helmet>
                 <title>Certificate of Analysis (COA) Portal | PEPMAKE — Batch-Verified Purity</title>
                 <meta name="description" content="Verify peptide batch purity with our COA portal. HPLC chromatograms, ESI-MS data, endotoxin test results, and full analytical release documentation for every batch." />
-                <link rel="canonical" href="https://pepmake.pages.dev/quality" />
+                <link rel="canonical" href="https://pepmake.com/quality" />
             </Helmet>
             {/* 1. CERTIFIED FACTORY & LABORATORY TOUR */}
             <section className="facility-video-section" style={{ paddingTop: '80px', paddingBottom: '50px', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>

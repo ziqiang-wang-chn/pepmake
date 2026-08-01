@@ -4,21 +4,21 @@
 
 ## Key Pages
 
-- Home: https://pepmake.pages.dev/ — Peptide sales, custom synthesis workflow overview, quality assurance and batch verification capabilities.
-- Products: https://pepmake.pages.dev/products — Catalog of 76+ research peptides with pricing, specifications, purity data, and HPLC verification.
-- Custom Synthesis: https://pepmake.pages.dev/custom — Custom peptide manufacturing service. Configure sequence, quantity, purity grade, and receive a tailored quotation.
-- Quality / COA: https://pepmake.pages.dev/quality — Batch verification portal. Look up Certificate of Analysis (COA) by batch number to view HPLC chromatograms and Mass Spectrometry reports.
-- Blog: https://pepmake.pages.dev/blog — Scientific research articles covering peptide chemistry, synthesis protocols, and biochemical mechanisms.
-- FAQ: https://pepmake.pages.dev/faq — Common questions about peptide ordering, shipping, storage, reconstitution, and laboratory handling.
-- About: https://pepmake.pages.dev/about — Company credentials, manufacturing facility standards, quality control processes, and scientific team background.
-- Contact: https://pepmake.pages.dev/contact — Contact form, support email, and business inquiry channels.
-- Partner Program: https://pepmake.pages.dev/partner — Partner referral program details and commission structure.
+- Home: https://pepmake.com/ — Peptide sales, custom synthesis workflow overview, quality assurance and batch verification capabilities.
+- Products: https://pepmake.com/products — Catalog of 76+ research peptides with pricing, specifications, purity data, and HPLC verification.
+- Custom Synthesis: https://pepmake.com/custom — Custom peptide manufacturing service. Configure sequence, quantity, purity grade, and receive a tailored quotation.
+- Quality / COA: https://pepmake.com/quality — Batch verification portal. Look up Certificate of Analysis (COA) by batch number to view HPLC chromatograms and Mass Spectrometry reports.
+- Blog: https://pepmake.com/blog — Scientific research articles covering peptide chemistry, synthesis protocols, and biochemical mechanisms.
+- FAQ: https://pepmake.com/faq — Common questions about peptide ordering, shipping, storage, reconstitution, and laboratory handling.
+- About: https://pepmake.com/about — Company credentials, manufacturing facility standards, quality control processes, and scientific team background.
+- Contact: https://pepmake.com/contact — Contact form, support email, and business inquiry channels.
+- Partner Program: https://pepmake.com/partner — Partner referral program details and commission structure.
 
 ## Blog Articles
 
-- Retatrutide (GIP/GLP-1/Glucagon Triple Agonist): Mechanism of Action & Synthesis Protocol: https://pepmake.pages.dev/blog?slug=retatrutide-triple-agonist-guide — In-depth scientific breakdown of Retatrutide triple-receptor agonist chemistry, HPLC purity verification, metabolic study protocols, and stability characteristics. By Dr. Marcus Vance, Ph.D. Bio-Organic Chemistry.
-- Synergistic Cellular Repair: Comparative Study on BPC-157 Pentapeptide & TB-500: https://pepmake.pages.dev/blog?slug=bpc-157-tb-500-synergistic-repair-protocol — Comprehensive comparative analysis of Body Protection Compound BPC-157 and Thymosin Beta-4 (TB-500) in extracellular matrix remodeling and tissue recovery. By Elena Rostova, Cell Biology Research Lead.
-- Epitalon (Tetrapeptide): Telomerase Activation & Pineal Gland Regulation: https://pepmake.pages.dev/blog?slug=epitalon-anti-aging-telomerase-activation — Evaluating the synthetic tetrapeptide Epitalon (Ala-Glu-Asp-Gly) in telomere elongation, melatonin secretion, and bio-gerontological cellular studies. By Dr. Henrik Lindqvist, Molecular Biologist.
+- Retatrutide (GIP/GLP-1/Glucagon Triple Agonist): Mechanism of Action & Synthesis Protocol: https://pepmake.com/blog?slug=retatrutide-triple-agonist-guide — In-depth scientific breakdown of Retatrutide triple-receptor agonist chemistry, HPLC purity verification, metabolic study protocols, and stability characteristics. By Dr. Marcus Vance, Ph.D. Bio-Organic Chemistry.
+- Synergistic Cellular Repair: Comparative Study on BPC-157 Pentapeptide & TB-500: https://pepmake.com/blog?slug=bpc-157-tb-500-synergistic-repair-protocol — Comprehensive comparative analysis of Body Protection Compound BPC-157 and Thymosin Beta-4 (TB-500) in extracellular matrix remodeling and tissue recovery. By Elena Rostova, Cell Biology Research Lead.
+- Epitalon (Tetrapeptide): Telomerase Activation & Pineal Gland Regulation: https://pepmake.com/blog?slug=epitalon-anti-aging-telomerase-activation — Evaluating the synthetic tetrapeptide Epitalon (Ala-Glu-Asp-Gly) in telomere elongation, melatonin secretion, and bio-gerontological cellular studies. By Dr. Henrik Lindqvist, Molecular Biologist.
 
 ## Product Categories
 
@@ -44,4 +44,4 @@
 - Storage: Cloudflare R2 (product images, COA documents, purity chromatograms)
 - Payment: Oxapay cryptocurrency payment gateway
 - Email: Resend transactional email service
-- Domain: pepmake.pages.dev
+- Domain: pepmake.com

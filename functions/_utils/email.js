@@ -150,7 +150,7 @@ export function generateUniversalEmailHtml(opts = {}) {
 	    <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);padding:16px;border-radius:8px;margin-top:20px;text-align:center;">
 	        <strong style="color:#10b981;font-size:14px;display:block;margin-bottom:6px;">🤝 Earn Rewards — Join the Partner Program</strong>
 	        <p style="color:#94a3b8;font-size:13px;margin:0 0 12px 0;line-height:1.5;">Share your unique referral code and earn <strong style="color:#f59e0b;">up to 20% commission</strong> on every referred order. Your customers get discounts, you earn store credit.</p>
-	        <a href="https://pepmake.pages.dev/signup" target="_blank" style="display:inline-block;background:#10b981;color:#fff;text-decoration:none;padding:10px 24px;border-radius:6px;font-weight:700;font-size:14px;">Apply Now →</a>
+	        <a href="https://pepmake.com/signup" target="_blank" style="display:inline-block;background:#10b981;color:#fff;text-decoration:none;padding:10px 24px;border-radius:6px;font-weight:700;font-size:14px;">Apply Now →</a>
 	    </div>` : ''}
 
 	    ${type === 'ORDER_SHIPPED' && order && order.trackingNumber ? `
