@@ -145,6 +145,7 @@ export default {
     'contact.partnerFormTitle': 'Solicitar contacto con un socio regional',
     'contact.partnerFormDesc': 'Seleccione su país y el socio regional con quien desea hablar. Nuestro equipo revisará su solicitud y le pondrá en contacto.',
     'contact.partnerCountry': 'País',
+    'contact.partnerCountryPlaceholder': 'Seleccione su país',
     'contact.partnerSelect': 'Socio regional',
     'contact.partnerSelectPlaceholder': 'Seleccione primero un país',
     'contact.partnerNoMatch': 'Aún no hay socios disponibles para este país.',

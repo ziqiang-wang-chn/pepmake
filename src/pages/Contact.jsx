@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import { CONTACT_GROUPS } from '../config/contactConfig';
+import CountryFlagSelect from '../components/CountryFlagSelect';
 import '../styles/pages/contact.css';
 
 // ── Channel Icons ──────────────────────────────────
@@ -48,6 +49,13 @@ export default function Contact() {
     const [pSubmitting, setPSubmitting] = useState(false);
     const [pSubmitted, setPSubmitted] = useState(false);
     const [pError, setPError] = useState('');
+
+    // Country options with flag codes, derived from active regional partners
+    const partnerCountries = [...new Set(partners.map(p => p.country).filter(Boolean))].sort();
+    const codeByCountry = {};
+    partners.forEach(p => {
+        if (p.country && p.code) codeByCountry[p.country] = p.code;
+    });
 
     // Load regional partners + honor query params from homepage partner cards
     useEffect(() => {
@@ -359,10 +367,13 @@ export default function Contact() {
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
                                         <div>
                                             <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>{t('contact.partnerCountry')} *</label>
-                                            <select value={partnerCountry} onChange={(e) => setPartnerCountry(e.target.value)} style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box', cursor: 'pointer' }}>
-                                                <option value="">?</option>
-                                                {[...new Set(partners.map(p => p.country).filter(Boolean))].sort().map(c => <option key={c} value={c}>{c}</option>)}
-                                            </select>
+                                            <CountryFlagSelect
+                                                countries={partnerCountries}
+                                                codeByCountry={codeByCountry}
+                                                value={partnerCountry}
+                                                onChange={setPartnerCountry}
+                                                placeholder={t('contact.partnerCountryPlaceholder')}
+                                            />
                                         </div>
                                         <div>
                                             <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>{t('contact.partnerSelect')} *</label>

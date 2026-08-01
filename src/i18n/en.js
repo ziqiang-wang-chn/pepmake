@@ -148,6 +148,7 @@ export default {
     'contact.partnerFormTitle': 'Request Regional Partner Contact',
     'contact.partnerFormDesc': 'Select your country and the regional partner you would like to speak with. Our team will review your request and connect you.',
     'contact.partnerCountry': 'Country',
+    'contact.partnerCountryPlaceholder': 'Select your country',
     'contact.partnerSelect': 'Regional Partner',
     'contact.partnerSelectPlaceholder': 'Select a country first',
     'contact.partnerNoMatch': 'No partner available for this country yet.',
