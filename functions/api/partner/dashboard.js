@@ -9,7 +9,6 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 
 async function authenticatePartner(env, request) {
-    // 1. Try Bearer token — validate against D1 partner_sessions
     const authHeader = request.headers.get('Authorization');
     if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.slice(7);
@@ -21,15 +20,6 @@ async function authenticatePartner(env, request) {
              LIMIT 1`
         ).bind(token).first();
         if (session) return session;
-    }
-
-    // 2. Fallback: query param "code" (backward compatibility)
-    const url = new URL(request.url);
-    const mainCode = url.searchParams.get('code');
-    if (mainCode) {
-        return env.DB.prepare(
-            `SELECT id, name, role, main_code, clicks_base FROM partners WHERE main_code = ? LIMIT 1`
-        ).bind(mainCode.toUpperCase()).first();
     }
 
     return null;

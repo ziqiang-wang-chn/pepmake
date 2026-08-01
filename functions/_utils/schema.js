@@ -54,6 +54,9 @@ export async function ensurePaymentCartSchema(env) {
     await ensureColumn(env, 'orders', 'transaction_ref', 'TEXT');
     await ensureColumn(env, 'partners', 'social_platform', 'TEXT');
     await ensureColumn(env, 'partners', 'social_handle', 'TEXT');
+    await ensureColumn(env, 'partners', 'status', "TEXT NOT NULL DEFAULT 'active'");
+    await ensureColumn(env, 'partners', 'verification_token', 'TEXT');
+    await ensureColumn(env, 'partners', 'verified_at', 'DATETIME');
     await ensureColumn(env, 'product_specs', 'cost_rmb', 'REAL DEFAULT 0');
     await ensureColumn(env, 'product_specs', 'specification_normalized', 'TEXT');
 

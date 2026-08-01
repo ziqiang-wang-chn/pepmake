@@ -81,6 +81,6 @@ export async function onRequestGet({ request, env, params }) {
         });
     } catch (err) {
         console.error(`[RESUME] Error: ${err.message}`, err.stack);
-        return errorResponse('Failed to resume checkout.', 500, err.message);
+        return errorResponse('Failed to resume checkout. Please try again.', 500, err.message);
     }
 }

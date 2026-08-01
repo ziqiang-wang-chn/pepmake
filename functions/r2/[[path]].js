@@ -35,16 +35,27 @@ export async function onRequestGet({ request, params, env }) {
                 const contentType = contentTypes[ext] || 'application/octet-stream';
 
                 const headers = new Headers();
+                // Apply the object's own stored metadata (cache-control, custom
+                // disposition, etc.) first...
+                object.writeHttpMetadata(headers);
+                // ...then ENFORCE our extension whitelist so a client-supplied
+                // MIME (e.g. text/html uploaded as a payment proof) can never
+                // be served as executable content from this origin.
                 headers.set('Content-Type', contentType);
                 if (ext === 'pdf') {
                     headers.set('Content-Disposition', 'inline');
                     headers.set('X-Frame-Options', 'SAMEORIGIN');
                 }
+                // User-uploaded files (payment proofs, custom synthesis specs)
+                // are force-downloaded to prevent stored XSS.
+                if (key.startsWith('payment-proofs/') || key.startsWith('custom-specs/')) {
+                    headers.set('Content-Type', 'application/octet-stream');
+                    headers.set('Content-Disposition', 'attachment');
+                }
                 headers.set('Cache-Control', 'public, max-age=31536000, immutable');
                 headers.set('Access-Control-Allow-Origin', '*');
                 headers.set('X-Content-Type-Options', 'nosniff');
 
-                object.writeHttpMetadata(headers);
                 return new Response(object.body, { headers });
             }
         } catch (err) {

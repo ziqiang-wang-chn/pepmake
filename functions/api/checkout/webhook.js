@@ -4,6 +4,10 @@ import { sendEmail, paymentReceivedEmail, staffNotifyPaymentHtml, sendStaffNotif
 import { ensurePaymentCartSchema } from '../../_utils/schema.js';
 import { getNumber } from '../../_utils/site-config.js';
 
+function dollars(cents) {
+    return Number((cents / 100).toFixed(2)).toFixed(2);
+}
+
 async function calculateHmac(secret, rawBody) {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -94,9 +98,14 @@ export async function onRequestPost(context) {
 
         if (paidStatuses.has(status)) {
             const expectedCents = Number(attempt.amount_cents);
+            // Guard against stale payment attempts: never settle for less than
+            // the order's CURRENT total (an old pay-link could carry an older,
+            // lower amount after the order was renewed/re-priced).
+            const currentTotalCents = Math.round(Number(order.final_total || 0) * 100);
+            const expected = Math.max(expectedCents, currentTotalCents);
             const tolerance = await getNumber(env, 'UNDERPAID_TOLERANCE_CENTS');
-            const safeTolerance = Number.isFinite(tolerance) ? tolerance : 200;
-            if (amountCents < expectedCents - safeTolerance) {
+            const safeTolerance = Number.isFinite(tolerance) ? tolerance : 50;
+            if (amountCents < expected - safeTolerance) {
                 const results = await env.DB.batch([
                     eventStatement,
                     env.DB.prepare(`
@@ -110,6 +119,8 @@ export async function onRequestPost(context) {
                 if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
                 return jsonResponse({ success: true, message: 'Payment recorded as underpaid.' });
             }
+
+            const overpaid = amountCents > expected + safeTolerance;
 
             const results = await env.DB.batch([
                 eventStatement,
@@ -132,6 +143,20 @@ export async function onRequestPost(context) {
                 FROM order_items WHERE order_id = ? ORDER BY id
             `).bind(order.id).all();
             queueReceipt(context, env, order, itemResult.results || [], trackId);
+            if (overpaid) {
+                const overpayHtml = `
+                    <div style="font-family:monospace;max-width:520px;margin:20px auto;padding:20px;background:#0f172a;border:1px solid #f59e0b;border-radius:8px;color:#cbd5e1;font-size:13px;">
+                        <h2 style="color:#f59e0b;margin-top:0;">Overpayment Detected</h2>
+                        <p>Order: <strong style="color:#f8fafc;">${order.order_number}</strong></p>
+                        <p>Expected: <strong>$${dollars(expected)}</strong></p>
+                        <p>Paid: <strong style="color:#10b981;">$${dollars(amountCents)}</strong></p>
+                        <p>Customer: ${order.customer_name || ''} (${order.customer_email || ''})</p>
+                        <p style="color:#94a3b8;">Order was confirmed. Please arrange a refund for the difference.</p>
+                    </div>`;
+                sendStaffNotification(context, env,
+                    `[STAFF] Overpayment - ${order.order_number} paid $${dollars(amountCents)} vs $${dollars(expected)}`,
+                    overpayHtml);
+            }
             return jsonResponse({ success: true, message: 'Payment confirmed.' });
         }
 

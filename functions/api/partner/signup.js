@@ -5,6 +5,9 @@
  *
  * CRITICAL FIX #2: PBKDF2 password hashing.
  * HIGH FIX #10: Input validation on all fields.
+ * SECURITY: New partners start in 'pending' status and must verify their email
+ * before their referral code becomes active (blocks mass account creation,
+ * email bombing and commission fraud via unverified accounts).
  */
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
@@ -12,9 +15,15 @@ import { createPasswordRecord, generateSalt } from '../../_utils/crypto.js';
 import { validateEmail, validateName } from '../../_utils/validation.js';
 import { getNumber } from '../../_utils/site-config.js';
 import { sendEmail, partnerWelcomeEmail } from '../../_utils/email.js';
+import { checkRateLimit } from '../../_utils/rate-limit.js';
 
 export async function onRequestPost({ request, env }) {
     try {
+        const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+        if (!(await checkRateLimit(env, 'partner-signup', clientIp, 5, 600))) {
+            return errorResponse('Too many registration attempts. Please try again later.', 429);
+        }
+
         const { name, email, socialPlatform, socialHandle, password } = await request.json();
 
         if (!name || !email) {
@@ -78,29 +87,60 @@ export async function onRequestPost({ request, env }) {
             finalCode = fallbackCode;
         }
 
-        // Insert new partner with hashed password
-        await env.DB.prepare(
-            `INSERT INTO partners (name, email, role, main_code, password_hash, clicks_base, social_platform, social_handle)
-             VALUES (?, ?, ?, ?, ?, 0, ?, ?)`
-        ).bind(partnerName, emailTrimmed, 'Partner', finalCode, passwordHash, socialPlatform || '', socialHandle || '').run();
-
-        // Send welcome email with commission explainer
+        // Insert new partner with hashed password (email verification required)
+        const verificationToken = generateSalt(32);
         const defaultRate = await getNumber(env, 'DEFAULT_DISCOUNT_RATE');
         const safeRate = Number.isFinite(defaultRate) ? defaultRate : 0.10;
-        sendEmail({
+        await env.DB.prepare(
+            `INSERT INTO partners (name, email, role, main_code, password_hash, clicks_base, social_platform, social_handle, status, verification_token)
+             VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'pending', ?)`
+        ).bind(partnerName, emailTrimmed, 'Partner', finalCode, passwordHash, socialPlatform || '', socialHandle || '', verificationToken).run();
+
+        // Send verification email with activation link
+        const verifyUrl = `${new URL(request.url).origin}/api/partner/verify?token=${encodeURIComponent(verificationToken)}`;
+        const verifyHtml = `
+            <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;background:#0f172a;color:#e2e8f0;border:1px solid #1e293b;border-radius:12px;padding:32px;">
+                <h2 style="color:#fff;margin:0 0 12px;">Confirm your email</h2>
+                <p style="line-height:1.6;color:#cbd5e1;">Hi ${escapeHtml(partnerName)}, please confirm your email address to activate your PEPMAKE partner referral code (<strong style="color:#10b981;">${escapeHtml(finalCode)}</strong>).</p>
+                <div style="text-align:center;margin:24px 0;">
+                    <a href="${verifyUrl}" style="background:#10b981;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:bold;display:inline-block;">Activate my partner account</a>
+                </div>
+                <p style="font-size:12px;color:#94a3b8;">If you didn't register, you can ignore this email. The link expires in 24 hours.</p>
+            </div>`;
+        const sendPromise = sendEmail({
             env,
             to: emailTrimmed,
-            subject: 'Welcome to PEPMAKE Partner Program!',
-            htmlText: partnerWelcomeEmail(partnerName, finalCode, safeRate, safeRate),
-        }).catch(e => console.error('[SIGNUP] Welcome email failed:', e.message));
+            subject: 'Confirm your PEPMAKE partner email',
+            htmlText: verifyHtml,
+        }).catch(e => console.error('[SIGNUP] Verification email failed:', e.message));
+
+        // Send welcome email (with commission explainer) only after verification succeeds.
+        sendPromise.then((res) => {
+            if (res && res.success) {
+                return sendEmail({
+                    env,
+                    to: emailTrimmed,
+                    subject: 'Welcome to PEPMAKE Partner Program!',
+                    htmlText: partnerWelcomeEmail(partnerName, finalCode, safeRate, safeRate),
+                }).catch(e => console.error('[SIGNUP] Welcome email failed:', e.message));
+            }
+            return null;
+        }).catch(e => console.error('[SIGNUP] Post-verification email chain failed:', e.message));
 
         return jsonResponse({
             success: true,
             partnerName,
-            mainCode: finalCode,
+            pendingVerification: true,
+            message: 'Verification email sent. Please confirm your email before logging in.',
         });
     } catch (err) {
         console.error(`[SIGNUP] Error: ${err.message}`, err.stack);
-        return errorResponse('An unexpected error occurred.', 500, err.message);
+        return errorResponse('An unexpected error occurred. Please try again.', 500, err.message);
     }
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }

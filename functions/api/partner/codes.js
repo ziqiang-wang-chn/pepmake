@@ -7,15 +7,36 @@
  */
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
-import { verifyToken } from '../../_utils/crypto.js';
 import { validatePromoCode } from '../../_utils/validation.js';
 import { getNumber } from '../../_utils/site-config.js';
+
+/**
+ * Authenticates a partner via their session token (Bearer psk_...),
+ * the same mechanism used by the partner dashboard.
+ */
+async function authenticatePartner(env, request) {
+    const authHeader = request.headers.get('Authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+    const token = authHeader.slice(7);
+    if (!token.startsWith('psk_')) return null;
+    return env.DB.prepare(`
+        SELECT ps.partner_id, p.id, p.name, p.role, p.main_code, p.status
+        FROM partner_sessions ps
+        JOIN partners p ON p.id = ps.partner_id
+        WHERE ps.token = ? AND ps.expires_at > datetime('now')
+        LIMIT 1
+    `).bind(token).first();
+}
 
 /**
  * POST — Generate a new campaign code.
  */
 export async function onRequestPost({ request, env }) {
     try {
+        const auth = await authenticatePartner(env, request);
+        if (!auth) return errorResponse('Authentication required.', 401);
+        if (auth.status !== 'active') return errorResponse('Partner account is not active.', 403);
+
         const { mainCode, suffix, discountRate, commissionRate, validityType, validUntil, usageLimit } = await request.json();
 
         if (!mainCode || !suffix) {
@@ -53,6 +74,9 @@ export async function onRequestPost({ request, env }) {
 
         if (!partner) {
             return errorResponse('Partner not found.', 404);
+        }
+        if (partner.id !== auth.id) {
+            return errorResponse('You can only create codes for your own partner account.', 403);
         }
 
         const campaignCode = `${mainCode.toUpperCase()}-${cleanSuffix}`;
@@ -94,9 +118,20 @@ export async function onRequestPost({ request, env }) {
  */
 export async function onRequestDelete({ request, env }) {
     try {
+        const auth = await authenticatePartner(env, request);
+        if (!auth) return errorResponse('Authentication required.', 401);
+
         const { campaignCode } = await request.json();
         if (!campaignCode) {
             return errorResponse('campaignCode is required.', 400);
+        }
+
+        const owner = await env.DB.prepare(
+            `SELECT partner_id FROM partner_codes WHERE campaign_code = ? LIMIT 1`
+        ).bind(campaignCode.toUpperCase()).first();
+        if (!owner) return errorResponse('Campaign code not found.', 404);
+        if (owner.partner_id !== auth.id) {
+            return errorResponse('You can only delete your own campaign codes.', 403);
         }
 
         await env.DB.prepare(
@@ -115,6 +150,9 @@ export async function onRequestDelete({ request, env }) {
  */
 export async function onRequestGet({ request, env }) {
     try {
+        const auth = await authenticatePartner(env, request);
+        if (!auth) return errorResponse('Authentication required.', 401);
+
         const url = new URL(request.url);
         const mainCode = url.searchParams.get('mainCode');
 
@@ -128,6 +166,9 @@ export async function onRequestGet({ request, env }) {
 
         if (!partner) {
             return errorResponse('Partner not found.', 404);
+        }
+        if (partner.id !== auth.id) {
+            return errorResponse('You can only list your own campaign codes.', 403);
         }
 
         const codes = await env.DB.prepare(

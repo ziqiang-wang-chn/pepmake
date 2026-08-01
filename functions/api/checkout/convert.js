@@ -1,7 +1,9 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import { isSameOriginRequest } from '../../_utils/cart-session.js';
 
 export async function onRequestPost({ request, env }) {
     try {
+        if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
         const { recoveryToken, orderNumber } = await request.json();
 
         if (!recoveryToken || !orderNumber) {

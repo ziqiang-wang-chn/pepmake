@@ -5,6 +5,8 @@
  */
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import { validateEmail } from '../../_utils/validation.js';
+import { checkRateLimit } from '../../_utils/rate-limit.js';
 
 export async function onRequestOptions() {
     return new Response(null, {
@@ -30,6 +32,11 @@ export async function onRequest(context) {
 
 async function handleContactSubmit({ request, env }) {
     try {
+        const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+        if (!(await checkRateLimit(env, 'contact-submit', clientIp, 5, 600))) {
+            return errorResponse('Too many messages. Please try again later.', 429);
+        }
+
         let name = '';
         let email = '';
         let channel = 'email';
@@ -69,9 +76,13 @@ async function handleContactSubmit({ request, env }) {
             return errorResponse('Name, Email Address, and Message content are required.', 400);
         }
 
+        const emailCheck = validateEmail(email);
+        if (!emailCheck.valid) {
+            return errorResponse('Invalid email address.', 400);
+        }
+
         // Generate unique message ID
-        const randomSuffix = Math.floor(100000 + Math.random() * 900000);
-        const messageId = `MSG-${randomSuffix}`;
+        const messageId = `MSG-${crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()}`;
 
         // Insert message record into D1 database
         await env.DB.prepare(`
@@ -87,6 +98,6 @@ async function handleContactSubmit({ request, env }) {
 
     } catch (err) {
         console.error('Contact submission error:', err);
-        return errorResponse(err.message || 'Internal server error while saving contact message.', 500);
+        return errorResponse('Internal server error while saving contact message. Please try again.', 500, err.message);
     }
 }

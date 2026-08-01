@@ -40,7 +40,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
                 const sanitized = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                 const fileKey = `payment-proofs/${orderNumber}_${Date.now()}_${sanitized}`;
                 await env.BUCKET.put(fileKey, await file.arrayBuffer(), {
-                    httpMetadata: { contentType: file.type || 'image/png' },
+                    // SECURITY: never trust client-provided MIME. Force binary
+                    // download so uploaded proofs can't execute as HTML/SVG.
+                    httpMetadata: { contentType: 'application/octet-stream', contentDisposition: 'attachment' },
                     customMetadata: { orderNumber, uploadedAt: new Date().toISOString() }
                 });
                 proofUrls.push(`/r2/${fileKey}`);

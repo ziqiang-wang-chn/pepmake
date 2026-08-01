@@ -11,7 +11,7 @@ INSERT OR REPLACE INTO site_config (key, value, description) VALUES
 ('US_FALLBACK_SHIPPING_CENTS', '4800', 'Fallback shipping cents for US when no DB rule exists'),
 ('INTL_FALLBACK_SHIPPING_CENTS', '7000', 'Fallback shipping cents for international when no DB rule exists'),
 
-('UNDERPAID_TOLERANCE_CENTS', '200', 'Cents tolerance for underpaid detection ($2.00)'),
+('UNDERPAID_TOLERANCE_CENTS', '50', 'Cents tolerance for underpaid detection ($0.50)'),
 ('PAYMENT_PROVIDER', 'OxaPay', 'Default payment provider name'),
 ('DEFAULT_CURRENCY', 'USD', 'Default currency for payments'),
 

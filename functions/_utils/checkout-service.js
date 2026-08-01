@@ -24,13 +24,13 @@ async function getPromotion(env, promoCode, customerEmail) {
     if (!promoCode) return { discountRate: 0, commissionRate: 0, partnerId: null, campaignCode: null, isCustom: false, isSelfReferral: false };
 
     const campaign = await env.DB.prepare(`
-        SELECT c.*, p.email AS partner_email
+        SELECT c.*, p.email AS partner_email, p.status AS partner_status
         FROM partner_codes c
         JOIN partners p ON p.id = c.partner_id
         WHERE c.campaign_code = ? LIMIT 1
     `).bind(promoCode).first();
 
-    if (campaign) {
+    if (campaign && campaign.partner_status === 'active') {
         const timeValid = campaign.validity_type !== 'time-bound' || !campaign.valid_until || new Date(campaign.valid_until) >= new Date();
         const usageValid = !campaign.usage_limit || Number(campaign.usage_count || 0) < Number(campaign.usage_limit);
         if (timeValid && usageValid) {
@@ -46,9 +46,11 @@ async function getPromotion(env, promoCode, customerEmail) {
     }
 
     const partner = await env.DB.prepare(
-        `SELECT id, email, main_code FROM partners WHERE main_code = ? LIMIT 1`
+        `SELECT id, email, main_code, status FROM partners WHERE main_code = ? LIMIT 1`
     ).bind(promoCode).first();
-    if (!partner) return { discountRate: 0, commissionRate: 0, partnerId: null, campaignCode: null, isCustom: false, isSelfReferral: false };
+    if (!partner || partner.status !== 'active') {
+        return { discountRate: 0, commissionRate: 0, partnerId: null, campaignCode: null, isCustom: false, isSelfReferral: false };
+    }
 
     const defaultRate = await getNumber(env, 'DEFAULT_DISCOUNT_RATE');
     const rate = Number.isFinite(defaultRate) ? defaultRate : 0.10;

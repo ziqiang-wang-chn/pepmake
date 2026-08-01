@@ -1,10 +1,15 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { sha256Hex } from '../../_utils/crypto.js';
 import { appendCartCookie, getCartSession, isSameOriginRequest } from '../../_utils/cart-session.js';
+import { checkRateLimit } from '../../_utils/rate-limit.js';
 
 export async function onRequestPost({ request, env }) {
     try {
         if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
+        const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+        if (!(await checkRateLimit(env, 'save-draft', clientIp, 10, 600))) {
+            return errorResponse('Too many attempts. Please try again later.', 429);
+        }
         const { email, customerName, countryCode, promoCode } = await request.json();
         const session = await getCartSession(request, env);
 

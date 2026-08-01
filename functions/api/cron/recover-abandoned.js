@@ -47,6 +47,9 @@ export async function scheduled(event, env, _ctx) {
 
     // Daily cleanup at 03:00 UTC
     if (hour === 3) {
+        await env.DB.prepare(`
+            DELETE FROM rate_limits WHERE window_start < unixepoch('now', '-2 days')
+        `).run().catch(e => console.error('[CRON] rate_limits cleanup failed:', e.message));
         await env.DB.prepare(`DELETE FROM carts WHERE updated_at < datetime('now', '-30 days') AND linked_partner_id IS NULL`).run();
         await env.DB.prepare(`DELETE FROM abandoned_checkouts WHERE updated_at < datetime('now', '-60 days') AND status IN ('expired', 'converted')`).run();
         await env.DB.prepare(`DELETE FROM cart_aliases WHERE created_at < datetime('now', '-180 days')`).run();

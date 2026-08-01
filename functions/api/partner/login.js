@@ -12,10 +12,16 @@ import { verifyPassword, generateSalt } from '../../_utils/crypto.js';
 import { validateEmail } from '../../_utils/validation.js';
 import { ensurePaymentCartSchema } from '../../_utils/schema.js';
 import { getNumber } from '../../_utils/site-config.js';
+import { checkRateLimit } from '../../_utils/rate-limit.js';
 
 export async function onRequestPost({ request, env }) {
     try {
         await ensurePaymentCartSchema(env);
+
+        const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+        if (!(await checkRateLimit(env, 'partner-login', clientIp, 5, 300))) {
+            return errorResponse('Too many login attempts. Please try again later.', 429);
+        }
 
         const { email, password } = await request.json();
 
@@ -30,7 +36,7 @@ export async function onRequestPost({ request, env }) {
         }
 
         const partner = await env.DB.prepare(
-            `SELECT id, name, role, main_code, password_hash, clicks_base
+            `SELECT id, name, role, main_code, password_hash, clicks_base, status
              FROM partners WHERE email = ? LIMIT 1`
         ).bind(emailResult.value).first();
 
@@ -42,6 +48,11 @@ export async function onRequestPost({ request, env }) {
         const passwordValid = await verifyPassword(password, partner.password_hash);
         if (!passwordValid) {
             return errorResponse('Invalid email or password.', 401);
+        }
+
+        // Email verification gate
+        if (partner.status !== 'active') {
+            return errorResponse('Please verify your email first. Check your inbox for the activation link.', 403);
         }
 
         // Load partner's campaign codes

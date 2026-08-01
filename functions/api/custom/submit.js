@@ -6,6 +6,8 @@
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { getNumber } from '../../_utils/site-config.js';
+import { validateEmail } from '../../_utils/validation.js';
+import { checkRateLimit } from '../../_utils/rate-limit.js';
 
 export async function onRequestOptions() {
     return new Response(null, {
@@ -31,6 +33,11 @@ export async function onRequest(context) {
 
 async function handleCustomSubmit({ request, env }) {
     try {
+        const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+        if (!(await checkRateLimit(env, 'custom-submit', clientIp, 5, 600))) {
+            return errorResponse('Too many inquiries. Please try again later.', 429);
+        }
+
         // File size limit from site config
         const maxMb = await getNumber(env, 'MAX_FILE_UPLOAD_MB');
         const maxBytes = (Number.isFinite(maxMb) ? maxMb : 25) * 1024 * 1024;
@@ -67,7 +74,9 @@ async function handleCustomSubmit({ request, env }) {
                 const arrayBuffer = await file.arrayBuffer();
                 await env.BUCKET.put(fileKey, arrayBuffer, {
                     httpMetadata: {
-                        contentType: file.type || 'application/octet-stream'
+                        // SECURITY: force binary download regardless of client MIME.
+                        contentType: 'application/octet-stream',
+                        contentDisposition: 'attachment'
                     },
                     customMetadata: {
                         originalName: fileName,
@@ -90,9 +99,13 @@ async function handleCustomSubmit({ request, env }) {
             return errorResponse('Full Name and Email Address are required', 400);
         }
 
+        const emailCheck = validateEmail(email);
+        if (!emailCheck.valid) {
+            return errorResponse('Invalid email address.', 400);
+        }
+
         // Generate unique inquiry ID
-        const randomSuffix = Math.floor(100000 + Math.random() * 900000);
-        const inquiryId = `CUST-${randomSuffix}`;
+        const inquiryId = `CUST-${crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()}`;
 
         // Insert into D1 database
         await env.DB.prepare(`
@@ -109,6 +122,6 @@ async function handleCustomSubmit({ request, env }) {
 
     } catch (err) {
         console.error('Custom inquiry submission error:', err);
-        return errorResponse(err.message || 'Internal server error while saving custom inquiry', 500);
+        return errorResponse('Internal server error while saving custom inquiry. Please try again.', 500, err.message);
     }
 }

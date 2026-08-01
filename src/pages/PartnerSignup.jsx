@@ -30,7 +30,7 @@ export default function PartnerSignup({ showToast }) {
             const data = await res.json();
 
             if (data.success) {
-                if (showToast) showToast('Registration successful! Please log in with your email and password.');
+                if (showToast) showToast('Registration successful! Check your inbox and click the activation link, then log in.');
                 navigate('/partner');
             } else {
                 if (showToast) showToast(data.error || 'Registration failed. Please try again.');

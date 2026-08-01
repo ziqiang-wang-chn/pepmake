@@ -6,35 +6,27 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { createToken } from '../../_utils/crypto.js';
 import { getNumber } from '../../_utils/site-config.js';
+import { checkRateLimit } from '../../_utils/rate-limit.js';
 
-// Rate limiter — defaults from site config
-let LOGIN_WINDOW = 5 * 60_000;
-let LOGIN_MAX = 5;
-let _configLoaded = false;
-const loginRateMap = new Map();
-
-function checkLoginRate(ip) {
-    const now = Date.now();
-    const e = loginRateMap.get(ip);
-    if (!e || now - e.win > LOGIN_WINDOW) { loginRateMap.set(ip, { win: now, n: 1 }); return true; }
-    if (e.n >= LOGIN_MAX) return false;
-    e.n++;
-    return true;
+function constantTimeEqual(a, b) {
+    const sa = String(a || '');
+    const sb = String(b || '');
+    if (sa.length !== sb.length) return false;
+    let result = 0;
+    for (let i = 0; i < sa.length; i++) {
+        result |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+    }
+    return result === 0;
 }
 
 export async function onRequestPost({ request, env }) {
     try {
-        // Load rate-limit config once
-        if (!_configLoaded) {
-            const winMin = await getNumber(env, 'LOGIN_RATE_WINDOW_MINUTES');
-            const max = await getNumber(env, 'LOGIN_RATE_MAX');
-            LOGIN_WINDOW = (Number.isFinite(winMin) ? winMin : 5) * 60_000;
-            LOGIN_MAX = Number.isFinite(max) ? max : 5;
-            _configLoaded = true;
-        }
-
         const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
-        if (!checkLoginRate(clientIp)) {
+        const winMin = await getNumber(env, 'LOGIN_RATE_WINDOW_MINUTES');
+        const cfgMax = await getNumber(env, 'LOGIN_RATE_MAX');
+        const loginWindow = (Number.isFinite(winMin) ? winMin : 5) * 60;
+        const loginMax = Number.isFinite(cfgMax) ? cfgMax : 5;
+        if (!(await checkRateLimit(env, 'admin-login', clientIp, loginMax, loginWindow))) {
             return errorResponse('Too many login attempts. Please try again later.', 429);
         }
 
@@ -59,9 +51,9 @@ export async function onRequestPost({ request, env }) {
 
         let isSuperAdmin = false;
 
-        if (superAdminPassword && password === superAdminPassword) {
+        if (superAdminPassword && constantTimeEqual(password, superAdminPassword)) {
             isSuperAdmin = true;
-        } else if (password === adminPassword) {
+        } else if (constantTimeEqual(password, adminPassword)) {
             isSuperAdmin = false;
         } else {
             // Delay to slow brute force

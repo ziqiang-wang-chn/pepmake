@@ -103,11 +103,15 @@ export default function PartnerDashboard({ showToast }) {
     }, [sessionToken]);
 
     const fetchCodes = (code) => {
-        fetch(`/api/partner/codes?mainCode=${encodeURIComponent(code)}`)
+        fetch(`/api/partner/codes?mainCode=${encodeURIComponent(code)}`, {
+            headers: { 'Authorization': `Bearer ${sessionToken}` }
+        })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
                     setCustomCodes(data.codes);
+                } else if (data.error && String(data.error).includes('Authentication')) {
+                    setCustomCodes([]);
                 }
             });
     };
@@ -179,7 +183,7 @@ export default function PartnerDashboard({ showToast }) {
 
             const res = await fetch('/api/partner/codes', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sessionToken}` },
                 body: JSON.stringify(payload),
             });
             const data = await res.json();
@@ -623,7 +627,7 @@ export default function PartnerDashboard({ showToast }) {
                                                             try {
                                                                 const res = await fetch('/api/partner/codes', {
                                                                     method: 'DELETE',
-                                                                    headers: { 'Content-Type': 'application/json' },
+                                                                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sessionToken}` },
                                                                     body: JSON.stringify({ campaignCode: code.campaign_code })
                                                                 });
                                                                 const data = await res.json();

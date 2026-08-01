@@ -9,35 +9,13 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { validatePromoCode } from '../../_utils/validation.js';
 import { getNumber } from '../../_utils/site-config.js';
-
-// Simple in-memory rate limiter (resets on Worker restart)
-// In production, use Cloudflare Rate Limiting or D1-backed counters
-const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
-const RATE_LIMIT_MAX = 10;           // max attempts per window
-const rateLimitMap = new Map();
-
-function checkRateLimit(ip) {
-    const now = Date.now();
-    const entry = rateLimitMap.get(ip);
-
-    if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
-        rateLimitMap.set(ip, { windowStart: now, count: 1 });
-        return true;
-    }
-
-    if (entry.count >= RATE_LIMIT_MAX) {
-        return false;
-    }
-
-    entry.count++;
-    return true;
-}
+import { checkRateLimit } from '../../_utils/rate-limit.js';
 
 export async function onRequestGet({ request, env }) {
     try {
         // Rate limiting
         const clientIp = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
-        if (!checkRateLimit(clientIp)) {
+        if (!(await checkRateLimit(env, 'promo-validate', clientIp, 20, 60))) {
             return errorResponse('Too many requests. Please try again later.', 429);
         }
 
@@ -59,26 +37,26 @@ export async function onRequestGet({ request, env }) {
 
         // Check campaign code in partner_codes
         const campaignCodeData = await env.DB.prepare(`
-            SELECT c.*, p.main_code, p.name as partner_name
+            SELECT c.*, p.main_code, p.name as partner_name, p.status as partner_status
             FROM partner_codes c
             JOIN partners p ON c.partner_id = p.id
             WHERE c.campaign_code = ?
             LIMIT 1
         `).bind(upperCode).first();
 
-        if (campaignCodeData) {
+        if (campaignCodeData && campaignCodeData.partner_status === 'active') {
             // Check validity rules
             if (campaignCodeData.validity_type === 'time-bound') {
                 if (campaignCodeData.valid_until && new Date() > new Date(campaignCodeData.valid_until)) {
-                    // HIGH FIX #9: Same error message as invalid code
-                    return errorResponse('This promo code is no longer valid.', 400);
+                    // Generic message — do not reveal that the code exists.
+                    return errorResponse('Invalid promo code.', 400);
                 }
             }
 
             if (campaignCodeData.validity_type === 'one-time' || campaignCodeData.usage_limit) {
                 const limit = campaignCodeData.usage_limit || 1;
                 if (campaignCodeData.usage_count >= limit) {
-                    return errorResponse('This promo code is no longer valid.', 400);
+                    return errorResponse('Invalid promo code.', 400);
                 }
             }
 
@@ -96,13 +74,13 @@ export async function onRequestGet({ request, env }) {
 
         // Fallback: Check master partner code
         const masterPartner = await env.DB.prepare(`
-            SELECT id, main_code, name
+            SELECT id, main_code, name, status
             FROM partners
             WHERE main_code = ?
             LIMIT 1
         `).bind(upperCode).first();
 
-        if (masterPartner) {
+        if (masterPartner && masterPartner.status === 'active') {
             return jsonResponse({
                 success: true,
                 valid: true,
@@ -120,6 +98,6 @@ export async function onRequestGet({ request, env }) {
 
     } catch (err) {
         console.error(`[VALIDATE-CODE] Error: ${err.message}`, err.stack);
-        return errorResponse('An unexpected error occurred.', 500, err.message);
+        return errorResponse('An unexpected error occurred. Please try again.', 500, err.message);
     }
 }
