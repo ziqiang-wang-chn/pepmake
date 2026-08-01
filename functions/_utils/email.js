@@ -180,6 +180,13 @@ export function generateUniversalEmailHtml(opts = {}) {
 // ── Convenience builders ─────────────────────────────
 
 export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0) {
+    const isManual = order.payment_method && order.payment_method !== 'OxaPay';
+    const manualNote = isManual ? `
+        <div style="background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;padding:12px 15px;border-radius:6px;margin-bottom:16px;color:#f59e0b;font-size:13px;line-height:1.7;">
+            ?? <strong>Include your order number ${escapeHtml(order.order_number)}</strong> in the transfer reference/note so we can match your payment faster.<br>
+            ?? <strong>Do NOT</strong> mention any product names (peptide, Tirzepatide, BPC-157, etc.) in the transfer reference.
+        </div>` : null;
+
     return generateUniversalEmailHtml({
         type: 'ORDER_CREATED',
         title: `Order Confirmed — ${order.order_number}`,
@@ -190,6 +197,7 @@ export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0) {
         items,
         actionUrl,
         actionText: order.payment_status === 'Paid' ? 'View Order' : 'Pay Now via Crypto →',
+            contentBody: manualNote || undefined,
     });
 }
 

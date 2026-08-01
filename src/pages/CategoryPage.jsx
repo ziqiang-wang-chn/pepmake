@@ -1,6 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { useI18n } from '../i18n';
+
+const CATEGORY_META_ES = {
+    'glp-1-research': { name: 'Péptidos de investigación GLP-1', title: 'Péptidos de investigación GLP-1 — análogos GIP/GLP-1 | PEPMAKE', description: 'Péptidos agonistas del receptor GLP-1 de grado investigación para estudios de vías metabólicas. Verificados por HPLC y MS con COA.', intro: 'Agonistas del receptor GLP-1 y compuestos de la vía incretina estudiados en modelos de investigación metabólica y endocrinológica.' },
+    'tissue-repair-research': { name: 'Péptidos de investigación de reparación tisular', title: 'Péptidos de investigación de reparación tisular — BPC-157, TB-500 | PEPMAKE', description: 'Péptidos estudiados en investigación de remodelación tisular y matriz extracelular, incluyendo BPC-157, TB-500 y GHK-Cu.', intro: 'Péptidos investigados en modelos de remodelación tisular, angiogénesis y matriz extracelular, incluyendo BPC-157, TB-500 y GHK-Cu.' },
+    'longevity-research': { name: 'Péptidos de investigación de longevidad', title: 'Péptidos de investigación de longevidad y celular | PEPMAKE', description: 'Péptidos estudiados en modelos de senescencia celular, mitocondria y longevidad. Verificados por HPLC.', intro: 'Compuestos examinados en investigación de senescencia celular, función mitocondrial y longevidad.' },
+    'metabolic-research': { name: 'Péptidos de investigación metabólica', title: 'Péptidos de investigación metabólica — AOD-9604, MOTS-C | PEPMAKE', description: 'Péptidos para estudios de vías metabólicas: AOD-9604, MOTS-C y relacionados. Verificados por HPLC.', intro: 'Péptidos relevantes para la investigación de vías metabólicas, incluyendo AOD-9604 y MOTS-C.' },
+    'neuropeptide-research': { name: 'Péptidos de investigación neuropeptídica', title: 'Neuropeptidos de investigación — Selank, Semax | PEPMAKE', description: 'Compuestos neuropeptídicos de investigación incluyendo Selank, Semax, DSIP y oxitocina.', intro: 'Neuropeptidos utilizados en modelos de investigación neurocientífica y conductual.' },
+    'nootropic-research': { name: 'Péptidos nootrópicos de investigación', title: 'Péptidos nootrópicos de investigación | PEPMAKE', description: 'Péptidos estudiados en modelos de investigación de función cognitiva. Pureza verificada por HPLC.', intro: 'Compuestos peptídicos investigados en modelos de cognición y neurofisiología.' },
+    'antioxidant-research': { name: 'Péptidos antioxidantes de investigación', title: 'Péptidos antioxidantes de investigación — Glutatión | PEPMAKE', description: 'Péptidos para investigación del estrés oxidativo, incluyendo glutatión. Verificados por HPLC.', intro: 'Péptidos y compuestos utilizados en investigación de estrés oxidativo y vías antioxidantes.' },
+    'mitochondrial-research': { name: 'Péptidos de investigación mitocondrial', title: 'Péptidos de investigación mitocondrial — SS-31, MOTS-C | PEPMAKE', description: 'Péptidos dirigidos a mitocondrias para investigación, incluyendo SS-31 y MOTS-C.', intro: 'Péptidos estudiados en biología mitocondrial, incluyendo SS-31 y MOTS-C.' },
+    'antimicrobial-research': { name: 'Péptidos antimicrobianos de investigación', title: 'Péptidos antimicrobianos de investigación — LL-37 | PEPMAKE', description: 'Péptidos antimicrobianos para investigación microbiológica, incluyendo LL-37.', intro: 'Péptidos antimicrobianos investigados en modelos de microbiología e inmunología.' },
+    'copper-peptide-research': { name: 'Compuestos de péptidos de cobre', title: 'Compuestos de péptidos de cobre — GHK-Cu, AHK-Cu | PEPMAKE', description: 'Péptidos de unión a cobre para investigación dérmica y tisular, incluyendo GHK-Cu y AHK-Cu.', intro: 'Péptidos de unión a cobre utilizados en modelos de investigación dérmica y matriz extracelular.' },
+    'dermal-research': { name: 'Péptidos de investigación dérmica', title: 'Péptidos de investigación dérmica | PEPMAKE', description: 'Péptidos estudiados en modelos de biología dérmica y de la piel. Verificados por HPLC y MS.', intro: 'Péptidos relevantes para la investigación de la biología dérmica.' },
+    'melanocortin-research': { name: 'Péptidos de investigación de melanocortina', title: 'Péptidos de investigación de melanocortina | PEPMAKE', description: 'Ligandos del receptor de melanocortina para estudios de laboratorio. Pureza verificada por HPLC.', intro: 'Ligandos del receptor de melanocortina utilizados en modelos de biología de receptores.' },
+    'growth-hormone-research': { name: 'Péptidos de investigación de hormona de crecimiento', title: 'Péptidos de investigación de hormona de crecimiento — GHRP, análogos GHRH | PEPMAKE', description: 'Péptidos secretagogos de hormona de crecimiento: GHRP-2, GHRP-6, Ipamorelina y Sermorelina.', intro: 'Secretagogos de hormona de crecimiento estudiados en modelos de endocrinología.' },
+    'hormone-research': { name: 'Péptidos de investigación hormonal', title: 'Péptidos de investigación hormonal — HCG, análogos HMG | PEPMAKE', description: 'Hormonas peptídicas y análogos para investigación endocrinológica. Verificados por HPLC.', intro: 'Hormonas peptídicas y análogos utilizados en modelos de endocrinología.' },
+    'research-blends': { name: 'Mezclas de péptidos de investigación', title: 'Mezclas de péptidos de investigación — BPC-157 + TB-500, GLOW | PEPMAKE', description: 'Combinaciones de péptidos de investigación pre-medidas: BPC-157 + TB-500, GLOW y KLOW.', intro: 'Combinaciones pre-medidas de péptidos de investigación, incluyendo GLOW y KLOW.' },
+    'lab-supplies': { name: 'Suministros y solventes de laboratorio', title: 'Suministros de laboratorio — Agua bacteriostática | PEPMAKE', description: 'Solventes y suministros de laboratorio para reconstitución de péptidos.', intro: 'Solventes y suministros utilizados en protocolos de reconstitución y manejo de péptidos.' },
+};
 
 const CATEGORY_META = {
     'glp-1-research': {
@@ -103,7 +123,8 @@ const CATEGORY_META = {
 
 export default function CategoryPage() {
     const { category } = useParams();
-    const meta = CATEGORY_META[category] || null;
+    const { lang, t } = useI18n();
+    const meta = (lang === 'es' && CATEGORY_META_ES[category]) ? CATEGORY_META_ES[category] : (CATEGORY_META[category] || null);
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -125,9 +146,9 @@ export default function CategoryPage() {
         return (
             <div style={{ minHeight: '60vh', padding: '120px 20px', textAlign: 'center' }}>
                 <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
-                <h1>Category Not Found</h1>
-                <p style={{ color: 'var(--text-muted)' }}>This research category does not exist.</p>
-                <Link to="/products" style={{ color: 'var(--accent-color)', fontWeight: 700 }}>Browse all research peptides →</Link>
+                <h1>{t('category.notFound')}</h1>
+                <p style={{ color: 'var(--text-muted)' }}>{t('category.notFoundDesc')}</p>
+                <Link to="/products" style={{ color: 'var(--accent-color)', fontWeight: 700 }}>{t('category.browseAll')}</Link>
             </div>
         );
     }
@@ -141,9 +162,9 @@ export default function CategoryPage() {
             <section style={{ padding: '95px 16px 60px', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container" style={{ maxWidth: '1200px' }}>
                     <nav aria-label="Breadcrumb" style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '14px' }}>
-                        <Link to="/" style={{ color: 'var(--accent-color)' }}>Home</Link>
+                        <Link to="/" style={{ color: 'var(--accent-color)' }}>{t('category.breadcrumbHome')}</Link>
                         {' / '}
-                        <Link to="/products" style={{ color: 'var(--accent-color)' }}>Research Peptides</Link>
+                        <Link to="/products" style={{ color: 'var(--accent-color)' }}>{t('category.breadcrumbProducts')}</Link>
                         {' / '}
                         <span>{meta.name}</span>
                     </nav>
@@ -155,9 +176,9 @@ export default function CategoryPage() {
                     </p>
 
                     {loading ? (
-                        <p style={{ color: 'var(--text-muted)' }}>Loading research compounds…</p>
+                        <p style={{ color: 'var(--text-muted)' }}>{t('category.loading')}</p>
                     ) : products.length === 0 ? (
-                        <p style={{ color: 'var(--text-muted)' }}>No compounds currently listed in this category.</p>
+                        <p style={{ color: 'var(--text-muted)' }}>{t('category.empty')}</p>
                     ) : (
                         <div className="products-grid compact-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
                             {products.map(prod => (
@@ -181,7 +202,7 @@ export default function CategoryPage() {
                     )}
 
                     <div style={{ marginTop: '40px', padding: '16px', background: 'var(--bg-secondary)', borderRadius: '12px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                        ⚠️ For laboratory research use only. Not for human or animal consumption. Every batch is HPLC & mass spectrometry verified with a COA.
+                        ⚠️ {t('common.ruo')} Every batch is HPLC & mass spectrometry verified with a COA.
                     </div>
                 </div>
             </section>

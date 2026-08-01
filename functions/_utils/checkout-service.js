@@ -137,6 +137,7 @@ function queueOrderEmail(context, env, order, items, appliedCreditCents, actionU
             shippingCountry: order.shipping_country,
             postalCode: order.postal_code,
             payment_status: order.payment_status,
+            payment_method: order.payment_method,
             createdAt: order.created_at,
         },
         items.map(i => ({ name: i.name, specName: i.specName, price: dollars(i.unitPriceCents), quantity: i.quantity })),

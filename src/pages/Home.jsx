@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CountryFlagSVG from '../components/CountryFlagSVG';
+import { useI18n } from '../i18n';
 import '../styles/pages/home.css';
 
 const processSteps = [
@@ -192,6 +193,7 @@ const hotProductsData = [
 const feedbackImages = [1,2,3,4,5,6,7,8,9].map(i => `/r2/feedback/${i}-watermarked.webp`);
 
 export default function Home({ addToCart, showToast, checkoutNow }) {
+    const { t } = useI18n();
     const navigate = useNavigate();
     const [activeStep, setActiveStep] = useState(0);
     const [activeSlide, setActiveSlide] = useState(0);
@@ -483,32 +485,32 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         <div className="hero-content">
                             <span className="badge">RESEARCH-GRADE PEPTIDE SYNTHESIS</span>
                             <h1 className="hero-title">
-                                High-Purity Custom Peptide Synthesis<br />
-                                <span className="text-accent">&amp; Research Peptides (99%+ Purity)</span>
+                                {t('home.heroTitle1')}<br />
+                                <span className="text-accent">{t('home.heroTitle2')}</span>
                             </h1>
                             <p className="hero-subtitle">
-                                Automated Fmoc SPPS synthesis, batch-certified by analytical HPLC &amp; ESI-MS mass spectrometry. High-purity bio-chemical compounds engineered for laboratory discovery.
+                                {t('home.heroSubtitle')}
                             </p>
                             <div className="hero-actions">
-                                <Link to="/products" className="btn btn-primary">Browse Peptides</Link>
-                                <Link to="/custom" className="btn btn-secondary">Custom Synthesis</Link>
+                                <Link to="/products" className="btn btn-primary">{t('home.heroCta1')}</Link>
+                                <Link to="/custom" className="btn btn-secondary">{t('home.heroCta2')}</Link>
                             </div>
                             <div className="hero-features">
                                 <div className="hero-feature-item">
                                     <span className="feature-num">99%+</span>
-                                    <span className="feature-label">Purity committed</span>
+                                    <span className="feature-label">{t('home.heroFeat1')}</span>
                                 </div>
                                 <div className="hero-feature-item">
                                     <span className="feature-num">HPLC</span>
-                                    <span className="feature-label">Report attached</span>
+                                    <span className="feature-label">{t('home.heroFeat2')}</span>
                                 </div>
                                 <div className="hero-feature-item">
                                     <span className="feature-num">24h</span>
-                                    <span className="feature-label">Assessment response</span>
+                                    <span className="feature-label">{t('home.heroFeat3')}</span>
                                 </div>
                                 <div className="hero-feature-item">
                                     <span className="feature-num">100%</span>
-                                    <span className="feature-label">Refund if substandard</span>
+                                    <span className="feature-label">{t('home.heroFeat4')}</span>
                                 </div>
                             </div>
                         </div>
@@ -586,8 +588,8 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             <section id="hot-peptides" className="hot-peptides-section">
                 <div className="section-container">
                     <div className="hot-peptides-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
-                        <h2 className="section-title">Top-Trending Research Peptides</h2>
-                        <p className="section-desc">Batch-verified compounds in high demand by scientific research laboratories worldwide.</p>
+                        <h2 className="section-title">{t('home.hotTitle')}</h2>
+                        <p className="section-desc">{t('home.hotDesc')}</p>
                     </div>
 
                     {/* 4 Featured Hot Product Cards Grid (Real DB Products from /api/products) */}
@@ -680,9 +682,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                                     if (addToCart && activeSpec) addToCart(prod, activeSpec);
                                                     navigate('/products');
                                                 }}
-                                            >
-                                                Order
-                                            </button>
+> {t('home.hotOrder')}</button>
                                             <button 
                                                 type="button"
                                                 className="btn btn-secondary" 
@@ -704,7 +704,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                     {/* Bottom Center View All Peptides Action Button */}
                     <div className="hot-peptides-bottom-action">
                         <Link to="/products" className="btn btn-primary view-all-main-btn">
-                            View All Peptides &rarr;
+                            {t('home.hotViewAll')} &rarr;
                         </Link>
                     </div>
                 </div>
@@ -723,7 +723,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                     <div className="assurance-grid">
                         <div className="assurance-content">
                             <span className="section-tag">QUALITY</span>
-                            <h2 className="section-title">Purity Without Compromise</h2>
+                            <h2 className="section-title">{t('home.assuranceTitle')}</h2>
                             <p className="assurance-text">
                                 Every batch is verified by analytical HPLC and MS, ensuring qualified release with a dedicated purity certificate.
                             </p>
@@ -819,9 +819,9 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             <section className="synthesis-process-section">
                 <div className="section-container">
                     <div className="section-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
-                        <h2 className="section-title">Visualized Process</h2>
+                        <h2 className="section-title">{t('home.processTitle')}</h2>
                         <p className="section-desc">
-                            Scientific freeze-dried powder production workflow.
+                            {t('home.processDesc')}
                         </p>
                     </div>
 
@@ -877,7 +877,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             <section className="cleanroom-standards-section">
                 <div className="section-container">
                     <div className="section-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
-                        <h2 className="section-title">Sterile Cleanroom &amp; Standards</h2>
+                        <h2 className="section-title">{t('home.cleanroomTitle')}</h2>
                     </div>
 
                     {/* Desktop Grid (visible on PC) */}
@@ -915,9 +915,9 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             <section className="agents-section">
                 <div className="section-container">
                     <div className="section-header-partner-row" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <h2 className="section-title">Regional Partners Network</h2>
+                        <h2 className="section-title">{t('home.agentsTitle')}</h2>
                         <p className="section-desc">
-                            Direct connection with regional partners to guarantee safe customs, technical usage support, and seamless B2B procurement. Drag to explore global partners.
+                            {t('home.agentsDesc')}
                         </p>
                     </div>
 
@@ -1095,7 +1095,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                 <div className="section-container">
                     <div className="section-header">
                         <span className="section-tag">TRUST</span>
-                        <h2 className="section-title">Verified Deliveries &amp; Customer Feedback</h2>
+                        <h2 className="section-title">{t('home.proofTitle')}</h2>
                         <p className="section-desc">
                             Real shipments. Real feedback. Researchers worldwide trust PEPMAKE for quality-assured peptide delivery.
                         </p>

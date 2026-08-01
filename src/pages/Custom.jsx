@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { useI18n } from '../i18n';
 import CONTACT_CONFIG from '../config/contactConfig';
 import '../styles/pages/custom.css';
 
 export default function Custom() {
+    const { t } = useI18n();
     const [userName, setUserName] = useState('');
     const [userEmail, setUserEmail] = useState('');
     const [specifications, setSpecifications] = useState('');
@@ -68,8 +70,8 @@ export default function Custom() {
     return (
         <>
             <Helmet>
-                <title>Custom Peptide Synthesis Service | PEPMAKE — GMP-Grade, HPLC Verified</title>
-                <meta name="description" content="Custom peptide synthesis from milligram to kilogram scale. Fmoc SPPS, HPLC purification, MS verification, and full COA documentation. 24-hour quote response." />
+                <title>{t('custom.title')}</title>
+                <meta name="description" content={t('custom.desc')} />
             </Helmet>
 
             <div className="customizer-page-wrapper" style={{ backgroundColor: 'var(--bg-primary)', paddingBottom: '40px' }}>
@@ -80,9 +82,7 @@ export default function Custom() {
                             <span className="section-tag" style={{ color: 'var(--accent-color)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.8rem' }}>
                                 PEPMAKE® ONE-STOP CUSTOMIZATION
                             </span>
-                            <h1 className="custom-hero-title" style={{ fontSize: '2.6rem', fontWeight: 800, color: 'var(--text-primary)', margin: '12px 0 16px 0', lineHeight: 1.25 }}>
-                                Full-Spectrum Customization &amp; OEM Services
-                            </h1>
+                            <h1 className="custom-hero-title" style={{ fontSize: '2.6rem', fontWeight: 800, color: 'var(--text-primary)', margin: '12px 0 16px 0', lineHeight: 1.25 }}>{t('custom.h1')}</h1>
                             <p className="custom-hero-subtitle" style={{ fontSize: '1.1rem', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '36px' }}>
                                 From sequence synthesis to OEM private labeling (custom tags, vial cap colors, specialized vials), delivering end-to-end scientific and commercial customization.
                             </p>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import '../styles/pages/blog.css';
+import { useI18n } from '../i18n';
 
 // --- SAMPLE HIGH-QUALITY RESEARCH ARTICLES DATABASE ---
 const ARTICLES_DATABASE = [
@@ -364,6 +365,7 @@ function SimpleMarkdownRenderer({ content }) {
 }
 
 export default function Blog() {
+    const { t } = useI18n();
     const [searchParams] = useSearchParams();
     const { slug: slugParam } = useParams();
     const [articles, setArticles] = useState([]);
@@ -515,21 +517,21 @@ export default function Blog() {
             scriptJsonLd.textContent = JSON.stringify(schemaData);
 
         } else {
-            document.title = 'Scientific Articles & Peptide Research Library | PEPMAKE';
+            document.title = t('blog.listTitle') + ' | PEPMAKE';
             let metaDesc = document.querySelector('meta[name="description"]');
             if (!metaDesc) {
                 metaDesc = document.createElement('meta');
                 metaDesc.setAttribute('name', 'description');
                 document.head.appendChild(metaDesc);
             }
-            metaDesc.setAttribute('content', 'Explore peer-reviewed peptide research articles, HPLC analytical methodologies, synthesis protocols, and biochemical studies published by PEPMAKE.');
+            metaDesc.setAttribute('content', t('blog.listDesc'));
 
             const scriptJsonLd = document.getElementById('jsonld-article-schema');
             if (scriptJsonLd) scriptJsonLd.remove();
         }
 
         window.scrollTo(0, 0);
-    }, [selectedSlug, articles]);
+    }, [selectedSlug, articles, t]);
 
     const activeArticle = articles.find(a => a.slug === selectedSlug);
 const categories = ['All', 'GLP-1 & Metabolic Research', 'Tissue Repair Research', 'Longevity & Cellular Research'];
@@ -580,7 +582,7 @@ const categories = ['All', 'GLP-1 & Metabolic Research', 'Tissue Repair Research
                             to="/blog"
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.9rem' }}
                         >
-                            ← Back to Research Library
+                            ← {t('blog.back')}
                         </Link>
                         <span style={{ fontSize: '0.8rem', background: 'var(--bg-tertiary)', padding: '4px 12px', borderRadius: '12px', color: 'var(--text-secondary)' }}>
                             {activeArticle.category}
@@ -674,10 +676,10 @@ const categories = ['All', 'GLP-1 & Metabolic Research', 'Tissue Repair Research
                 <div>
                     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '80px 20px 80px 20px', width: '100%', boxSizing: 'border-box', overflow: 'hidden' }}>
                         <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.2rem', fontWeight: 700, color: 'var(--text-primary)', textAlign: 'center', marginBottom: '8px' }}>
-                            Scientific Articles &amp; Peptide Research Library
+                            {t('blog.listTitle')}
                         </h1>
                         <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: '24px' }}>
-                            Peptide research overviews, laboratory protocols, and analytical methodologies.
+                            {t('blog.listSubtitle')}
                         </p>
                         {/* Search Input Bar (Unified Search Bar System) */}
                         <div className="unified-search-wrapper" style={{ maxWidth: '100%' }}>
@@ -687,7 +689,7 @@ const categories = ['All', 'GLP-1 & Metabolic Research', 'Tissue Repair Research
                                 className="unified-search-input"
                                 value={searchQuery} 
                                 onChange={(e) => setSearchQuery(e.target.value)} 
-                                placeholder="Search by peptide name, topic, author, or keyword (e.g. Retatrutide, Dr. Marcus Vance, HPLC)..."
+                                placeholder={t('blog.searchPlaceholder')}
                             />
                             {searchQuery && (
                                 <button

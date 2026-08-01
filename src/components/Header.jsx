@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useI18n, LanguageSwitcher } from '../i18n';
 
 export default function Header({ currentPath, cartCount = 0, onCartClick, theme, onThemeToggle }) {
+    const { t } = useI18n();
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -106,15 +108,16 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                 &times;
                             </button>
                         </div>
-                        <Link to="/products" className={`nav-link ${isProducts ? 'active' : ''}`} onClick={handleLinkClick}>Products</Link>
-                        <Link to="/custom" className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>Customization</Link>
-                        <Link to="/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>COAs</Link>
-                        <Link to="/blog" className={`nav-link ${isBlog ? 'active' : ''}`} onClick={handleLinkClick}>Research</Link>
-                        <Link to="/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>FAQ</Link>
-                        <Link to="/contact" className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>Contact</Link>
+                        <Link to="/products" className={`nav-link ${isProducts ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.products')}</Link>
+                        <Link to="/custom" className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.customization')}</Link>
+                        <Link to="/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.coas')}</Link>
+                        <Link to="/blog" className={`nav-link ${isBlog ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.research')}</Link>
+                        <Link to="/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.faq')}</Link>
+                        <Link to="/contact" className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.contact')}</Link>
                     </nav>
 
                     <div className="header-actions">
+                        <LanguageSwitcher />
                         {/* Quick Instant Search Button */}
                         <button 
                             type="button" 

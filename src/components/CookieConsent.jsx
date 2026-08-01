@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useI18n } from '../i18n';
 import { Link } from 'react-router-dom';
 
 /**
@@ -7,6 +8,7 @@ import { Link } from 'react-router-dom';
  * Stores consent preference in localStorage with a 365-day expiry.
  */
 export default function CookieConsent() {
+    const { t } = useI18n();
     const [visible, setVisible] = useState(false);
     const [preferences, setPreferences] = useState({ necessary: true, analytics: false, marketing: false });
     const [showDetails, setShowDetails] = useState(false);
@@ -102,8 +104,7 @@ export default function CookieConsent() {
                 </div>
 
                 <p style={{ color: 'var(--text-secondary, #cbd5e1)', margin: '0 0 14px 0', fontSize: '0.84rem' }}>
-                    We use cookies to enhance your browsing experience, analyze site traffic,
-                    and personalize content. By clicking "Accept All", you consent to our use of
+                    {t('cookie.text')}
                     all cookies. Read our{' '}
                     <Link to="/privacy" style={{ color: 'var(--accent-color, #0d9488)', fontWeight: 600, textDecoration: 'underline' }}>
                         Privacy Policy
@@ -236,7 +237,7 @@ export default function CookieConsent() {
                                     transition: 'all 0.2s',
                                 }}
                             >
-                                Accept All
+                                {t('cookie.accept')}
                             </button>
                         )}
                     </div>

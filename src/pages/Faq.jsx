@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CONTACT_CONFIG from '../config/contactConfig';
 import '../styles/pages/faq.css';
+import { useI18n } from '../i18n';
 
 const faqList = [
     // ── Research Basics ──
@@ -139,6 +140,7 @@ const faqSchema = {
 };
 
 export default function Faq() {
+    const { t } = useI18n();
     const [openFaq, setOpenFaq] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [activeCategory, setActiveCategory] = useState('All');
@@ -148,14 +150,14 @@ export default function Faq() {
     };
 
     const categories = [
-        { id: 'All', label: 'All Questions' },
-        { id: 'basics', label: '🧬 Research Basics' },
-        { id: 'first-order', label: '📋 First Order' },
-        { id: 'quality', label: '🧪 Quality & Storage' },
-        { id: 'shipping', label: '📦 Shipping & Customs' },
-        { id: 'payment', label: '💳 Payment & Ordering' },
-        { id: 'custom', label: '⚙️ Custom Synthesis' },
-        { id: 'compliance', label: '⚖️ Compliance' }
+        { id: 'All', label: t('faq.tabAll') },
+        { id: 'basics', label: t('faq.tabBasics') },
+        { id: 'first-order', label: t('faq.tabFirstOrder') },
+        { id: 'quality', label: t('faq.tabQuality') },
+        { id: 'shipping', label: t('faq.tabShipping') },
+        { id: 'payment', label: t('faq.tabPayment') },
+        { id: 'custom', label: t('faq.tabCustom') },
+        { id: 'compliance', label: t('faq.tabCompliance') }
     ];
 
     const filteredFaqs = faqList.filter(item => {
@@ -176,10 +178,10 @@ export default function Faq() {
             <section className="faq-section" style={{ padding: '80px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container" style={{ maxWidth: '840px' }}>
                     <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.2rem', fontWeight: 700, color: 'var(--text-primary)', textAlign: 'center', margin: '0 0 8px 0' }}>
-                        Frequently Asked Questions
+                        {t('faq.title')}
                     </h1>
                     <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: '24px' }}>
-                        Research peptides, purity testing, shipping, payment, storage, and compliance.
+                        {t('faq.subtitle')}
                     </p>
 
                     {/* Partner Program Banner — always visible, no click needed */}
@@ -215,7 +217,7 @@ export default function Faq() {
                         <input
                             type="text"
                             className="unified-search-input"
-                            placeholder="Search FAQ — e.g. storage, shipping, payment, reconstitution..."
+                            placeholder={t('faq.searchPlaceholder')}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />

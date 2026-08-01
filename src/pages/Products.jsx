@@ -4,8 +4,10 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async';
 import InquiryModal from '../components/InquiryModal';
 import '../styles/pages/products.css';
+import { useI18n } from '../i18n';
 
 export default function Products({ addToCart, showToast, checkoutNow }) {
+    const { t } = useI18n();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const { productId: productIdParam } = useParams();
@@ -83,8 +85,8 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             }
             og.setAttribute('content', 'https://pepmake.com' + (ap.image || ''));
         } else {
-            document.title = 'Research Peptide Catalog (76+ Compounds) | PEPMAKE ? HPLC & MS Verified';
-            if (md) md.setAttribute('content', 'Browse 76+ research-grade peptides: GLP-1 agonists, metabolic research peptides, tissue repair compounds, longevity research peptides, and custom synthesis. Every batch HPLC & Mass Spectrometry verified with COA.');
+            document.title = t('products.catalogTitle');
+            if (md) md.setAttribute('content', t('products.catalogDesc'));
         }
     }, [activeDetailId, products]);
 
@@ -263,7 +265,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                             className="btn btn-secondary btn-back"
                             onClick={() => closeDetail()}
                         >
-                            ← Back to Catalog
+                            ← {t('products.backToCatalog')}
                         </button>
                         
                         <div className="detail-layout">
@@ -423,7 +425,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                     🛡️ Not 99%+ Pure? Full Refund. Instantly.
                                 </div>
 
-                                {/* Requirement 2: Clear CTA Hierarchy (Primary: Add to Cart, Secondary: Buy Now) */}
+                                {/* Requirement 2: Clear CTA Hierarchy (Primary: {t('products.addToCart')}, Secondary: {t('products.buyNow')}) */}
                                 <div className="detail-action-buttons" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '100%', marginTop: '16px' }}>
                                     <button 
                                         type="button" 
@@ -447,7 +449,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                         }}
                                         onClick={() => addToCart(activeProduct, activeSpec)}
                                     >
-                                        🛒 Add to Cart
+                                        🛒 {t('products.addToCart')}
                                     </button>
                                     <button 
                                         type="button" 
@@ -470,7 +472,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                         }}
                                         onClick={() => checkoutNow(activeProduct, activeSpec)}
                                     >
-                                        ⚡ Buy Now
+                                        ⚡ {t('products.buyNow')}
                                     </button>
                                 </div>
                             </div>
@@ -496,18 +498,18 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                     {/* Browse by research category (internal SEO links) */}
                     <nav aria-label="Research categories" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', marginBottom: '20px' }}>
                         {[
-                            ['glp-1-research', 'GLP-1 Research'],
-                            ['tissue-repair-research', 'Tissue Repair'],
-                            ['longevity-research', 'Longevity'],
-                            ['metabolic-research', 'Metabolic'],
-                            ['neuropeptide-research', 'Neuropeptides'],
-                            ['nootropic-research', 'Nootropics'],
-                            ['growth-hormone-research', 'Growth Hormone'],
-                            ['copper-peptide-research', 'Copper Peptides'],
-                            ['mitochondrial-research', 'Mitochondrial'],
-                            ['antioxidant-research', 'Antioxidants'],
-                            ['research-blends', 'Blends'],
-                            ['lab-supplies', 'Supplies'],
+                            ['glp-1-research', t('products.catGlp1')],
+                            ['tissue-repair-research', t('products.catTissue')],
+                            ['longevity-research', t('products.catLongevity')],
+                            ['metabolic-research', t('products.catMetabolic')],
+                            ['neuropeptide-research', t('products.catNeuropeptide')],
+                            ['nootropic-research', t('products.catNootropic')],
+                            ['growth-hormone-research', t('products.catGrowth')],
+                            ['copper-peptide-research', t('products.catCopper')],
+                            ['mitochondrial-research', t('products.catMitochondrial')],
+                            ['antioxidant-research', t('products.catAntioxidant')],
+                            ['research-blends', t('products.catBlends')],
+                            ['lab-supplies', t('products.catSupplies')],
                         ].map(([slug, label]) => (
                             <Link key={slug} to={`/category/${slug}`} style={{ fontSize: '0.78rem', fontWeight: 600, padding: '6px 12px', borderRadius: '999px', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', background: 'var(--bg-secondary)' }}>
                                 {label}
@@ -527,7 +529,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                         textAlign: 'center',
                         lineHeight: 1.5
                     }}>
-                        💊 Vial cap colors are for reference only. Actual colors vary by production batch.{' '}
+                        💊 {t('products.vialNote')}{' '}
                         For custom cap color requests, please{' '}
                         <Link to="/contact" style={{ fontWeight: 700, color: 'var(--accent-color)', textDecoration: 'underline' }}>contact our team</Link>.
                     </div>
@@ -538,7 +540,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                         <input
                             type="text"
                             className="unified-search-input"
-                            placeholder="Search by peptide name, abbreviation, chemical, or tag (e.g. BPC-157, RET, SEMA, Epitalon)..."
+                            placeholder={t('products.searchPlaceholder')}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -556,7 +558,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                         <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                            {searchTerm ? `Found ${filteredProducts.length} product${filteredProducts.length !== 1 ? 's' : ''} matching "${searchTerm}"` : `${filteredProducts.length} products available`}
+                            {searchTerm ? t('products.found', { count: filteredProducts.length, query: searchTerm }) : t('products.count', { count: filteredProducts.length })}
                         </span>
                         {searchTerm && (
                             <button type="button" onClick={() => setSearchTerm('')} className="btn btn-sm btn-outline" style={{ fontSize: '0.78rem' }}>
@@ -658,7 +660,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                      style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
                                                      onClick={() => addToCart(prod, activeSpec)}
                                                  >
-                                                     Add to Cart
+                                                     {t('products.addToCart')}
                                                  </button>
                                                  <button 
                                                      type="button"

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useI18n } from '../i18n';
 import '../styles/pages/about.css';
 
 const processSteps = [
@@ -49,11 +50,12 @@ const teamMembers = [
 ];
 
 export default function About() {
+    const { t } = useI18n();
     return (
         <>
             <Helmet>
-                <title>About Us | PEPMAKE — Premium Peptide Quality & Research Standards</title>
-                <meta name="description" content="PEPMAKE is a GMP-grade peptide synthesis laboratory operating Class 100 cleanrooms with HPLC and MS verification. Learn about our mission, team leadership, quality commitment, and five-step synthesis process." />
+                <title>{t('about.title')}</title>
+                <meta name="description" content={t('about.desc')} />
                 <meta name="keywords" content="peptide laboratory, GMP peptide synthesis, custom peptide manufacturer, Class 100 cleanroom, HPLC MS verification, peptide quality lab, peptide synthesis team" />
                 <script type="application/ld+json">
                     {JSON.stringify({
@@ -79,7 +81,7 @@ export default function About() {
             <section className="page-hero">
                 <div className="section-container">
                     <span className="badge">ABOUT PEPMAKE</span>
-                    <h1 className="page-title">About Our Laboratory</h1>
+                    <h1 className="page-title">{t('about.h1')}</h1>
                     <p className="page-subtitle">
                         Advancing peptide science through precision synthesis, rigorous quality control, and world-class research infrastructure.
                     </p>

@@ -26,7 +26,9 @@ function collectRoutes() {
 }
 
 function htmlFilePath(route) {
-    return path.join('dist', 'prerender', route === '/' ? 'index' : route);
+    // Keep the .html extension: extensionless names collide when a route is
+    // both a page (/products) and a parent directory (/products/x).
+    return path.join('dist', 'prerender', route === '/' ? 'index.html' : `${route}.html`);
 }
 
 async function main() {

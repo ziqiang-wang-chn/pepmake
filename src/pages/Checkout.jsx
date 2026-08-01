@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { useI18n } from '../i18n';
 import '../styles/pages/checkout.css';
 
 // List of supported countries with shipping risk zones
@@ -71,6 +72,7 @@ function mergeCartItems(local, remote) {
 }
 
 export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, restoreCart, showToast }) {
+    const { t } = useI18n();
     const [searchParams] = useSearchParams();
     const location = useLocation();
     const cartRef = useRef(cart);
@@ -840,7 +842,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                             </div>
                         )}
 
-                        <div style={{ padding: '16px', backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.78rem', color: '#ef4444', marginBottom: '20px', lineHeight: 1.5 }}>
+                                                <div style={{ padding: '16px', backgroundColor: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.6 }}>
+                            ?? {t('checkout.refCodeHint', { order: orderId || 'PM-XXXXXXXX' })}
+                            <br />
+                            ?? {t('checkout.refNoProducts')}
+                        </div>
+
+<div style={{ padding: '16px', backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.78rem', color: '#ef4444', marginBottom: '20px', lineHeight: 1.5 }}>
                             ⚠️ <strong>You may write your name and shipping address.</strong> Do NOT write peptide, Tirzepatide, BPC-157, or any chemical names. Your shipping address is on file in this order — no need to repeat it in the payment. Your order number is sufficient for matching.
                         </div>
 

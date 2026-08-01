@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useI18n } from '../i18n';
 import { CONTACT_GROUPS } from '../config/contactConfig';
 import '../styles/pages/contact.css';
 
@@ -31,6 +32,7 @@ const ChannelIcon = ({ platform, color }) => {
 // ── Component ──────────────────────────────────────
 
 export default function Contact() {
+    const { t } = useI18n();
     const [expanded, setExpanded] = useState(null); // which group id is expanded
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -90,14 +92,14 @@ export default function Contact() {
     return (
         <>
             <Helmet>
-                <title>Contact PEPMAKE Support | Global Peptide Synthesis & Research Assistance</title>
-                <meta name="description" content="Contact PEPMAKE for custom peptide synthesis inquiries, technical support, COA verification, and B2B procurement. WhatsApp, Telegram, and email support available." />
+                <title>{t('contact.title')}</title>
+                <meta name="description" content={t('contact.desc')} />
             </Helmet>
 
             <section className="page-hero" style={{ padding: '80px 0 40px 0', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-light)' }}>
                 <div className="section-container" style={{ textAlign: 'center', maxWidth: '760px' }}>
                     <span className="badge" style={{ color: 'var(--accent-color)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.8rem' }}>SUPPORT</span>
-                    <h1 className="page-title" style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--text-primary)', margin: '10px 0 12px 0' }}>Contact Support &amp; Direct Channels</h1>
+                    <h1 className="page-title" style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--text-primary)', margin: '10px 0 12px 0' }}>{t('contact.h1')}</h1>
                     <p className="page-subtitle" style={{ fontSize: '1rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
                         Reach out to our scientific representatives or join our community channels for batch updates and volume inquiries.
                     </p>

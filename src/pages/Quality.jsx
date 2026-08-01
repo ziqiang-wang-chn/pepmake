@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { useI18n } from '../i18n';
 import CONTACT_CONFIG from '../config/contactConfig';
 import '../styles/pages/quality.css';
 
 export default function Quality() {
+    const { t } = useI18n();
     const [batchQuery, setBatchQuery] = useState('');
     const [playingVideoId, setPlayingVideoId] = useState(null);
     const [coaList, setCoaList] = useState([]);
@@ -43,8 +45,8 @@ export default function Quality() {
     return (
         <>
             <Helmet>
-                <title>Certificate of Analysis (COA) Portal | PEPMAKE — Batch-Verified Purity</title>
-                <meta name="description" content="Verify peptide batch purity with our COA portal. HPLC chromatograms, ESI-MS data, endotoxin test results, and full analytical release documentation for every batch." />
+                <title>{t('quality.title')}</title>
+                <meta name="description" content={t('quality.desc')} />
             </Helmet>
             {/* 1. CERTIFIED FACTORY & LABORATORY TOUR */}
             <section className="facility-video-section" style={{ paddingTop: '80px', paddingBottom: '50px', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
@@ -52,7 +54,7 @@ export default function Quality() {
                     <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 36px auto' }}>
                         <span className="badge" style={{ color: 'var(--accent-color)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.8rem' }}>FACILITY &amp; QUALITY EVIDENCE</span>
                         <h1 style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--text-primary)', margin: '8px 0 10px 0' }}>
-                            Certified Synthesis &amp; Quality Control Facility Tour
+                            {t('quality.h1')}
                         </h1>
                         <p style={{ fontSize: '0.96rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
                             Take a 100% transparent look inside our automated Fmoc solid-phase synthesis line, HPLC/MS analytical release testing lab, aseptic cleanroom packaging, and cold-chain dispatch center.
