@@ -1,130 +1,295 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
-  <!-- ===== HOMEPAGE ===== -->
   <url>
     <loc>https://pepmake.com/</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
-
-  <!-- ===== STATIC INFORMATIONAL PAGES ===== -->
   <url>
     <loc>https://pepmake.com/products</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/custom</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/quality</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/blog</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/faq</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/contact</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/partner</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/signup</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/terms</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/privacy</loc>
-    <lastmod>2026-07-22</lastmod>
+    <lastmod>2026-08-01</lastmod>
   </url>
 
-  <!-- ===== PRODUCT DETAIL PAGES (76 products) ===== -->
-  <url><loc>https://pepmake.com/products/tirzepatide</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/retatrutide</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/aod9604</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/5-amino-1mq</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/ahk-cu</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/aicar</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/adipotide</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/ara290-cibinetide</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/adamax</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/tb-500</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/bpc-157</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/bpc-157-tb-500</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/bpc-157-tb-500-high-dose</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/glow-blend</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/glow-combo-ghk-cu-tb-500-bpc-157-kpv</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/ghk-cu</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/cagrilintide</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/cjc-1295-no-dac</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/cjc-1295-with-dac</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/cjc-1295-no-dac-ipamorelin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/cagrilintide-semaglutide</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/cartalax</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/cardiogen</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/cortagen</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/crystagen</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/dsip</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/dermorphin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/epitalon</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/foxo4-dri</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/hgh-fragment-176-191</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/mgf</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/peg-mgf</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/fst-344</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/frag-17-23</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/ghrp-2</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/ghrp-6</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/glutathione</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/hcg</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/gonadorelin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/hmg</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/hgh</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/hexarelin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/humanin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/igf-1-lr3</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/ipamorelin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/kisspeptin-10</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/kpv</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/mots-c</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/melanotan-i</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/melanotan-ii</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/mazdutide</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/matrixyl</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/nad</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/oxytocin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/pt-141</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/pe-22-28</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/pnc-27</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/p21</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/pinealon</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/semaglutide</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/selank</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/survodutide</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/sermorelin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/semax</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/ss-31</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/tesamorelin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/thymosin-alpha-1</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/thymalin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/tesamorelin-ipamorelin</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/snap-8</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/vip</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/bac-water-wac</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/benzyl-alcohol-0-9</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/asetic-acid-water-0-6-aa</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/lc600</loc><lastmod>2026-07-22</lastmod></url>
-  <url><loc>https://pepmake.com/products/lc1200</loc><lastmod>2026-07-22</lastmod></url>
+  <url>
+    <loc>https://pepmake.com/products/5-amino-1-mq</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/adamax</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/adipotide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/ahk-cu</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/aod-9064</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/ara-290</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/bacteriostatic-water</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/bpc-157</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/bpc-plus-tb-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/cagrilintide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/cagrilintide-plus-semaglutide-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/cartalax</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/cjc-1295-dac</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/cjc-1295-no-dac</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/cjc-plus-ipamorelin-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/cortagen</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/dsip</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/epithalon</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/foxo-4-dri</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/ghk-cu</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/ghrp-2</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/ghrp-6</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/glow-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/glutathione</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/hcg</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/humanin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/igf-1-lr-3</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/ipamorelin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/kisspeptin-10</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/klow-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/kpv</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/ll-37</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/mazdutide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/mots-c</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/mt-1</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/mt-2</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/nad-plus</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/oxytocin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/pe-22-28</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/pinealon</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/pt-141</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/reta-plus-cagrilintide-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/retatrutide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/selank</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/semaglutide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/semax</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/semax-plus-selank-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/sermorelin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/snap-8</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/ss-31</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/survodutide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/tb-4</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/tesamorelin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/tesamorelin-plus-ipamorelin-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/thymalin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/thymosin-alpha-1</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/tirzepatide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/vesugen</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/vip</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/products/vitamin-b-12</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/blog/peptide-reconstitution-handling-protocol</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
 
 </urlset>

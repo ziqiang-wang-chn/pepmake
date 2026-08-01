@@ -55,7 +55,6 @@ export default function About() {
                 <title>About Us | PEPMAKE — Premium Peptide Quality & Research Standards</title>
                 <meta name="description" content="PEPMAKE is a GMP-grade peptide synthesis laboratory operating Class 100 cleanrooms with HPLC and MS verification. Learn about our mission, team leadership, quality commitment, and five-step synthesis process." />
                 <meta name="keywords" content="peptide laboratory, GMP peptide synthesis, custom peptide manufacturer, Class 100 cleanroom, HPLC MS verification, peptide quality lab, peptide synthesis team" />
-                <link rel="canonical" href="https://pepmake.com/about" />
                 <script type="application/ld+json">
                     {JSON.stringify({
                         "@context": "https://schema.org",

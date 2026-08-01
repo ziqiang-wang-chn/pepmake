@@ -482,23 +482,16 @@ function App() {
     return (
         <>
             <Helmet>
-                <title>PEPMAKE | Premium Peptides & Custom Synthesis</title>
-                <meta name="description" content="High-purity premium peptides (>99% purity) and custom synthesis services. HPLC & Mass Spectrometry verified quality." />
-                <meta name="keywords" content="peptides, BPC-157, TB-500, Semaglutide, Tirzepatide, custom peptide synthesis, research peptides" />
                 <link rel="canonical" href={`https://pepmake.com${location.pathname}`} />
 
                 {/* Open Graph */}
                 <meta property="og:type" content="website" />
                 <meta property="og:site_name" content="PEPMAKE" />
-                <meta property="og:title" content="PEPMAKE | Premium Peptides & Custom Synthesis" />
-                <meta property="og:description" content="High-purity premium peptides (>99% purity) and custom synthesis services. Certified HPLC & Mass Spectrometry analysis." />
                 <meta property="og:image" content="https://pepmake.com/r2/product/bpc-157.webp" />
                 <meta property="og:url" content={`https://pepmake.com${location.pathname}`} />
 
                 {/* Twitter Card */}
                 <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content="PEPMAKE | Premium Peptides & Custom Synthesis" />
-                <meta name="twitter:description" content="High-purity premium peptides (>99% purity) and custom synthesis services." />
                 <meta name="twitter:image" content="https://pepmake.com/r2/product/bpc-157.webp" />
 
                 {/* JSON-LD Organization + WebSite Schema */}

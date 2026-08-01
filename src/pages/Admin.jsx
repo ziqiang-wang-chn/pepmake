@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 
 // Country code to Chinese Country Name mapping
 const COUNTRY_MAP = {
@@ -532,6 +533,10 @@ export default function Admin() {
     // Render Login Screen (Simplified Chinese + Native PEPMAKE Theme)
     if (!isAuthenticated) {
         return (
+            <>
+            <Helmet>
+                <meta name="robots" content="noindex, nofollow" />
+            </Helmet>
             <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', background: 'var(--bg-primary)' }}>
                 <div style={{
                     width: '100%', maxWidth: '420px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)',
@@ -584,10 +589,15 @@ export default function Admin() {
                     </form>
                 </div>
             </div>
+            </>
         );
     }
 
     return (
+        <>
+        <Helmet>
+            <meta name="robots" content="noindex, nofollow" />
+        </Helmet>
         <div style={{ minHeight: '90vh', padding: '30px 20px', width: '92%', maxWidth: '1920px', margin: '0 auto', background: 'var(--bg-primary)', color: 'var(--text-secondary)' }}>
             
             {/* Top Header Bar */}
@@ -1352,5 +1362,6 @@ export default function Admin() {
                 </div>
             )}
         </div>
+        </>
     );
 }

@@ -70,7 +70,6 @@ export default function Custom() {
             <Helmet>
                 <title>Custom Peptide Synthesis Service | PEPMAKE — GMP-Grade, HPLC Verified</title>
                 <meta name="description" content="Custom peptide synthesis from milligram to kilogram scale. Fmoc SPPS, HPLC purification, MS verification, and full COA documentation. 24-hour quote response." />
-                <link rel="canonical" href="https://pepmake.com/custom" />
             </Helmet>
 
             <div className="customizer-page-wrapper" style={{ backgroundColor: 'var(--bg-primary)', paddingBottom: '40px' }}>

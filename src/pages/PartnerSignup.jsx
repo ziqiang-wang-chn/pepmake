@@ -48,7 +48,6 @@ export default function PartnerSignup({ showToast }) {
             <Helmet>
                 <title>Become a Partner | PEPMAKE — Register Your Partner Account</title>
                 <meta name="description" content="Register as a PEPMAKE partner. Earn up to 20% commission promoting research peptides. Free registration, custom referral codes, real-time dashboard." />
-                <link rel="canonical" href="https://pepmake.com/signup" />
             </Helmet>
             <section className="page-hero" style={{ minHeight: '80vh' }}>
             <div className="section-container" style={{ maxWidth: '500px', margin: '0 auto' }}>

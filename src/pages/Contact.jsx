@@ -92,7 +92,6 @@ export default function Contact() {
             <Helmet>
                 <title>Contact PEPMAKE Support | Global Peptide Synthesis & Research Assistance</title>
                 <meta name="description" content="Contact PEPMAKE for custom peptide synthesis inquiries, technical support, COA verification, and B2B procurement. WhatsApp, Telegram, and email support available." />
-                <link rel="canonical" href="https://pepmake.com/contact" />
             </Helmet>
 
             <section className="page-hero" style={{ padding: '80px 0 40px 0', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-light)' }}>

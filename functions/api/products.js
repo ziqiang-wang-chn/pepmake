@@ -6,6 +6,22 @@
  * Cache is invalidated when products are updated (via wrangler deploy or manual purge).
  */
 
+/**
+ * Generates a clean URL slug from a product display name, e.g.
+ * "BPC157" -> "bpc-157", "CJC-1295 DAC" -> "cjc-1295-dac", "IGF-1LR3" -> "igf-1-lr3".
+ */
+function slugifyProductName(name) {
+    return String(name || '')
+        .toLowerCase()
+        .replace(/\+/g, ' plus ')
+        .replace(/([a-z])(\d)/g, '$1-$2')
+        .replace(/(\d)([a-z])/g, '$1-$2')
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+}
+
 export async function onRequestGet(context) {
     try {
         const { request, env } = context;
@@ -60,6 +76,7 @@ export async function onRequestGet(context) {
             return {
                 id: p.id,
                 name: cleanName,
+                slug: slugifyProductName(cleanName),
                 abbreviation: cleanAbbr,
                 category: p.category,
                 isPowder: p.is_powder === 1,

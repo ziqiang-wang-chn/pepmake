@@ -16,12 +16,12 @@
 
 ## Blog Articles
 
-- Peptide Injection Safety Manual: Reconstitution, Dosing & Injection Guide for Beginners: https://pepmake.com/blog/peptide-injection-safety-manual — Step-by-step guide to safely reconstituting, dosing, and injecting peptides. Includes dosage calculation, injection technique, storage protocols, and emergency procedures. By PEPMAKE Research Team.
+- Peptide Reconstitution & Laboratory Handling Protocol: https://pepmake.com/blog/peptide-reconstitution-handling-protocol — Step-by-step laboratory protocol for reconstituting, aliquoting, storing, and QC-sampling lyophilized research peptides. By PEPMAKE Laboratory Quality & Analytical Development.
 
 ## Product Categories
 
-- GLP-1 & Weight Loss: Research-grade GLP-1 receptor agonists, GIP/GLP-1 dual agonists, and triple-receptor peptides for metabolic studies. Includes Semaglutide, Tirzepatide, Retatrutide, and related analogs.
-- Recovery & Healing: Tissue repair and regenerative peptides including BPC-157, TB-500, GHK-Cu, and Thymosin Beta-4 for wound healing, angiogenesis, and extracellular matrix research.
+- GLP-1 & Metabolic Research: Research-grade GLP-1 receptor agonists, GIP/GLP-1 dual agonists, and triple-receptor peptides for metabolic pathway studies. Includes Semaglutide, Tirzepatide, Retatrutide, and related analogs.
+- Tissue Repair Research: Peptides studied in tissue remodeling and regenerative models, including BPC-157, TB-500, GHK-Cu, and Thymosin Beta-4 for extracellular matrix and angiogenesis research.
 - Anti-Aging & Longevity: Telomerase activation, pineal regulation, and cellular senescence research peptides. Includes Epitalon, Thymalin, and related tetrapeptides.
 - Mitochondrial & Energy: MOTS-c, SS-31, Humanin, and other mitochondria-targeted peptides for bioenergetics and metabolic research.
 - Cognitive & Neurotransmitter: Semax, Selank, Cerebrolysin analogs, Dihexa, and nootropic peptides for neuroscience and cognitive function studies.

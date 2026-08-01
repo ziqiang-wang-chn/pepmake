@@ -170,12 +170,17 @@ export default function Faq() {
             <Helmet>
                 <title>FAQ — Research Peptides, Shipping, Quality & Ordering | PEPMAKE</title>
                 <meta name="description" content="Find answers to common questions about research peptides — purity testing, shipping, custom synthesis, payment methods, storage protocols, compliance, and more." />
-                <link rel="canonical" href="https://pepmake.com/faq" />
                 <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
             </Helmet>
 
             <section className="faq-section" style={{ padding: '80px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container" style={{ maxWidth: '840px' }}>
+                    <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.2rem', fontWeight: 700, color: 'var(--text-primary)', textAlign: 'center', margin: '0 0 8px 0' }}>
+                        Frequently Asked Questions
+                    </h1>
+                    <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: '24px' }}>
+                        Research peptides, purity testing, shipping, payment, storage, and compliance.
+                    </p>
 
                     {/* Partner Program Banner — always visible, no click needed */}
                     <div style={{

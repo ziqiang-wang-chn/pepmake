@@ -10,7 +10,7 @@ const ARTICLES_DATABASE = [
         slug: 'retatrutide-triple-agonist-guide',
         title: 'Retatrutide (GIP/GLP-1/Glucagon Triple Agonist): Mechanism of Action & Synthesis Protocol',
         excerpt: 'An in-depth scientific breakdown of Retatrutide triple-receptor agonist chemistry, HPLC purity verification, metabolic study protocols, and stability characteristics.',
-        category: 'GLP-1 & Weight Loss',
+        category: 'GLP-1 & Metabolic Research',
         author: 'Dr. Marcus Vance, Chief Peptide Chemist',
         authorRole: 'Ph.D. Bio-Organic Chemistry',
         publishedAt: '2026-07-15',
@@ -142,12 +142,12 @@ function verifyPeptideIdentity(sampleMass, theoreticalMass) {
         slug: 'epitalon-anti-aging-telomerase-activation',
         title: 'Epitalon (Tetrapeptide): Telomerase Activation & Pineal Gland Regulation',
         excerpt: 'Evaluating the synthetic tetrapeptide Epitalon (Ala-Glu-Asp-Gly) in telomere elongation, melatonin secretion, and bio-gerontological cellular studies.',
-        category: 'Anti-Aging & Longevity',
+        category: 'Longevity & Cellular Research',
         author: 'Dr. Henrik Lindqvist',
         authorRole: 'Molecular Biologist',
         publishedAt: '2026-06-28',
         readTime: '6 min read',
-        tags: ['Epitalon', 'Telomerase', 'Anti-Aging', 'Peptide Science'],
+        tags: ['Epitalon', 'Telomerase', 'Longevity Research', 'Peptide Science'],
         image: 'https://images.unsplash.com/photo-1507668077129-56e32842fceb?auto=format&fit=crop&w=1200&q=80',
         content: `# Epitalon (Tetrapeptide): Telomerase Activation & Pineal Gland Regulation
 
@@ -298,7 +298,7 @@ function SimpleMarkdownRenderer({ content }) {
         }
 
         if (trimmed.startsWith('# ')) {
-            elements.push(<h1 key={`h1-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '2rem', marginTop: '36px', marginBottom: '16px', lineHeight: 1.25 }}>{parseInline(trimmed.substring(2))}</h1>);
+            elements.push(<h2 key={`h2-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '1.7rem', marginTop: '32px', marginBottom: '14px', lineHeight: 1.25 }}>{parseInline(trimmed.substring(2))}</h2>);
             continue;
         }
         if (trimmed.startsWith('## ')) {
@@ -516,8 +516,13 @@ export default function Blog() {
 
         } else {
             document.title = 'Scientific Articles & Peptide Research Library | PEPMAKE';
-            const metaDesc = document.querySelector('meta[name="description"]');
-            if (metaDesc) metaDesc.setAttribute('content', 'Explore peer-reviewed peptide research articles, HPLC analytical methodologies, synthesis protocols, and biochemical studies published by PEPMAKE.');
+            let metaDesc = document.querySelector('meta[name="description"]');
+            if (!metaDesc) {
+                metaDesc = document.createElement('meta');
+                metaDesc.setAttribute('name', 'description');
+                document.head.appendChild(metaDesc);
+            }
+            metaDesc.setAttribute('content', 'Explore peer-reviewed peptide research articles, HPLC analytical methodologies, synthesis protocols, and biochemical studies published by PEPMAKE.');
 
             const scriptJsonLd = document.getElementById('jsonld-article-schema');
             if (scriptJsonLd) scriptJsonLd.remove();
@@ -527,7 +532,7 @@ export default function Blog() {
     }, [selectedSlug, articles]);
 
     const activeArticle = articles.find(a => a.slug === selectedSlug);
-    const categories = ['All', 'GLP-1 & Weight Loss', 'Recovery & Healing', 'Anti-Aging & Longevity'];
+const categories = ['All', 'GLP-1 & Metabolic Research', 'Tissue Repair Research', 'Longevity & Cellular Research'];
 
     const filteredArticles = articles.filter(art => {
         const matchesCat = selectedCategory === 'All' || art.category === selectedCategory;
@@ -668,6 +673,12 @@ export default function Blog() {
                 /* VIEW 2: ARTICLES CATALOG LIST VIEW */
                 <div>
                     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '80px 20px 80px 20px', width: '100%', boxSizing: 'border-box', overflow: 'hidden' }}>
+                        <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.2rem', fontWeight: 700, color: 'var(--text-primary)', textAlign: 'center', marginBottom: '8px' }}>
+                            Scientific Articles &amp; Peptide Research Library
+                        </h1>
+                        <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: '24px' }}>
+                            Peptide research overviews, laboratory protocols, and analytical methodologies.
+                        </p>
                         {/* Search Input Bar (Unified Search Bar System) */}
                         <div className="unified-search-wrapper" style={{ maxWidth: '100%' }}>
                             <span className="unified-search-icon">🔍</span>

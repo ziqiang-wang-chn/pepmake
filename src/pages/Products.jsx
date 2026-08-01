@@ -62,6 +62,25 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         }
     }, [activeDetailId]);
 
+    // Imperative SEO updates (title/description) - avoids duplicate <title> tags
+    // that occur when multiple Helmet instances manage the same tag.
+    useEffect(() => {
+        const ap = products.find(p => p.id === activeDetailId);
+        let md = document.querySelector('meta[name="description"]');
+        if (!md) {
+            md = document.createElement('meta');
+            md.setAttribute('name', 'description');
+            document.head.appendChild(md);
+        }
+        if (activeDetailId && ap) {
+            document.title = ap.name + ' Research Peptide (?99% HPLC) | PEPMAKE';
+            if (md) md.setAttribute('content', ap.name + ' lyophilized research compound ? ?99% purity, HPLC & Mass Spectrometry batch-verified, COA included. For laboratory research use only.');
+        } else {
+            document.title = 'Research Peptide Catalog (76+ Compounds) | PEPMAKE ? HPLC & MS Verified';
+            if (md) md.setAttribute('content', 'Browse 76+ research-grade peptides: GLP-1 agonists, metabolic research peptides, tissue repair compounds, longevity research peptides, and custom synthesis. Every batch HPLC & Mass Spectrometry verified with COA.');
+        }
+    }, [activeDetailId, products]);
+
 
     const handleSpecChange = (productId, index) => {
         setSelectedSpecs(prev => ({
@@ -94,7 +113,8 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         const productQuery = searchParams.get('detail') || searchParams.get('product') || searchParams.get('id') || productIdParam;
         if (productQuery && products.length > 0) {
             const match = products.find(
-                p => p.id.toLowerCase() === productQuery.toLowerCase() ||
+                p => (p.slug && p.slug.toLowerCase() === productQuery.toLowerCase()) ||
+                     p.id.toLowerCase() === productQuery.toLowerCase() ||
                      p.name.toLowerCase() === productQuery.toLowerCase()
             );
             if (match) {
@@ -177,6 +197,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
     }
 
     const activeProduct = products.find(p => p.id === activeDetailId);
+
     const visibleProducts = filteredProducts.slice(0, visibleCount);
 
     if (activeProduct) {
@@ -186,6 +207,8 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         return (
             <>
                 <Helmet>
+                    
+                    
                     <script type="application/ld+json">
                         {JSON.stringify({
                             "@context": "https://schema.org",
@@ -208,10 +231,21 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                             "offers": {
                                 "@type": "Offer",
                                 "price": activeSpec?.price?.toString() || '0',
-                                "priceCurrency": "CNY",
+                                "priceCurrency": "USD",
                                 "availability": "https://schema.org/InStock",
-                                "url": "https://pepmake.com/products"
+                                "url": `https://pepmake.com/products/${activeProduct?.slug || activeProduct?.id || ''}`
                             }
+                        })}
+                    </script>
+                                    <script type="application/ld+json">
+                        {JSON.stringify({
+                            "@context": "https://schema.org",
+                            "@type": "BreadcrumbList",
+                            "itemListElement": [
+                                { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pepmake.com/" },
+                                { "@type": "ListItem", "position": 2, "name": "Research Peptides", "item": "https://pepmake.com/products" },
+                                { "@type": "ListItem", "position": 3, "name": activeProduct?.name || '', "item": `https://pepmake.com/products/${activeProduct?.slug || activeProduct?.id || ''}` }
+                            ]
                         })}
                     </script>
                 </Helmet>
@@ -449,11 +483,6 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
     return (
         <>
-            <Helmet>
-                <title>Research Peptide Catalog (76+ Compounds) | PEPMAKE — HPLC & MS Verified</title>
-                <meta name="description" content="Browse 76+ research-grade peptides: GLP-1 agonists, recovery peptides, anti-aging compounds, and custom synthesis. Every batch HPLC & Mass Spectrometry verified with COA." />
-                <link rel="canonical" href="https://pepmake.com/products" />
-            </Helmet>
             <section className="products-showcase" style={{ paddingTop: '80px' }}>
                 <div className="section-container">
 

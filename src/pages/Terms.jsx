@@ -16,7 +16,6 @@ export default function Terms() {
             <Helmet>
                 <title>Terms of Service & RUO Disclaimer | PEPMAKE</title>
                 <meta name="description" content="PEPMAKE Terms of Service: Research Use Only (RUO) disclaimer, buyer responsibilities, intellectual property, and legal terms for peptide purchases." />
-                <link rel="canonical" href="https://pepmake.com/terms" />
             </Helmet>
             <section style={{ padding: '110px 16px 60px 16px', minHeight: '80vh', backgroundColor: 'var(--bg-primary)' }}>
             <div style={{ maxWidth: '900px', margin: '0 auto' }}>
