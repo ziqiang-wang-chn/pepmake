@@ -32,6 +32,7 @@ export default {
     'footer.privacy': 'Política de privacidad',
     'footer.ruo': 'Todos los productos se venden exclusivamente para uso en investigación de laboratorio.',
     'footer.copyright': 'Todos los derechos reservados.',
+    'footer.bulk': 'Compras al por mayor y B2B',
 
     // ---------- Home ----------
     'home.badge': 'SÍNTESIS DE PÉPTIDOS DE GRADO INVESTIGACIÓN',

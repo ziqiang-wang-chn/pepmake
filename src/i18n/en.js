@@ -32,6 +32,7 @@ export default {
     'footer.privacy': 'Privacy Policy',
     'footer.ruo': 'All products are sold for laboratory research use only.',
     'footer.copyright': 'All rights reserved.',
+    'footer.bulk': 'Bulk & Wholesale Procurement',
 
     // ---------- Home ----------
     'home.badge': 'RESEARCH-GRADE PEPTIDE SYNTHESIS',
