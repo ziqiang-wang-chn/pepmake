@@ -38,113 +38,6 @@ const processSteps = [
     }
 ];
 
-const partnerData = [
-    {
-        id: 'carlos',
-        name: 'Ing. Carlos Ortiz',
-        title: 'Latin America Regional Partner',
-        code: 'PY',
-        country: 'Paraguay',
-        region: 'Latin America (LATAM)',
-        avatar: '/images/carlos_avatar.webp',
-        desc: 'Securing zero-tariff customs routes, handling local logistics, and providing direct Spanish scientific advisory.',
-        caps: ['🛡️ Customs Guarantee', '📦 Local Dispatch', '💬 Spanish Advisor'],
-        email: 'paraguay@pepmake.com',
-        linkedin: 'https://linkedin.com'
-    },
-    {
-        id: 'sarah',
-        name: 'Dr. Sarah Jenkins',
-        title: 'North America Partner',
-        code: 'US',
-        country: 'United States',
-        region: 'North America (NA)',
-        avatar: '/images/sarah_avatar.webp',
-        desc: 'Advising on FDA customs import declarations, managing corporate B2B procurement, and cold-chain transport setup.',
-        caps: ['📄 FDA Compliance', '💼 Corporate B2B', '❄️ Cold-chain Lead'],
-        email: 'sarah.j@pepmake.com',
-        linkedin: 'https://linkedin.com'
-    },
-    {
-        id: 'oliver',
-        name: 'Dr. Oliver Brooks',
-        title: 'Europe Regional Partner',
-        code: 'GB',
-        country: 'United Kingdom',
-        region: 'Europe (UK & EU)',
-        avatar: '/images/oliver_avatar.webp',
-        desc: 'Guiding custom peptide reconstitution and solubility, and direct regional after-sales dispute resolution.',
-        caps: ['📖 Reconstitution Guide', '🤝 Direct After-sales', '🇪🇺 GDPR Secured'],
-        email: 'europe@pepmake.com',
-        linkedin: 'https://linkedin.com'
-    },
-    {
-        id: 'hiroshi',
-        name: 'Dr. Hiroshi Tanaka',
-        title: 'Asia-Pacific Partner',
-        code: 'JP',
-        country: 'Japan',
-        region: 'Asia-Pacific (APAC)',
-        avatar: '/images/carlos_avatar.webp',
-        desc: 'PMDA clearance guidance, Tokyo cold-chain warehousing, and direct Japanese B2B procurement support.',
-        caps: ['🇯🇵 PMDA Clearance', '⚡ APAC Logistics', '💬 Japanese Advisor'],
-        email: 'japan@pepmake.com',
-        linkedin: 'https://linkedin.com'
-    },
-    {
-        id: 'elena',
-        name: 'Dr. Elena Rostova',
-        title: 'Central Europe Partner',
-        code: 'DE',
-        country: 'Germany',
-        region: 'Central Europe (DE/AT/CH)',
-        avatar: '/images/sarah_avatar.webp',
-        desc: 'Managing EU REACH regulatory documentation, Frankfurt laboratory dispatch, and German technical support.',
-        caps: ['🇪🇺 REACH Compliance', '🔬 Lab Grade Dispatch', '🇩🇪 German Advisory'],
-        email: 'germany@pepmake.com',
-        linkedin: 'https://linkedin.com'
-    },
-    {
-        id: 'mateo',
-        name: 'Dr. Mateo Rossi',
-        title: 'Southern Europe Partner',
-        code: 'IT',
-        country: 'Italy',
-        region: 'Southern Europe (IT/ES/GR)',
-        avatar: '/images/oliver_avatar.webp',
-        desc: 'Custom peptide HPLC analytical review, Italian customs clearance, and Mediterranean logistics coordination.',
-        caps: ['📊 HPLC Review', '🛃 Customs Transit', '🇮🇹 Italian Support'],
-        email: 'italy@pepmake.com',
-        linkedin: 'https://linkedin.com'
-    },
-    {
-        id: 'chen',
-        name: 'Dr. Chen Wei',
-        title: 'Southeast Asia Partner',
-        code: 'SG',
-        country: 'Singapore',
-        region: 'Southeast Asia (SEA)',
-        avatar: '/images/carlos_avatar.webp',
-        desc: 'Managing HSA import permits, Singapore hub logistics, and bio-tech research team procurement.',
-        caps: ['🇸🇬 HSA Clearance', '✈️ SEA Hub Delivery', '🔬 R&D Support'],
-        email: 'singapore@pepmake.com',
-        linkedin: 'https://linkedin.com'
-    },
-    {
-        id: 'amara',
-        name: 'Dr. Amara Diallo',
-        title: 'Middle East Partner',
-        code: 'AE',
-        country: 'United Arab Emirates',
-        region: 'Middle East (GCC)',
-        avatar: '/images/sarah_avatar.webp',
-        desc: 'Dubai freezone customs clearance, temperature-controlled transit, and Arabic scientific consultation.',
-        caps: ['🇦🇪 Dubai Freezone', '❄️ Thermal Transit', '💬 Arabic Support'],
-        email: 'uae@pepmake.com',
-        linkedin: 'https://linkedin.com'
-    }
-];
-
 const standardCards = [
     { image: "/r2/chejian/chejian-2.webp" },
     { image: "/r2/chejian/chejian-3.webp" },
@@ -200,7 +93,8 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const [partnerIndex, setPartnerIndex] = useState(0);
     const [partnerTouchStartX, setPartnerTouchStartX] = useState(0);
     const [partnerIsDragging, setPartnerIsDragging] = useState(false);
-    const [partners, setPartners] = useState(partnerData);
+    const [partners, setPartners] = useState([]);
+    const [partnersLoading, setPartnersLoading] = useState(true);
     const partnerDragStartX = useRef(0);
     const partnerTouchStartXRef = useRef(0);
     const chartRef = useRef(null);
@@ -262,16 +156,21 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
     // Fetch regional partners from D1
     useEffect(() => {
+        let cancelled = false;
         fetch('/api/regional-partners')
             .then(res => res.json())
             .then(data => {
-                if (data && data.success && Array.isArray(data.partners) && data.partners.length > 0) {
+                if (!cancelled && data && data.success && Array.isArray(data.partners)) {
                     setPartners(data.partners);
                 }
             })
             .catch(err => {
-                console.warn("Failed to fetch regional partners, using fallback:", err);
+                if (!cancelled) console.warn("Failed to fetch regional partners:", err);
+            })
+            .finally(() => {
+                if (!cancelled) setPartnersLoading(false);
             });
+        return () => { cancelled = true; };
     }, []);
 
     const handleHeroMouseMove = (e) => {
@@ -293,14 +192,15 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
     // Auto-advance partner carousel slowly
     useEffect(() => {
+        if (partners.length === 0) return undefined;
         const timer = setInterval(() => {
-            setPartnerIndex(prev => (prev + 1) % partners.length);
+            setPartnerIndex(prev => partners.length > 0 ? (prev + 1) % partners.length : 0);
         }, 5500);
         return () => clearInterval(timer);
-    }, []);
+    }, [partners.length]);
 
-    const nextPartner = () => setPartnerIndex(prev => (prev + 1) % partners.length);
-    const prevPartner = () => setPartnerIndex(prev => (prev - 1 + partners.length) % partners.length);
+    const nextPartner = () => setPartnerIndex(prev => partners.length > 0 ? (prev + 1) % partners.length : 0);
+    const prevPartner = () => setPartnerIndex(prev => partners.length > 0 ? (prev - 1 + partners.length) % partners.length : 0);
 
     const handlePartnerTouchStart = (e) => {
         partnerTouchStartXRef.current = e.touches[0].clientX;
@@ -926,6 +826,12 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         className="partner-carousel-wrapper"
                         style={{ position: 'relative', width: '100%' }}
                     >
+                    {partnersLoading ? (
+                        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                            Loading regional partners…
+                        </div>
+                    ) : partners.length > 0 ? (
+                        <>
                         {/* Floating Left Arrow Navigation Button */}
                         <button
                             type="button"
@@ -1072,11 +978,13 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             })}
                         </div>
                     </div>
+                        </>
+                    ) : null}
                     </div>
 
                     {/* Navigation Dots */}
                     <div className="partner-dots-nav">
-                        {partners.map((_, idx) => (
+                        {partners.length > 0 && partners.map((_, idx) => (
                             <button 
                                 key={idx} 
                                 type="button" 

@@ -3,32 +3,48 @@
  * Modify contact numbers, handles, emails, and chat URLs here to automatically reflect across all pages site-wide.
  */
 
+// ── Single source of truth for contact channels ──
+// Email templates (functions/_utils/email.js) and every page read from here,
+// so changing a number/handle/email updates the whole site at once.
+export const WHATSAPP_NUMBERS = ['447784653904', '447724592325'];
+export const TELEGRAM_HANDLE = '@pepmake';
+export const TELEGRAM_USERNAME = TELEGRAM_HANDLE.replace('@', '');
+export const SUPPORT_EMAIL = 'support@pepmake.com';
+
+/**
+ * Pick one of the WhatsApp numbers at random (used by email templates
+ * so different customers land on different support agents).
+ */
+export function getRandomWhatsAppNumber() {
+    return WHATSAPP_NUMBERS[Math.floor(Math.random() * WHATSAPP_NUMBERS.length)];
+}
+
 // Legacy flat config — kept for backward compatibility with existing pages
 export const CONTACT_CONFIG = {
     whatsapp: {
-        number: '+447784653904',
+        number: `+${WHATSAPP_NUMBERS[0]}`,
         displayNumber: '+44 7784 653904',
         getChatUrl: (customText = '') => {
             const defaultMsg = 'Hi PEPMAKE, I would like to inquire about research peptides & custom synthesis.';
             const text = encodeURIComponent(customText || defaultMsg);
-            return `https://wa.me/447784653904?text=${text}`;
+            return `https://wa.me/${WHATSAPP_NUMBERS[0]}?text=${text}`;
         }
     },
     telegram: {
-        handle: '@pepmake',
-        displayHandle: '@pepmake',
+        handle: TELEGRAM_HANDLE,
+        displayHandle: TELEGRAM_HANDLE,
         getChatUrl: (customText = '') => {
             const defaultMsg = 'Hi PEPMAKE, I would like to inquire about research peptides & custom synthesis.';
             const text = encodeURIComponent(customText || defaultMsg);
-            return `https://t.me/pepmake?text=${text}`;
+            return `https://t.me/${TELEGRAM_USERNAME}?text=${text}`;
         },
-        groupUrl: 'https://t.me/pepmake'
+        groupUrl: `https://t.me/${TELEGRAM_USERNAME}`
     },
     email: {
-        support: 'support@pepmake.com',
-        orders: 'support@pepmake.com',
-        custom: 'support@pepmake.com',
-        partner: 'support@pepmake.com'
+        support: SUPPORT_EMAIL,
+        orders: 'orders@pepmake.com',
+        custom: SUPPORT_EMAIL,
+        partner: SUPPORT_EMAIL
     },
     phone: {
         number: '+44 7784 653904',
@@ -64,13 +80,13 @@ export const CONTACT_GROUPS = [
             {
                 label: 'Bella (Global Support)',
                 value: '+44 7784 653904',
-                url: `https://wa.me/447784653904?text=${encodeURIComponent('Hi PEPMAKE, I have a question.')}`,
+                url: `https://wa.me/${WHATSAPP_NUMBERS[0]}?text=${encodeURIComponent('Hi PEPMAKE, I have a question.')}`,
                 subtitle: 'Global inquiries · 24h response'
             },
             {
                 label: 'Calar (Global Support)',
                 value: '+44 7724 592325',
-                url: `https://wa.me/447724592325?text=${encodeURIComponent('Hi PEPMAKE, customs & logistics inquiry.')}`,
+                url: `https://wa.me/${WHATSAPP_NUMBERS[1]}?text=${encodeURIComponent('Hi PEPMAKE, customs & logistics inquiry.')}`,
                 subtitle: 'Global inquiries · 24h response'
             }
         ]
@@ -82,8 +98,8 @@ export const CONTACT_GROUPS = [
         contacts: [
             {
                 label: 'Zane ',
-                value: '@pepmake',
-                url: 'https://t.me/pepmake',
+                value: TELEGRAM_HANDLE,
+                url: `https://t.me/${TELEGRAM_USERNAME}`,
                 subtitle: 'Direct chat with PEPMAKE · 24h response'
             }
         ]
@@ -95,8 +111,8 @@ export const CONTACT_GROUPS = [
         contacts: [
             {
                 label: 'Support',
-                value: 'support@pepmake.com',
-                url: 'mailto:support@pepmake.com',
+                value: SUPPORT_EMAIL,
+                url: `mailto:${SUPPORT_EMAIL}`,
                 subtitle: 'Documentation · 12h response'
             }
         ]

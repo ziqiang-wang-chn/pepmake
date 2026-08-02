@@ -189,14 +189,9 @@
 | API-170 | P1 | `POST /api/partner/track-click` | refCode=SARAH20 | 提交 | 200, traffic_clicks 插入记录 |
 | API-171 | P1 | — | refCode=INVALID | 提交 | 404, `Invalid referral code` |
 
-### 1.16 Email Preview API (Dev only)
+### 1.16 Email Preview API (已移除)
 
-| ID | 优先级 | 端点 | 前置条件 | 操作 | 预期结果 |
-|----|--------|------|---------|------|---------|
-| API-180 | P1 | `GET /api/email/preview` | EMAIL_PREVIEW_TOKEN 已配, 无 token | 请求 | 401 Unauthorized |
-| API-181 | P1 | — | 有效 token | `?type=ORDER_CREATED&token=xxx` | 200, HTML 邮件模板 |
-| API-182 | P2 | — | 有效 token | `?type=INVALID&token=xxx` | 回退到 ORDER_CREATED (白名单) |
-| API-183 | P1 | — | CF-Pages header, 无 EMAIL_PREVIEW_TOKEN | 生产环境请求 | 403, 阻止 |
+`GET /api/email/preview` 接口已下线（`functions/api/email/preview.js` 已删除），不再提供邮件模板浏览器预览。
 
 ### 1.17 R2 Proxy
 

@@ -28,6 +28,7 @@ INSERT OR REPLACE INTO site_config (key, value, description) VALUES
 
 ('SITE_NAME', 'PEPMAKE', 'Brand name used in emails and UI'),
 ('RESEND_FROM_EMAIL', 'orders@pepmake.com', 'From: email address for transactional emails'),
+('STAFF_NOTIFY_EMAIL', 'orders@pepmake.com', 'Internal staff notification recipient (payments, proof uploads, etc.)'),
 ('ALLOWED_ORIGIN', 'https://pepmake.pages.dev', 'CORS allowed origin for API responses'),
 
 ('PAYPAL_ACCOUNT', '546914290@qq.com', 'PayPal receiving account shown to customers at checkout'),

@@ -284,7 +284,7 @@ export default function Custom() {
                                             <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
                                                 {/* WhatsApp Direct Chat */}
                                                 <a 
-                                                    href={`https://wa.me/8613800000000?text=Hi%20PEPMAKE%2C%20I%20just%20submitted%20Custom%20Synthesis%20Inquiry%20%23${submittedInquiryId}.%20Can%20we%20review%20my%20specification%3F`}
+                                                    href={CONTACT_CONFIG.whatsapp.getChatUrl(`Hi PEPMAKE, I just submitted Custom Synthesis Inquiry #${submittedInquiryId}. Can we review my specification?`)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     style={{
@@ -310,7 +310,7 @@ export default function Custom() {
 
                                                 {/* Telegram Direct Chat */}
                                                 <a 
-                                                    href={`https://t.me/pepmake_official?text=Hi%20PEPMAKE%2C%20I%20just%20submitted%20Custom%20Synthesis%20Inquiry%20%23${submittedInquiryId}.%20Can%20we%20review%20my%20specification%3F`}
+                                                    href={CONTACT_CONFIG.telegram.getChatUrl(`Hi PEPMAKE, I just submitted Custom Synthesis Inquiry #${submittedInquiryId}. Can we review my specification?`)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     style={{

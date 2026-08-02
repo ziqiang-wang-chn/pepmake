@@ -1,6 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
+import { SUPPORT_EMAIL } from '../config/contactConfig';
 import '../styles/pages/about.css';
 
 const processSteps = [
@@ -70,7 +71,7 @@ export default function About() {
                         "slogan": "Unlock Cellular Potential, Accelerate R&D",
                         "contactPoint": {
                             "@type": "ContactPoint",
-                            "email": "support@pepmake.com",
+                            "email": SUPPORT_EMAIL,
                             "contactType": "customer service",
                             "availableLanguage": ["English", "Chinese"]
                         }
@@ -260,7 +261,7 @@ export default function About() {
                             Contact us for our laboratory address
                         </p>
                         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                            Email: support@pepmake.com
+                            Email: {SUPPORT_EMAIL}
                         </p>
                     </div>
                 </div>

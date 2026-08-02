@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { CONTACT_CONFIG } from '../config/contactConfig';
 
 export default function Privacy() {
     return (
@@ -148,7 +149,7 @@ export default function Privacy() {
                     </p>
                     <p style={{ lineHeight: 1.8 }}>
                         📧 <strong>Email:</strong> privacy@pepmake.com<br />
-                        📧 <strong>Orders:</strong> orders@pepmake.com<br />
+                        📧 <strong>Orders:</strong> {CONTACT_CONFIG.email.orders}<br />
                         🌐 <strong>Website:</strong> https://pepmake.com
                     </p>
                     <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '8px' }}>

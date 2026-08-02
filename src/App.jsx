@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
+import { SUPPORT_EMAIL } from './config/contactConfig';
 import Home from './pages/Home';
 
 // Lazy-loaded page components (code-split per route)
@@ -504,11 +505,11 @@ function App() {
                         "name": "PEPMAKE",
                         "url": "https://pepmake.com",
                         "logo": "https://pepmake.com/favicon.svg",
-                        "email": "support@pepmake.com",
+                        "email": SUPPORT_EMAIL,
                         "description": "Premium research peptides (>99% purity) with HPLC & Mass Spectrometry verification. Custom synthesis, GMP-grade lyophilized powders.",
                         "contactPoint": {
                             "@type": "ContactPoint",
-                            "email": "support@pepmake.com",
+                            "email": SUPPORT_EMAIL,
                             "contactType": "customer service",
                             "availableLanguage": ["English", "Chinese"]
                         }

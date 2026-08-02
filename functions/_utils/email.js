@@ -11,6 +11,7 @@
  */
 
 import { getConfig } from './site-config.js';
+import { getRandomWhatsAppNumber, TELEGRAM_USERNAME, SUPPORT_EMAIL } from '../../src/config/contactConfig.js';
 
 // ── Utils ────────────────────────────────────────────
 
@@ -29,11 +30,15 @@ function trackingUrl(number, carrier) {
 
 export async function sendEmail({ env, to, subject, htmlText }) {
     const apiKey = env.RESEND_API_KEY;
-    const fromEmail = env.RESEND_FROM_EMAIL || await getConfig(env, 'RESEND_FROM_EMAIL') || 'PEPMAKE <orders@pepmake.com>';
+    const fromEmail = env.RESEND_FROM_EMAIL || await getConfig(env, 'RESEND_FROM_EMAIL');
 
     if (!apiKey) {
         console.warn('[RESEND] RESEND_API_KEY not configured. Email skipped.');
         return { success: false, skipped: true, reason: 'RESEND_API_KEY missing' };
+    }
+    if (!fromEmail) {
+        console.warn('[RESEND] RESEND_FROM_EMAIL not configured in env or site_config. Email skipped.');
+        return { success: false, skipped: true, reason: 'RESEND_FROM_EMAIL missing' };
     }
 
     const resendUrl = await getConfig(env, 'RESEND_API_URL') || 'https://api.resend.com/emails';
@@ -50,8 +55,15 @@ export async function sendEmail({ env, to, subject, htmlText }) {
     } catch (err) { console.error('[RESEND] Transport error:', err); return { success: false, error: err.message }; }
 }
 
-export function sendStaffNotification(ctx, env, subject, html) {
-    const to = env.STAFF_NOTIFY_EMAIL || env.RESEND_FROM_EMAIL || 'orders@pepmake.com';
+export async function sendStaffNotification(ctx, env, subject, html) {
+    const to = env.STAFF_NOTIFY_EMAIL
+        || await getConfig(env, 'STAFF_NOTIFY_EMAIL')
+        || env.RESEND_FROM_EMAIL
+        || await getConfig(env, 'RESEND_FROM_EMAIL');
+    if (!to) {
+        console.warn('[RESEND] STAFF_NOTIFY_EMAIL not configured. Staff notification skipped.');
+        return { success: false, skipped: true, reason: 'STAFF_NOTIFY_EMAIL missing' };
+    }
     const promise = sendEmail({ env, to, subject, htmlText: html }).catch(e => console.error('[RESEND] Staff notify error:', e.message));
     if (ctx && typeof ctx.waitUntil === 'function') {
         ctx.waitUntil(promise);
@@ -95,12 +107,13 @@ export function generateUniversalEmailHtml(opts = {}) {
     // Support contact footer for order/shipping emails
     let supportFooter = '';
     if (['PAYMENT_RECEIVED','ORDER_SHIPPED'].includes(type)) {
+        const waNumber = getRandomWhatsAppNumber();
         supportFooter = `
         <div style="background:#1e293b;padding:16px;border-radius:8px;font-size:13px;color:#94a3b8;margin-top:20px;text-align:center;">
             <strong style="color:#cbd5e1;display:block;margin-bottom:8px;">📞 Need Help?</strong>
-            <a href="https://wa.me/8613800000000" target="_blank" style="color:#25D366;text-decoration:none;margin:0 8px;">💬 WhatsApp</a>
-            <a href="https://t.me/pepmake_official" target="_blank" style="color:#24A1DE;text-decoration:none;margin:0 8px;">💬 Telegram</a>
-            <a href="mailto:support@pepmake.com" style="color:#cbd5e1;text-decoration:none;margin:0 8px;">📧 Email</a>
+            <a href="https://wa.me/${waNumber}" target="_blank" style="color:#25D366;text-decoration:none;margin:0 8px;">💬 WhatsApp</a>
+            <a href="https://t.me/${TELEGRAM_USERNAME}" target="_blank" style="color:#24A1DE;text-decoration:none;margin:0 8px;">💬 Telegram</a>
+            <a href="mailto:${SUPPORT_EMAIL}" style="color:#cbd5e1;text-decoration:none;margin:0 8px;">📧 Email</a>
         </div>`;
     }
 
