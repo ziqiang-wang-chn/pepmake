@@ -98,10 +98,22 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const [transactionRef, setTransactionRef] = useState('');
     const [isLoadingPayment, setIsLoadingPayment] = useState(false);
     const checkoutAttemptRef = useRef(crypto.randomUUID());
+    const [siteConfig, setSiteConfig] = useState(null);
 
     useEffect(() => {
         cartRef.current = cart;
     }, [cart]);
+
+    // Load public site configuration (Wise/PayPal receiving details are
+    // stored in D1 site_config, never hardcoded in the frontend).
+    useEffect(() => {
+        fetch('/api/site-config')
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.success) setSiteConfig(data.config || {});
+            })
+            .catch(() => {});
+    }, []);
 
     // Referral states
     const [referrerCode, setReferrerCode] = useState(() => {
@@ -803,12 +815,17 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         {selectedPaymentMethod === 'Wise' ? (
                             <div style={{ padding: '20px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', textAlign: 'left', marginBottom: '20px', fontSize: '0.85rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
                                 <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '10px' }}>💱 Wise Transfer Details</strong>
+                                {siteConfig?.WISE_PAY_LINK && (
+                                    <a href={siteConfig.WISE_PAY_LINK} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginBottom: '14px', padding: '11px 14px', backgroundColor: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.4)', borderRadius: 'var(--border-radius-sm)', color: 'var(--accent-color)', fontWeight: 700, fontSize: '0.85rem', textAlign: 'center', textDecoration: 'none' }}>
+                                        💱 Pay via Wise Payment Link ↗
+                                    </a>
+                                )}
                                 {[
-                                    { label: 'Account Holder', value: 'PEPMAKE LTD' },
-                                    { label: 'IBAN', value: 'BE71 9670 3528 7149' },
-                                    { label: 'BIC/SWIFT', value: 'TRWIBEB1XXX' },
-                                    { label: 'Amount', value: `$${orderInfo?.finalTotal || '—'} USD` },
-                                ].map(row => (
+                                    siteConfig?.WISE_ACCOUNT_HOLDER ? { label: 'Account Holder', value: siteConfig.WISE_ACCOUNT_HOLDER } : null,
+                                    siteConfig?.WISE_IBAN ? { label: 'IBAN', value: siteConfig.WISE_IBAN } : null,
+                                    siteConfig?.WISE_BIC ? { label: 'BIC/SWIFT', value: siteConfig.WISE_BIC } : null,
+                                    { label: 'Amount', value: `${orderInfo?.finalTotal || '—'} USD` },
+                                ].filter(Boolean).map(row => (
                                     <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>
                                         <span style={{ color: '#94a3b8', fontSize: '0.8rem' }}>{row.label}:</span>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -818,15 +835,20 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         </div>
                                     </div>
                                 ))}
+                                {!siteConfig?.WISE_PAY_LINK && !siteConfig?.WISE_ACCOUNT_HOLDER && !siteConfig?.WISE_IBAN && !siteConfig?.WISE_BIC && (
+                                    <div style={{ marginTop: '10px', padding: '10px 12px', backgroundColor: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                        {siteConfig ? 'Payment details unavailable — please contact support.' : 'Loading payment details…'}
+                                    </div>
+                                )}
                                 <div style={{ marginTop: '10px', color: '#ef4444', fontWeight: 600, fontSize: '0.8rem' }}>⚠ Ref: Your name &amp; address only — no product names</div>
                             </div>
                         ) : (
                             <div style={{ padding: '20px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', textAlign: 'left', marginBottom: '20px', fontSize: '0.85rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
                                 <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '10px' }}>🅿️ PayPal Transfer Details</strong>
                                 {[
-                                    { label: 'Send to', value: 'payments@pepmake.com' },
-                                    { label: 'Amount', value: `$${orderInfo?.finalTotal || '—'} USD` },
-                                ].map(row => (
+                                    siteConfig?.PAYPAL_ACCOUNT ? { label: 'Send to', value: siteConfig.PAYPAL_ACCOUNT } : null,
+                                    { label: 'Amount', value: `${orderInfo?.finalTotal || '—'} USD` },
+                                ].filter(Boolean).map(row => (
                                     <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>
                                         <span style={{ color: '#94a3b8', fontSize: '0.8rem' }}>{row.label}:</span>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -836,6 +858,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         </div>
                                     </div>
                                 ))}
+                                {!siteConfig?.PAYPAL_ACCOUNT && (
+                                    <div style={{ marginTop: '10px', padding: '10px 12px', backgroundColor: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                                        {siteConfig ? 'Payment details unavailable — please contact support.' : 'Loading payment details…'}
+                                    </div>
+                                )}
                                 <div style={{ marginTop: '10px', padding: '10px 12px', backgroundColor: 'rgba(100, 116, 139, 0.08)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
                                     ℹ️ The amount above includes a <strong>5% processing fee</strong> collected by the PayPal platform, not by PEPMAKE.
                                 </div>

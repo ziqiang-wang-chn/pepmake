@@ -13,6 +13,11 @@ const PUBLIC_KEYS = [
     'MAX_SINGLE_RATE',
     'EXCHANGE_RATE_USD_RMB',
     'SITE_NAME',
+    'PAYPAL_ACCOUNT',
+    'WISE_PAY_LINK',
+    'WISE_ACCOUNT_HOLDER',
+    'WISE_IBAN',
+    'WISE_BIC',
 ];
 
 export async function onRequestGet({ request, env }) {

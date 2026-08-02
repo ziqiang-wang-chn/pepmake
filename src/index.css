@@ -321,6 +321,7 @@ img, svg {
     font-size: 1.25rem;
     letter-spacing: 0.1em;
     color: var(--text-primary);
+    white-space: nowrap;
 }
 
 .nav-menu {
@@ -2736,6 +2737,50 @@ body.is-mobile-device .btn-cart-nav {
         justify-content: center;
         margin-left: 8px;
     }
+
+    /* Mobile header compaction: keep PEPMAKE logo on one line and
+       fit language/search/theme/cart/hamburger actions without wrapping */
+    .header-container {
+        gap: 10px !important;
+        padding: 0 12px !important;
+    }
+    .header-actions {
+        gap: 4px !important;
+    }
+    .logo {
+        gap: 6px !important;
+        min-width: 0 !important;
+        flex-shrink: 1 !important;
+    }
+    .logo-icon {
+        width: 20px !important;
+        height: 20px !important;
+        flex-shrink: 0 !important;
+    }
+    .logo-text {
+        font-size: 0.95rem !important;
+        letter-spacing: 0.05em !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        min-width: 0 !important;
+    }
+    .lang-switcher {
+        margin-left: 0 !important;
+    }
+    .lang-switcher-btn {
+        min-width: 36px !important;
+        padding: 8px 6px !important;
+    }
+    .btn-search-nav,
+    .btn-theme-toggle,
+    .btn-cart-nav,
+    .btn-menu-toggle-mobile {
+        min-width: 38px !important;
+        min-height: 38px !important;
+        padding: 6px !important;
+        margin-left: 0 !important;
+    }
     
     .drawer-close-row {
         display: flex !important;
@@ -3164,6 +3209,25 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
     }
 }
 
+@media (max-width: 380px) {
+    /* Very narrow phones: shrink logo further and hide the header search
+       button so nothing wraps. Search remains available on the catalog page. */
+    .header-container {
+        padding: 0 10px !important;
+    }
+    .logo-text {
+        font-size: 0.85rem !important;
+        letter-spacing: 0.04em !important;
+    }
+    .logo-icon {
+        width: 18px !important;
+        height: 18px !important;
+    }
+    .btn-search-nav {
+        display: none !important;
+    }
+}
+
 /* ===== Mobile Touch Safety: Disable :hover sticky behavior ===== */
 /* On touch devices, :hover sticks after first tap, requiring a second tap.
    We reset non-essential hover transforms/shadows for touch, and keep
@@ -3263,6 +3327,7 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
     .faq-section, 
     .blog-main-container, 
     .contact-section, 
+    .contact-details-section,
     .about-section {
         padding-top: 85px !important;
     }
