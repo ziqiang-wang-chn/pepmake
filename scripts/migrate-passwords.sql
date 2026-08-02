@@ -4,7 +4,7 @@
 -- Usage:
 --   npx wrangler d1 execute pepmake-db --file=scripts/migrate-passwords.sql
 --
--- WARNING: Run hash-passwords.js FIRST to generate the actual hash values,
+-- WARNING: Run hash-passwords.mjs FIRST to generate the actual hash values,
 -- then replace the placeholder hashes below with the real ones.
 
 -- Step 1: Verify current state
