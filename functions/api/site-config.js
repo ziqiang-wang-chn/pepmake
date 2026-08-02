@@ -15,9 +15,7 @@ const PUBLIC_KEYS = [
     'SITE_NAME',
     'PAYPAL_ACCOUNT',
     'WISE_PAY_LINK',
-    'WISE_ACCOUNT_HOLDER',
-    'WISE_IBAN',
-    'WISE_BIC',
+    'WISE_TAG',
 ];
 
 export async function onRequestGet({ request, env }) {

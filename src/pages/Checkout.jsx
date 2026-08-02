@@ -821,9 +821,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     </a>
                                 )}
                                 {[
-                                    siteConfig?.WISE_ACCOUNT_HOLDER ? { label: 'Account Holder', value: siteConfig.WISE_ACCOUNT_HOLDER } : null,
-                                    siteConfig?.WISE_IBAN ? { label: 'IBAN', value: siteConfig.WISE_IBAN } : null,
-                                    siteConfig?.WISE_BIC ? { label: 'BIC/SWIFT', value: siteConfig.WISE_BIC } : null,
+                                    siteConfig?.WISE_TAG ? { label: 'Wise Tag', value: siteConfig.WISE_TAG } : null,
                                     { label: 'Amount', value: `${orderInfo?.finalTotal || '—'} USD` },
                                 ].filter(Boolean).map(row => (
                                     <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>
@@ -835,7 +833,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         </div>
                                     </div>
                                 ))}
-                                {!siteConfig?.WISE_PAY_LINK && !siteConfig?.WISE_ACCOUNT_HOLDER && !siteConfig?.WISE_IBAN && !siteConfig?.WISE_BIC && (
+                                {!siteConfig?.WISE_PAY_LINK && !siteConfig?.WISE_TAG && (
                                     <div style={{ marginTop: '10px', padding: '10px 12px', backgroundColor: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
                                         {siteConfig ? 'Payment details unavailable — please contact support.' : 'Loading payment details…'}
                                     </div>
