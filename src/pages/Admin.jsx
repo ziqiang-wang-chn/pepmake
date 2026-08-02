@@ -626,7 +626,7 @@ export default function Admin() {
             <Helmet>
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
-            <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', background: 'var(--bg-primary)' }}>
+            <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '100px 20px', background: 'var(--bg-primary)' }}>
                 <div style={{
                     width: '100%', maxWidth: '420px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)',
                     borderRadius: 'var(--border-radius-md)', padding: '40px 30px', boxShadow: 'var(--shadow-md)', textAlign: 'center'
@@ -687,7 +687,7 @@ export default function Admin() {
         <Helmet>
             <meta name="robots" content="noindex, nofollow" />
         </Helmet>
-        <div style={{ minHeight: '90vh', padding: '30px 20px', width: '92%', maxWidth: '1920px', margin: '0 auto', background: 'var(--bg-primary)', color: 'var(--text-secondary)' }}>
+        <div style={{ minHeight: '90vh', padding: '95px 20px 30px', width: '92%', maxWidth: '1920px', margin: '0 auto', background: 'var(--bg-primary)', color: 'var(--text-secondary)' }}>
             
             {/* Top Header Bar */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', flexWrap: 'wrap', gap: '15px', borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
