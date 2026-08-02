@@ -3210,10 +3210,14 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
 }
 
 @media (max-width: 380px) {
-    /* Very narrow phones: shrink logo further and hide the header search
-       button so nothing wraps. Search remains available on the catalog page. */
+    /* Narrow phones (e.g. iPhone SE 375px): keep ALL header buttons visible
+       (including search) by compacting the logo and action buttons. */
     .header-container {
         padding: 0 10px !important;
+        gap: 8px !important;
+    }
+    .header-actions {
+        gap: 4px !important;
     }
     .logo-text {
         font-size: 0.85rem !important;
@@ -3223,8 +3227,47 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
         width: 18px !important;
         height: 18px !important;
     }
-    .btn-search-nav {
-        display: none !important;
+    .btn-search-nav,
+    .btn-theme-toggle,
+    .btn-cart-nav,
+    .btn-menu-toggle-mobile {
+        min-width: 36px !important;
+        min-height: 36px !important;
+        padding: 5px !important;
+    }
+}
+
+@media (max-width: 340px) {
+    /* Ultra-narrow phones: final compaction tier, still keeps every button. */
+    .header-container {
+        padding: 0 8px !important;
+        gap: 6px !important;
+    }
+    .header-actions {
+        gap: 2px !important;
+    }
+    .logo {
+        gap: 4px !important;
+    }
+    .logo-text {
+        font-size: 0.8rem !important;
+        letter-spacing: 0.02em !important;
+    }
+    .logo-icon {
+        width: 16px !important;
+        height: 16px !important;
+    }
+    .lang-switcher-btn {
+        min-width: 32px !important;
+        padding: 6px 4px !important;
+    }
+    .btn-search-nav,
+    .btn-theme-toggle,
+    .btn-cart-nav,
+    .btn-menu-toggle-mobile {
+        min-width: 34px !important;
+        min-height: 34px !important;
+        padding: 4px !important;
     }
 }
 
