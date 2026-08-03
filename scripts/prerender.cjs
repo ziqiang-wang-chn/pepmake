@@ -6,6 +6,11 @@
  * Usage (after `npm run build`):
  *   node scripts/prerender.cjs
  *
+ * Environment overrides:
+ *   PRERENDER_BASE_URL  - site to snapshot (default: https://pepmake.com)
+ *   PRERENDER_DELAY_MS  - settle time per page (default: 3500)
+ *   PRERENDER_CHROME_CHANNEL - playwright channel (default: chrome, uses installed Google Chrome)
+ *
  * This gives non-JS crawlers (Bing, Perplexity, social scrapers) fully
  * rendered HTML without changing the canonical URL (no redirects).
  */
@@ -35,15 +40,19 @@ async function main() {
     collectRoutes();
     console.log(`Prerendering ${ROUTES.length} routes...`);
 
-    const browser = await chromium.launch({ headless: true });
+    const baseUrl = (process.env.PRERENDER_BASE_URL || 'https://pepmake.com').replace(/\/+$/, '');
+    const delayMs = Number(process.env.PRERENDER_DELAY_MS || 3500);
+    const channel = process.env.PRERENDER_CHROME_CHANNEL || 'chrome';
+
+    const browser = await chromium.launch({ headless: true, channel });
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
     let done = 0;
     for (const route of ROUTES) {
-        const url = `https://pepmake.com/${route === '/' ? '' : route}`;
+        const url = `${baseUrl}/${route === '/' ? '' : route}`;
         try {
             await page.goto(url, { waitUntil: 'load', timeout: 90000 });
-            await page.waitForTimeout(3500);
+            await page.waitForTimeout(delayMs);
             const html = await page.evaluate(() => '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
             const file = htmlFilePath(route);
             fs.mkdirSync(path.dirname(file), { recursive: true });

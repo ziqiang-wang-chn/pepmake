@@ -4,7 +4,17 @@ Disallow: /checkout
 Disallow: /admin
 Disallow: /bossx
 
-# AI Crawlers — allow search indexing, block training data collection
+# ── AI Crawlers ──
+# GEO policy: allow AI *search/indexing* crawlers (ChatGPT, Perplexity, Claude,
+# Google AI Overviews), block crawlers used primarily for model training.
+#
+# NOTE: Cloudflare's dashboard "AI bot blocking" injects an additional managed
+# robots section with `Disallow: /` for these user agents. If that toggle is
+# enabled, it conflicts with the Allow rules below — disable it in the
+# Cloudflare dashboard (Security → Bots → AI Scrapers and Crawlers) so this
+# file is the single source of truth.
+
+# AI search engines (allowed to index; API paths stay private)
 User-agent: GPTBot
 Allow: /
 Disallow: /api/
@@ -21,7 +31,16 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-# Block training-only crawlers
+# AI training / scrapers (blocked)
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
 User-agent: CCBot
 Disallow: /
 
@@ -29,6 +48,9 @@ User-agent: anthropic-ai
 Disallow: /
 
 User-agent: cohere-ai
+Disallow: /
+
+User-agent: meta-externalagent
 Disallow: /
 
 Sitemap: https://pepmake.com/sitemap.xml

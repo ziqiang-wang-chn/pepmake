@@ -39,9 +39,9 @@ const processSteps = [
 ];
 
 const standardCards = [
-    { image: "/r2/chejian/chejian-2.webp" },
-    { image: "/r2/chejian/chejian-3.webp" },
-    { image: "/r2/chejian/chejian-4.webp" }
+    { image: "/chejian/chejian-2.webp?v=2" },
+    { image: "/chejian/chejian-3.webp?v=2" },
+    { image: "/chejian/chejian-4.webp?v=2" }
 ];
 
 const hotProductsData = [
