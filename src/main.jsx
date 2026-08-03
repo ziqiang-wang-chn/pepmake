@@ -9,11 +9,11 @@ import { LanguageProvider } from './i18n'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HelmetProvider>
-      <LanguageProvider>
-        <BrowserRouter>
+      <BrowserRouter>
+        <LanguageProvider>
           <App />
-        </BrowserRouter>
-      </LanguageProvider>
+        </LanguageProvider>
+      </BrowserRouter>
     </HelmetProvider>
   </StrictMode>,
 )

@@ -25,6 +25,36 @@ const Blog = lazy(() => import('./pages/Blog'));
 const About = lazy(() => import('./pages/About'));
 const CategoryPage = lazy(() => import('./pages/CategoryPage'));
 
+function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, showToast, checkoutNow }) {
+    return (
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+            <Routes>
+                <Route path="/" element={<Home addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                <Route path="/products" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                <Route path="/products/:productId" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                <Route path="/custom" element={<Custom />} />
+                <Route path="/quality" element={<Quality />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/faq" element={<Faq />} />
+                <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={clearCart} restoreCart={restoreCart} showToast={showToast} />} />
+                <Route path="/partner" element={<PartnerDashboard showToast={showToast} />} />
+                <Route path="/signup" element={<PartnerSignup showToast={showToast} />} />
+                <Route path="/partner-signup" element={<PartnerSignup showToast={showToast} />} />
+                <Route path="/partner/signup" element={<PartnerSignup showToast={showToast} />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="/bossx" element={<Admin />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<Blog />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/category/:category" element={<CategoryPage />} />
+                {/* Catch-all: redirect unknown paths to home */}
+                <Route path="*" element={<Home />} />
+            </Routes>
+        </Suspense>
+    );
+}
+
 function App() {
     const location = useLocation();
     const navigate = useNavigate();
@@ -480,17 +510,27 @@ function App() {
 
     // Detect active route for Header active state
     const currentPath = location.pathname;
+    // Locale-aware canonical & hreflang URLs
+    const isEs = location.pathname.startsWith('/es');
+    const enUrl = `https://pepmake.com${location.pathname.replace(/^\/es(?=\/|$)/, '') || '/'}`;
+    const esUrl = isEs
+        ? `https://pepmake.com${location.pathname}`
+        : `https://pepmake.com/es${location.pathname === '/' ? '' : location.pathname}`;
+    const canonicalUrl = isEs ? esUrl : enUrl;
 
     return (
         <>
             <Helmet>
-                <link rel="canonical" href={`https://pepmake.com${location.pathname}`} />
+                <link rel="canonical" href={canonicalUrl} />
+                <link rel="alternate" hreflang="en" href={enUrl} />
+                <link rel="alternate" hreflang="es" href={esUrl} />
+                <link rel="alternate" hreflang="x-default" href={enUrl} />
 
                 {/* Open Graph */}
                 <meta property="og:type" content="website" />
                 <meta property="og:site_name" content="PEPMAKE" />
                 <meta property="og:image" content="https://pepmake.com/r2/product/bpc-157.webp?v=2" />
-                <meta property="og:url" content={`https://pepmake.com${location.pathname}`} />
+                <meta property="og:url" content={canonicalUrl} />
 
                 {/* Twitter Card */}
                 <meta name="twitter:card" content="summary_large_image" />
@@ -546,31 +586,10 @@ function App() {
 
             <main style={{ minHeight: '80vh' }}>
                 <div key={location.pathname} className="page-transition-wrapper">
-                    <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
-                        <Routes>
-                            <Route path="/" element={<Home addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                            <Route path="/products" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                            <Route path="/products/:productId" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                            <Route path="/custom" element={<Custom />} />
-                            <Route path="/quality" element={<Quality />} />
-                            <Route path="/contact" element={<Contact />} />
-                            <Route path="/faq" element={<Faq />} />
-                            <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} />} />
-                            <Route path="/partner" element={<PartnerDashboard showToast={showToast} />} />
-                            <Route path="/signup" element={<PartnerSignup showToast={showToast} />} />
-                            <Route path="/partner-signup" element={<PartnerSignup showToast={showToast} />} />
-                            <Route path="/partner/signup" element={<PartnerSignup showToast={showToast} />} />
-                            <Route path="/terms" element={<Terms />} />
-                            <Route path="/privacy" element={<Privacy />} />
-                            <Route path="/bossx" element={<Admin />} />
-                            <Route path="/blog" element={<Blog />} />
-                            <Route path="/blog/:slug" element={<Blog />} />
-                            <Route path="/about" element={<About />} />
-                            <Route path="/category/:category" element={<CategoryPage />} />
-                            {/* Catch-all: redirect unknown paths to home */}
-                            <Route path="*" element={<Home />} />
-                        </Routes>
-                    </Suspense>
+                    <Routes>
+                        <Route path="/es/*" element={<AppRoutes addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                        <Route path="/*" element={<AppRoutes addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                    </Routes>
                 </div>
             </main>
 

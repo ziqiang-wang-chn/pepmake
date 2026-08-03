@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import en from './en.js';
 import es from './es.js';
 
@@ -8,19 +9,27 @@ const STORAGE_KEY = 'pepmake_lang';
 const LanguageContext = createContext({ lang: 'en', setLang: () => {}, t: (k) => k });
 
 export function LanguageProvider({ children }) {
-    const [lang, setLang] = useState(() => {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            return saved === 'es' || saved === 'en' ? saved : 'en';
-        } catch {
-            return 'en';
-        }
-    });
+    const location = useLocation();
+    const navigate = useNavigate();
+    const pathLang = location.pathname.startsWith('/es') ? 'es' : 'en';
+    const [lang, setLangState] = useState(pathLang);
+
+    // Language follows the URL (/es prefix → Spanish, otherwise English).
+    useEffect(() => {
+        setLangState(pathLang);
+    }, [pathLang]);
 
     useEffect(() => {
         try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* ignore */ }
         document.documentElement.setAttribute('lang', lang);
     }, [lang]);
+
+    const setLang = useCallback((next) => {
+        if (next === pathLang) return;
+        const basePath = location.pathname.replace(/^\/es(?=\/|$)/, '') || '/';
+        navigate((next === 'es' ? '/es' : '') + basePath + location.search + location.hash);
+        setLangState(next);
+    }, [location.pathname, location.search, location.hash, navigate, pathLang]);
 
     const t = useCallback((key, vars) => {
         const dict = DICTIONARIES[lang] || en;
