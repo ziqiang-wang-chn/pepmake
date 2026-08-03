@@ -16,7 +16,7 @@ export async function onRequestGet({ request, env }) {
         const slug = url.searchParams.get('slug');
         const category = url.searchParams.get('category');
         const related = url.searchParams.get('related');
-        const limit = parseInt(url.searchParams.get('limit') || '20', 10);
+        const limit = Math.min(parseInt(url.searchParams.get('limit') || '100', 10), 100);
 
         if (!env.DB) {
             return errorResponse('Database binding missing', 500);
