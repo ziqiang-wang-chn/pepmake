@@ -382,6 +382,7 @@ export default function Blog() {
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [toastMessage, setToastMessage] = useState('');
     const [lightboxImage, setLightboxImage] = useState(null);
+    const [articleRetryTick, setArticleRetryTick] = useState(0);
 
 
     // Fetch articles dynamically from Cloudflare D1 API (/api/articles)
@@ -408,13 +409,24 @@ export default function Blog() {
                         relatedProducts: a.related_products || '',
                         faq: a.faq_json ? (typeof a.faq_json === 'string' ? safeParseJson(a.faq_json) : a.faq_json) : []
                     }));
-                    setArticles(formatted);
+                    // Merge instead of replace: a slower list response must not
+                    // clobber article content already loaded by the slug fetch.
+                    setArticles(prev => {
+                        const prevBySlug = new Map(prev.map(item => [item.slug, item]));
+                        return formatted.map(f => {
+                            const existing = prevBySlug.get(f.slug);
+                            if (existing && existing.content) {
+                                return { ...f, content: existing.content, faq: existing.faq && existing.faq.length ? existing.faq : f.faq };
+                            }
+                            return f;
+                        });
+                    });
                 } else {
-                    setArticles(ARTICLES_DATABASE);
+                    setArticles(prev => (prev && prev.length ? prev : ARTICLES_DATABASE));
                 }
             } catch (e) {
                 console.warn('[Blog] D1 API fetch failed, using fallback articles:', e);
-                setArticles(ARTICLES_DATABASE);
+                setArticles(prev => (prev && prev.length ? prev : ARTICLES_DATABASE));
             } finally {
                 setLoadingArticles(false);
             }
@@ -425,9 +437,10 @@ export default function Blog() {
     // Fetch specific full article content when selecting a slug
     useEffect(() => {
         if (!selectedSlug) return;
-        const fetchSingleArticle = async () => {
+        const fetchSingleArticle = async (retries = 3) => {
             try {
                 const res = await fetch(`/api/articles?slug=${encodeURIComponent(selectedSlug)}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success && data.article && data.article.content) {
                     const a = data.article;
@@ -453,13 +466,19 @@ export default function Blog() {
                         }
                         return [...prev, updatedItem];
                     });
+                    return;
                 }
+                throw new Error('article content missing in response');
             } catch (e) {
-                console.warn('[Blog] Single article fetch failed:', e);
+                if (retries > 0) {
+                    await new Promise(r => setTimeout(r, 800 * (4 - retries)));
+                    return fetchSingleArticle(retries - 1);
+                }
+                console.warn('[Blog] Single article fetch failed after retries:', e);
             }
         };
         fetchSingleArticle();
-    }, [selectedSlug]);
+    }, [selectedSlug, articleRetryTick]);
 
     // Parse URL slug parameter on mount / URL change
     useEffect(() => {
@@ -707,7 +726,26 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
                     {/* Article Markdown Main Content */}
                     <article className="markdown-article-body" style={{ background: 'var(--bg-secondary)', padding: '36px', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
-                        <SimpleMarkdownRenderer content={activeArticle.content} />
+                        {activeArticle.content ? (
+                            <SimpleMarkdownRenderer content={activeArticle.content} />
+                        ) : (
+                            <div style={{ textAlign: 'center', padding: '40px 20px' }}>
+                                <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '10px' }}>
+                                    Article content failed to load
+                                </div>
+                                <p style={{ margin: '0 0 18px 0', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                                    This can happen temporarily on slow connections. Please retry.
+                                </p>
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    onClick={() => setArticleRetryTick(t => t + 1)}
+                                    style={{ padding: '10px 22px', fontWeight: 700, fontSize: '0.88rem' }}
+                                >
+                                    Retry Loading
+                                </button>
+                            </div>
+                        )}
                     </article>
 
 
