@@ -472,7 +472,7 @@ export default function Blog() {
         const activeArticle = articles.find(a => a.slug === selectedSlug);
 
         if (activeArticle) {
-            document.title = `${activeArticle.title} | PEPMAKE Scientific Research`;
+            document.title = `${activeArticle.title} | PEPMAKE`;
 
             const updateMetaTag = (attrName, attrValue, content) => {
                 let element = document.querySelector(`meta[${attrName}="${attrValue}"]`);
@@ -525,6 +525,24 @@ export default function Blog() {
 
             scriptJsonLd.textContent = JSON.stringify(schemaData);
 
+            // BreadcrumbList schema for article pages
+            let breadcrumbScript = document.getElementById('jsonld-breadcrumb-schema');
+            if (!breadcrumbScript) {
+                breadcrumbScript = document.createElement('script');
+                breadcrumbScript.id = 'jsonld-breadcrumb-schema';
+                breadcrumbScript.type = 'application/ld+json';
+                document.head.appendChild(breadcrumbScript);
+            }
+            breadcrumbScript.textContent = JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                'itemListElement': [
+                    { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pepmake.com/' },
+                    { '@type': 'ListItem', 'position': 2, 'name': 'Research Library', 'item': 'https://pepmake.com/blog' },
+                    { '@type': 'ListItem', 'position': 3, 'name': activeArticle.title, 'item': `https://pepmake.com/blog/${activeArticle.slug}` }
+                ]
+            });
+
             // FAQPage schema for generative engine optimization (GEO)
             let faqScript = document.getElementById('jsonld-faq-schema');
             const faqItems = Array.isArray(activeArticle.faq) ? activeArticle.faq.filter(f => f && f.q && f.a) : [];
@@ -560,6 +578,8 @@ export default function Blog() {
 
             const scriptJsonLd = document.getElementById('jsonld-article-schema');
             if (scriptJsonLd) scriptJsonLd.remove();
+            const breadcrumbScript = document.getElementById('jsonld-breadcrumb-schema');
+            if (breadcrumbScript) breadcrumbScript.remove();
             const faqScript = document.getElementById('jsonld-faq-schema');
             if (faqScript) faqScript.remove();
         }
