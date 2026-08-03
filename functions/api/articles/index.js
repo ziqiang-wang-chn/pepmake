@@ -15,6 +15,7 @@ export async function onRequestGet({ request, env }) {
         const url = new URL(request.url);
         const slug = url.searchParams.get('slug');
         const category = url.searchParams.get('category');
+        const related = url.searchParams.get('related');
         const limit = parseInt(url.searchParams.get('limit') || '20', 10);
 
         if (!env.DB) {
@@ -58,6 +59,10 @@ export async function onRequestGet({ request, env }) {
         if (category && category !== 'All') {
             query += ` AND category = ?`;
             params.push(category);
+        }
+        if (related) {
+            query += ` AND related_products LIKE ?`;
+            params.push(`%${related}%`);
         }
 
         query += ` ORDER BY created_at DESC LIMIT ?`;

@@ -1,0 +1,32 @@
+{
+  "slug": "peptide-supplier-red-flags",
+  "title": "Peptide Supplier Red Flags: What to Avoid When Buying Research Peptides",
+  "excerpt": "Not every peptide supplier is equally careful. This guide lists the red flags that should make you pause: missing COAs, no mass spectrometry, medical claims and unverifiable batches.",
+  "category": "Buyer's Guides",
+  "author": "PEPMAKE Research Team",
+  "authorRole": "Quality & Business Team",
+  "publishedAt": "2026-08-03",
+  "readTime": "7 min read",
+  "cover": "/chejian/chejian-4.webp?v=2",
+  "tags": "peptide supplier red flags, buy research peptides safely, peptide quality, COA verification, RUO compliance",
+  "relatedProducts": "BPC-157",
+  "faq": [
+    {
+      "q": "What is the biggest red flag when buying peptides?",
+      "a": "The biggest red flag is a supplier that cannot produce a batch-specific COA with both HPLC purity data and mass spectrometry identity data."
+    },
+    {
+      "q": "Are low prices a red flag?",
+      "a": "Extremely low prices are worth questioning, but the real test is documentation - a cheap supplier with full batch data may be fine; an expensive one without data is not."
+    },
+    {
+      "q": "What if a supplier makes medical claims?",
+      "a": "Medical or performance claims on research products are a serious compliance risk. Research-use products should be labeled for laboratory research only."
+    },
+    {
+      "q": "How can I verify a COA is real?",
+      "a": "Check the batch number on the vial against the COA, confirm the peptide name and sequence match, and use any online batch verification portal the supplier offers."
+    }
+  ],
+  "content": "## Short answer\n\n> The biggest peptide supplier red flags are missing batch-specific COAs, no mass spectrometry data, unverifiable batch numbers, medical claims on research products and vague answers about quality control. Documentation separates a peptide supplier from a peptide reseller.\n\n## The documentation test\n\nQuality reporting for peptide materials centers on identity, purity, assay methods and lot traceability [1]. If a supplier cannot show these for the exact batch you are buying, you cannot verify what is in the vial.\n\nAsk for the COA **before** ordering and check that it includes:\n\n- Peptide name, sequence and batch number.\n- HPLC purity with a real chromatogram.\n- Mass spectrometry identity data.\n- Net peptide content and test methods.\n\n## Red flags at a glance\n\n| Red flag | Why it matters |\n| --- | --- |\n| No per-batch COA | You cannot verify what you receive |\n| Purity claim without chromatogram | The number is unproven |\n| No mass spectrometry | Identity is unconfirmed [2] |\n| Batch number cannot be looked up | Traceability is broken |\n| Medical or performance claims | Compliance risk for research products [3] |\n| Vague QC answers | Likely no real quality system |\n| Prices far below market | Cutting corners somewhere |\n| No RUO disclaimer | Wrong market positioning |\n\n## Claims are a compliance red flag\n\nResearch-use-only products must not be promoted with medical, therapeutic or performance claims [3]. If a supplier's product page talks about curing, treating or human dosing, that is both a red flag for quality and a serious compliance risk for your own lab.\n\n## How to test a supplier quickly\n\n1. Request a COA before ordering.\n2. Ask for the HPLC column, gradient and detection wavelength.\n3. Ask how identity is confirmed (ESI-MS, MALDI-MS, amino acid analysis).\n4. Order one small batch and verify the batch number on delivery.\n5. Check whether the COA matches the vial - name, sequence, batch, date.\n\n## What good suppliers do\n\n- Publish their quality process openly.\n- Provide online COA lookup.\n- Label every product as research use only.\n- Answer technical questions with specifics.\n- Store and ship lyophilized powder properly.\n\nPEPMAKE's [quality portal](https://pepmake.com/quality) allows batch verification, and every product ships with a batch-specific COA. For a full checklist, see [How to Choose a Research Peptide Supplier](https://pepmake.com/blog/how-to-choose-research-peptide-supplier).\n\n## FAQ\n\n**What is the biggest red flag?**\n\nNo batch-specific COA with HPLC and MS data.\n\n**Are low prices a red flag?**\n\nWorth questioning, but documentation matters more than price.\n\n**What if a supplier makes medical claims?**\n\nSerious compliance risk - research products must be RUO labeled.\n\n**How can I verify a COA?**\n\nMatch batch numbers, confirm the sequence, and use the supplier's verification portal.\n\n## References\n\n1. Analytical quality and documentation reporting for peptide-based materials. [PMC article](https://pmc.ncbi.nlm.nih.gov/articles/PMC12753158/)\n2. Synthetic pharmaceutical peptides characterization by chromatography and mass spectrometry. Molecules (2022). [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/35460196/)\n3. FDA guidance for importing biological products for research use only. [FDA page](https://www.fda.gov/industry/fda-basics-industry/what-information-do-i-need-import-biological-product-research-use-only)"
+}

@@ -1,0 +1,32 @@
+{
+  "slug": "hplc-vs-mass-spectrometry-peptide-purity",
+  "title": "HPLC vs Mass Spectrometry: How Peptide Purity Is Verified",
+  "excerpt": "HPLC and mass spectrometry answer different questions about a peptide. This guide explains what each test measures, why they are used together, and how to read the results.",
+  "category": "Research Guides",
+  "author": "PEPMAKE Research Team",
+  "authorRole": "Laboratory & Content Team",
+  "publishedAt": "2026-08-03",
+  "readTime": "7 min read",
+  "cover": "/chejian/chejian-3.webp?v=2",
+  "tags": "HPLC vs mass spectrometry, peptide purity testing, HPLC purity, mass spec peptide identity, peptide quality control",
+  "relatedProducts": "BPC-157, GHK-CU, TB-500",
+  "faq": [
+    {
+      "q": "What is the difference between HPLC and mass spectrometry?",
+      "a": "HPLC measures how pure a peptide sample is by separating its components. Mass spectrometry measures the molecular mass to confirm the peptide's identity."
+    },
+    {
+      "q": "Which test is more important?",
+      "a": "Neither - they answer different questions. Purity without identity tells you little, and identity without purity is incomplete. Good COAs include both."
+    },
+    {
+      "q": "What does HPLC purity actually mean?",
+      "a": "It is the percentage of the sample that matches the target peptide peak in the chromatogram, usually 95-99%+ for research-grade material."
+    },
+    {
+      "q": "Can one test replace the other?",
+      "a": "No. HPLC alone cannot prove the main peak is the right peptide, and mass spectrometry alone does not quantify purity. They are complementary."
+    }
+  ],
+  "content": "## Short answer\n\n> HPLC answers \"how pure is this peptide?\" by separating sample components. Mass spectrometry answers \"is this the right peptide?\" by measuring molecular mass. Quality suppliers run both and report both on the COA.\n\n## The two questions behind the two tests\n\nEvery peptide vial should answer two basic questions:\n\n1. **Is it the peptide we ordered?** - identity\n2. **How much of the sample is actually that peptide?** - purity\n\nNo single instrument answers both. Reviews of peptide characterization describe HPLC and mass spectrometry as complementary pillars of quality control [1].\n\n## How HPLC works\n\nHigh-performance liquid chromatography (HPLC) pushes a dissolved peptide sample through a column under pressure. Different components move at different speeds, so they separate into peaks over time.\n\nThe main peak represents the target peptide. Purity is calculated as the area of that peak divided by the total area of all peaks. A clean chromatogram shows:\n\n- One dominant peak.\n- Small or absent impurity peaks.\n- A consistent retention time between batches.\n\n## How mass spectrometry works\n\nMass spectrometry (MS) measures the mass-to-charge ratio of molecules. For a peptide, the measured molecular mass is compared with the theoretical mass of the expected sequence. A match within a few mass units confirms identity.\n\nCommon forms include ESI-MS and MALDI-MS. Some reports also use MS/MS to break the peptide into fragments, which can confirm the sequence itself [1].\n\n## Side-by-side comparison\n\n| Question | HPLC | Mass spectrometry |\n| --- | --- | --- |\n| What it measures | Component separation | Molecular mass |\n| Main result | Purity percentage | Identity confirmation |\n| What a good result looks like | Single dominant peak | Mass matches theory |\n| Weakness alone | Cannot prove identity | Does not quantify purity |\n| Typical report | Chromatogram + purity % | Spectrum + calculated vs measured mass |\n\n## How to read a COA that uses both\n\nA complete peptide COA reports [2]:\n\n- Peptide name, sequence and batch number.\n- HPLC purity with a chromatogram.\n- MS result with the measured mass and the theoretical mass.\n- The HPLC method (column, gradient, detection wavelength).\n- The MS instrument and ionization mode.\n- Net peptide content, water content and counter-ion information.\n\nIf any of these are missing, ask why. See our [Peptide COA Guide](https://pepmake.com/blog/peptide-coa-guide) for a deeper walkthrough.\n\n## FAQ\n\n**What is the difference between HPLC and mass spectrometry?**\n\nHPLC measures purity by separation; MS measures mass to confirm identity.\n\n**Which test is more important?**\n\nBoth - they answer different questions and are used together.\n\n**What does HPLC purity mean?**\n\nThe percentage of the sample matching the target peptide peak, typically 95-99%+.\n\n**Can one test replace the other?**\n\nNo, they are complementary.\n\n## References\n\n1. Synthetic pharmaceutical peptides characterization by chromatography: principles and method development. Molecules (2022). [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/35460196/)\n2. Analytical quality and documentation reporting for peptide-based materials, including COA content. [PMC article](https://pmc.ncbi.nlm.nih.gov/articles/PMC12753158/)"
+}

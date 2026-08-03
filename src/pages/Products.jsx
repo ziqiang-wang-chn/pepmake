@@ -19,6 +19,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         ghkcu: 0,
         research: 0
     });
+    const [relatedArticles, setRelatedArticles] = useState([]);
 
     useEffect(() => {
         fetch('/api/products')
@@ -180,6 +181,26 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             }
         };
     }, [loading, filteredProducts.length, visibleCount]);
+
+    // Fetch research articles related to the active product (research archive block)
+    useEffect(() => {
+        if (!activeDetailId) {
+            setRelatedArticles([]);
+            return;
+        }
+        const product = products.find(p => p.id === activeDetailId);
+        if (!product) return;
+        let cancelled = false;
+        fetch(`/api/articles?related=${encodeURIComponent(product.name)}&limit=8`)
+            .then(res => res.json())
+            .then(data => {
+                if (!cancelled && data.success && Array.isArray(data.articles)) {
+                    setRelatedArticles(data.articles);
+                }
+            })
+            .catch(() => {});
+        return () => { cancelled = true; };
+    }, [activeDetailId, products]);
 
     if (loading) {
         return (
@@ -479,6 +500,61 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                         </div>
                     </div>
                 </section>
+
+                {relatedArticles.length > 0 && (
+                    <section style={{ background: 'var(--bg-primary)', padding: '40px 0 0 0' }}>
+                        <div className="section-container">
+                            <div style={{ marginBottom: '22px' }}>
+                                <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>
+                                    Research Archive
+                                </h2>
+                                <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                                    Peer-reviewed context and lab guides related to {activeProduct.name}.
+                                </p>
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+                                {relatedArticles.map(art => (
+                                    <Link
+                                        key={art.slug}
+                                        to={`/blog/${art.slug}`}
+                                        style={{
+                                            display: 'block',
+                                            background: 'var(--bg-secondary)',
+                                            border: '1px solid var(--border-color)',
+                                            borderRadius: 'var(--border-radius-md)',
+                                            overflow: 'hidden',
+                                            textDecoration: 'none',
+                                            transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                                            boxShadow: 'var(--shadow-sm)'
+                                        }}
+                                    >
+                                        {art.cover_image && (
+                                            <div style={{ height: '150px', overflow: 'hidden', background: 'var(--bg-tertiary)' }}>
+                                                <img
+                                                    src={art.cover_image}
+                                                    alt={art.title}
+                                                    loading="lazy"
+                                                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                                                />
+                                            </div>
+                                        )}
+                                        <div style={{ padding: '14px 16px' }}>
+                                            <div style={{ fontSize: '0.72rem', color: 'var(--accent-color)', fontWeight: 700, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                                {art.category}
+                                            </div>
+                                            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.4, marginBottom: '8px' }}>
+                                                {art.title}
+                                            </div>
+                                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                                                {art.excerpt}
+                                            </div>
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                )}
                 
                 <InquiryModal 
                     isOpen={isModalOpen}

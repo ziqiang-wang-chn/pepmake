@@ -19,7 +19,34 @@ const ROUTES = [
     'blog/what-are-peptides',
     'blog/ghk-cu-copper-peptide-skin-research',
     'blog/nad-plus-longevity-research',
-    'blog/how-to-choose-research-peptide-supplier'
+    'blog/how-to-choose-research-peptide-supplier',
+    'blog/mots-c-research-peptide',
+    'blog/epitalon-research-peptide',
+    'blog/semaglutide-research-peptide',
+    'blog/tb-500-research-peptide',
+    'blog/tirzepatide-research-peptide',
+    'blog/retatrutide-research-peptide',
+    'blog/hplc-vs-mass-spectrometry-peptide-purity',
+    'blog/white-label-peptide-guide',
+    'blog/peptide-supplier-red-flags',
+    'blog/peptide-skincare-ingredients-guide',
+    'blog/lab-beginner-peptide-mistakes'
+];
+
+const PRODUCT_ROUTES = [
+    'products/bpc-157',
+    'products/tb-500',
+    'products/ghk-cu',
+    'products/semaglutide',
+    'products/tirzepatide',
+    'products/retatrutide',
+    'products/mots-c',
+    'products/epitalon',
+    'products/bacteriostatic-water',
+    'products/ahk-cu',
+    'products/bpc-157-plus-tb-500-blend',
+    'products/nad-plus',
+    'products/glow-blend'
 ];
 
 function htmlFilePath(route) {
@@ -34,39 +61,46 @@ async function main() {
     const browser = await chromium.launch({ headless: true, channel });
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
+    const baseTargets = process.env.REPRERENDER_PRODUCTS === '1' ? [...ROUTES, ...PRODUCT_ROUTES] : ROUTES;
+    const routeFilter = (process.env.REPRERENDER_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
+    const targets = routeFilter.length > 0 ? baseTargets.filter(r => routeFilter.includes(r)) : baseTargets;
     let done = 0;
-    for (const route of ROUTES) {
+    for (const route of targets) {
         const url = `${baseUrl}/${route === '/' ? '' : route}`;
         try {
             let html = null;
-            for (let attempt = 1; attempt <= 3 && !html; attempt++) {
+            for (let attempt = 1; attempt <= 5 && !html; attempt++) {
                 await page.goto(url, { waitUntil: 'load', timeout: 90000 });
                 await page.waitForTimeout(delayMs);
+                if (attempt > 1) await page.waitForTimeout(4000);
                 const ready = await page.evaluate((isList) => {
                     if (isList) {
                         return document.querySelectorAll('a[href^="/blog/"]').length > 0;
                     }
                     const body = document.querySelector('article.markdown-article-body');
-                    return !!(body && body.textContent && body.textContent.trim().length > 150);
+                    if (body) {
+                        return body.textContent.trim().length > 150;
+                    }
+                    return document.body.innerText.includes('Research Archive');
                 }, route === 'blog');
                 if (ready) {
                     html = await page.evaluate(() => '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
                 } else {
-                    console.log(`[RETRY ${attempt}] ${route} - article body not ready`);
+                    console.log(`[RETRY ${attempt}] ${route} - content not ready`);
                 }
             }
-            if (!html) throw new Error('article body never rendered after 3 attempts');
+            if (!html) throw new Error('content never rendered after 5 attempts');
             const file = htmlFilePath(route);
             fs.mkdirSync(path.dirname(file), { recursive: true });
             fs.writeFileSync(file, html);
             done++;
-            console.log(`[${done}/${ROUTES.length}] ${route} (${(html.length / 1024).toFixed(0)} KB)`);
+            console.log(`[${done}/${targets.length}] ${route} (${(html.length / 1024).toFixed(0)} KB)`);
         } catch (err) {
             console.error(`[FAIL] ${route}: ${err.message}`);
         }
     }
     await browser.close();
-    console.log(`Done: ${done}/${ROUTES.length} article snapshots refreshed.`);
+    console.log(`Done: ${done}/${targets.length} snapshots refreshed.`);
 }
 
 main().catch(err => { console.error(err); process.exit(1); });
