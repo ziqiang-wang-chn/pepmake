@@ -1,0 +1,31 @@
+{
+  "slug": "custom-peptide-synthesis-guide",
+  "title": "Custom Peptide Synthesis: How It Works and What to Ask",
+  "excerpt": "Custom peptide synthesis turns an amino acid sequence into a purified peptide. This guide explains the solid-phase process, purity options, timelines and the questions you should ask a synthesis supplier.",
+  "category": "Buyer's Guides",
+  "author": "PEPMAKE Research Team",
+  "authorRole": "Synthesis & Business Team",
+  "publishedAt": "2026-08-03",
+  "readTime": "7 min read",
+  "tags": "custom peptide synthesis, custom peptide synthesis service, solid phase peptide synthesis, SPPS, peptide OEM",
+  "relatedProducts": "",
+  "faq": [
+    {
+      "q": "What is custom peptide synthesis?",
+      "a": "Custom peptide synthesis is a service where a manufacturer builds a specific amino acid sequence for you, then purifies and tests it, usually using solid-phase peptide synthesis (SPPS)."
+    },
+    {
+      "q": "How long does custom peptide synthesis take?",
+      "a": "Short peptides (under 30 amino acids) typically take 1-3 weeks including purification, quality control and shipping. Longer or difficult sequences take longer."
+    },
+    {
+      "q": "What purity can I request?",
+      "a": "Common grades are crude, 85-90%, 95% and 98%+. Research purity of 99%+ by HPLC is available for most sequences."
+    },
+    {
+      "q": "What information do I need to provide?",
+      "a": "The amino acid sequence, quantity, desired purity, modifications (such as acetylation or amidation), salt form and any special labeling."
+    }
+  ],
+  "content": "## Short answer\n\n> Custom peptide synthesis is a service that builds a specific amino acid sequence for a researcher, then purifies and tests it. Most peptides are made with solid-phase peptide synthesis (SPPS), which attaches amino acids one by one to a solid resin.\n\n## What is solid-phase peptide synthesis?\n\nSolid-phase peptide synthesis (SPPS) is the standard method for making peptides in the laboratory. First described in the 1960s, it attaches the first amino acid to a solid resin bead, then adds the remaining amino acids one at a time. When the chain is complete, the peptide is cleaved from the resin and purified [1].\n\nThe main steps are:\n\n1. **Sequence design** - the customer provides the amino acid sequence.\n2. **Coupling** - amino acids are added step by step on the resin.\n3. **Cleavage** - the finished chain is removed from the resin.\n4. **Purification** - reversed-phase HPLC removes truncated and side products.\n5. **Characterization** - mass spectrometry confirms identity and HPLC confirms purity.\n6. **Lyophilization** - the purified peptide is freeze-dried into a stable powder [2].\n\n## Why labs use custom synthesis\n\n- **Any sequence** - from short fragments to 50+ amino acid chains.\n- **Modifications** - acetylation, amidation, biotin labels, fluorescent tags, D-amino acids and more.\n- **Controlled scale** - from milligrams for assays to grams for larger studies.\n- **Documentation** - batch-specific COA with HPLC and MS data.\n\n## Purity grades explained\n\n| Grade | Typical HPLC purity | Best for |\n| --- | --- | --- |\n| Crude | 60-80% | Screening and method development |\n| Standard | 85-95% | Most cell-based and biochemical assays |\n| High purity | 95-98% | Structure-activity studies |\n| Research grade | 99%+ | Sensitive assays and analytical work |\n\nHigher purity costs more and takes longer, so choose the grade that matches your experiment rather than always ordering the maximum.\n\n## What to ask a synthesis supplier\n\n1. **Do you provide a COA per batch?** - including HPLC chromatogram and MS spectrum.\n2. **What is the actual net peptide content?** - peptides contain salts and water; ask for the peptide content percentage.\n3. **What modifications are supported?** - confirm your specific modification before ordering.\n4. **What is the realistic timeline?** - including purification and QC, not just coupling.\n5. **What is the failure/repeat policy?** - what happens if QC fails?\n6. **Is the sequence kept confidential?** - important for proprietary sequences.\n\n## Compliance and labeling\n\nCustom peptides intended for laboratory use should be labeled **for research use only (RUO)** and should not be marketed with clinical claims. If your project needs documentation for your institution, ask for full batch traceability.\n\nPEPMAKE offers [custom peptide synthesis](https://pepmake.com/custom) with sequence submission, purity selection, quantity selection and batch-level HPLC/MS documentation.\n\n## FAQ\n\n**What is custom peptide synthesis?**\n\nA service that builds a specific amino acid sequence and delivers purified, tested peptide material.\n\n**How long does it take?**\n\nTypically 1-3 weeks for short peptides, including QC and shipping.\n\n**What purity can I request?**\n\nFrom crude to 99%+ HPLC purity, depending on the sequence and scale.\n\n**What information do I need to provide?**\n\nThe sequence, quantity, purity, modifications and any labeling requirements.\n\n## References\n\n1. Solid phase protein chemical synthesis: a review of methods for producing and purifying polypeptides. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/25791484/)\n2. Peptides as therapeutic agents: challenges and opportunities, including synthesis and quality considerations. Molecules (2023). [PMC article](https://pmc.ncbi.nlm.nih.gov/articles/PMC10609221/)"
+}

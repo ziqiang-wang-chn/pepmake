@@ -17,6 +17,16 @@
 ## Blog Articles
 
 - Peptide Reconstitution & Laboratory Handling Protocol: https://pepmake.com/blog/peptide-reconstitution-handling-protocol — Step-by-step laboratory protocol for reconstituting, aliquoting, storing, and QC-sampling lyophilized research peptides. By PEPMAKE Laboratory Quality & Analytical Development.
+- What Is BPC-157? A Simple Guide for Research Scientists: https://pepmake.com/blog/what-is-bpc-157 — Plain-language explanation of BPC-157, its research background, and buying criteria for research-grade material.
+- How to Store Peptides: https://pepmake.com/blog/how-to-store-peptides — Practical storage guidance covering temperature, shelf life, freeze-thaw handling and common lab mistakes.
+- Peptide COA Guide: How to Read a Certificate of Analysis: https://pepmake.com/blog/peptide-coa-guide — How to interpret HPLC purity, mass spectrometry identity and other key sections of a peptide COA.
+- BPC-157 vs TB-500: https://pepmake.com/blog/bpc-157-vs-tb-500 — Side-by-side research comparison of the two peptides, their mechanisms and how labs choose between them.
+- Custom Peptide Synthesis Guide: https://pepmake.com/blog/custom-peptide-synthesis-guide — How solid-phase synthesis works, purity grades, timelines and questions to ask a supplier.
+- GLP-1 Research Peptides Buyer's Guide: https://pepmake.com/blog/glp-1-research-peptides-buyers-guide — Guide to mono, dual and triple GLP-1 receptor agonists and what labs should verify before ordering.
+- What Are Peptides? A Beginner's Guide: https://pepmake.com/blog/what-are-peptides — Simple introduction to peptide chemistry, natural vs synthetic peptides and why researchers study them.
+- GHK-Cu Copper Peptide: https://pepmake.com/blog/ghk-cu-copper-peptide-skin-research — What skin and dermal research shows about the copper-binding tripeptide GHK-Cu.
+- NAD+ and Longevity Research: https://pepmake.com/blog/nad-plus-longevity-research — Plain-language overview of NAD+, why its levels decline with age, and current research directions.
+- How to Choose a Research Peptide Supplier: https://pepmake.com/blog/how-to-choose-research-peptide-supplier — Supplier due-diligence checklist covering COA, HPLC/MS data, RUO labeling and batch traceability.
 
 ## Product Categories
 

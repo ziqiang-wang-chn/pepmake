@@ -1,0 +1,31 @@
+{
+  "slug": "peptide-coa-guide",
+  "title": "Peptide COA Guide: How to Read a Certificate of Analysis",
+  "excerpt": "A Certificate of Analysis (COA) is the document that proves a peptide batch is what the supplier says it is. Learn how to read HPLC purity, mass spectrometry identity and the other key sections of a peptide COA.",
+  "category": "Research Guides",
+  "author": "PEPMAKE Research Team",
+  "authorRole": "Laboratory & Content Team",
+  "publishedAt": "2026-08-03",
+  "readTime": "7 min read",
+  "tags": "peptide COA, certificate of analysis, HPLC purity, mass spectrometry, peptide quality control",
+  "relatedProducts": "BPC-157, GHK-CU, TB-500",
+  "faq": [
+    {
+      "q": "What is a peptide COA?",
+      "a": "A Certificate of Analysis is a laboratory document that reports test results for a specific peptide batch, including purity, identity, quantity and other quality parameters."
+    },
+    {
+      "q": "What is HPLC purity?",
+      "a": "HPLC purity is the percentage of the sample that matches the target peptide in a high-performance liquid chromatography analysis. Research-grade peptides are usually 95-99%+ pure."
+    },
+    {
+      "q": "Why is mass spectrometry on a COA important?",
+      "a": "Mass spectrometry confirms the identity of the peptide by comparing its measured molecular mass to the theoretical mass of the expected sequence."
+    },
+    {
+      "q": "Can a COA be faked?",
+      "a": "Any document can be copied, so buy from suppliers that let you verify the COA against a batch number and that test every batch independently."
+    }
+  ],
+  "content": "## Short answer\n\n> A Certificate of Analysis (COA) is the laboratory report that proves what is inside a peptide vial. The two most important sections are purity measured by HPLC and identity confirmed by mass spectrometry. Every research-grade peptide should ship with a batch-specific COA.\n\n## What is a COA?\n\nA COA is a document issued by a testing laboratory that reports the results of analysis on one specific batch of material. For peptides, the COA answers three questions:\n\n1. **Is it the right peptide?** (identity)\n2. **How pure is it?** (purity)\n3. **How much peptide is actually in the vial?** (net peptide content)\n\nRegulatory and scientific guidance for peptide quality reporting consistently includes these elements: molecule identification, lot number, purity, assay method and analytical results [1].\n\n## The two tests that matter most\n\n### HPLC purity\n\nHigh-performance liquid chromatography (HPLC) separates the components of a sample. The area under the main peak, compared with the total peak area, gives the chromatographic purity. A research-grade peptide should typically show:\n\n- **95%+ purity** for standard research use.\n- **99%+ purity** for sensitive assays and structural studies.\n- A **single dominant peak** with no large degradation or impurity peaks.\n\n### Mass spectrometry identity\n\nMass spectrometry (MS) measures the molecular mass of the peptide. The measured mass is compared with the theoretical mass of the expected amino acid sequence. A match within a few mass units (or parts per million) confirms identity. Reviews of peptide characterization methods describe HPLC and MS as the backbone of modern peptide quality control [2].\n\n## Other sections on a good COA\n\n- **Batch/lot number** - must match the label on your vial.\n- **Net peptide content** - the actual peptide amount, not just gross powder weight.\n- **Counter-ion and salt content** - peptides are often supplied as acetate or TFA salts, which affects the true peptide mass.\n- **Endotoxin testing** - reported in EU/mg, important for certain cell-based assays.\n- **Water content** - moisture can indicate poor storage.\n- **Test methods and instruments** - the COA should name the HPLC column, gradient and MS system used.\n- **Signature and date** - the report should be traceable to a responsible laboratory [1].\n\n## Red flags on a COA\n\n- No batch number, or a batch number that cannot be looked up.\n- Purity claims without a chromatogram.\n- No mass spectrometry data.\n- Generic wording that does not name the peptide sequence.\n- Purity above 99.9% with no raw data to support it.\n\n## How to verify a COA before you buy\n\n1. Ask for the COA **before** ordering, not after.\n2. Check that the peptide name, sequence and batch number match the product page.\n3. Look for both HPLC and MS data.\n4. Use any online batch verification portal the supplier offers.\n\nPEPMAKE publishes batch documentation through its [quality verification portal](https://pepmake.com/quality) and includes a COA with every order.\n\n## FAQ\n\n**What is a peptide COA?**\n\nA Certificate of Analysis is a laboratory document reporting test results for a specific peptide batch.\n\n**What is HPLC purity?**\n\nThe percentage of the sample that matches the target peptide in an HPLC analysis; 99%+ is typical for research-grade material.\n\n**Why is mass spectrometry important?**\n\nIt confirms the identity of the peptide by comparing measured mass with the expected sequence mass.\n\n**Can a COA be faked?**\n\nYes, which is why batch-level verification and independent testing matter.\n\n## References\n\n1. Analytical quality and documentation reporting for peptide-based materials, including COA content. [PMC article](https://pmc.ncbi.nlm.nih.gov/articles/PMC12753158/)\n2. Synthetic pharmaceutical peptides characterization by chromatography: principles and method development. Molecules (2022). [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/35460196/)"
+}

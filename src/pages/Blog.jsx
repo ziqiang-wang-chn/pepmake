@@ -183,6 +183,14 @@ const getRelatedProducts = (article) => {
     }).filter(p => p.name);
 };
 
+const safeParseJson = (value) => {
+    try {
+        return JSON.parse(value);
+    } catch (e) {
+        return [];
+    }
+};
+
 // --- LIGHTWEIGHT MARKDOWN RENDERER ---
 function SimpleMarkdownRenderer({ content }) {
     if (!content) return null;
@@ -397,7 +405,8 @@ export default function Blog() {
                         readTime: a.read_time || '5 min read',
                         tags: Array.isArray(a.tags) ? a.tags : (a.tags ? a.tags.split(',') : []),
                         image: a.cover_image || 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80',
-                        relatedProducts: a.related_products || ''
+                        relatedProducts: a.related_products || '',
+                        faq: a.faq_json ? (typeof a.faq_json === 'string' ? safeParseJson(a.faq_json) : a.faq_json) : []
                     }));
                     setArticles(formatted);
                 } else {
@@ -436,7 +445,8 @@ export default function Blog() {
                             publishedAt: a.published_at,
                             readTime: a.read_time,
                             tags: Array.isArray(a.tags) ? a.tags : (a.tags ? a.tags.split(',') : []),
-                            image: a.cover_image
+                            image: a.cover_image,
+                            faq: a.faq_json ? (typeof a.faq_json === 'string' ? safeParseJson(a.faq_json) : a.faq_json) : []
                         };
                         if (exists) {
                             return prev.map(item => item.slug === a.slug ? { ...item, ...updatedItem } : item);
@@ -515,6 +525,29 @@ export default function Blog() {
 
             scriptJsonLd.textContent = JSON.stringify(schemaData);
 
+            // FAQPage schema for generative engine optimization (GEO)
+            let faqScript = document.getElementById('jsonld-faq-schema');
+            const faqItems = Array.isArray(activeArticle.faq) ? activeArticle.faq.filter(f => f && f.q && f.a) : [];
+            if (faqItems.length > 0) {
+                if (!faqScript) {
+                    faqScript = document.createElement('script');
+                    faqScript.id = 'jsonld-faq-schema';
+                    faqScript.type = 'application/ld+json';
+                    document.head.appendChild(faqScript);
+                }
+                faqScript.textContent = JSON.stringify({
+                    '@context': 'https://schema.org',
+                    '@type': 'FAQPage',
+                    'mainEntity': faqItems.map(f => ({
+                        '@type': 'Question',
+                        'name': f.q,
+                        'acceptedAnswer': { '@type': 'Answer', 'text': f.a }
+                    }))
+                });
+            } else if (faqScript) {
+                faqScript.remove();
+            }
+
         } else {
             document.title = t('blog.listTitle') + ' | PEPMAKE';
             let metaDesc = document.querySelector('meta[name="description"]');
@@ -527,13 +560,15 @@ export default function Blog() {
 
             const scriptJsonLd = document.getElementById('jsonld-article-schema');
             if (scriptJsonLd) scriptJsonLd.remove();
+            const faqScript = document.getElementById('jsonld-faq-schema');
+            if (faqScript) faqScript.remove();
         }
 
         window.scrollTo(0, 0);
     }, [selectedSlug, articles, t]);
 
     const activeArticle = articles.find(a => a.slug === selectedSlug);
-const categories = ['All', 'GLP-1 & Metabolic Research', 'Tissue Repair Research', 'Longevity & Cellular Research'];
+const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides", 'GLP-1 & Metabolic Research', 'Tissue Repair Research', 'Longevity & Cellular Research', 'Skin & Dermal Research'];
 
     const filteredArticles = articles.filter(art => {
         const matchesCat = selectedCategory === 'All' || art.category === selectedCategory;
