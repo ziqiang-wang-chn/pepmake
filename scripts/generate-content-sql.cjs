@@ -12,7 +12,7 @@ const lines = [];
 const articleFiles = fs.readdirSync(articlesDir).filter(f => f.endsWith('.json')).sort();
 for (const f of articleFiles) {
     const a = JSON.parse(fs.readFileSync(path.join(articlesDir, f), 'utf8'));
-    lines.push(`INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('${esc(a.slug)}', '${esc(a.title)}', '${esc(a.excerpt)}', '${esc(a.content)}', '${esc(a.category)}', '${esc(a.author)}', '${esc(a.authorRole)}', '${esc(a.publishedAt || now)}', '${esc(a.readTime)}', '${esc(a.tags)}', '', '${esc(a.relatedProducts || '')}', '${esc(JSON.stringify(a.faq || []))}', 1, datetime('now'));`);
+    lines.push(`INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('${esc(a.slug)}', '${esc(a.title)}', '${esc(a.excerpt)}', '${esc(a.content)}', '${esc(a.category)}', '${esc(a.author)}', '${esc(a.authorRole)}', '${esc(a.publishedAt || now)}', '${esc(a.readTime)}', '${esc(a.tags)}', '${esc(a.cover || '')}', '${esc(a.relatedProducts || '')}', '${esc(JSON.stringify(a.faq || []))}', 1, datetime('now'));`);
 }
 
 const descs = JSON.parse(fs.readFileSync(descFile, 'utf8'));

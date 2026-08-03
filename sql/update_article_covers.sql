@@ -1,0 +1,11 @@
+UPDATE articles SET cover_image = '/r2/product/BPC.webp?v=2' WHERE slug = 'what-is-bpc-157';
+UPDATE articles SET cover_image = '/chejian/chejian-4.webp?v=2' WHERE slug = 'how-to-store-peptides';
+UPDATE articles SET cover_image = '/chejian/chejian-3.webp?v=2' WHERE slug = 'peptide-coa-guide';
+UPDATE articles SET cover_image = '/r2/product/BB.webp?v=2' WHERE slug = 'bpc-157-vs-tb-500';
+UPDATE articles SET cover_image = '/chejian/chejian-2.webp?v=2' WHERE slug = 'custom-peptide-synthesis-guide';
+UPDATE articles SET cover_image = '/r2/product/SM.webp?v=2' WHERE slug = 'glp-1-research-peptides-buyers-guide';
+UPDATE articles SET cover_image = '/images/hero_pepmake_lab_kit.webp' WHERE slug = 'what-are-peptides';
+UPDATE articles SET cover_image = '/r2/product/CU.webp?v=2' WHERE slug = 'ghk-cu-copper-peptide-skin-research';
+UPDATE articles SET cover_image = '/r2/product/NJ.webp?v=2' WHERE slug = 'nad-plus-longevity-research';
+UPDATE articles SET cover_image = '/r2/product/RT.webp?v=2' WHERE slug = 'how-to-choose-research-peptide-supplier';
+UPDATE articles SET cover_image = '/r2/product/WA.webp?v=2' WHERE slug = 'peptide-reconstitution-handling-protocol';
