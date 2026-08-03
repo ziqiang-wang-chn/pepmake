@@ -27,9 +27,10 @@ INSERT OR REPLACE INTO site_config (key, value, description) VALUES
 ('MAX_ORDER_ITEMS', '50', 'Max cart/order line items'),
 
 ('SITE_NAME', 'PEPMAKE', 'Brand name used in emails and UI'),
-('RESEND_FROM_EMAIL', 'orders@pepmake.com', 'From: email address for transactional emails'),
+('RESEND_FROM_EMAIL', 'support@pepmake.com', 'From: email address for transactional emails'),
 ('STAFF_NOTIFY_EMAIL', 'orders@pepmake.com', 'Internal staff notification recipient (payments, proof uploads, etc.)'),
-('ALLOWED_ORIGIN', 'https://pepmake.pages.dev', 'CORS allowed origin for API responses'),
+('SITE_URL', 'https://pepmake.com', 'Canonical site URL used in emails, sitemaps, redirects'),
+('ALLOWED_ORIGIN', 'https://pepmake.com', 'CORS allowed origin for API responses'),
 
 ('PAYPAL_ACCOUNT', '546914290@qq.com', 'PayPal receiving account shown to customers at checkout'),
 ('WISE_PAY_LINK', 'https://wise.com/pay/me/zpxuy53', 'Wise payment link shown to customers at checkout'),

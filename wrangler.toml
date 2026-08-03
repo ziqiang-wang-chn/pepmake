@@ -23,6 +23,10 @@ preview_bucket_name = "pepmake-assets"
 [vars]
 R2_PUBLIC_URL = ""
 
+# Scheduled cron triggers (Cloudflare Pages Functions)
+[triggers]
+crons = ["*/5 * * * *"]
+
 # --- SECRETS (set via `npx wrangler secret put <NAME>`) ---
 # OXAPAY_MERCHANT_KEY   — OxaPay merchant API key (CRITICAL #1: no hardcoded fallback)
 # OXAPAY_WEBHOOK_SECRET — OxaPay webhook HMAC secret for callback verification (CRITICAL #3)

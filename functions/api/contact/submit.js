@@ -67,7 +67,7 @@ async function handleContactSubmit({ request, env }) {
                 channel = (body.channel || 'email').toString().trim();
                 handle = (body.handle || '').toString().trim();
                 message = (body.message || '').toString().trim();
-            } catch (e) {
+            } catch {
                 // Ignore parse errors
             }
         }

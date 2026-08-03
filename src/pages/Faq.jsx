@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CONTACT_CONFIG from '../config/contactConfig';
 import '../styles/pages/faq.css';

@@ -1,6 +1,7 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { sha256Hex, timingSafeEqualHex } from '../../_utils/crypto.js';
 import { sendEmail, paymentReceivedEmail, staffNotifyPaymentHtml, sendStaffNotification } from '../../_utils/email.js';
+import { getSiteUrl } from '../../_utils/site-config.js';
 import { ensurePaymentCartSchema } from '../../_utils/schema.js';
 import { getNumber } from '../../_utils/site-config.js';
 
@@ -25,8 +26,8 @@ function parsePayload(rawBody) {
     }
 }
 
-function queueReceipt(context, env, order, items, trackId) {
-    const html = paymentReceivedEmail(order, items);
+async function queueReceipt(context, env, order, items, trackId) {
+    const html = paymentReceivedEmail(order, items, await getSiteUrl(env));
     context.waitUntil(sendEmail({
         env,
         to: order.customer_email,

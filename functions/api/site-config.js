@@ -13,12 +13,13 @@ const PUBLIC_KEYS = [
     'MAX_SINGLE_RATE',
     'EXCHANGE_RATE_USD_RMB',
     'SITE_NAME',
+    'SITE_URL',
     'PAYPAL_ACCOUNT',
     'WISE_PAY_LINK',
     'WISE_TAG',
 ];
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ env }) {
     try {
         const config = {};
         for (const key of PUBLIC_KEYS) {

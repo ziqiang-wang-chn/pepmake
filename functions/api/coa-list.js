@@ -3,7 +3,7 @@
  * Returns all COA PDFs from R2 bucket under coa/ prefix.
  * Response: { success: true, coas: [{ key, name, batch, url, size, uploaded }] }
  */
-import { jsonResponse, errorResponse, handleOptions } from '../_utils/response.js';
+import { jsonResponse, handleOptions } from '../_utils/response.js';
 
 export async function onRequestOptions() {
     return handleOptions();

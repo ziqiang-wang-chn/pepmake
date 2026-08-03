@@ -4,11 +4,13 @@
  * Includes referral program pitch to incentivize purchase.
  */
 import { sendEmail, abandonedCartEmail } from '../_utils/email.js';
+import { getSiteUrl } from '../_utils/site-config.js';
 
 export async function scheduled(event, env, _ctx) {
     const now = new Date();
     const cutoff = new Date(now.getTime() - 15 * 60 * 1000).toISOString();
     const hour = now.getUTCHours();
+    const siteUrl = await getSiteUrl(env);
 
     const records = await env.DB.prepare(`
         SELECT a.id, a.cart_session_id, a.email, a.customer_name,
@@ -25,7 +27,7 @@ export async function scheduled(event, env, _ctx) {
     for (const r of (records.results || [])) {
         if (!Number(r.item_count)) continue;
         try {
-            const resumeUrl = `https://pepmake.com/checkout?resume=${encodeURIComponent(r.recovery_token)}&v=${encodeURIComponent(r.email_hash)}`;
+            const resumeUrl = `${siteUrl}/checkout?resume=${encodeURIComponent(r.recovery_token)}&v=${encodeURIComponent(r.email_hash)}`;
             const html = abandonedCartEmail(r.customer_name || 'Researcher', null, resumeUrl);
 
             await sendEmail({

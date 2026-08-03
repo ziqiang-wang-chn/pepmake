@@ -77,6 +77,7 @@ export function generateUniversalEmailHtml(opts = {}) {
     const type = opts.type || 'GENERAL';
     const title = opts.title || '';
     const subTitle = opts.subTitle || '';
+    const siteUrl = opts.siteUrl || 'https://pepmake.com';
     const order = opts.order || null;
     const items = opts.items || [];
     const actionUrl = opts.actionUrl || null;
@@ -163,7 +164,7 @@ export function generateUniversalEmailHtml(opts = {}) {
 	    <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);padding:16px;border-radius:8px;margin-top:20px;text-align:center;">
 	        <strong style="color:#10b981;font-size:14px;display:block;margin-bottom:6px;">🤝 Earn Rewards — Join the Partner Program</strong>
 	        <p style="color:#94a3b8;font-size:13px;margin:0 0 12px 0;line-height:1.5;">Share your unique referral code and earn <strong style="color:#f59e0b;">up to 20% commission</strong> on every referred order. Your customers get discounts, you earn store credit.</p>
-	        <a href="https://pepmake.com/signup" target="_blank" style="display:inline-block;background:#10b981;color:#fff;text-decoration:none;padding:10px 24px;border-radius:6px;font-weight:700;font-size:14px;">Apply Now →</a>
+	        <a href="${siteUrl}/signup" target="_blank" style="display:inline-block;background:#10b981;color:#fff;text-decoration:none;padding:10px 24px;border-radius:6px;font-weight:700;font-size:14px;">Apply Now →</a>
 	    </div>` : ''}
 
 	    ${type === 'ORDER_SHIPPED' && order && order.trackingNumber ? `
@@ -196,8 +197,8 @@ export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0) {
     const isManual = order.payment_method && order.payment_method !== 'OxaPay';
     const manualNote = isManual ? `
         <div style="background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;padding:12px 15px;border-radius:6px;margin-bottom:16px;color:#f59e0b;font-size:13px;line-height:1.7;">
-            ?? <strong>Include your order number ${escapeHtml(order.order_number)}</strong> in the transfer reference/note so we can match your payment faster.<br>
-            ?? <strong>Do NOT</strong> mention any product names (peptide, Tirzepatide, BPC-157, etc.) in the transfer reference.
+            ⚠️ <strong>Include your order number ${escapeHtml(order.order_number)}</strong> in the transfer reference/note so we can match your payment faster.<br>
+            ❌ <strong>Do NOT</strong> mention any product names (peptide, Tirzepatide, BPC-157, etc.) in the transfer reference.
         </div>` : null;
 
     return generateUniversalEmailHtml({
@@ -214,13 +215,14 @@ export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0) {
     });
 }
 
-export function paymentReceivedEmail(order, items) {
+export function paymentReceivedEmail(order, items, siteUrl) {
     return generateUniversalEmailHtml({
         type: 'PAYMENT_RECEIVED',
         title: `Payment Confirmed — ${order.order_number}`,
         subTitle: 'Your payment has been verified. Your order is now queued for dispatch.',
         order,
         items,
+        siteUrl,
     });
 }
 

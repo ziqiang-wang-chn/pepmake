@@ -70,6 +70,13 @@ export async function getNumber(env, key) {
 }
 
 /**
+ * Get the canonical site URL (site_config SITE_URL → env SITE_URL → default).
+ */
+export async function getSiteUrl(env) {
+    return (await getConfig(env, 'SITE_URL')) || 'https://pepmake.com';
+}
+
+/**
  * Invalidate the in-memory cache (call after updating site_config).
  */
 export function invalidateCache() {

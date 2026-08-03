@@ -5,6 +5,7 @@
  * Enhanced with Cloudflare Cache API for server-side caching.
  * Cache is invalidated when products are updated (via wrangler deploy or manual purge).
  */
+import { getSiteUrl } from '../_utils/site-config.js';
 
 /**
  * Generates a clean URL slug from a product display name, e.g.
@@ -25,6 +26,7 @@ function slugifyProductName(name) {
 export async function onRequestGet(context) {
     try {
         const { request, env } = context;
+        const siteUrl = await getSiteUrl(env);
         const url = new URL(request.url);
         const queryParam = (url.searchParams.get('q') || url.searchParams.get('search') || '').trim().toLowerCase();
 
@@ -104,7 +106,7 @@ export async function onRequestGet(context) {
         const response = new Response(JSON.stringify({ success: true, products: result }), {
             headers: {
                 'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': 'https://pepmake.com',
+                'Access-Control-Allow-Origin': siteUrl,
                 'Access-Control-Allow-Methods': 'GET, OPTIONS',
                 'Cache-Control': 'public, max-age=300',
                 'X-Content-Type-Options': 'nosniff',

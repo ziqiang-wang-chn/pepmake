@@ -3,6 +3,7 @@
  * Activates a partner account after email verification.
  * The token is single-use and expires after 24 hours.
  */
+import { getSiteUrl } from '../../_utils/site-config.js';
 
 export async function onRequestGet({ request, env }) {
     try {
@@ -35,6 +36,6 @@ export async function onRequestGet({ request, env }) {
         return Response.redirect(`${url.origin}/partner?verified=1`, 302);
     } catch (err) {
         console.error(`[PARTNER-VERIFY] Error: ${err.message}`);
-        return Response.redirect('https://pepmake.com/partner?verified=error', 302);
+        return Response.redirect(`${await getSiteUrl(env)}/partner?verified=error`, 302);
     }
 }

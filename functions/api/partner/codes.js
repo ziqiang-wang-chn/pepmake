@@ -7,7 +7,6 @@
  */
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
-import { validatePromoCode } from '../../_utils/validation.js';
 import { getNumber } from '../../_utils/site-config.js';
 
 /**

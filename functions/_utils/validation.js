@@ -4,8 +4,8 @@
  */
 
 const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
-const PHONE_RE = /^\+?[\d\s\-().]{7,20}$/;
-const POSTAL_RE = /^[\w\s\-]{3,15}$/;
+const PHONE_RE = /^\+?[\d\s().]{7,20}$/;
+const POSTAL_RE = /^[\w\s-]{3,15}$/;
 const SAFE_STRING_RE = /^[^<>{}]*$/; // No angle brackets or curly braces in names/addresses
 
 const MAX_STRING_LENGTH = 200;

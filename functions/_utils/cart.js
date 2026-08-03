@@ -150,7 +150,7 @@ export async function validateCartItems(env, items) {
             resolved = specMap.get(specId);
         } else {
             // Find by product_id + normalized spec
-            for (const [id, row] of specMap) {
+            for (const [, row] of specMap) {
                 if (row.product_id && row.specification_normalized) {
                     const productId = String(item?.id || item?.productId || '').trim().toLowerCase();
                     const spec = String(item?.spec || item?.specification || '').trim();

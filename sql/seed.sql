@@ -1,30 +1,10 @@
 -- PEPMAKE - Seed Data (Cloudflare D1 / SQLite)
--- SECURITY UPDATE: Passwords now use PBKDF2-SHA256 format: "salt:hash"
--- The verifyPassword() function in _utils/crypto.js supports both legacy plaintext
--- and new hashed format during migration.
---
--- DEFAULT PASSWORDS (change on first login!):
---   sarah@pepmake.com  → sarah123
---   carlos@pepmake.com → carlos123
---   oliver@pepmake.com → oliver123
---
--- These are stored in the new secure format below.
--- To generate new hashes, use the createPasswordRecord() function from _utils/crypto.js
+-- SECURITY: Demo partner accounts with hardcoded password hashes were removed
+-- from this file. Never commit password hashes or plaintext credentials to the
+-- repository. Create partners via /partner/signup, or generate a password record
+-- with createPasswordRecord() from functions/_utils/crypto.js and insert manually.
 
--- 1. Partners with PBKDF2-hashed passwords
--- The salt:hash values below were generated with PBKDF2-SHA256, 100k iterations
-INSERT INTO partners (id, email, password_hash, main_code, name, role, clicks_base) VALUES
-(1, 'sarah@pepmake.com',  '0b0081c82396d0b6419b7d3b17428e7fba73aa505e96175121a092f41a74dbf5:be6f428a0ebc0869fdaaa26cbd18da9d335798a4fc16938e00850e72a6abb44f', 'SARAH20', 'Sarah Jenkins', 'Direct Partner', 0),
-(2, 'carlos@pepmake.com', '6244f77adf6869e7d5cb7407ad46b601009f63b2fd7fecd6ad064a5c8a43e369:4a87b1a96901cea3e36d5c657852b605fc819fca852923db8bb10b9d886de664', 'CARLOS15', 'Carlos Mendez', 'Senior Agent', 0),
-(3, 'oliver@pepmake.com', '866521948813c54e59bb88fc9c4ce69e1df5732e7c10698032cbbbe289fe5cd9:d8a43e37bba9609a40e06bface38a45547a06eb345ac328592c8f74036c282be', 'OLIVER10', 'Oliver Hansen', 'Clinical Partner', 0);
-
--- 2. Default Campaign Codes
-INSERT INTO partner_codes (id, partner_id, campaign_code, campaign_name) VALUES
-(1, 1, 'SARAH20', 'Default Master Code'),
-(2, 2, 'CARLOS15', 'Default Master Code'),
-(3, 3, 'OLIVER10', 'Default Master Code');
-
--- 3. Product Catalog Definitions
+-- 1. Product Catalog Definitions
 INSERT INTO products (id, name, abbreviation, description, category, purity, purity_image, tag, is_powder) VALUES
 ('bpc-157', 'BPC-157 Research Kit', 'BPC', 'High-stability clinical grade body protection compound.', 'standard-powders', '99.2%', 'bpc157_coa.png', 'Best Seller', 1),
 ('tb-500', 'TB-500 Reagent Kit', 'TB5', 'Premium thymosin beta-4 recovery agent.', 'standard-powders', '99.4%', 'tb500_coa.png', 'Most Popular', 1),
@@ -34,7 +14,7 @@ INSERT INTO products (id, name, abbreviation, description, category, purity, pur
 ('tirzepatide', 'Tirzepatide Dual GLP-1/GIP', 'T100', 'Highly stable metabolic study compound.', 'weight-management', '99.6%', 'tirzepatide_coa.png', 'High Efficacy', 1),
 ('retatrutide', 'Retatrutide Triple Agonist', 'RT20', 'Advanced next-generation metabolic research peptide.', 'weight-management', '99.7%', 'retatrutide_coa.png', 'New Arrival', 1);
 
--- 4. Product Specifications and Price Points
+-- 2. Product Specifications and Price Points
 INSERT INTO product_specs (product_id, specification, price, original_price, unit_weight) VALUES
 ('bpc-157', '5mg/vial x 10 vials', 230.00, 320.00, 0.12),
 ('bpc-157', '10mg/vial x 10 vials', 390.00, 550.00, 0.12),
@@ -53,7 +33,7 @@ INSERT INTO product_specs (product_id, specification, price, original_price, uni
 -- NOTE: Fake seed deductions (previously ~$1,800) have been REMOVED (LOW FIX #23).
 -- Real deductions are only created when partners use store credit at checkout.
 
--- 5. Insert Logistics Channels & Rates (Converted from RMB at 6.7 Exchange Rate + Ceiling Rules)
+-- 3. Insert Logistics Channels & Rates (Converted from RMB at 6.7 Exchange Rate + Ceiling Rules)
 -- 规则: 首重取整+2美元，续重取整至5的倍数
 -- 欧洲(304/80): $48 / $15 (5-8天) | 大陆联邦(500/70): $77 / $15 (7-9天) | 香港联邦(460/50): $71 / $10 (7-9天) | 东南亚(280/80): $44 / $15 (3-5天) | 南美(320/80): $50 / $15 (12-15天)
 INSERT INTO shipping_rates (country_code, country_name, channel_name, base_weight, base_price, extra_weight_unit, extra_price, free_shipping_threshold, estimated_days) VALUES
@@ -97,7 +77,7 @@ INSERT INTO shipping_rates (country_code, country_name, channel_name, base_weigh
 -- 全球默认备用 (Global Default Fallback: 首重 $48 / 续重 $15)
 ('DEFAULT', 'Global Default', 'Standard Global Direct Line', 0.5, 48.00, 0.5, 15.00, 350.00, '7-10 Days');
 
--- 6. Insert Initial Scientific Research Articles
+-- 4. Insert Initial Scientific Research Articles
 INSERT INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, is_published) VALUES
 ('retatrutide-triple-agonist-guide', 
  'Retatrutide (GIP/GLP-1/Glucagon Triple Agonist): Mechanism of Action & Synthesis Protocol', 

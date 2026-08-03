@@ -3,18 +3,7 @@
  * All API endpoints should use these helpers for consistent security posture.
  */
 
-import { getConfig } from './site-config.js';
-
 let _allowedOrigin = null;
-let _originLoaded = false;
-
-async function resolveOrigin(env) {
-    if (!_originLoaded) {
-        _allowedOrigin = env?.ALLOWED_ORIGIN || await getConfig(env, 'ALLOWED_ORIGIN') || 'https://pepmake.com';
-        _originLoaded = true;
-    }
-    return _allowedOrigin;
-}
 
 /**
  * Builds standard security headers applied to every API response.
