@@ -502,7 +502,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                 </section>
 
                 {relatedArticles.length > 0 && (
-                    <section style={{ background: 'var(--bg-primary)', padding: '40px 0 0 0' }}>
+                    <section style={{ background: 'var(--bg-primary)', padding: '40px 0 56px 0' }}>
                         <div className="section-container">
                             <div style={{ marginBottom: '22px' }}>
                                 <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>

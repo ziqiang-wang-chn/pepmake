@@ -373,7 +373,7 @@ function SimpleMarkdownRenderer({ content }) {
 
 export default function Blog() {
     const { t } = useI18n();
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const { slug: slugParam } = useParams();
     const [articles, setArticles] = useState([]);
     const [loadingArticles, setLoadingArticles] = useState(true);
@@ -384,6 +384,36 @@ export default function Blog() {
     const [lightboxImage, setLightboxImage] = useState(null);
     const [articleRetryTick, setArticleRetryTick] = useState(0);
 
+    // --- Blog list pagination ---
+    const ARTICLES_PER_PAGE = 9;
+    const [currentPage, setCurrentPage] = useState(() => {
+        const p = parseInt(searchParams.get('page') || '1', 10);
+        return Number.isFinite(p) && p >= 1 ? p : 1;
+    });
+
+    // Search input change: reset to page 1 and drop the ?page= param
+    const handleSearchChange = (value) => {
+        setSearchQuery(value);
+        setCurrentPage(1);
+        if (searchParams.get('page')) {
+            const next = new URLSearchParams(searchParams);
+            next.delete('page');
+            setSearchParams(next, { replace: true });
+        }
+    };
+
+    // Navigate to a specific page, syncing the ?page= URL param for SEO/deep-links
+    const changePage = (page) => {
+        setCurrentPage(page);
+        const next = new URLSearchParams(searchParams);
+        if (page <= 1) {
+            next.delete('page');
+        } else {
+            next.set('page', String(page));
+        }
+        setSearchParams(next, { replace: true });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
     // Fetch articles dynamically from Cloudflare D1 API (/api/articles)
     useEffect(() => {
@@ -617,6 +647,11 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
         return matchesCat && matchesSearch;
     });
 
+    // Paginate the filtered list
+    const totalPages = Math.max(1, Math.ceil(filteredArticles.length / ARTICLES_PER_PAGE));
+    const safePage = Math.min(currentPage, totalPages);
+    const paginatedArticles = filteredArticles.slice((safePage - 1) * ARTICLES_PER_PAGE, safePage * ARTICLES_PER_PAGE);
+
     return (
         <div style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh', paddingBottom: '80px', position: 'relative', overflowX: 'hidden' }}>
             
@@ -779,8 +814,8 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             <input
                                 type="text" 
                                 className="unified-search-input"
-                                value={searchQuery} 
-                                onChange={(e) => setSearchQuery(e.target.value)} 
+                                value={searchQuery}
+                                onChange={(e) => handleSearchChange(e.target.value)}
                                 placeholder={t('blog.searchPlaceholder')}
                             />
                             {searchQuery && (
@@ -799,6 +834,9 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                                 {searchQuery ? `Found ${filteredArticles.length} article${filteredArticles.length !== 1 ? 's' : ''}` : `${filteredArticles.length} research article${filteredArticles.length !== 1 ? 's' : ''}`}
+                                {totalPages > 1 && (
+                                    <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}> &nbsp;·&nbsp; Page {safePage} of {totalPages}</span>
+                                )}
                             </span>
                         </div>
 
@@ -847,7 +885,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                 }
                             `}</style>
                             <div className="blog-article-grid">
-                                {filteredArticles.map(art => (
+                                {paginatedArticles.map(art => (
                                     <article key={art.id} className="blog-article-item">
                                         <div className="blog-article-image" style={{ height: '200px', overflow: 'hidden', position: 'relative' }}>
                                             <img
@@ -917,6 +955,57 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                     </article>
                                 ))}
                             </div>
+
+                            {totalPages > 1 && (
+                                <nav aria-label="Research articles pagination" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', marginTop: '40px', flexWrap: 'wrap' }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => changePage(safePage - 1)}
+                                        disabled={safePage <= 1}
+                                        aria-label="Previous page"
+                                        style={{
+                                            padding: '8px 14px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)',
+                                            background: 'var(--bg-secondary)', color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.85rem',
+                                            cursor: safePage <= 1 ? 'not-allowed' : 'pointer', opacity: safePage <= 1 ? 0.4 : 1
+                                        }}
+                                    >
+                                        &larr; Prev
+                                    </button>
+
+                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+                                        <button
+                                            key={p}
+                                            type="button"
+                                            onClick={() => changePage(p)}
+                                            aria-current={p === safePage ? 'page' : undefined}
+                                            aria-label={`Page ${p}`}
+                                            style={{
+                                                minWidth: '36px', padding: '8px 0', borderRadius: 'var(--border-radius-sm)',
+                                                border: p === safePage ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
+                                                background: p === safePage ? 'var(--accent-color)' : 'var(--bg-secondary)',
+                                                color: p === safePage ? '#ffffff' : 'var(--text-primary)',
+                                                fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer'
+                                            }}
+                                        >
+                                            {p}
+                                        </button>
+                                    ))}
+
+                                    <button
+                                        type="button"
+                                        onClick={() => changePage(safePage + 1)}
+                                        disabled={safePage >= totalPages}
+                                        aria-label="Next page"
+                                        style={{
+                                            padding: '8px 14px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)',
+                                            background: 'var(--bg-secondary)', color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.85rem',
+                                            cursor: safePage >= totalPages ? 'not-allowed' : 'pointer', opacity: safePage >= totalPages ? 0.4 : 1
+                                        }}
+                                    >
+                                        Next &rarr;
+                                    </button>
+                                </nav>
+                            )}
                             </div>
                         )}
                     </div>
