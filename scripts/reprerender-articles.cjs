@@ -30,7 +30,13 @@ const ROUTES = [
     'blog/white-label-peptide-guide',
     'blog/peptide-supplier-red-flags',
     'blog/peptide-skincare-ingredients-guide',
-    'blog/lab-beginner-peptide-mistakes'
+    'blog/lab-beginner-peptide-mistakes',
+    'blog/cjc-1295-research-peptide',
+    'blog/ipamorelin-research-peptide',
+    'blog/sermorelin-research-peptide',
+    'blog/aod-9604-research-peptide',
+    'blog/selank-research-peptide',
+    'blog/semax-research-peptide'
 ];
 
 const PRODUCT_ROUTES = [
