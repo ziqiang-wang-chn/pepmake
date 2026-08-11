@@ -36,7 +36,14 @@ const ROUTES = [
     'blog/sermorelin-research-peptide',
     'blog/aod-9604-research-peptide',
     'blog/selank-research-peptide',
-    'blog/semax-research-peptide'
+    'blog/semax-research-peptide',
+    'blog/glutathione-research-peptide',
+    'blog/oxytocin-research-peptide',
+    'blog/melanotan-ii-research-peptide',
+    'blog/pt-141-research-peptide',
+    'blog/thymosin-alpha-1-research-peptide',
+    'blog/kisspeptin-10-research-peptide',
+    'blog/dsip-research-peptide'
 ];
 
 const PRODUCT_ROUTES = [

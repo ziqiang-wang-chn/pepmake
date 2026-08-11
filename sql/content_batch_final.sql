@@ -472,6 +472,125 @@ The sequence, quantity, purity, modifications and any labeling requirements.
 2. Thirteen decades of peptide synthesis: key developments in solid-phase peptide synthesis and amide bond formation utilized in peptide ligation. Amino Acids (2018). [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/29185032/)
 3. Fundamental aspects of SPPS and green chemical peptide synthesis. J Pept Sci (2025). [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/40210223/)
 4. Peptides as therapeutic agents: challenges and opportunities, including synthesis and quality considerations. Molecules (2023). [PMC article](https://pmc.ncbi.nlm.nih.gov/articles/PMC10609221/)', 'Buyer''s Guides', 'PEPMAKE Research Team', 'Synthesis & Business Team', '2026-08-03', '7 min read', 'custom peptide synthesis, custom peptide synthesis service, solid phase peptide synthesis, SPPS, peptide OEM', '/r2/research/custom-peptide-synthesis-guide.webp?v=1', '', '[{"q":"What is custom peptide synthesis?","a":"Custom peptide synthesis is a service where a manufacturer builds a specific amino acid sequence for you, then purifies and tests it, usually using solid-phase peptide synthesis (SPPS)."},{"q":"How long does custom peptide synthesis take?","a":"Short peptides (under 30 amino acids) typically take 1-3 weeks including purification, quality control and shipping. Longer or difficult sequences take longer."},{"q":"What purity can I request?","a":"Common grades are crude, 85-90%, 95% and 98%+. Research purity of 99%+ by HPLC is available for most sequences."},{"q":"What information do I need to provide?","a":"The amino acid sequence, quantity, desired purity, modifications (such as acetylation or amidation), salt form and any special labeling."}]', 1, datetime('now'));
+INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('dsip-research-peptide', 'DSIP Research Peptide: Delta Sleep-Inducing Peptide Neuropeptide', 'DSIP research peptide guide: delta sleep-inducing peptide nonapeptide chemistry, sleep research findings, and how to source lab-grade DSIP for studies.', '## Short answer
+
+> What is a DSIP research peptide? DSIP (delta sleep-inducing peptide) is a nonapeptide with the sequence Trp-Ala-Gly-Gly-Asp-Ala-Ser-Gly-Glu, isolated from brain and studied in sleep and neuroendocrine research for its reported influence on slow-wave (delta) sleep. It is sold as a lyophilized research powder and is not for human use.
+
+## DSIP: chemical identity and structure
+
+DSIP (delta sleep-inducing peptide) is a nonapeptide with the sequence Trp-Ala-Gly-Gly-Asp-Ala-Ser-Gly-Glu, a molecular weight of approximately 849 Da, and CAS number 69431-45-4. It is a linear peptide with no cysteine residues and no disulfide bridge, which distinguishes it structurally from cyclic neuropeptides such as oxytocin [1]. Its sequence is not closely related to any other known peptide family, which has made its biology difficult to place within established peptide systems [4]. In contrast to neurohypophysial nonapeptides such as oxytocin, DSIP is neither C-terminally amidated nor cyclized, and its synthesis is comparatively straightforward, which makes purity and exact sequence the main quality considerations for research material.
+
+## Discovery and research history
+
+DSIP was isolated in 1977 by the Basel group of Schoenenberger and Monnier from the cerebral venous blood of rabbits subjected to electrical stimulation of the intralaminar thalamus, a manipulation that induces slow-wave (delta) sleep [2]. The isolation followed earlier work establishing that delta sleep could be transferred humorally via cerebrospinal dialysate from sleeping donor rabbits. In the 1977 characterization, intraventricular infusion of the synthetic nonapeptide enhanced delta and spindle EEG activity in rabbits, and structure-activity experiments showed that only the full sequence, and not metabolic fragments or sequence variants, produced this effect [2]. Species differences were apparent even in the early work: in rabbits, rats, mice, and humans the reported effects centered on delta (slow-wave) sleep, whereas in cats effects on REM sleep predominated [1][2].
+
+A follow-up study in the same year demonstrated that the synthetic peptide crosses the blood-brain barrier, since systemic (intravenous) administration of 30 nmol/kg DSIP significantly increased cortical delta activity in freely moving rabbits [3].
+
+## DSIP in sleep research
+
+The peptide''s name reflects its reported origin as a sleep factor, and the early literature describes effects on slow-wave (delta) sleep. The 1984 review by Graf and Kastin surveys this body of work, describing reported effects on delta sleep in rabbits, rats, mice, and humans, while noting that in cats effects on REM sleep predominated [1]. The review also describes a U-shaped relationship between the amount administered and the response, meaning effects did not scale monotonically with the quantity given [1].
+
+It is important for researchers to know that the sleep literature on DSIP is not uniform. Later analysis by Kovalzon and Strekalova characterized DSIP as a still unresolved riddle, noting that the link between DSIP and sleep remains poorly documented because the DSIP gene, protein, and receptor have never been identified [4]. This framing is widely cited and is the appropriate context for interpreting the older sleep studies [4]. Reports in human subjects were based on small samples and did not consistently reproduce the effects seen in animal models, and the link between DSIP and sleep remains poorly documented [1][4].
+
+## DSIP-like immunoreactivity and the search for endogenous material
+
+A notable feature of the DSIP literature is that DSIP-like immunoreactivity has been detected widely, not only in brain but in peripheral organs and plasma across several mammalian species [1]. The Graf and Kastin review already documented the presence of DSIP-like material in these compartments using radioimmunoassay and immunohistochemistry [1]. Because no precursor gene has been confirmed, biosynthetic studies suggest endogenous DSIP-like immunoreactivity may correspond to larger, glycosylated precursor material rather than the free nonapeptide [4]. This has led to the hypothesis that DSIP-like peptides, structurally related but not identical to DSIP, may be the actual endogenous effectors, and that the free nonapeptide studied in the laboratory may be one member of a larger family [4].
+
+## Broader neuroendocrine and physiological research
+
+Beyond sleep, the peptide has been studied for a range of physiological effects. The Graf and Kastin review summarizes reported influences on electrophysiological activity, brain neurotransmitter levels, circadian and locomotor patterns, hormonal systems, psychological performance, and interactions with neuropharmacological agents [1]. Because the review was published in 1984, it consolidates the first decade of research and remains the standard starting point for researchers entering the field [1].
+
+The breadth of these reported effects, combined with the absence of an identified receptor or precursor gene, is precisely why DSIP remains a subject of active interest in neuropeptide research: it is an orphan molecule with a large but heterogeneous literature [4]. Reported effects in the broader physiological sphere include influences on psychological performance and interactions with neuropharmacological agents, in addition to the hormonal and circadian measures covered in the review [1].
+
+## Neuroendocrine and stress-related research on DSIP
+
+Beyond sleep, DSIP has been studied for its reported effects on hormonal systems and on the neuroendocrine axis. The 1984 review already placed DSIP in this broad physiological context, and subsequent research explored these themes further, particularly the relationship between DSIP and stress-related processes and its reported interactions with neuropharmacological agents [1][4]. Because these studies span sleep, stress, and neuroendocrine research, DSIP has historically been positioned as a neuromodulator rather than a classic hormone or neurotransmitter. The Kovalzon and Strekalova analysis emphasizes that the absence of a confirmed receptor and precursor has kept this positioning provisional [4].
+
+## Open questions in DSIP research
+
+Three central unknowns define the current DSIP research landscape:
+
+1. No cloned receptor or characterized binding site has been definitively assigned to DSIP, despite autoradiographic and binding studies in the older literature [4].
+2. No precursor gene has been confirmed, and biosynthetic studies suggest endogenous DSIP-like immunoreactivity may derive from larger, glycosylated precursor material [4].
+3. The sleep-promoting effect is inconsistent across laboratories, leading to the hypothesis that structurally similar DSIP-like peptides may mediate the effects attributed to DSIP [4].
+
+For researchers, these open questions mean DSIP is best understood as a research peptide whose name reflects its history rather than a settled mechanism, and whose study requires careful attention to the primary literature.
+
+## Experimental considerations in DSIP research
+
+Researchers working with DSIP should account for several features of the literature when designing experiments:
+
+- The reported effects follow a non-monotonic relationship with the amount administered and the timing of infusion, so careful concentration-response studies are warranted [1].
+- Sleep-related endpoints have been inconsistent across laboratories, and the most reproducible findings are reported in the neuroendocrine and stress-related literature rather than in simple sleep assays [1][4].
+- Because the identity of the endogenous effector is unresolved, results obtained with the synthetic nonapeptide should be interpreted as evidence about DSIP-like peptides generally [4].
+- EEG-based slow-wave recording remains the classic readout, but the broader physiological effects described in the review are equally common research targets [1].
+
+## DSIP compared with related research peptides
+
+DSIP is one of several neuropeptides studied in sleep and neuroendocrine research:
+
+- DSIP is the nonapeptide delta sleep-inducing peptide, studied for slow-wave sleep and neuroendocrine effects [1].
+- Epitalon is a short tetrapeptide (Ala-Glu-Asp-Gly) studied in pineal gland and longevity research. See the [Epitalon research guide](https://pepmake.com/blog/epitalon-research-peptide) and [Epitalon product page](https://pepmake.com/products/epitalon).
+- Selank and Semax are synthetic heptapeptides studied as nootropic neuropeptides. See the [Selank](https://pepmake.com/blog/selank-research-peptide) and [Semax](https://pepmake.com/blog/semax-research-peptide) research guides.
+- Oxytocin is another neurohypophysial nonapeptide studied for social behavior, as discussed in our [oxytocin research peptide guide](https://pepmake.com/blog/oxytocin-research-peptide).
+
+DSIP is often grouped with other neuropeptides and short regulatory peptides, and the [neuropeptide research category](https://pepmake.com/category/neuropeptide-research) provides a starting point for comparing related compounds. The lyophilized research-grade DSIP is available on the [DSIP product page](https://pepmake.com/products/dsip).
+
+For an overview of the neuropeptide category, see [neuropeptide research](https://pepmake.com/category/neuropeptide-research) and [what are peptides](https://pepmake.com/blog/what-are-peptides).
+
+## How to evaluate research-grade DSIP
+
+DSIP is a linear nonapeptide that is straightforward to synthesize, so purity is the main quality consideration:
+
+- Purity by HPLC: look for at least 98% purity by high-performance liquid chromatography.
+- Identity by mass spectrometry: the measured molecular mass should match the approximately 849 Da theoretical mass of the nonapeptide.
+- Sequence verification: confirm the exact Trp-Ala-Gly-Gly-Asp-Ala-Ser-Gly-Glu sequence, since minor impurities or truncations are detectable by LC-MS.
+- Batch-specific COA: verify the certificate of analysis corresponds to the batch received using the [batch verification portal](https://pepmake.com/quality).
+- RUO labeling: the product must be clearly labeled for laboratory research use only.
+
+Because DSIP is a simple linear peptide with no post-translational modifications, sequence verification by mass spectrometry is the decisive quality control step. Suppliers should provide the measured mass alongside the HPLC trace, and the certificate of analysis should be specific to the batch received. Lyophilized material is preferred for stability during shipping, and reconstituted solutions should be prepared fresh and used within the time frame specified by the protocol.
+
+For interpreting purity data, see [peptide COA guide](https://pepmake.com/blog/peptide-coa-guide) and [HPLC vs mass spectrometry peptide purity](https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity).
+
+## Storage and handling
+
+Lyophilized DSIP is stable under standard peptide storage conditions:
+
+- Store at -20 degrees C, protected from light and moisture.
+- Allow the vial to reach room temperature before opening.
+- Reconstitute only with the solvent specified in your laboratory protocol.
+- Avoid repeated freeze-thaw cycles by aliquoting reconstituted material.
+
+For a detailed protocol, see [peptide reconstitution and laboratory handling](https://pepmake.com/blog/peptide-reconstitution-handling-protocol) and [how to store peptides](https://pepmake.com/blog/how-to-store-peptides).
+
+## Summary
+
+DSIP is a nonapeptide (Trp-Ala-Gly-Gly-Asp-Ala-Ser-Gly-Glu) isolated from rabbit brain and studied for its reported influence on slow-wave (delta) sleep and a range of neuroendocrine and physiological parameters. Its research history spans the 1977 isolation, the 1984 Graf and Kastin review, and modern analyses describing it as a still-unresolved molecule with no identified receptor or precursor. Laboratory-grade DSIP should be verified for HPLC purity, mass-spectrometry identity, exact sequence, and batch-specific COA.
+
+## FAQ
+
+**What is DSIP?**
+
+DSIP (delta sleep-inducing peptide) is a nonapeptide with the sequence Trp-Ala-Gly-Gly-Asp-Ala-Ser-Gly-Glu (~849 Da, CAS 69431-45-4), isolated from brain and studied in sleep research.
+
+**How was DSIP discovered?**
+
+DSIP was isolated in 1977 from the cerebral venous blood of rabbits undergoing slow-wave-sleep-inducing thalamic stimulation, and was shown to enhance delta EEG activity upon intraventricular infusion.
+
+**What is DSIP studied for in research?**
+
+DSIP is studied in sleep research for its reported effects on slow-wave (delta) sleep, and in neuropeptide research for its reported neuroendocrine and physiological effects, including influences on hormonal systems.
+
+**What purity should research-grade DSIP have?**
+
+Look for at least 98% purity by HPLC, mass-spectrometry identity confirmation, exact sequence verification, and a batch-specific COA.
+
+## References
+
+1. Graf MV, Kastin AJ. Delta-sleep-inducing peptide (DSIP): a review. Neurosci Biobehav Rev. 1984;8(1):83-93. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/6145137/)
+2. Schoenenberger GA, Monnier M. Characterization of a delta-electroencephalogram (-sleep)-inducing peptide. Proc Natl Acad Sci USA. 1977;74(3):1282-1286. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/265572/)
+3. Monnier M, Dudler L, Gachter R, Schoenenberger GA. Transport of the synthetic peptide DSIP through the blood-brain barrier in rabbit. Experientia. 1977;33(12):1609-1610. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/590449/)
+4. Kovalzon VM, Strekalova TV. Delta sleep-inducing peptide (DSIP): a still unresolved riddle. J Neurochem. 2006;97(2):303-309. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/16539679/)', 'Peptide Science', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-11', '10 min read', 'DSIP research peptide, delta sleep-inducing peptide, nonapeptide neuropeptide, sleep research, DSIP slow-wave sleep, neuropeptide research', '/r2/research/dsip-research-peptide.webp', 'DSIP', '[{"q":"What is DSIP?","a":"DSIP (delta sleep-inducing peptide) is a nonapeptide with the sequence Trp-Ala-Gly-Gly-Asp-Ala-Ser-Gly-Glu (~849 Da, CAS 69431-45-4), isolated from brain and studied in sleep research."},{"q":"How was DSIP discovered?","a":"DSIP was isolated in 1977 from the cerebral venous blood of rabbits undergoing slow-wave-sleep-inducing thalamic stimulation, and was shown to enhance delta EEG activity upon intraventricular infusion."},{"q":"What is DSIP studied for in research?","a":"DSIP is studied in sleep research for its reported effects on slow-wave (delta) sleep, and in neuropeptide research for its reported neuroendocrine and physiological effects, including influences on hormonal systems."},{"q":"What purity should research-grade DSIP have?","a":"Look for at least 98% purity by HPLC, mass-spectrometry identity confirmation, exact sequence verification, and a batch-specific COA."}]', 1, datetime('now'));
 INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('epitalon-research-peptide', 'Epitalon (Epithalon): Research Profile of the Tetrapeptide', 'Epitalon is a synthetic tetrapeptide (Ala-Glu-Asp-Gly) studied in telomere and pineal research. This profile covers its structure and buying checklist.', '## Short answer
 
 > Epitalon (also written Epithalon) is a synthetic tetrapeptide with the sequence Ala-Glu-Asp-Gly. It has been studied since the 1990s in telomere biology, pineal gland research and longevity-related models. It is sold as a lyophilized research powder for laboratory use only.
@@ -814,6 +933,125 @@ Batch-specific COA, HPLC purity, MS identity and RUO labeling.
 3. Wilding JPH, et al. Once-weekly semaglutide in adults with overweight or obesity (STEP 1). N Engl J Med. 2021;384(11):989-1002. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/33567185/)
 4. Jastreboff AM, et al. Tirzepatide once weekly for the treatment of obesity (SURMOUNT-1). N Engl J Med. 2022;387(3):205-216. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/35658024/)
 5. Rosenstock J, et al. Retatrutide, a GIP, GLP-1 and glucagon receptor agonist, for people with type 2 diabetes. Lancet. 2023;402(10401):529-544. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/37385280/)', 'GLP-1 & Metabolic Research', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-03', '10 min read', 'GLP-1 research peptides, GLP-1 receptor agonist, tirzepatide research, retatrutide research, metabolic research peptides', '/r2/research/glp-1-research-peptides-buyers-guide.webp?v=1', 'Semaglutide, Tirzepatide, Retatrutide', '[{"q":"What are GLP-1 research peptides?","a":"GLP-1 research peptides are compounds that activate the GLP-1 receptor pathway, including mono-agonists, dual GIP/GLP-1 agonists and triple agonists. They are used in metabolic pathway research."},{"q":"What is the difference between mono, dual and triple agonists?","a":"Mono-agonists target only the GLP-1 receptor; dual agonists also target GIP; triple agonists additionally target the glucagon receptor. More targets mean more receptor pathways in one molecule."},{"q":"Are GLP-1 research peptides for human use?","a":"No. PEPMAKE sells them as lyophilized research powders for laboratory research only, not for human consumption."},{"q":"What should I check before buying GLP-1 research peptides?","a":"Batch-specific COA with HPLC purity and MS identity, correct sequence documentation, lyophilized form, and RUO labeling."}]', 1, datetime('now'));
+INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('glutathione-research-peptide', 'Glutathione Research Peptide: GSH Antioxidant Tripeptide in Oxidative Stress Research', 'Glutathione research peptide guide: GSH antioxidant tripeptide chemistry, redox buffer function, and how glutathione is studied in oxidative stress research.', '## Short answer
+
+> What is a glutathione research peptide? Glutathione (GSH) is the tripeptide gamma-L-glutamyl-L-cysteinylglycine, a 307.3 Da endogenous antioxidant molecule that acts as the major cellular redox buffer and a cofactor for glutathione peroxidase and glutathione S-transferase. It is sold as a lyophilized research powder and is not for human use.
+
+## Glutathione: chemical identity and structure
+
+Glutathione (GSH) is a linear tripeptide assembled from three amino acids: gamma-L-glutamyl-L-cysteinyl-glycine. The unusual gamma-linkage between the glutamate and cysteine residues, formed through the gamma-carboxyl group of glutamate rather than the typical alpha-peptide bond, is a defining structural feature that distinguishes glutathione from ordinary protein peptides and protects it from most peptidases [1]. With a molecular weight of 307.3 Da and CAS number 70-18-8, glutathione is the most abundant low-molecular-weight thiol in aerobic cells, present at millimolar concentrations in most tissues [2][3].
+
+The cysteine thiol (-SH) group is the reactive center of the molecule. In its reduced form (GSH), the thiol is available to donate electrons to reactive species; when it does so, two glutathione molecules become linked through a disulfide bridge to form glutathione disulfide (GSSG). This reversible GSH/GSSG interconversion lies at the heart of glutathione''s biological function [3].
+
+Because it is a tripeptide synthesized inside cells rather than a larger signaling peptide, glutathione behaves differently from the receptor-targeted research peptides that dominate much of the peptide catalog. It is studied primarily as a redox-active molecule and enzyme cofactor rather than as a receptor ligand [2].
+
+## Glutathione as a cellular redox buffer
+
+The single most important property of glutathione is its function as a cellular redox buffer. The GSH/GSSG ratio defines the reducing capacity of the intracellular environment; under physiological conditions this ratio is strongly weighted toward the reduced form, keeping the cytosol in a reduced state [3][4]. When reactive oxygen species such as hydrogen peroxide, superoxide, or hydroxyl radical challenge the cell, GSH is consumed as it neutralizes these species and is converted to GSSG. Glutathione reductase then regenerates GSH using NADPH, closing the cycle [1][2].
+
+This buffering function makes glutathione central to oxidative stress research. Experimental models that perturb the GSH/GSSG ratio, whether by depleting glutathione, inhibiting its synthesis, or imposing an oxidative challenge, are widely used to study how cells tolerate oxidative stress and how redox signaling is coordinated [1]. The Bajic and colleagues review positions glutathione as the most abundant antioxidant in the heart and describes how disruptions in redox homeostasis, involving shifts toward either oxidative stress or reductive stress, may impair cellular signaling and protein handling [1].
+
+## The glutathione system: enzymes and cofactors
+
+Beyond acting as a direct scavenger, glutathione serves as a cofactor for several enzyme families that carry out most of its antioxidant and detoxification work in the cell:
+
+- Glutathione peroxidases (GPx) reduce hydrogen peroxide and lipid hydroperoxides using GSH as the electron donor, protecting membranes and proteins from oxidative damage [3].
+- Glutathione S-transferases (GST) conjugate GSH to electrophilic xenobiotics and endogenous reactive metabolites, a major route of detoxification [2].
+- Glutaredoxins and protein S-glutathionylation use GSH to reversibly modify protein cysteine residues, a post-translational mechanism that participates in redox signaling [3].
+
+The 2023 Ageing Research Reviews review by Lapenna summarizes this enzyme network and its role in maintaining thiol status, linking glutathione and its dependent enzymes to age-related changes in tissue function [3].
+
+## Glutathione in redox signaling
+
+Beyond bulk antioxidant defense, glutathione participates in signaling through reversible oxidative modifications of proteins. When reactive species oxidize a protein cysteine residue, glutathione can attach to that residue, a post-translational modification called S-glutathionylation that alters enzyme activity in a reversible manner [3]. Because the modification can be reversed by glutaredoxins, cells can convert transient oxidative episodes into controlled, temporary changes in protein function, in effect transducing redox state into signaling output [3]. The Aoyama and Nakaki review in Molecules describes glutathione as the most important thiol-containing molecule for maintaining intracellular redox balance, functioning as a redox buffer, antioxidant, and enzyme cofactor [4]. This signaling dimension explains why research use of glutathione extends beyond simple antioxidant assays into studies of how oxidative stress influences gene expression, cell-cycle control, and survival decisions [3][4].
+
+## Glutathione synthesis and the gamma-glutamyl cycle
+
+Glutathione is synthesized de novo in the cytosol by two ATP-dependent enzymes. Glutamate-cysteine ligase (GCL) first ligates glutamate and cysteine, and this step is rate-limiting and regulated by the availability of cysteine. Glutathione synthetase then adds glycine to complete the tripeptide [2]. The gamma-glutamyl cycle describes the continuous synthesis, export, extracellular degradation, and resynthesis of glutathione that maintains cellular homeostasis [2].
+
+The dependence on cysteine availability makes glutathione synthesis sensitive to cellular cysteine supply. In neurons, the excitatory amino acid carrier 1 (EAAC1) mediates cysteine uptake for glutathione production, and dysfunction of this carrier has been linked to impaired neuronal glutathione synthesis and increased vulnerability to oxidative stress in aging-related neuroscience research [4].
+
+## Glutathione in oxidative stress research
+
+Glutathione is a standard reagent in oxidative stress research, where it is used in several distinct ways:
+
+- As a positive control or reference redox agent in assays that measure antioxidant capacity.
+- As a substrate for reconstituting glutathione peroxidase or glutathione S-transferase activity in vitro.
+- In cell-culture models where glutathione depletion or supplementation is used to manipulate the redox state and observe downstream effects on signaling and cell survival.
+
+The redox-homeostasis framing of the Bajic review is directly relevant here: it argues that glutathione participates in a homeostatic balance, and that disturbances in either direction, oxidative or reductive, are associated with pathology in cardiovascular research models [1]. This positions glutathione not simply as a scavenger but as a node in a regulatory network that integrates antioxidant defense with signaling [1][3].
+
+Typical experimental designs measure glutathione status by quantifying total glutathione, reduced GSH, or the GSH/GSSG ratio in tissue or cell lysates, and relate these values to markers of oxidative damage. Depletion protocols using inhibitors of glutamate-cysteine ligase provide a controlled way to lower cellular glutathione, while supplementation with cell-permeable precursors is used to raise it. These manipulations are standard across oxidative stress and redox biology research [2][4].
+
+## Research history and key findings
+
+Glutathione has been studied for well over a century, and its biochemistry is among the best characterized of any cellular metabolite. The modern framework, comprising two-step synthesis, the GSH/GSSG redox couple, and the enzyme network of glutathione peroxidase, glutathione S-transferase, and glutathione reductase, was consolidated in the mid-to-late twentieth century and has been summarized repeatedly since [2]. The 2004 Journal of Nutrition review by Wu and colleagues remains a widely cited synthesis of glutathione metabolism and its physiological roles [2].
+
+Recent reviews have extended this picture in directions directly relevant to research use. First, the relationship between glutathione status and age-related decline: the 2023 Ageing Research Reviews review describes how glutathione levels decline with age in association with impaired biosynthesis, while elderly individuals with high glutathione status tend to maintain excellent physical and mental health parameters [3]. Second, the molecular detail of tissue-specific synthesis, illustrated by the EAAC1 work in neurons [4]. Together these reviews provide a robust factual basis for designing oxidative stress experiments around glutathione.
+
+## Glutathione compared with related research peptides
+
+Researchers choosing an antioxidant-focused compound for their panel have several options that differ mechanistically:
+
+- Glutathione (GSH) is the endogenous tripeptide redox buffer and the direct substrate for glutathione peroxidase and glutathione S-transferase [2].
+- GHK-Cu is a copper-binding tripeptide studied for its influence on matrix-remodeling and antioxidant gene expression in dermal research. See our [GHK-Cu research guide](https://pepmake.com/blog/ghk-cu-copper-peptide-skin-research) and the [GHK-Cu product page](https://pepmake.com/products/ghk-cu).
+- MOTS-c is a 16-amino-acid mitochondrial-derived peptide studied in metabolic research. See our [MOTS-c research guide](https://pepmake.com/blog/mots-c-research-peptide) and [MOTS-c product page](https://pepmake.com/products/mots-c).
+- The redox coenzyme NAD+ is often studied in parallel with glutathione in cellular-energy and longevity research. See our [NAD+ research guide](https://pepmake.com/blog/nad-plus-longevity-research) and [NAD+ product page](https://pepmake.com/products/nad-plus).
+
+Unlike receptor-targeted peptides, glutathione''s value in the laboratory comes from its fundamental redox chemistry rather than a specific receptor interaction. For an overview of the broader peptide landscape, see [what are peptides](https://pepmake.com/blog/what-are-peptides). Researchers building an antioxidant-focused research panel may also browse the [antioxidant research category](https://pepmake.com/category/antioxidant-research) for related compounds. The lyophilized research-grade material is available on the [glutathione product page](https://pepmake.com/products/glutathione).
+
+## How to evaluate research-grade glutathione
+
+Because glutathione is chemically simple, purity is the main quality variable. When sourcing glutathione for laboratory work:
+
+- Purity by HPLC: look for at least 98% purity by high-performance liquid chromatography. Glutathione is prone to partial oxidation to GSSG during manufacture and storage, so the reduced-form purity matters.
+- Identity by mass spectrometry: the measured molecular mass should match the 307.3 Da theoretical value of reduced glutathione.
+- Batch-specific COA: verify the certificate of analysis corresponds to the batch received. PEPMAKE provides a public [batch verification portal](https://pepmake.com/quality) where COAs can be checked.
+- Lyophilized format: freeze-dried powder is more stable during shipping and long-term storage than aqueous solutions, in which glutathione slowly oxidizes.
+- RUO labeling: the product must be clearly labeled for laboratory research use only.
+
+For a deeper look at reading COA documents, see our [peptide COA guide](https://pepmake.com/blog/peptide-coa-guide) and [HPLC vs mass spectrometry purity guide](https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity).
+
+## Storage and handling
+
+Lyophilized glutathione is stable when stored correctly, but its reduced thiol makes handling choices matter more than for many other peptides:
+
+- Store the lyophilized powder at -20 degrees C, protected from light and moisture.
+- Allow the vial to equilibrate to room temperature before opening to avoid moisture condensation on the lyophilized cake.
+- Reconstitute only with the solvent specified in your laboratory protocol, immediately before use.
+- Because glutathione oxidizes in solution, prepare fresh working solutions and avoid prolonged storage of reconstituted material.
+- Avoid repeated freeze-thaw cycles by aliquoting reconstituted material if it must be reused.
+
+For a detailed step-by-step protocol, see our [peptide reconstitution and laboratory handling guide](https://pepmake.com/blog/peptide-reconstitution-handling-protocol) and [how to store peptides](https://pepmake.com/blog/how-to-store-peptides).
+
+## Summary
+
+Glutathione is the major endogenous antioxidant tripeptide, a 307.3 Da redox buffer whose GSH/GSSG couple, enzyme cofactor roles, and two-step biosynthesis are exceptionally well characterized. It is studied across oxidative stress, cardiovascular, and neuroscience research as a central node in redox homeostasis. Research-grade glutathione should be verified for reduced-form purity by HPLC, identity by mass spectrometry, and batch-specific COA, and handled to minimize oxidation of the thiol group.
+
+## FAQ
+
+**What is a glutathione research peptide?**
+
+Glutathione (GSH) is the tripeptide gamma-L-glutamyl-L-cysteinylglycine (307.3 Da, CAS 70-18-8), the major endogenous antioxidant molecule used as a redox buffer and enzyme cofactor in laboratory research.
+
+**How does glutathione work?**
+
+The cysteine thiol of GSH donates electrons to neutralize reactive species, and the GSH/GSSG couple buffers the cellular redox state. Glutathione also serves as a cofactor for glutathione peroxidase and glutathione S-transferase.
+
+**Why do researchers study glutathione?**
+
+Glutathione is studied in oxidative stress research, redox signaling, and cell-survival models because it is the principal determinant of intracellular redox balance and is regenerated by glutathione reductase.
+
+**What purity should research-grade glutathione have?**
+
+Look for at least 98% purity by HPLC with mass-spectrometry identity confirmation and a batch-specific COA, and favor lyophilized material to minimize oxidation to GSSG.
+
+## References
+
+1. Bajic VP, Van Neste C, Obradovic M, et al. Glutathione "Redox Homeostasis" and Its Relation to Cardiovascular Disease. Oxid Med Cell Longev. 2019;2019:5028181. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/31210841/)
+2. Wu G, Fang YZ, Yang S, Lupton JR, Turner ND. Glutathione metabolism and its implications for health. J Nutr. 2004;134(3):489-492. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/14988435/)
+3. Lapenna D. Glutathione and glutathione-dependent enzymes: from biochemistry to gerontology and successful aging. Ageing Res Rev. 2023;92:102066. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/37683986/)
+4. Aoyama K, Nakaki T. Glutathione in cellular redox homeostasis: association with the excitatory amino acid carrier 1 (EAAC1). Molecules. 2015;20(5):8742-8758. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/26007177/)', 'Peptide Science', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-11', '10 min read', 'glutathione research peptide, GSH antioxidant tripeptide, glutathione in oxidative stress research, GSH redox buffer, glutathione peroxidase, lyophilized glutathione peptide', '/r2/research/glutathione-research-peptide.webp', 'Glutathione', '[{"q":"What is a glutathione research peptide?","a":"Glutathione (GSH) is the tripeptide gamma-L-glutamyl-L-cysteinylglycine (307.3 Da, CAS 70-18-8), the major endogenous antioxidant molecule used as a cellular redox buffer and enzyme cofactor in laboratory research."},{"q":"How does glutathione work?","a":"The cysteine thiol of GSH donates electrons to neutralize reactive species, and the GSH/GSSG couple buffers the cellular redox state. Glutathione also serves as a cofactor for glutathione peroxidase and glutathione S-transferase."},{"q":"Why do researchers study glutathione?","a":"Glutathione is studied in oxidative stress research, redox signaling, and cell-survival models because it is the principal determinant of intracellular redox balance and is regenerated by glutathione reductase."},{"q":"What purity should research-grade glutathione have?","a":"Look for at least 98% purity by HPLC with mass-spectrometry identity confirmation and a batch-specific COA, and favor lyophilized material to minimize oxidation to GSSG."}]', 1, datetime('now'));
 INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('how-to-choose-research-peptide-supplier', 'How to Choose a Research Peptide Supplier', 'Buying research peptides starts with supplier due diligence. This guide covers COA quality, HPLC/MS data, RUO labeling and batch traceability.', '## Short answer
 
 > Choose a research peptide supplier the way you would choose an analytical service: check the documentation first. A reliable supplier provides batch-specific COAs with HPLC and mass spectrometry data, labels products as research use only, and answers technical questions clearly.
@@ -1329,6 +1567,119 @@ At least 99% by HPLC, identity confirmed by mass spectrometry, and a batch-speci
 1. Raun K, Hansen BS, Johansen NL, et al. Ipamorelin, the first selective growth hormone secretagogue. Eur J Endocrinol. 1998;139(5):552-561. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/9849822/)
 2. Johansen PB, Nowak J, Skjaerbaek C, Flyvbjerg A, Andreasen TT, Wilken M, Orskov H. Ipamorelin, a new growth-hormone-releasing peptide, induces longitudinal bone growth in rats. Growth Horm IGF Res. 1999;9(2):106-113. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/10373343/)
 3. Svensson J, Lall S, Dickson SL, et al. The GH secretagogues ipamorelin and GH-releasing peptide-6 increase bone mineral content in adult female rats. J Endocrinol. 2000. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/10828840/)', 'Peptide Science', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-11', '11 min read', 'Ipamorelin research peptide, growth hormone secretagogue, GHS-R1a, ghrelin receptor agonist, Ipamorelin peptide research', '/chejian/chejian-3.webp', 'Ipamorelin, CJC-1295 + Ipamorelin Blend, Tesamorelin + Ipamorelin Blend', '[{"q":"What is Ipamorelin?","a":"Ipamorelin is a synthetic pentapeptide (Aib-His-D-2-Nal-D-Phe-Lys-NH2) that acts as a selective agonist of the ghrelin receptor GHS-R1a. It is sold as a lyophilized powder for laboratory research only."},{"q":"How does Ipamorelin work?","a":"It activates the ghrelin receptor (GHS-R1a) on the pituitary to release growth hormone, and was described as the first selective growth hormone secretagogue."},{"q":"Is Ipamorelin the same as GHRP-6?","a":"No. Both are growth hormone secretagogues, but Ipamorelin is a pentapeptide with greater selectivity, reported not to raise ACTH or cortisol at up to 200-fold suprathreshold doses."},{"q":"What purity should research-grade Ipamorelin have?","a":"Look for at least 99% purity by HPLC, identity confirmed by mass spectrometry, and a batch-specific Certificate of Analysis (COA)."}]', 1, datetime('now'));
+INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('kisspeptin-10-research-peptide', 'Kisspeptin-10 Research Peptide: KISS1R Agonist and the Decapeptide Reproductive Axis', 'Kisspeptin-10 research peptide is the decapeptide agonist of KISS1R (GPR54), central to reproductive neuroendocrine research. Structure, signaling, sourcing.', '## Short answer
+
+> What is Kisspeptin-10? Kisspeptin-10 is a synthetic decapeptide corresponding to the C-terminal ten residues of kisspeptin-54 (metastin), ending in an RF-amide motif. It is the endogenous agonist of the G-protein-coupled receptor KISS1R (GPR54) and is studied in laboratory research as the minimal active fragment of the kisspeptin family. It is sold as a lyophilized research powder and is not for human use.
+
+## What is Kisspeptin-10?
+
+Kisspeptin-10 is a ten-residue peptide with the sequence Tyr-Asn-Trp-Asn-Ser-Phe-Gly-Leu-Arg-Phe-NH2 (YNWNSFGLRF-NH2). It is the C-terminal fragment of the larger kisspeptin peptides produced from the product of the KISS1 gene, a locus first identified as a metastasis-suppressor gene in melanoma research [1][2].
+
+The kisspeptin family includes kisspeptin-54 (also called metastin), kisspeptin-14, kisspeptin-13, and kisspeptin-10. All of them share the same C-terminal sequence and end in an arginine-phenylalanine-amide (RF-amide) motif that is essential for receptor activation. Kisspeptin-10 is the minimal fragment that retains full agonist activity at the kisspeptin receptor, which makes it the most economical synthetic tool for routine receptor studies [2][3].
+
+## Chemical characterization: the RF-amide decapeptide
+
+Kisspeptin-10 is a linear decapeptide with a C-terminal amide and a molecular mass of approximately 1302 Da. The amidated C-terminus is required for activity: the RF-amide motif is the critical address that the receptor recognizes, and non-amidated versions of kisspeptin peptides lose activity at KISS1R [2].
+
+Because it is a short, linear peptide, kisspeptin-10 is straightforward to synthesize by solid-phase methods and is widely available as a lyophilized salt (typically a trifluoroacetate form) for reconstitution in laboratory buffers. Its small size means that identity can be confirmed quickly by mass spectrometry, and purity by HPLC is typically high for commercial research lots.
+
+This structural simplicity is one reason kisspeptin-10 is preferred over the full-length kisspeptin-54 in many assays. The shorter peptide is cheaper to produce, easier to characterize, and retains essentially the same receptor pharmacology, so most in vitro work on the kisspeptin system is carried out with kisspeptin-10 [2][3].
+
+## KISS1R (GPR54): the kisspeptin receptor
+
+KISS1R, previously known as GPR54 and early on as hOT7T175, is a G-protein-coupled receptor that was still an orphan receptor when the kisspeptins were identified as its endogenous ligands in 2001 [1][2]. Two independent reports that year established that the product of the KISS1 gene encodes the cognate ligands:
+
+- **Ohtaki and colleagues** isolated a 54-amino-acid, C-terminally amidated peptide from human placenta, named it metastin, and showed that it activated the orphan receptor and inhibited chemotaxis and invasion of receptor-transfected cells in vitro [1].
+- **Kotani and colleagues** independently isolated kisspeptins of 54, 14, and 13 residues from placenta and showed that they bound human GPR54 with low-nanomolar affinity and activated Gq-coupled signaling, including phosphoinositide hydrolysis and calcium mobilization, as well as ERK and p38 MAP kinase pathways [2].
+
+Kisspeptin-10, being the common C-terminal ten residues, reproduces this pharmacology: it binds KISS1R with low-nanomolar affinity, activates Gq/phospholipase C signaling, and raises intracellular calcium. This makes kisspeptin-10 a convenient, cost-effective agonist for KISS1R assays [2][3].
+
+## Kisspeptin research: the decapeptide reproductive axis
+
+The most important discovery in kisspeptin research came when it was recognized that KISS1R is a master regulator of the reproductive neuroendocrine axis. Kisspeptins are synthesized in specific hypothalamic neuron populations and act on gonadotropin-releasing hormone (GnRH) neurons, which express KISS1R. Activation of KISS1R on GnRH neurons triggers the pulsatile release of GnRH, which in turn drives the secretion of the gonadotropins from the pituitary and governs the activity of the gonads [3][4].
+
+This places kisspeptin signaling at the top of a hierarchical circuit that controls puberty timing and the adult function of the reproductive axis. Inactivating mutations in KISS1R cause a profound form of hypogonadotropic hypogonadism, and the same phenotype is seen in Kiss1r-deficient mice, confirming that the receptor is essential for normal reproductive neuroendocrine function [3][4].
+
+The wiring of this circuit has been mapped in considerable detail. Kisspeptin neurons in the hypothalamus send projections that directly contact GnRH neuron cell bodies and dendrites, and the kisspeptin receptors on GnRH neurons are the point at which the system converts neuronal activity into pulsatile neuropeptide output. This anatomical and functional coupling is why the kisspeptin/KISS1R system is described as a gatekeeper of the reproductive axis, and it is also why kisspeptin-10, as a receptor-level agonist, is such a widely used reagent: it allows the experimenter to bypass the endogenous ligand supply and directly challenge the receptor in a controlled manner [3][4].
+
+For laboratory researchers, kisspeptin-10 is therefore used primarily as a tool to probe GnRH neuron activity in vitro. It provides a well-defined agonist for studying the calcium and electrical responses of GnRH neurons, the coupling of KISS1R to intracellular signaling, and the molecular pharmacology of the receptor in heterologous expression systems.
+
+## Research history
+
+The history of kisspeptin research spans two phases. The first phase was the discovery of the KISS1 gene and its ligand, driven by metastasis-suppressor biology in melanoma cell lines; the two 2001 papers that identified metastin and the kisspeptins closed the gap between the gene and its receptor [1][2]. The second phase was the recognition of the neuroendocrine phenotype, led by the discovery that KISS1R mutations cause isolated hypogonadotropic hypogonadism, followed by the demonstration that kisspeptin application to animal models potently stimulates GnRH neuron firing and gonadotropin release [3][4].
+
+A comprehensive review by Pinilla and colleagues in Physiological Reviews summarizes the molecular biology, signaling pathways, and neuroendocrine roles of the kisspeptin/KISS1R system across vertebrates [3]. Pineda and colleagues provide a focused overview of the neuroendocrine control of reproduction, situating kisspeptin signaling at the apex of the axis [4].
+
+## What research shows about kisspeptin-10 as a tool
+
+The published literature supports several reproducible findings that researchers rely on when using kisspeptin-10:
+
+1. **Kisspeptin-10 is the minimal active fragment.** It retains full KISS1R agonism despite being only ten residues long [2][3].
+2. **The RF-amide is essential.** C-terminal amidation is required for receptor recognition and activation [2].
+3. **Signaling is Gq-coupled.** KISS1R activation leads to phosphoinositide hydrolysis, calcium mobilization, and MAP kinase signaling [2].
+4. **The receptor gates GnRH neurons.** KISS1R activation is a dominant upstream control point for the reproductive axis [3][4].
+
+For laboratories working on neuroendocrinology, kisspeptin-10 is most valuable as a reproducible positive control for KISS1R agonism and as a physiological ligand for studies of GnRH neuron function. When combined with receptor antagonists or receptor-negative cell lines, kisspeptin-10 can also be used to confirm that an observed response is genuinely KISS1R-dependent rather than mediated by another pathway.
+
+## Kisspeptin-10 compared with related research peptides
+
+- **Kisspeptin-54 (metastin):** the full-length endogenous peptide; kisspeptin-10 is its active C-terminal fragment and retains equivalent receptor pharmacology at lower cost.
+- **GnRH itself:** the downstream neuropeptide released from GnRH neurons; kisspeptin acts upstream of GnRH in the axis, so the two are complementary tools rather than interchangeable ones.
+- **Melanocortin peptides (MT-II, PT-141):** unrelated receptor systems despite both being bioactive neuropeptides. See our [Melanotan II research peptide guide](https://pepmake.com/blog/melanotan-ii-research-peptide) and [PT-141 (Bremelanotide) research peptide guide](https://pepmake.com/blog/pt-141-research-peptide).
+
+For a broader overview of neuropeptide tool molecules, see the [neuropeptide research category](https://pepmake.com/category/neuropeptide-research), and for a general introduction to peptides, our [what are peptides guide](https://pepmake.com/blog/what-are-peptides).
+
+## How to evaluate research-grade Kisspeptin-10
+
+When sourcing kisspeptin-10 for laboratory work, verify the same quality markers as for any research peptide:
+
+- **Purity by HPLC.** Look for at least 98%, ideally 99%, measured by high-performance liquid chromatography. The C-terminal amide should be intact, as non-amidated material is inactive.
+- **Identity by mass spectrometry.** The measured molecular mass should match the theoretical mass of the amidated decapeptide.
+- **Batch-specific COA.** The certificate of analysis should correspond to the exact batch in hand. PEPMAKE provides a public [batch verification portal](https://pepmake.com/quality) where COAs can be checked.
+- **Lyophilized format.** Freeze-dried powder is more stable during shipping and long-term storage than pre-reconstituted material.
+- **RUO labeling.** The product must be clearly labeled for research use only.
+
+For a detailed look at what a peptide COA should contain, see our [peptide COA guide](https://pepmake.com/blog/peptide-coa-guide), and for a comparison of the analytical methods used to verify purity, our article on [HPLC versus mass spectrometry for peptide purity](https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity).
+
+## Storage and handling
+
+Lyophilized kisspeptin-10 is stable when stored correctly. Standard laboratory handling guidance applies:
+
+- Store the lyophilized powder at -20 °C, protected from light and moisture.
+- Allow the vial to reach room temperature before opening to avoid condensation on the lyophilized cake.
+- Reconstitute only with the solvent specified in your laboratory protocol.
+- Divide reconstituted material into single-use aliquots and avoid repeated freeze-thaw cycles.
+
+For a step-by-step protocol, see our [peptide reconstitution and laboratory handling guide](https://pepmake.com/blog/peptide-reconstitution-handling-protocol), and for general storage recommendations, our [how to store peptides guide](https://pepmake.com/blog/how-to-store-peptides).
+
+## Summary
+
+Kisspeptin-10 is a well-characterized RF-amide decapeptide and the minimal active fragment of the kisspeptin family. It is the endogenous agonist of KISS1R (GPR54), a Gq-coupled receptor whose activation on GnRH neurons makes it a master regulator of the reproductive neuroendocrine axis. Its simple linear structure, low-nanomolar affinity, and defined signaling pathway make it the standard laboratory tool for KISS1R assays. Research-grade material should be verified for HPLC purity, mass-spectrometry identity, and batch-specific COA, and handled according to standard lyophilized-peptide protocols.
+
+## FAQ
+
+**What is Kisspeptin-10?**
+
+Kisspeptin-10 is a synthetic decapeptide corresponding to the C-terminal ten residues of kisspeptin-54 (metastin), ending in an RF-amide motif, and is the endogenous agonist of KISS1R (GPR54).
+
+**Why is the RF-amide motif important?**
+
+The C-terminal arginine-phenylalanine-amide motif is essential for receptor recognition and activation; non-amidated versions of kisspeptin peptides lose activity at KISS1R.
+
+**What receptor does Kisspeptin-10 activate?**
+
+Kisspeptin-10 activates KISS1R, previously known as GPR54 (and early on as hOT7T175), a Gq-coupled G-protein-coupled receptor expressed on GnRH neurons.
+
+**What purity should research-grade Kisspeptin-10 have?**
+
+At least 98-99% by HPLC, with identity confirmed by mass spectrometry and a batch-specific COA.
+
+## References
+
+1. Ohtaki T, Shintani Y, Honda S, et al. Metastasis suppressor gene KiSS-1 encodes peptide ligand of a G-protein-coupled receptor. Nature. 2001;411(6837):613-617. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/11385580/)
+2. Kotani M, Detheux M, Vandenbogaerde A, et al. The metastasis suppressor gene KiSS-1 encodes kisspeptins, the natural ligands of the orphan G protein-coupled receptor GPR54. J Biol Chem. 2001;276(37):34631-34636. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/11457843/)
+3. Pinilla L, Aguilar E, Dieguez C, Millar RP, Tena-Sempere M. Kisspeptins and reproduction: physiological roles and regulatory mechanisms. Physiol Rev. 2012;92(3):1235-1316. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/22811428/)
+4. Pineda R, Aguilar E, Pinilla L, Tena-Sempere M. Physiological roles of the kisspeptin/GPR54 system in the neuroendocrine control of reproduction. Prog Brain Res. 2010;181:55-77. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/20478433/)', 'Peptide Science', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-11', '10 min read', 'kisspeptin-10 research peptide, KISS1R GPR54 agonist, decapeptide reproductive axis, kisspeptin research, metastin fragment, GnRH research peptide', '/r2/research/kisspeptin-10-research-peptide.webp', 'Kisspeptin-10', '[{"q":"What is Kisspeptin-10?","a":"Kisspeptin-10 is a synthetic decapeptide corresponding to the C-terminal ten residues of kisspeptin-54 (metastin), ending in an RF-amide motif, and is the endogenous agonist of the KISS1R (GPR54) receptor."},{"q":"Why is the RF-amide motif important?","a":"The C-terminal arginine-phenylalanine-amide (RF-amide) motif is essential for receptor recognition and activation; non-amidated versions of kisspeptin peptides lose activity at KISS1R."},{"q":"What receptor does Kisspeptin-10 activate?","a":"Kisspeptin-10 activates KISS1R, previously known as GPR54 (and early on as hOT7T175), a Gq-coupled G-protein-coupled receptor expressed on GnRH neurons."},{"q":"What purity should research-grade Kisspeptin-10 have?","a":"Look for at least 98%, ideally 99%, purity by HPLC, with identity confirmed by mass spectrometry and a batch-specific Certificate of Analysis (COA)."}]', 1, datetime('now'));
 INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('lab-beginner-peptide-mistakes', 'Lab Beginner''s Guide: Common Peptide Mistakes to Avoid', 'New to working with peptides? These are the most common mistakes - freeze-thaw cycles, condensation, skipping the COA - and how to avoid them.', '## Short answer
 
 > The most common peptide mistakes are opening cold vials (which causes condensation), repeated freeze-thaw cycles, vigorous shaking, ignoring the COA and storing peptides in direct light. Each one is easy to fix with basic lab habits.
@@ -1479,6 +1830,122 @@ No - swirl gently instead.
 4. Impurity profiling of falsified polypeptide products on the Belgian market. Talanta (2018). [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/30029448/)
 
 For a full step-by-step procedure, see the [Peptide Reconstitution and Laboratory Handling Protocol](https://pepmake.com/blog/peptide-reconstitution-handling-protocol).', 'Research Guides', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-03', '6 min read', 'common peptide mistakes, peptide handling mistakes, freeze thaw, peptide storage, laboratory protocol', '/r2/research/lab-beginner-peptide-mistakes.webp?v=1', 'Bacteriostatic Water', '[{"q":"What is the most common peptide mistake?","a":"Opening a cold vial before it reaches room temperature. Condensation on the lyophilized cake introduces moisture and can reduce stability."},{"q":"How many times can I freeze and thaw a peptide?","a":"As few as possible. Reconstituted peptides should be divided into single-use aliquots before freezing."},{"q":"Do I really need to check the COA?","a":"Yes - the COA tells you the actual purity, identity and net peptide content of the exact batch you received."},{"q":"Can I vortex a peptide vial?","a":"Avoid vigorous vortexing or shaking. Gentle swirling is the standard approach for reconstitution."}]', 1, datetime('now'));
+INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('melanotan-ii-research-peptide', 'Melanotan II Research Peptide: Cyclic Lactam Melanocortin Agonist Overview', 'Melanotan II research peptide is a cyclic lactam heptapeptide studied as a non-selective melanocortin receptor agonist. Structure, pharmacology, sourcing.', '## Short answer
+
+> What is Melanotan II? Melanotan II (MT-II) is a synthetic cyclic lactam heptapeptide with the sequence Ac-Nle-cyclo[Asp-His-D-Phe-Arg-Trp-Lys]-NH2. It is a non-selective agonist at the melanocortin receptors MC1R, MC3R, MC4R, and MC5R, and it is studied in laboratory research as a potent alpha-MSH analog. It is sold as a lyophilized research powder and is not for human use.
+
+## What is Melanotan II?
+
+Melanotan II is a heptapeptide derived from alpha-melanocyte-stimulating hormone (alpha-MSH), the endogenous tridecapeptide that activates the melanocortin receptor family. The molecule was designed in the late 1980s by the laboratory of Victor Hruby at the University of Arizona, working with Fahad Al-Obeidi, Ana Maria Castrucci, and Mac Hadley, as part of a program to create conformationally constrained analogs of alpha-MSH with improved potency, stability, and selectivity [1].
+
+The defining structural feature is a 23-membered lactam ring formed by a side-chain-to-side-chain amide bond between an aspartic acid residue and a lysine residue. This cyclization locks the peptide into a stable beta-turn conformation around the core pharmacophore, which is the tetrapeptide sequence His-Phe-Arg-Trp (HFRW) shared by all melanocortin peptides. Because the ring restricts the number of conformations the molecule can adopt, the analog shows markedly higher receptor potency and a longer duration of action than the linear native peptide in bioassays [1].
+
+Melanotan II is often abbreviated MT-II, and it is the parent compound of an entire family of cyclic lactam melanocortin tool molecules. A closely related analog in which the D-Phe residue is replaced with the bulky aromatic residue D-2-naphthylalanine (D-Nal(2'')) behaves as an antagonist at MC3R and MC4R while retaining agonist activity at other subtypes; that compound, SHU-9119, is one of the most widely used melanocortin receptor probes in the literature [2].
+
+## Chemical characterization: the cyclic lactam scaffold
+
+The sequence Ac-Nle-cyclo[Asp-His-D-Phe-Arg-Trp-Lys]-NH2 consists of seven residues closed into a ring by a lactam bridge between the side chains of aspartate and lysine. The N-terminus is capped with an acetyl group, and the C-terminus carries a carboxamide. The norleucine (Nle) at position 4 replaces the native methionine of alpha-MSH and is used because it resists oxidation, which improves stability during storage and assay work [1].
+
+The design was guided by molecular-dynamics simulations of the alpha-MSH pharmacophore. In the original 1989 paper, the authors synthesized a panel of cyclic analogs of alpha-MSH fragments and measured their activity in melanophore-based bioassays. The 23-membered ring analogs were the most potent, with some compounds roughly 100-fold more potent than native alpha-MSH in the lizard melanophore assay, and they also showed prolonged residual activity after the peptide was washed out of the assay [1].
+
+The work established an important principle for the field: restricting the conformational flexibility of the message sequence can increase both affinity and intrinsic activity at melanocortin receptors, and the resulting cyclic peptides are far more resistant to proteolytic degradation than their linear parents [1][4].
+
+## MC receptor research: receptor pharmacology
+
+Melanotan II is studied because it is a broad-spectrum agonist across the melanocortin receptor family. There are five known melanocortin receptors, MC1R through MC5R, all of them G-protein-coupled receptors that are activated by the POMC-derived peptides alpha-MSH, beta-MSH, gamma-MSH, and adrenocorticotropic hormone (ACTH) [3].
+
+- **MC1R** is expressed on melanocytes and on several immune and endothelial cell types, where it is studied for melanogenic signaling and anti-inflammatory pathways.
+- **MC3R and MC4R** are expressed in the central nervous system, especially in hypothalamic nuclei, and are the focus of research into energy homeostasis and neuroendocrine control.
+- **MC5R** is expressed in exocrine glands and has been studied in the context of secretion and peripheral signaling.
+- **MC2R** is the ACTH receptor and, importantly, is not activated by alpha-MSH or by alpha-MSH analogs such as Melanotan II [3].
+
+Melanotan II activates MC1R, MC3R, MC4R, and MC5R but not MC2R. As an alpha-MSH analog, it carries the HFRW core that is the minimal message sequence recognized by these receptors, and the lactam scaffold constrains that message into its bioactive conformation. In practice, this makes MT-II a useful non-selective tool for probing melanocortin signaling in cell-based assays and in isolated receptor preparations [1][4].
+
+The distinction between selectivity and potency matters for experimental design. Because MT-II engages four of the five receptor subtypes, a study that observes an MT-II-dependent response cannot attribute that response to a single receptor without additional experiments, for example using subtype-selective antagonists such as SHU-9119 or receptor-specific cell lines [2][4].
+
+## Research history
+
+The history of Melanotan II tracks the development of synthetic melanocortin pharmacology. The 1989 report by Al-Obeidi and colleagues introduced the cyclic lactam approach and reported the potent, long-acting analogs that became the template for the whole family [1]. In 1995, the same research program reported that replacing D-Phe7 with a bulky aromatic residue converted the agonist scaffold into antagonists at MC3R and MC4R, demonstrating that the cyclic lactam ring could tolerate systematic modification at the message sequence without destroying receptor recognition [2].
+
+Melanotan II itself went on to become a benchmark reference compound in melanocortin research. It has been used to study the physiological roles of the melanocortin system across energy homeostasis, cardiovascular control, and neuroendocrine circuits. A comprehensive review of the field by Cone and colleagues synthesizes the cloning, pharmacology, and physiology of the five receptors and positions synthetic agonists such as MT-II as key reagents for dissecting the system [3].
+
+More recently, the design principles established with MT-II have been revisited in reviews of cyclic peptide design, where the compound is cited as a canonical example of how conformational constraint can be used to engineer peptide tool molecules with improved pharmacology [4].
+
+## What research shows about MT-II as a research tool
+
+When Melanotan II is used as a reagent, the published literature supports several reproducible findings that researchers rely on:
+
+1. **Conformational constraint improves potency.** The 23-membered lactam ring yields analogs that are substantially more potent than the linear alpha-MSH fragments from which they derive [1].
+2. **Non-selective engagement across MC1R, MC3R, MC4R, and MC5R.** MT-II is a broad-spectrum agonist, which makes it a general activator of melanocortin signaling rather than a subtype-selective ligand [1][3][4].
+3. **The pharmacophore is fully retained.** The HFRW message sequence is intact within the ring, so the analog behaves as a genuine alpha-MSH-like agonist [1][2].
+4. **The scaffold is a platform for analog development.** Small changes at position 7 toggle the pharmacology between agonism and antagonism, making the family useful for structure-activity studies [2].
+
+For laboratories working on melanocortin receptor biology, MT-II is therefore most valuable as a broad-spectrum positive control and as a starting point for structure-activity comparisons rather than as a subtype-selective probe.
+
+## Melanotan II compared with related research peptides
+
+Melanotan II sits in a family of melanocortin-pathway research peptides, and it is important to distinguish the members:
+
+- **alpha-MSH** is the native tridecapeptide agonist, short-lived and conformationally flexible; MT-II is the cyclic, stabilized version.
+- **SHU-9119** is a close structural analog of MT-II that antagonizes MC3R and MC4R while retaining MC1R/MC5R agonism; it is used as the antagonist counterpart in receptor panels [2].
+- **PT-141 (bremelanotide)** shares the same cyclic lactam core and is likewise a melanocortin agonist with emphasis on MC3R and MC4R; it is covered in detail in our [PT-141 (Bremelanotide) research peptide guide](https://pepmake.com/blog/pt-141-research-peptide).
+- **Kisspeptin-10** is unrelated in structure; it is a linear decapeptide that activates the KISS1R receptor, not the melanocortin family. See our [kisspeptin-10 research peptide guide](https://pepmake.com/blog/kisspeptin-10-research-peptide).
+
+Choosing between MT-II and PT-141 in a melanocortin project generally comes down to whether the experiment calls for a broad-spectrum agonist (MT-II) or a compound with a more MC3R/MC4R-centric profile and a distinct body of clinical-research background (PT-141).
+
+For a broader introduction to how peptides like these are classified and used in the laboratory, see our [what are peptides guide](https://pepmake.com/blog/what-are-peptides).
+
+## How to evaluate research-grade Melanotan II
+
+When sourcing Melanotan II for laboratory work, the quality markers are the same as for any research peptide:
+
+- **Purity by HPLC.** Look for at least 98%, ideally 99%, measured by high-performance liquid chromatography. Lower-purity lots may contain deletion or truncation impurities that confound assays.
+- **Identity by mass spectrometry.** The measured molecular mass should match the theoretical mass of the intended cyclic lactam sequence.
+- **Batch-specific COA.** The certificate of analysis should correspond to the exact batch in hand, with the purity method and result documented. PEPMAKE provides a public [batch verification portal](https://pepmake.com/quality) where COAs can be checked.
+- **Lyophilized format.** Freeze-dried powder is more stable than pre-reconstituted material during shipping and long-term storage.
+- **RUO labeling.** The product must be clearly labeled for research use only.
+
+For a detailed look at what a peptide COA should contain, see our [peptide COA guide](https://pepmake.com/blog/peptide-coa-guide), and for a comparison of the analytical methods used to verify purity, our article on [HPLC versus mass spectrometry for peptide purity](https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity).
+
+## Storage and handling
+
+Lyophilized Melanotan II is stable when stored correctly. Standard laboratory handling guidance applies:
+
+- Store the lyophilized powder at -20 °C, protected from light and moisture.
+- Allow the vial to reach room temperature before opening to avoid condensation on the lyophilized cake.
+- Reconstitute only with the solvent specified in your laboratory protocol.
+- Divide reconstituted material into single-use aliquots and avoid repeated freeze-thaw cycles.
+
+For a step-by-step protocol, see our [peptide reconstitution and laboratory handling guide](https://pepmake.com/blog/peptide-reconstitution-handling-protocol), and for general storage recommendations, our [how to store peptides guide](https://pepmake.com/blog/how-to-store-peptides).
+
+## Summary
+
+Melanotan II is a well-characterized cyclic lactam heptapeptide and a non-selective agonist at MC1R, MC3R, MC4R, and MC5R. It was developed through molecular-dynamics-guided design of alpha-MSH analogs and remains a benchmark reagent in melanocortin receptor research. Because it is a broad-spectrum agonist, it is best used as a positive control and structural template rather than a subtype-selective probe. Research-grade material should be verified for HPLC purity, mass-spectrometry identity, and batch-specific COA, and handled according to standard lyophilized-peptide protocols.
+
+## FAQ
+
+**What is Melanotan II?**
+
+Melanotan II is a synthetic cyclic lactam heptapeptide (Ac-Nle-cyclo[Asp-His-D-Phe-Arg-Trp-Lys]-NH2) studied as a non-selective melanocortin receptor agonist.
+
+**Which melanocortin receptors does Melanotan II activate?**
+
+It activates MC1R, MC3R, MC4R, and MC5R but not the ACTH receptor MC2R.
+
+**What makes Melanotan II cyclic?**
+
+A lactam bridge between the side chains of aspartate and lysine closes the seven-residue peptide into a 23-membered ring that constrains the bioactive conformation.
+
+**What purity should research-grade Melanotan II have?**
+
+At least 98-99% by HPLC, with identity confirmed by mass spectrometry and a batch-specific COA.
+
+## References
+
+1. Al-Obeidi F, Castrucci AM, Hadley ME, Hruby VJ. Potent and prolonged-acting cyclic lactam analogues of alpha-melanotropin: design based on molecular dynamics. J Med Chem. 1989;32(12):2555-2561. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/2555512/)
+2. Hruby VJ, Lu D, Sharma SD, et al. Cyclic lactam alpha-melanotropin analogues with bulky aromatic amino acids at position 7 show high antagonist potency and selectivity at specific melanocortin receptors. J Med Chem. 1995;38(18):3454-3461. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/7658432/)
+3. Cone RD. Studies on the physiological functions of the melanocortin system. Endocr Rev. 2006;27(7):736-749. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/17077189/)
+4. Hruby VJ. Design of cyclic peptides with biological activities from biologically active peptides: the case of peptide modulators of melanocortin receptors. Biopolymers. 2016;106(6):884-888. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/27486849/)', 'Peptide Science', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-11', '10 min read', 'melanotan II research peptide, cyclic heptapeptide melanocortin agonist, MC receptor research, alpha-MSH analog research, melanocortin receptor agonist, MT-II', '/r2/research/melanotan-ii-research-peptide.webp', 'Melanotan II', '[{"q":"What is Melanotan II?","a":"Melanotan II (MT-II) is a synthetic cyclic lactam heptapeptide with the sequence Ac-Nle-cyclo[Asp-His-D-Phe-Arg-Trp-Lys]-NH2, studied as a non-selective melanocortin receptor agonist in laboratory research."},{"q":"Which melanocortin receptors does Melanotan II activate?","a":"It activates MC1R, MC3R, MC4R, and MC5R, but not the ACTH receptor MC2R, which is selective for adrenocorticotropic hormone."},{"q":"What makes Melanotan II cyclic?","a":"A lactam bridge between the side chains of an aspartate and a lysine residue closes the seven-residue peptide into a 23-membered ring that constrains the bioactive conformation of the HFRW pharmacophore."},{"q":"What purity should research-grade Melanotan II have?","a":"Look for at least 98%, ideally 99%, purity by HPLC, with identity confirmed by mass spectrometry and a batch-specific Certificate of Analysis (COA)."}]', 1, datetime('now'));
 INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('mots-c-research-peptide', 'MOTS-c Research Peptide: A Mitochondrial Peptide Explained', 'MOTS-c is a 16-amino-acid peptide encoded by mitochondrial DNA. This profile covers what MOTS-c is, how it is studied, and how to buy research-grade MOTS-c.', '## Short answer
 
 > MOTS-c is a 16-amino-acid peptide encoded by mitochondrial DNA. It belongs to a family of mitochondrial-derived peptides (MDPs) and is studied in metabolic, exercise and mitochondrial research models. It is sold as a lyophilized research powder for laboratory use only.
@@ -1725,6 +2192,127 @@ NMN and NR are precursors studied for raising NAD+; NAD+ is the coenzyme itself.
 3. Rajman L, Chwalek K, Sinclair DA. Therapeutic potential of NAD-boosting molecules: the in vivo evidence. Cell Metab. 2018;27(3):529-547. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/29514064/)
 4. Yoshino J, Baur JA, Imai SI. NAD+ intermediates: the biology and therapeutic potential of NMN and NR. Cell Metab. 2018;27(3):513-528. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/29249689/)
 ', 'Longevity & Cellular Research', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-03', '6 min read', 'NAD+ research, NAD+ and aging, NAD+ precursor, sirtuin research, longevity research peptides', '/r2/research/nad-plus-longevity-research.webp?v=1', 'NAD+, 5-Amino-1MQ', '[{"q":"What is NAD+?","a":"NAD+ (nicotinamide adenine dinucleotide) is a coenzyme found in every cell. It carries electrons in energy reactions and is a substrate for enzymes such as sirtuins and PARPs."},{"q":"Why do NAD+ levels decline with age?","a":"Research suggests production decreases while consumption by enzymes increases, so levels fall over time. The exact balance varies by tissue and model."},{"q":"Is NAD+ for human use?","a":"No. PEPMAKE sells NAD+ as a lyophilized research powder for laboratory research only."},{"q":"What is the difference between NAD+ and NMN/NR?","a":"NMN (nicotinamide mononucleotide) and NR (nicotinamide riboside) are precursor molecules studied for their ability to raise NAD+ levels in research models. NAD+ itself is the coenzyme."}]', 1, datetime('now'));
+INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('oxytocin-research-peptide', 'Oxytocin Research Peptide: Nonapeptide Neuropeptide and OXTR Signaling', 'Oxytocin research peptide guide: nonapeptide neuropeptide chemistry, oxytocin receptor (OXTR) signaling, and social behavior research in laboratory models.', '## Short answer
+
+> What is an oxytocin research peptide? Oxytocin is a nine-amino-acid neuropeptide (CYIQNCPLG-NH2) synthesized in the paraventricular and supraoptic nuclei of the hypothalamus and studied in oxytocin receptor and social behavior research. It is sold as a lyophilized research powder and is not for human use.
+
+## Oxytocin: chemical identity and structure
+
+Oxytocin is a nonapeptide neuropeptide with the amino acid sequence Cys-Tyr-Ile-Gln-Asn-Cys-Pro-Leu-Gly, conventionally written CYIQNCPLG, with an amidated C-terminus (-NH2). The two cysteine residues at positions 1 and 6 form a disulfide bridge, producing a small cyclic ring that is a defining structural feature of the molecule [1][2]. Because it is a C-terminal amidated peptide, its synthesis is more demanding than simple linear peptides, and the intact disulfide is essential for receptor recognition.
+
+Oxytocin belongs to the neurohypophysial hormone family and is closely related to vasopressin, from which it differs at only a few residues. This peptide-receptor system is evolutionarily ancient, with orthologous peptides and receptors found across a wide range of animal phyla, including invertebrates [2].
+
+During biosynthesis, oxytocin is packaged with its carrier protein, oxytocin-neurophysin, which is cleaved from the same preprohormone. Neurophysins are considered essential for the proper function of the oxytocin and vasopressin systems, both in protecting the peptides during axonal transport and in facilitating their storage in the posterior pituitary [2].
+
+## Synthesis and distribution of the neuropeptide
+
+Oxytocin is synthesized in magnocellular neurons of the paraventricular nucleus (PVN) and supraoptic nucleus (SON) of the hypothalamus, and is processed from a larger preprohormone that also produces its carrier protein, oxytocin-neurophysin [1]. From these nuclei the peptide is transported along axons to the posterior pituitary (neurohypophysis), where it is stored and released into the systemic circulation. Oxytocin is also released within the brain itself through somatodendritic secretion and projects to cortical and subcortical structures, where it acts on central oxytocin receptors [1].
+
+This dual pattern, circulating hormone and central neuromodulator, is unusual among neuropeptides and is a major reason oxytocin is studied across both endocrinology and behavioral neuroscience [1][2].
+
+## Oxytocin and vasopressin: a shared signaling family
+
+Oxytocin is routinely studied together with its close relative vasopressin, and the two nonapeptides share a common evolutionary origin and overlapping pharmacology [2][4]. Both are synthesized in the hypothalamus, transported to the posterior pituitary, and act through a small family of G-protein-coupled receptors: the oxytocin receptor (OXTR) and the vasopressin V1a, V1b, and V2 receptors [2]. Oxytocin binds OXTR with high affinity but also interacts with vasopressin receptors, and vasopressin can act as a partial agonist at OXTR, so receptor-selectivity considerations are important in any experiment using either peptide [4]. The 2024 Trends in Biochemical Sciences review by Perisic and colleagues surveys this system in health and disease and identifies signaling complexity, selectivity, and interspecies differences as central challenges in working with it [4]. Because the oxytocin and vasopressin systems are intertwined, many research panels include both peptides to disentangle receptor-specific effects.
+
+## The oxytocin receptor (OXTR) and its signaling
+
+The effects of oxytocin are mediated primarily by the oxytocin receptor (OXTR), a G-protein-coupled receptor (GPCR) that signals through the Gq family to activate phospholipase C, generating inositol trisphosphate and mobilizing intracellular calcium [2][3]. OXTR is expressed in a tissue- and cell-specific manner, and its signaling is modulated by cofactors such as cholesterol and by interactions with other receptors [3]. At the molecular level, receptor activation is followed by desensitization and internalization, and downstream signaling extends beyond calcium mobilization to include PI3K and MAPK pathways in a cell-type-specific manner [3].
+
+Recent research has reframed OXTR as a key hub in a larger GPCR heteroreceptor network. The 2022 Frontiers in Molecular Neuroscience review describes how OXTR forms higher-order complexes with dopamine D2, serotonin 5-HT2A and 5-HT2C, and ghrelin receptors, and how these allosteric receptor-receptor interactions modulate recognition, signaling, and trafficking [3]. For behavioral neuroscience, this means oxytocin signaling does not act in isolation but is integrated with dopaminergic, serotonergic, and ghrelinergic pathways [3].
+
+## OXTR in the GPCR heteroreceptor network
+
+A relatively recent development is the recognition that OXTR does not function as an isolated receptor. The 2022 Frontiers in Molecular Neuroscience review describes higher-order heteroreceptor complexes in which OXTR assembles with dopamine D2, serotonin 5-HT2A and 5-HT2C, and ghrelin (GHS-R1a) receptors through allosteric receptor-receptor interactions [3]. These complexes are reported in brain regions relevant to social behavior and reward, such as the nucleus accumbens and hippocampus, and they modulate the recognition, signaling, and trafficking of the participating protomers [3]. For behavioral research, the practical implication is that oxytocin effects may depend on the local receptor environment, and that oxytocinergic, dopaminergic, serotonergic, and ghrelinergic signaling are experimentally coupled [3].
+
+## Oxytocin in social behavior research
+
+A 2024 review in Peptides systematically examines the effects of oxytocin on social behavior in mammals across five key dimensions: parental behavior, anxiety, aggression, attachment, and empathy [1]. The review notes a general consensus that oxytocin plays a positive regulatory role in social behavior, while acknowledging that some results in the literature are controversially reported, and it compiled human oxytocin level data relevant to the discussion [1].
+
+From an experimental-design standpoint, oxytocin research typically involves administering the peptide or receptor-selective analogs, measuring social recognition or interaction in rodent paradigms, and correlating outcomes with OXTR expression or oxytocin levels [1][4]. Genetic approaches, including receptor-knockout models, are widely used to probe causal roles, while pharmacological tools such as receptor antagonists allow acute manipulation of the pathway. Because OXTR is expressed in a tissue- and cell-specific manner, studies frequently combine behavioral readouts with molecular measures of receptor expression and signaling [3].
+
+In practical laboratory terms, oxytocin is a standard tool for studying:
+
+- Social recognition and memory in rodent models.
+- Parental and affiliative behavior, including mother-infant interaction.
+- Anxiety-related behavioral paradigms and stress regulation.
+- Pair-bonding and attachment behavior in monogamous model species.
+
+The broader oxytocin/vasopressin system is considered an attractive target in translational research for conditions spanning neurological and psychiatric research, as summarized in the 2024 Trends in Biochemical Sciences review [4]. That review also stresses the complexity of the system, including signaling complexity, selectivity, and interspecies differences, which is important context when interpreting oxytocin experiments [4].
+
+## Research history and key findings
+
+Oxytocin was among the first peptide hormones to be fully sequenced and synthesized, and its basic reproductive roles have been understood for decades. The more recent research history has been dominated by the expansion of its role into social behavior and neural function. The recognition that oxytocin is released within the brain and acts on central receptors opened a research program that now spans behavioral, molecular, and translational neuroscience [1][2].
+
+Three themes from the recent reviews are worth carrying into experimental design:
+
+1. The peptide-receptor system is conserved and ancient, which supports cross-species research designs [2].
+2. OXTR signaling is context-dependent and integrated into heteroreceptor networks, so single-receptor interpretations can be misleading [3].
+3. Reported results in the human social-behavior literature are not always consistent, and studies should be interpreted in light of the full evidence base [1][4].
+
+## Oxytocin compared with related research peptides
+
+Oxytocin is one of several neuropeptides studied for their behavioral and neural effects:
+
+- Oxytocin is the nonapeptide neurohypophysial hormone acting at OXTR [1][2].
+- Vasopressin is the structurally related sibling hormone acting at V1a, V1b, and V2 receptors, often studied in parallel [2].
+- Selank and Semax are synthetic heptapeptides studied as nootropic neuropeptides with distinct mechanisms. See our [Selank research guide](https://pepmake.com/blog/selank-research-peptide) and [Semax research guide](https://pepmake.com/blog/semax-research-peptide), and the [Selank](https://pepmake.com/products/selank) and [Semax](https://pepmake.com/products/semax) product pages.
+- VIP is a 28-amino-acid neuropeptide studied for immunomodulatory actions via VPAC receptors. See the [VIP product page](https://pepmake.com/products/vip).
+
+Oxytocin''s cyclic, amidated nonapeptide structure contrasts with the linear structures of many other research peptides, and its synthesis requires careful control of the disulfide bridge and the C-terminal amide [2]. The lyophilized research-grade material is available on the [oxytocin product page](https://pepmake.com/products/oxytocin).
+
+For a broad overview of neuropeptide and peptide research, see [what are peptides](https://pepmake.com/blog/what-are-peptides) and the [neuropeptide research category](https://pepmake.com/category/neuropeptide-research).
+
+## How to evaluate research-grade oxytocin
+
+Oxytocin is a small, synthetically tractable peptide, but two structural features require verification when sourcing research material:
+
+- Intact disulfide bridge: the Cys1-Cys6 cyclization is essential for receptor recognition; oxidation or reduction artifacts alter activity.
+- C-terminal amidation: the -NH2 terminus is required for the native structure; free-acid variants are structurally distinct.
+- Purity by HPLC: look for at least 98% purity by high-performance liquid chromatography.
+- Identity by mass spectrometry: the measured molecular mass should match the theoretical mass of the amidated cyclic nonapeptide.
+- Batch-specific COA: verify the certificate of analysis corresponds to the batch received using the [batch verification portal](https://pepmake.com/quality).
+
+For guidance on interpreting purity data, see [peptide COA guide](https://pepmake.com/blog/peptide-coa-guide) and [HPLC vs mass spectrometry peptide purity](https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity).
+
+## Storage and handling
+
+Lyophilized oxytocin is stable when stored correctly. General lyophilized-peptide handling applies:
+
+- Store at -20 degrees C, protected from light and moisture.
+- Allow the vial to reach room temperature before opening.
+- Reconstitute only with the solvent specified in your laboratory protocol.
+- Avoid repeated freeze-thaw cycles by aliquoting reconstituted material.
+
+For step-by-step guidance, see [peptide reconstitution and laboratory handling](https://pepmake.com/blog/peptide-reconstitution-handling-protocol) and [how to store peptides](https://pepmake.com/blog/how-to-store-peptides).
+
+## Summary
+
+Oxytocin is a nine-amino-acid, C-terminally amidated neuropeptide synthesized in the paraventricular and supraoptic nuclei of the hypothalamus. It acts through the oxytocin receptor, a Gq-coupled GPCR that is now recognized as a hub in a larger GPCR heteroreceptor network. Research on oxytocin spans social behavior, neuroendocrine function, and translational neuroscience. Laboratory-grade oxytocin should be verified for intact disulfide structure, C-terminal amidation, HPLC purity, mass-spectrometry identity, and batch-specific COA.
+
+## FAQ
+
+**What is oxytocin?**
+
+Oxytocin is a nine-amino-acid neuropeptide (CYIQNCPLG-NH2) that is cyclic via a Cys1-Cys6 disulfide bridge, synthesized in the paraventricular and supraoptic nuclei of the hypothalamus.
+
+**How does oxytocin signal?**
+
+Oxytocin binds the oxytocin receptor (OXTR), a Gq-coupled GPCR that activates phospholipase C and mobilizes intracellular calcium. OXTR also forms heteroreceptor complexes with dopamine, serotonin, and ghrelin receptors.
+
+**What is oxytocin studied for in research?**
+
+Oxytocin is studied in social behavior research, including parental behavior, anxiety, aggression, attachment, and empathy, as well as in neuroendocrine and translational neuroscience research.
+
+**What purity should research-grade oxytocin have?**
+
+Look for at least 98% purity by HPLC, mass-spectrometry identity confirmation, and a batch-specific COA, with the intact disulfide and C-terminal amide confirmed.
+
+## References
+
+1. Zhou H, Zhu R, Xia Y, et al. Neuropeptides affecting social behavior in mammals: Oxytocin. Peptides. 2024;177:171223. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/38626843/)
+2. Iwasaki Y, Yamaguchi Y, Nishiyama M. Structure and function of neurohypophysial hormones. Peptides. 2024;182:171300. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/39395442/)
+3. Borroto-Escuela DO, Cuesta-Marti C, Lopez-Salas A, et al. The oxytocin receptor represents a key hub in the GPCR heteroreceptor network: potential relevance for brain and behavior. Front Mol Neurosci. 2022;15:1055344. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/36618821/)
+4. Perisic M, Woolcock K, Hering A, Mendel H, Muttenthaler M. Oxytocin and vasopressin signaling in health and disease. Trends Biochem Sci. 2024;49(4):361-377. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/38418338/)', 'Peptide Science', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-11', '10 min read', 'oxytocin research peptide, nonapeptide neuropeptide, oxytocin receptor research, social behavior research, OXTR GPCR, neurohypophysial hormone', '/r2/research/oxytocin-research-peptide.webp', 'Oxytocin', '[{"q":"What is oxytocin?","a":"Oxytocin is a nine-amino-acid neuropeptide (CYIQNCPLG-NH2) that is cyclic via a Cys1-Cys6 disulfide bridge, synthesized in the paraventricular and supraoptic nuclei of the hypothalamus and sold as a lyophilized research powder."},{"q":"How does oxytocin signal?","a":"Oxytocin binds the oxytocin receptor (OXTR), a Gq-coupled GPCR that activates phospholipase C and mobilizes intracellular calcium. OXTR also forms heteroreceptor complexes with dopamine, serotonin, and ghrelin receptors."},{"q":"What is oxytocin studied for in research?","a":"Oxytocin is studied in social behavior research, including parental behavior, anxiety, aggression, attachment, and empathy, as well as in neuroendocrine and translational neuroscience research."},{"q":"What purity should research-grade oxytocin have?","a":"Look for at least 98% purity by HPLC, mass-spectrometry identity confirmation, and a batch-specific COA, with the intact disulfide and C-terminal amide confirmed."}]', 1, datetime('now'));
 INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('peptide-coa-guide', 'Peptide COA Guide: How to Read a Certificate of Analysis', 'A Certificate of Analysis (COA) proves what is inside a peptide vial. Learn how to read HPLC purity, mass spectrometry identity and other key sections.', '## Short answer
 
 > A peptide COA is the laboratory report that proves what is inside a vial. The two most important sections are purity measured by HPLC and identity confirmed by mass spectrometry. Every research-grade peptide should ship with a batch-specific COA.
@@ -2216,6 +2804,115 @@ Match batch numbers, confirm the sequence, and use the supplier''s verification 
 3. FDA guidance for importing biological products for research use only. [FDA page](https://www.fda.gov/industry/fda-basics-industry/what-information-do-i-need-import-biological-product-research-use-only)
 4. Impurity profiling of falsified polypeptide products on the Belgian market. Talanta (2018). [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/30029448/)
 5. Related impurities in peptide medicines. J Pharm Biomed Anal (2014). [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/25044089/)', 'Buyer''s Guides', 'PEPMAKE Research Team', 'Quality & Business Team', '2026-08-03', '7 min read', 'peptide supplier red flags, buy research peptides safely, peptide quality, COA verification, RUO compliance', '/r2/research/peptide-supplier-red-flags.webp?v=1', 'BPC-157', '[{"q":"What is the biggest red flag when buying peptides?","a":"The biggest red flag is a supplier that cannot produce a batch-specific COA with both HPLC purity data and mass spectrometry identity data."},{"q":"Are low prices a red flag?","a":"Extremely low prices are worth questioning, but the real test is documentation - a cheap supplier with full batch data may be fine; an expensive one without data is not."},{"q":"What if a supplier makes medical claims?","a":"Medical or performance claims on research products are a serious compliance risk. Research-use products should be labeled for laboratory research only."},{"q":"How can I verify a COA is real?","a":"Check the batch number on the vial against the COA, confirm the peptide name and sequence match, and use any online batch verification portal the supplier offers."}]', 1, datetime('now'));
+INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('pt-141-research-peptide', 'PT-141 (Bremelanotide) Research Peptide: MC3R/MC4R Cyclic Agonist Overview', 'PT-141 research peptide (bremelanotide) is a cyclic heptapeptide melanocortin agonist studied at MC3R and MC4R. Covers chemistry, background, sourcing.', '## Short answer
+
+> What is PT-141 (Bremelanotide)? PT-141, also known as bremelanotide, is a synthetic cyclic heptapeptide in the same lactam family as Melanotan II. It is a melanocortin receptor agonist most commonly studied with respect to MC3R and MC4R, and it is used in laboratory research as a tool for probing central melanocortin neuroendocrine signaling. It is sold as a lyophilized research powder and is not for human use.
+
+## What is PT-141 (Bremelanotide)?
+
+PT-141 is the research designation for bremelanotide, a synthetic cyclic heptapeptide developed as a melanocortin receptor agonist. It shares its molecular core with Melanotan II: both compounds carry the same cyclic lactam scaffold built around the His-Phe-Arg-Trp (HFRW) pharmacophore, the conserved message sequence of the melanocortin peptides [1][4]. The shared scaffold means the two molecules are structurally very close, but their research profiles differ in receptor emphasis and in the body of literature surrounding each one.
+
+Bremelanotide is notable because it was advanced into an extensive program of controlled clinical research in the 2010s. Two identically designed, randomized, double-blind, placebo-controlled phase 3 trials, collectively known as the RECONNECT program, evaluated the compound in a large cohort and generated a substantial dataset for a melanocortin agonist [1]. A subsequent 52-week open-label extension study added longer-term data [2]. For a research reagent, this clinical-research background is valuable because it provides unusually detailed human pharmacokinetic and tolerability information that can inform the design of in vitro studies.
+
+## Chemical characterization: a cyclic lactam heptapeptide
+
+Bremelanotide is a seven-residue peptide, structurally defined as a cyclic lactam heptapeptide in the same family as Melanotan II. The peptide is cyclized through a lactam bridge, and its C-terminus differs from the amide-capped Melanotan II in bearing a free carboxyl, a subtle but analytically important distinction when confirming identity by mass spectrometry.
+
+Like other cyclic lactam melanocortin analogs, bremelanotide was designed to constrain the HFRW message sequence into its bioactive conformation. Conformational restriction increases receptor affinity and confers resistance to proteolytic degradation relative to linear alpha-MSH, the endogenous parent peptide [1][4].
+
+The cyclic scaffold is central to the pharmacology of the molecule. In structure-activity studies of the melanocortin receptor family, small changes to the residues within the lactam ring can shift a compound between agonism and antagonism at specific subtypes, which is why the scaffold has been so productive as a platform for designing tool molecules [4].
+
+This structural family illustrates a broader point about peptide design that is directly relevant to laboratory use: small modifications to a validated scaffold can be used to tune receptor selectivity without rebuilding the pharmacophore. Because bremelanotide, its agonist relative Melanotan II, and antagonist variants such as SHU-9119 all share the same ring geometry, the family is often studied as a matched set, with agonist and antagonist tools applied side by side in receptor panels to confirm that an observed response is mediated by the melanocortin pathway rather than an off-target mechanism [4].
+
+## MC3R and MC4R research pharmacology
+
+The melanocortin receptor family consists of five G-protein-coupled receptors, MC1R through MC5R, activated by POMC-derived peptides such as alpha-MSH [3]. Bremelanotide is a non-selective agonist but is most commonly studied with respect to MC3R and MC4R, the two subtypes expressed in the central nervous system. MC4R in particular is one of the most intensively studied GPCRs in neurobiology because of its role in hypothalamic circuits that govern energy homeostasis and other neuroendocrine functions [3].
+
+Bremelanotide is thought to act predominantly within the central nervous system. Because MC3R and MC4R are expressed in hypothalamic and limbic regions, a centrally acting melanocortin agonist provides a tool for probing melanocortin signaling in whole-cell preparations, receptor-transfected lines, and explant models of the hypothalamus [1][3].
+
+Melanocortin receptors couple primarily to the Gs-adenylyl cyclase-cAMP pathway. In receptor assays, an agonist such as bremelanotide produces a measurable increase in intracellular cyclic AMP, which is the canonical readout used to compare potency across ligands and receptor subtypes. This makes bremelanotide a convenient positive control for MC3R/MC4R functional assays [3][4].
+
+The practical consequence for experimental design is that PT-141 is a useful agonist for studies that aim to activate MC3R and MC4R signaling pathways, particularly where the experimenter wants a compound with documented blood-brain barrier penetration and a large clinical-research dataset behind it.
+
+## Research history and clinical-research background
+
+The development of bremelanotide grew out of the cyclic lactam melanocortin program that produced Melanotan II. As the field mapped the physiological roles of central melanocortin receptors, bremelanotide emerged as a candidate that combined potent MC3R/MC4R agonism with the ability to act in the central nervous system [1][3][4].
+
+The RECONNECT program consisted of two phase 3, randomized, double-blind, placebo-controlled trials that enrolled more than 1,200 participants. The trials met their coprimary endpoints, showing statistically significant changes from baseline on validated self-report instruments, and the reported safety profile was dominated by transient events such as nausea, flushing, and headache, with small, transient elevations in blood pressure that returned toward baseline within hours [1]. A long-term open-label extension that followed participants for up to 52 additional weeks reported no new safety signals and stable outcomes on the measured endpoints [2].
+
+For laboratory researchers, this body of work is best read as pharmacology. It documents that bremelanotide engages central melanocortin circuits in humans and quantifies its tolerability and pharmacokinetics. Those data are directly useful when designing in vitro experiments, because they define concentration ranges and exposure windows that are relevant to the molecular pharmacology of MC3R and MC4R.
+
+## What research shows about PT-141 as a research tool
+
+Several findings from the clinical-research literature translate into laboratory practice:
+
+1. **Bremelanotide is a genuine central melanocortin agonist.** Its effects in controlled trials are consistent with MC3R/MC4R engagement in the central nervous system [1].
+2. **The safety profile is well characterized.** The transient nature of reported events and the small, reversible blood-pressure signal give researchers a realistic picture of on-target pharmacology [1][2].
+3. **The molecule has a defined concentration-effect relationship.** Because it was studied across a range of exposures, there is unusually rich pharmacology for a research peptide [1][2].
+4. **The cyclic scaffold is validated by structure-activity data.** The same lactam framework that produces bremelanotide agonism also supports antagonist variants, confirming that receptor recognition is robust to ring modifications [4].
+
+When designing a study, it can be instructive to compare bremelanotide with its close relative Melanotan II, which is a broad-spectrum agonist across four receptor subtypes. See our [Melanotan II research peptide guide](https://pepmake.com/blog/melanotan-ii-research-peptide).
+
+## PT-141 compared with related research peptides
+
+- **Melanotan II:** the same cyclic lactam scaffold, but a broad agonist at MC1R, MC3R, MC4R, and MC5R. Often used as a general activator of melanocortin signaling.
+- **PT-141 (bremelanotide):** the same core, with an MC3R/MC4R-centric profile and an extensive clinical-research background.
+- **SHU-9119:** a structural analog of the MT-II family that antagonizes MC3R and MC4R while retaining agonism at other subtypes; it serves as the negative-control counterpart in receptor panels.
+- **Kisspeptin-10:** an unrelated linear neuropeptide that activates the KISS1R receptor; see our [kisspeptin-10 research peptide guide](https://pepmake.com/blog/kisspeptin-10-research-peptide).
+
+For a general overview of the peptide category, see [what are peptides](https://pepmake.com/blog/what-are-peptides), and for the receptor family specifically, the [melanocortin research category](https://pepmake.com/category/melanocortin-research).
+
+## How to evaluate research-grade PT-141
+
+When sourcing PT-141 for laboratory work, verify the same quality markers as for any research peptide:
+
+- **Purity by HPLC.** Look for at least 98%, ideally 99%, measured by high-performance liquid chromatography.
+- **Identity by mass spectrometry.** The measured molecular mass should match the theoretical mass of the intended cyclic heptapeptide, including the free C-terminal carboxyl.
+- **Batch-specific COA.** The certificate of analysis should correspond to the exact batch in hand. PEPMAKE provides a public [batch verification portal](https://pepmake.com/quality) where COAs can be checked.
+- **Lyophilized format.** Freeze-dried powder is more stable during shipping and long-term storage than pre-reconstituted material.
+- **RUO labeling.** The product must be clearly labeled for research use only.
+
+For a detailed look at what a peptide COA should contain, see our [peptide COA guide](https://pepmake.com/blog/peptide-coa-guide), and for a comparison of the analytical methods used to verify purity, our article on [HPLC versus mass spectrometry for peptide purity](https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity).
+
+## Storage and handling
+
+Lyophilized PT-141 is stable when stored correctly. Standard laboratory handling guidance applies:
+
+- Store the lyophilized powder at -20 °C, protected from light and moisture.
+- Allow the vial to reach room temperature before opening to avoid condensation on the lyophilized cake.
+- Reconstitute only with the solvent specified in your laboratory protocol.
+- Divide reconstituted material into single-use aliquots and avoid repeated freeze-thaw cycles.
+
+For a step-by-step protocol, see our [peptide reconstitution and laboratory handling guide](https://pepmake.com/blog/peptide-reconstitution-handling-protocol), and for general storage recommendations, our [how to store peptides guide](https://pepmake.com/blog/how-to-store-peptides).
+
+## Summary
+
+PT-141 (bremelanotide) is a synthetic cyclic heptapeptide melanocortin receptor agonist sharing its lactam core with Melanotan II and most commonly studied with respect to MC3R and MC4R. Its clinical-research background, including randomized controlled trials and a long-term extension study, provides unusually detailed pharmacology for a research peptide, while its in vitro profile makes it a practical positive control for central melanocortin assays. Research-grade material should be verified for HPLC purity, mass-spectrometry identity, and batch-specific COA, and handled according to standard lyophilized-peptide protocols.
+
+## FAQ
+
+**What is PT-141 (Bremelanotide)?**
+
+PT-141 is the research designation for bremelanotide, a synthetic cyclic heptapeptide melanocortin receptor agonist in the same lactam family as Melanotan II.
+
+**How does PT-141 differ from Melanotan II?**
+
+Both share the cyclic lactam core, but PT-141 is most commonly studied with respect to MC3R and MC4R and carries an extensive clinical-research background.
+
+**What signaling pathway does the melanocortin receptor use?**
+
+Melanocortin receptors are G-protein-coupled receptors that primarily signal through the Gs-adenylyl cyclase-cAMP pathway.
+
+**What purity should research-grade PT-141 have?**
+
+At least 98-99% by HPLC, with identity confirmed by mass spectrometry and a batch-specific COA.
+
+## References
+
+1. Kingsberg SA, Clayton AH, Portman D, et al. Two randomized phase 3 trials of bremelanotide. Obstet Gynecol. 2019;134(5):899-908. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/31599840/)
+2. Simon JA, Kingsberg SA, Portman D, et al. Long-term safety and efficacy of bremelanotide: open-label extension study. Obstet Gynecol. 2019;134(5):909-917. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/31599847/)
+3. Cone RD. Studies on the physiological functions of the melanocortin system. Endocr Rev. 2006;27(7):736-749. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/17077189/)
+4. Hruby VJ. Design of cyclic peptides with biological activities from biologically active peptides: the case of peptide modulators of melanocortin receptors. Biopolymers. 2016;106(6):884-888. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/27486849/)', 'Peptide Science', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-11', '10 min read', 'PT-141 research peptide, bremelanotide melanocortin agonist, MC3R MC4R research, cyclic heptapeptide, bremelanotide research peptide, melanocortin receptor agonist', '/r2/research/pt-141-research-peptide.webp', 'PT-141', '[{"q":"What is PT-141 (Bremelanotide)?","a":"PT-141 is the research designation for bremelanotide, a synthetic cyclic heptapeptide melanocortin receptor agonist in the same lactam family as Melanotan II, studied for its MC3R and MC4R pharmacology."},{"q":"How does PT-141 differ from Melanotan II?","a":"Both share the cyclic lactam core, but PT-141 is most commonly studied with respect to MC3R and MC4R and carries an extensive clinical-research background in addition to its in vitro pharmacology."},{"q":"What signaling pathway does the melanocortin receptor use?","a":"Melanocortin receptors are G-protein-coupled receptors that primarily signal through the Gs-adenylyl cyclase-cAMP pathway, which is the canonical readout used in agonist assays."},{"q":"What purity should research-grade PT-141 have?","a":"Look for at least 98%, ideally 99%, purity by HPLC, with identity confirmed by mass spectrometry and a batch-specific Certificate of Analysis (COA)."}]', 1, datetime('now'));
 INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('retatrutide-research-peptide', 'Retatrutide Research Peptide: A Triple Agonist Explained', 'Retatrutide is a triple receptor agonist targeting GIP, GLP-1 and glucagon receptors. This research profile covers its design, background and buying checklist.', '## Short answer
 
 > What is retatrutide? Retatrutide is a synthetic peptide that activates three receptors - the GIP receptor, the GLP-1 receptor and the glucagon receptor - within a single molecule. It is a research tool for studying multi-receptor incretin signaling. It is sold as a lyophilized research powder and is not for human use.
@@ -2867,6 +3564,129 @@ No, laboratory research use only.
 3. Goldstein AL, Hannappel E, Kleinman HK. Thymosin beta4: actin-sequestering protein moonlights to repair injured tissues. Trends Mol Med. 2005;11(9):421-429. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/16099219/)
 4. Low TL, Hu SK, Goldstein AL. Complete amino acid sequence of bovine thymosin beta 4: a thymic hormone that induces terminal deoxynucleotidyl transferase activity in thymocyte populations. Proc Natl Acad Sci USA. 1981;78(2):1162-1166. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/6940133/)
 ', 'Tissue Repair Research', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-03', '6 min read', 'TB-500, thymosin beta 4, TB-500 research peptide, actin binding, cell migration research', '/r2/research/tb-500-research-peptide.webp?v=1', 'TB-500', '[{"q":"What is TB-500?","a":"TB-500 is the name used for a fragment of thymosin beta-4, a naturally occurring 43-amino-acid protein that binds actin."},{"q":"What is thymosin beta-4?","a":"Thymosin beta-4 is a small protein found in most cells. It binds the actin monomers that give cells their shape and enable movement."},{"q":"How is TB-500 studied?","a":"Researchers study thymosin beta-4 and its fragments in cell migration, actin dynamics, cardiac and dermal repair models."},{"q":"Is TB-500 for human use?","a":"No. PEPMAKE sells TB-500 as a lyophilized research powder for laboratory research only."}]', 1, datetime('now'));
+INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('thymosin-alpha-1-research-peptide', 'Thymosin Alpha-1 Research Peptide: Thymus-Derived Immunomodulatory Peptide', 'Thymosin alpha-1 research peptide guide: 28-amino-acid thymus-derived immunomodulatory peptide chemistry, TLR immunology research, and lab-grade sourcing.', '## Short answer
+
+> What is a thymosin alpha-1 research peptide? Thymosin alpha-1 is a 28-amino-acid, N-terminally acetylated thymus-derived immunomodulatory peptide reported to signal through Toll-like receptors 9 and 2 on dendritic cells and to promote T-cell activation. It is sold as a lyophilized research powder and is not for human use.
+
+## Thymosin alpha-1: chemical identity
+
+Thymosin alpha-1 (T-alpha-1) is a 28-amino-acid peptide first isolated from calf thymus tissue [1]. It is N-terminally acetylated, a post-translational modification that distinguishes the mature peptide and contributes to its stability. Its sequence begins with an acetylated serine (Ac-Ser-Asp-Ala-Ala-Val-Asp-Thr-Ser-Ser-Glu-...) and is rich in acidic residues, giving the molecule a strongly acidic character [1][2]. The N-terminal acetylation and the absence of cysteine residues make T-alpha-1 a relatively simple, linear peptide from a synthesis standpoint, but one whose reported biological activity depends on the intact acetylated N-terminus [1].
+
+As a thymus-derived immunomodulatory peptide, T-alpha-1 belongs to the family of thymic peptides studied in immunology research, which also includes thymopoietin and the broader thymosin family [1].
+
+## A thymus-derived immunomodulatory peptide
+
+The thymus produces a family of peptides that influence immune cell development and function, and thymosin alpha-1 is among the most studied of these. Because the peptide is produced in the thymus and acts on cells of the immune system, it is categorized as a thymus-derived immunomodulatory peptide in the literature [1]. The 2010 Peptides review by Li and colleagues summarizes its biological activities, its reported applications, and the genetic-engineering methods developed for its production as an alternative to solid-phase synthesis [1].
+
+Thymic peptides as a group are studied because the thymus is the primary site of T-cell development, and peptides produced in this organ are of interest for how they influence lymphocyte maturation and immune homeostasis. Thymosin alpha-1 is distinguished from related thymic peptides by its 28-residue length, its acidic character, and the substantial literature describing its reported effects on dendritic cells and T cells [1][3].
+
+## Synthesis and production considerations
+
+Thymosin alpha-1 is a linear 28-residue peptide produced commercially both by solid-phase peptide synthesis and by recombinant expression systems. The 2010 Peptides review by Li and colleagues reviews the genetic-engineering strategies, using prokaryotic and eukaryotic expression systems, developed as alternatives to chemical synthesis [1]. For researchers, the practical consequence is that material from different sources may differ in the presence of the N-terminal acetylation, which chemical synthesis can incorporate directly but which must be engineered separately in recombinant systems [1]. Confirming the acetylated N-terminus is therefore a meaningful quality check when selecting material.
+
+## Reported mechanism: TLR signaling in innate immunity research
+
+A defining advance in understanding thymosin alpha-1 came from studies showing that it acts through Toll-like receptor (TLR) signaling on dendritic cells. In the landmark 2004 Blood study, thymosin alpha-1 was shown to activate dendritic cells for antifungal Th1 resistance through Toll-like receptor signaling: it induced functional maturation and IL-12 production in fungus-pulsed dendritic cells through a p38 MAPK and NF-kB-dependent pathway, operating through MyD88-dependent signaling that involved TLR2 on myeloid dendritic cells and TLR9 on plasmacytoid dendritic cells [2]. In the same study, the peptide protected highly susceptible hematopoietic transplant recipient mice from invasive aspergillosis [2].
+
+This TLR-focused mechanism connects a thymic peptide to pattern-recognition receptor signaling, which is the foundation of the innate immune response. The reported involvement of TLR-9 and TLR-2 makes thymosin alpha-1 a compound of specific interest in TLR immunology research.
+
+The involvement of plasmacytoid dendritic cells and TLR9 also links thymosin alpha-1 to the type I interferon pathway, since plasmacytoid dendritic cells are the principal producers of interferon-alpha in response to nucleic acids detected through TLR9. Studies reviewed in 2007 report that thymosin alpha-1 promoted interferon-dependent effector responses in viral infection models through this plasmacytoid dendritic cell route [4].
+
+## Dendritic cells and T-cell activation
+
+The downstream consequence of dendritic cell activation is T-cell activation and shaping of the adaptive response. The literature describes thymosin alpha-1 as promoting functional maturation of dendritic cells, which in turn drives Th1-polarized responses characterized by interferon-gamma production and enhanced cell-mediated immunity [1][2][3]. The 2016 Vitamins and Hormones review summarizes these effects across immune cell subsets, describing thymosin alpha-1''s reported mechanism through Toll-like receptors in dendritic cells and its downstream influence on lymphocytes [3].
+
+The 2007 New York Academy of Sciences review further developed the concept of thymosin alpha-1 as an endogenous regulator of inflammation, immunity, and tolerance, identifying dendritic cells as the primary cellular target and describing the induction of indoleamine 2,3-dioxygenase (IDO) activity, which participates in tolerance mechanisms [4]. This dual character, promoting resistance in some contexts while contributing to tolerance in others, is a defining feature of the peptide''s reported biology [4].
+
+## Experimental approaches in TLR immunology research
+
+In laboratory practice, thymosin alpha-1 is used to study how dendritic cells sense microbial signals and instruct T-cell responses. Typical experiments include:
+
+- Exposing bone-marrow-derived dendritic cells to thymosin alpha-1 in the presence of defined TLR ligands and measuring IL-12 and other cytokine output [2].
+- Assessing downstream T-cell activation and Th1 polarization using co-culture systems [1][2].
+- Testing host-defense outcomes in infection models, as in the aspergillosis model used in the 2004 Blood study [2].
+- Investigating tolerance-related readouts, such as IDO expression, in antigen-presenting cells [4].
+
+Because the reported mechanism is centered on TLR signaling and MyD88-dependent pathways, experiments often combine thymosin alpha-1 with TLR-specific agonists or with MyD88-deficient cells to map the pathway [2].
+
+## Research history and clinical research findings
+
+Thymosin alpha-1 was discovered in the 1970s and has accumulated one of the longest research histories of any thymic peptide. The initial isolation and characterization established its identity as a distinct 28-residue acetylated peptide [1]. Subsequent decades saw a large body of preclinical immunology research and a substantial clinical research record in infectious-disease and oncology settings. The reviews by King and Tuthill [3] and by the Romani group [2][4] provide summaries of this evidence base.
+
+Three findings recur across the literature:
+
+1. Dendritic cells are a central target, and TLR signaling, especially through TLR2 and TLR9, is implicated in the reported mechanism [2][4].
+2. The downstream effects include Th1 polarization and enhanced T-cell activity, relevant to host-defense research models [1][2].
+3. The peptide also influences tolerance-related pathways, such as IDO induction, indicating context-dependent biology [4].
+
+The clinical research record is discussed in the cited reviews, which describe its investigation as an adjunct in infectious-disease and oncology research and its use as a reference immunomodulator in immune-function studies [1][3]. The 2016 Vitamins and Hormones review frames thymosin alpha-1 as addressing immune suppression in settings that range from aging to infection and cancer, and it discusses the peptide''s reported effects on immune cell subsets in detail [3]. The 2007 New York Academy of Sciences review, in turn, emphasizes a dendritic-cell-centric view of thymosin alpha-1 biology and describes its reported regulation of both pro-inflammatory and tolerogenic outcomes [4]. Read together, these reviews support the description of thymosin alpha-1 as a pleiotropic immunomodulator whose reported effects are context-dependent rather than uniformly stimulatory [3][4]. In laboratory settings, thymosin alpha-1 is a standard tool for studying dendritic cell and T-cell responses in vitro and in animal models.
+
+## Thymosin alpha-1 compared with related research peptides
+
+Researchers studying immune-modulatory peptides have several options:
+
+- Thymosin alpha-1 is a 28-amino-acid thymus-derived peptide reported to signal through TLR2 and TLR9 on dendritic cells [1][2].
+- Thymalin is a thymic peptide complex whose active dipeptide component is Glu-Trp, studied in T-cell differentiation research. See the [Thymalin product page](https://pepmake.com/products/thymalin).
+- VIP is a 28-amino-acid neuropeptide studied for regulation of innate and adaptive immune functions through VPAC receptors. See the [VIP product page](https://pepmake.com/products/vip).
+- LL-37 is the human cathelicidin, a host-defense peptide studied for antimicrobial and immunomodulatory activities. See the [LL-37 product page](https://pepmake.com/products/ll-37).
+
+For researchers working on host-defense peptides and innate immune signaling, the [antimicrobial research category](https://pepmake.com/category/antimicrobial-research) groups related compounds and reference material. The lyophilized research-grade thymosin alpha-1 is available on the [thymosin alpha-1 product page](https://pepmake.com/products/thymosin-alpha-1).
+
+Because thymosin alpha-1 is a well-characterized thymic peptide with an extensive literature, it is frequently used as a reference compound in immunology research. For an overview of peptide classes, see [what are peptides](https://pepmake.com/blog/what-are-peptides) and the [antimicrobial research category](https://pepmake.com/category/antimicrobial-research).
+
+## How to evaluate research-grade thymosin alpha-1
+
+When sourcing thymosin alpha-1 for laboratory work, verify the following quality markers:
+
+- Purity by HPLC: look for at least 98% purity by high-performance liquid chromatography.
+- Identity by mass spectrometry: the measured molecular mass should match the theoretical mass of the 28-amino-acid acetylated peptide.
+- N-terminal acetylation: confirm the product is the acetylated form, since this is a defining structural feature.
+- Batch-specific COA: verify the certificate of analysis corresponds to the batch received using the [batch verification portal](https://pepmake.com/quality).
+- RUO labeling: the product must be clearly labeled for laboratory research use only.
+
+The two most common forms of research material are lyophilized powder, which is stable during shipping, and pre-formulated solutions, which are more convenient but require cold-chain handling. For laboratory research, lyophilized material is generally preferred because it can be stored at -20 degrees C and reconstituted according to protocol [1].
+
+For interpreting COA data, see [peptide COA guide](https://pepmake.com/blog/peptide-coa-guide) and [HPLC vs mass spectrometry peptide purity](https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity).
+
+## Storage and handling
+
+Lyophilized thymosin alpha-1 follows standard peptide handling guidance:
+
+- Store at -20 degrees C, protected from light and moisture.
+- Allow the vial to reach room temperature before opening.
+- Reconstitute only with the solvent specified in your laboratory protocol.
+- Avoid repeated freeze-thaw cycles by aliquoting reconstituted material.
+
+For a detailed protocol, see [peptide reconstitution and laboratory handling](https://pepmake.com/blog/peptide-reconstitution-handling-protocol) and [how to store peptides](https://pepmake.com/blog/how-to-store-peptides).
+
+## Summary
+
+Thymosin alpha-1 is a 28-amino-acid, N-terminally acetylated thymus-derived immunomodulatory peptide reported to signal through TLR-9 and TLR-2 on dendritic cells and to promote T-cell activation and Th1 polarization. Its research history spans dendritic cell and T-cell biology, host-defense models, and tolerance-related pathways. Laboratory-grade thymosin alpha-1 should be verified for HPLC purity, mass-spectrometry identity, N-terminal acetylation, and batch-specific COA.
+
+## FAQ
+
+**What is thymosin alpha-1?**
+
+Thymosin alpha-1 is a 28-amino-acid, N-terminally acetylated peptide first isolated from calf thymus, studied as a thymus-derived immunomodulatory peptide in immunology research.
+
+**How does thymosin alpha-1 work?**
+
+It is reported to activate dendritic cells through TLR-9 and TLR-2 signaling via MyD88-dependent pathways, promoting IL-12 production, Th1 polarization, and T-cell activation.
+
+**What is thymosin alpha-1 studied for in research?**
+
+It is studied in TLR immunology research, dendritic cell and T-cell activation models, host-defense research, and tolerance-related pathways.
+
+**What purity should research-grade thymosin alpha-1 have?**
+
+Look for at least 98% purity by HPLC, mass-spectrometry identity confirmation, confirmed N-terminal acetylation, and a batch-specific COA.
+
+## References
+
+1. Li J, Liu CH, Wang FS. Thymosin alpha 1: biological activities, applications and genetic engineering production. Peptides. 2010;31(11):2151-2158. [PMC entry](https://pmc.ncbi.nlm.nih.gov/articles/PMC7115394/)
+2. Romani L, Bistoni F, Gaziano R, et al. Thymosin alpha1 activates dendritic cells for antifungal Th1 resistance through toll-like receptor signaling. Blood. 2004;103(11):4232-4239. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/14982877/)
+3. King R, Tuthill C. Immune modulation with thymosin alpha 1 treatment. Vitam Horm. 2016;102:151-178. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/27450734/)
+4. Romani L, Bistoni F, Montagnoli C, et al. Thymosin alpha1: an endogenous regulator of inflammation, immunity, and tolerance. Ann N Y Acad Sci. 2007;1112:326-338. [PubMed entry](https://pubmed.ncbi.nlm.nih.gov/17495242/)', 'Peptide Science', 'PEPMAKE Research Team', 'Laboratory & Content Team', '2026-08-11', '10 min read', 'thymosin alpha-1 research peptide, thymus-derived immunomodulatory peptide, TLR immunology research, dendritic cell research, T-cell activation research, thymosin alpha-1', '/r2/research/thymosin-alpha-1-research-peptide.webp', 'Thymosin Alpha-1', '[{"q":"What is thymosin alpha-1?","a":"Thymosin alpha-1 is a 28-amino-acid, N-terminally acetylated peptide first isolated from calf thymus, studied as a thymus-derived immunomodulatory peptide in immunology research."},{"q":"How does thymosin alpha-1 work?","a":"It is reported to activate dendritic cells through TLR-9 and TLR-2 signaling via MyD88-dependent pathways, promoting IL-12 production, Th1 polarization, and T-cell activation."},{"q":"What is thymosin alpha-1 studied for in research?","a":"It is studied in TLR immunology research, dendritic cell and T-cell activation models, host-defense research, and tolerance-related pathways."},{"q":"What purity should research-grade thymosin alpha-1 have?","a":"Look for at least 98% purity by HPLC, mass-spectrometry identity confirmation, confirmed N-terminal acetylation, and a batch-specific COA."}]', 1, datetime('now'));
 INSERT OR REPLACE INTO articles (slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, related_products, faq_json, is_published, created_at) VALUES ('tirzepatide-research-peptide', 'Tirzepatide Research Peptide: GIP/GLP-1 Dual Agonist', 'Tirzepatide is a dual GIP/GLP-1 receptor agonist studied in incretin and metabolic research. This profile covers its design, background and buying checklist.', '## Short answer
 
 > What is tirzepatide? Tirzepatide is a synthetic peptide that activates two incretin receptors - the GIP receptor and the GLP-1 receptor - within a single molecule, making it a dual receptor agonist. It is studied in metabolic pathway research as a reference dual agonist. It is sold as a lyophilized research powder and is not for human use.
