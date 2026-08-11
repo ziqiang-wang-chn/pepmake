@@ -8,7 +8,7 @@
  *
  * Environment overrides:
  *   PRERENDER_BASE_URL  - site to snapshot (default: https://pepmake.com)
- *   PRERENDER_DELAY_MS  - settle time per page (default: 3500)
+ *   PRERENDER_DELAY_MS  - settle time per page (default: 1500)
  *   PRERENDER_CHROME_CHANNEL - playwright channel (default: chrome, uses installed Google Chrome)
  *
  * This gives non-JS crawlers (Bing, Perplexity, social scrapers) fully
@@ -41,7 +41,7 @@ async function main() {
     console.log(`Prerendering ${ROUTES.length} routes...`);
 
     const baseUrl = (process.env.PRERENDER_BASE_URL || 'https://pepmake.com').replace(/\/+$/, '');
-    const delayMs = Number(process.env.PRERENDER_DELAY_MS || 3500);
+    const delayMs = Number(process.env.PRERENDER_DELAY_MS || 1500);
     const channel = process.env.PRERENDER_CHROME_CHANNEL || 'chrome';
 
     const browser = await chromium.launch({ headless: true, channel });
