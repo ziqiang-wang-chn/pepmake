@@ -6,7 +6,10 @@ import './index.css'
 import App from './App.jsx'
 import { LanguageProvider } from './i18n'
 
-createRoot(document.getElementById('root')).render(
+// Build anchor: exposes the release tag on <html> and changes the bundle hash on rebuilds
+document.documentElement.dataset.build = 'pepmake-2026-08-11-v4'
+const appRoot = document.getElementById('root')
+createRoot(appRoot).render(
   <StrictMode>
     <HelmetProvider>
       <BrowserRouter>

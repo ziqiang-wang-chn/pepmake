@@ -8,17 +8,17 @@ const processSteps = [
     {
         step: "01",
         title: "Sequence Design & Feasibility",
-        desc: "Our computational chemists evaluate sequence complexity, solubility profile, and aggregation propensity before synthesis begins. We optimize Fmoc-protected amino acid coupling strategies and identify potential problematic residues to ensure successful chain assembly."
+        desc: "Peptide chemists at our manufacturing partner's facility evaluate sequence complexity, solubility profile, and aggregation propensity before synthesis begins. Coupling strategies are optimized and potential problematic residues identified to ensure successful chain assembly."
     },
     {
         step: "02",
         title: "Solid-Phase Peptide Synthesis (SPPS)",
-        desc: "Automated solid-phase synthesizers assemble the peptide chain using Fmoc/tBu chemistry on pre-loaded resins. Each amino acid coupling is monitored in real-time via conductivity or UV absorption, with double-coupling applied to sterically hindered residues for maximum yield."
+        desc: "Automated solid-phase synthesizers assemble the peptide chain using Fmoc/tBu chemistry on pre-loaded resins. Each amino acid coupling is monitored in real time via conductivity or UV absorption, with double-coupling applied to sterically hindered residues for maximum yield."
     },
     {
         step: "03",
         title: "TFA Cleavage & Crude Recovery",
-        desc: "The completed peptide-resin is treated with a tailored TFA cleavage cocktail (containing scavengers such as TIS, EDT, and water) to release the crude peptide while preventing side-reactions. Crude peptide is precipitated in cold diethyl ether and lyophilized."
+        desc: "The completed peptide-resin is treated with a tailored TFA cleavage cocktail (containing scavengers such as TIS, EDT, and water) to release the crude peptide while preventing side reactions. Crude peptide is precipitated in cold diethyl ether and lyophilized."
     },
     {
         step: "04",
@@ -28,25 +28,25 @@ const processSteps = [
     {
         step: "05",
         title: "Final QC Release & Lyophilization",
-        desc: "Purified peptide undergoes final analytical HPLC (purity check), ESI-MS (mass verification), Karl Fischer titration (water content), and LAL endotoxin testing. After passing all quality gates, the batch is sterile-filtered, lyophilized, and released with a signed Certificate of Analysis."
+        desc: "Purified peptide undergoes final analytical HPLC (purity check), ESI-MS (mass verification), Karl Fischer titration (water content), and LAL endotoxin testing. After passing all quality gates, the batch is lyophilized and released with a signed Certificate of Analysis."
     }
 ];
 
 const teamMembers = [
     {
         name: "Dr. Marcus Vance",
-        role: "Chief Scientific Officer & Lab Director",
-        bio: "Dr. Vance brings over 18 years of peptide chemistry experience from academic and pharmaceutical research settings. He oversees all synthesis operations, method development, and quality assurance protocols at PepMake. His expertise spans solid-phase peptide synthesis, fragment condensation strategies, and large-scale GMP manufacturing workflows."
+        role: "Director of Supply Chain & Partner Audits",
+        bio: "Dr. Vance brings over 18 years of experience in peptide chemistry and supply-chain management. He oversees supplier qualification, on-site factory audits, and ongoing performance monitoring of our manufacturing partners, ensuring that every facility we work with meets our analytical and compliance standards."
     },
     {
         name: "Elena Rostova",
-        role: "Head of Quality Control & Analytical Services",
-        bio: "Elena Rostova leads our analytical chemistry division, managing a team of HPLC and mass spectrometry specialists. With a background in analytical biochemistry and pharmacopeial monograph development, she ensures every batch meets or exceeds the purity, identity, and endotoxin specifications documented in our COA program."
+        role: "Head of Quality Verification & COA",
+        bio: "Elena Rostova manages quality verification across every incoming batch. She coordinates the review of manufacturer Certificates of Analysis and the independent third-party testing carried out by laboratories such as Janoshik and Freedom Diagnostics, so that the purity and identity claims on every COA are verified before material ships."
     },
     {
         name: "Dr. Henrik Lindqvist",
-        role: "Director of Custom Synthesis & Client Relations",
-        bio: "Dr. Lindqvist coordinates custom peptide synthesis projects from initial feasibility assessment through final delivery. A peptide chemist by training, he works directly with clients to translate research requirements into precise synthesis specifications, including complex modifications, labeling, and salt-exchange requirements."
+        role: "Director of Client Relations & Logistics",
+        bio: "Dr. Lindqvist coordinates client projects from first inquiry through final delivery, working with our logistics partners to arrange packing, customs documentation, and tracked worldwide shipping. He works directly with institutional buyers to arrange factory audits and answer technical and supply-chain questions."
     }
 ];
 
@@ -57,7 +57,7 @@ export default function About() {
             <Helmet>
                 <title>{t('about.title')}</title>
                 <meta name="description" content={t('about.desc')} />
-                <meta name="keywords" content="peptide laboratory, GMP peptide synthesis, custom peptide manufacturer, Class 100 cleanroom, HPLC MS verification, peptide quality lab, peptide synthesis team" />
+                <meta name="keywords" content="research peptide supplier, peptide supply chain, audited manufacturing partner, third-party tested peptides, Janoshik COA, lyophilized research peptides, peptide logistics" />
                 <script type="application/ld+json">
                     {JSON.stringify({
                         "@context": "https://schema.org",
@@ -66,14 +66,14 @@ export default function About() {
                         "name": "PEPMAKE",
                         "url": "https://pepmake.com",
                         "logo": "https://pepmake.com/favicon.svg",
-                        "description": "Premium research peptides (>99% purity) with HPLC & Mass Spectrometry verification. Custom synthesis, GMP-grade lyophilized powders.",
+                        "description": "Research peptide supply-chain partner sourcing lyophilized peptides from audited manufacturing partners, with COA data verified by third-party laboratories such as Janoshik and Freedom Diagnostics.",
                         "foundingDate": "2024",
                         "slogan": "Unlock Cellular Potential, Accelerate R&D",
                         "contactPoint": {
                             "@type": "ContactPoint",
                             "email": SUPPORT_EMAIL,
                             "contactType": "customer service",
-                            "availableLanguage": ["English", "Chinese"]
+                            "availableLanguage": ["English", "Spanish"]
                         }
                     })}
                 </script>
@@ -84,7 +84,7 @@ export default function About() {
                     <span className="badge">ABOUT PEPMAKE</span>
                     <h1 className="page-title">{t('about.h1')}</h1>
                     <p className="page-subtitle">
-                        Advancing peptide science through precision synthesis, rigorous quality control, and world-class research infrastructure.
+                        A research peptide supply-chain partner — sourcing from audited manufacturing partners, verifying every batch, and delivering worldwide through our logistics network.
                     </p>
                 </div>
             </section>
@@ -92,53 +92,56 @@ export default function About() {
             {/* Mission Statement */}
             <section className="about-mission-section" style={{ padding: '80px 0 60px 0', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container" style={{ maxWidth: '900px' }}>
-                    <span className="section-tag">OUR MISSION</span>
-                    <h2 className="section-title" style={{ marginBottom: '24px' }}>Empowering Research with Precision Peptides</h2>
+                    <span className="section-tag">OUR ROLE</span>
+                    <h2 className="section-title" style={{ marginBottom: '24px' }}>A Verified Bridge Between Partner Labs and Researchers</h2>
                     <p style={{ fontSize: '1.05rem', lineHeight: '1.75', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-                        PepMake was founded on a single conviction: that researchers worldwide deserve access to pharmaceutical-grade peptides with uncompromising quality, transparent analytical documentation, and responsive technical support. We bridge the gap between bulk chemical suppliers and clinical-grade manufacturing, delivering custom peptides that meet the exacting standards of academic discovery, preclinical development, and industrial R&D.
+                        PEPMAKE is a research peptide supply-chain partner. We do not manufacture in-house; instead, we source lyophilized research peptides from audited, certified manufacturing partners and stand behind every batch with independent verification. Our role is to select facilities that meet our analytical standards, verify each batch against its Certificate of Analysis, and deliver material worldwide through our logistics network.
                     </p>
                     <p style={{ fontSize: '1.05rem', lineHeight: '1.75', color: 'var(--text-secondary)' }}>
-                        From milligram-scale exploratory syntheses to kilogram-scale production campaigns, our laboratory integrates automated synthesis platforms, advanced purification instrumentation, and a rigorous multi-point quality control system to ensure every shipment is analytically verified and fully traceable.
+                        This model is our strength. Because we are not tied to a single production line, we can hold our manufacturing partners to demanding quality criteria and walk away from any facility that fails them. Researchers get a sourcing partner whose job is to verify, not to defend, a particular manufacturing process.
                     </p>
                 </div>
             </section>
 
-            {/* Lab Credentials */}
+            {/* Partner Manufacturing & Audit */}
             <section className="about-credentials-section" style={{ padding: '60px 0 80px 0', backgroundColor: 'var(--bg-secondary)' }}>
                 <div className="section-container">
-                    <span className="section-tag">FACILITY</span>
-                    <h2 className="section-title" style={{ marginBottom: '40px' }}>Laboratory Credentials & Infrastructure</h2>
+                    <span className="section-tag">PARTNER MANUFACTURING</span>
+                    <h2 className="section-title" style={{ marginBottom: '40px' }}>Audited Partner Facilities &amp; Factory Visits</h2>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
                         <div className="credential-card" style={{ padding: '28px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-primary)' }}>
-                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '12px' }}>GMP-Grade Manufacturing</h3>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '12px' }}>Tide Lab — Our Manufacturing Partner</h3>
                             <p style={{ fontSize: '0.92rem', lineHeight: '1.65', color: 'var(--text-secondary)' }}>
-                                Our synthesis facility adheres to Good Manufacturing Practice (GMP) principles, including documented standard operating procedures (SOPs), raw material traceability, equipment qualification (IQ/OQ/PQ), and environmental monitoring. All production batches are assigned unique identifiers for full chain-of-custody tracking from raw amino acid to final vial.
+                                Our principal manufacturing partner, Tide Lab, operates GMP-grade synthesis facilities with documented standard operating procedures, raw material traceability, and equipment qualification. All production batches are assigned unique identifiers for full chain-of-custody tracking from raw amino acid to final vial.
                             </p>
                         </div>
 
                         <div className="credential-card" style={{ padding: '28px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-primary)' }}>
-                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '12px' }}>ISO Class 100 (ISO 5) Cleanroom</h3>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '12px' }}>Factory Audits for Verified Buyers</h3>
                             <p style={{ fontSize: '0.92rem', lineHeight: '1.65', color: 'var(--text-secondary)' }}>
-                                Sterile filtration, vial filling, and lyophilization stoppering are performed inside a certified ISO Class 100 (ISO 5) laminar flow cleanroom. Continuous particle counting, HEPA filtration, and strict gowning protocols ensure aseptic processing conditions that prevent particulate and microbial contamination of research-grade products.
+                                Factory visits are arranged for institutional buyers with an active order or an ongoing cooperation agreement. To protect our manufacturing partner's operations and your safety, we kindly ask new buyers without an order to place an initial order first before arranging a visit.
                             </p>
                         </div>
 
                         <div className="credential-card" style={{ padding: '28px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-primary)' }}>
-                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '12px' }}>Cold-Chain Logistics Network</h3>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '12px' }}>Independent Third-Party Verification</h3>
                             <p style={{ fontSize: '0.92rem', lineHeight: '1.65', color: 'var(--text-secondary)' }}>
-                                We partner with FedEx and DHL for temperature-controlled international express shipping. Every order is packaged with validated cooling packs inside vacuum-sealed aluminum foil bags, ensuring peptides remain at optimal temperature during transit. Real-time tracking and customs documentation are provided for every shipment.
+                                Every batch ships with the manufacturer's Certificate of Analysis, and purity and identity are verified by independent third-party laboratories such as <a href="https://janoshik.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-color)', textDecoration: 'underline' }}>Janoshik Analytics</a> and Freedom Diagnostics (ISO/IEC 17025 accredited, Franklin, TN, USA). Traceable test IDs let you confirm a report directly with the lab.
                             </p>
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* 5-Step Synthesis Process */}
+            {/* 5-Step Manufacturing Process */}
             <section className="about-process-section" style={{ padding: '80px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container">
-                    <span className="section-tag">SYNTHESIS PIPELINE</span>
-                    <h2 className="section-title" style={{ marginBottom: '48px' }}>Five-Step Synthesis & Quality Release Process</h2>
+                    <span className="section-tag">MANUFACTURING PIPELINE</span>
+                    <h2 className="section-title" style={{ marginBottom: '16px' }}>How Our Manufacturing Partner Produces Each Batch</h2>
+                    <p style={{ textAlign: 'center', fontSize: '0.95rem', color: 'var(--text-muted)', marginBottom: '48px', maxWidth: '680px', marginLeft: 'auto', marginRight: 'auto' }}>
+                        The following five-step process is carried out at our partner facilities and verified against the batch Certificate of Analysis before shipment.
+                    </p>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', maxWidth: '900px', margin: '0 auto' }}>
                         {processSteps.map((item, idx) => (
@@ -170,10 +173,10 @@ export default function About() {
             {/* Team Leadership */}
             <section className="about-team-section" style={{ padding: '80px 0 80px 0', backgroundColor: 'var(--bg-secondary)' }}>
                 <div className="section-container">
-                    <span className="section-tag">LEADERSHIP</span>
-                    <h2 className="section-title" style={{ marginBottom: '12px' }}>Meet Our Scientific Leadership Team</h2>
+                    <span className="section-tag">OUR TEAM</span>
+                    <h2 className="section-title" style={{ marginBottom: '12px' }}>Sourcing, Quality &amp; Client Relations Team</h2>
                     <p style={{ textAlign: 'center', fontSize: '0.95rem', color: 'var(--text-muted)', marginBottom: '48px', maxWidth: '650px', marginLeft: 'auto', marginRight: 'auto' }}>
-                        PepMake is led by experienced peptide chemists and quality assurance professionals dedicated to producing the highest-standard research peptides.
+                        PepMake is led by professionals in supply-chain management, quality verification, and international logistics, focused on sourcing and delivering the highest-standard research peptides.
                     </p>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '28px' }}>
@@ -209,46 +212,72 @@ export default function About() {
                 </div>
             </section>
 
-            {/* Quality Commitment */}
+            {/* Quality & Verification */}
             <section className="about-quality-section" style={{ padding: '80px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container" style={{ maxWidth: '900px' }}>
-                    <span className="section-tag">QUALITY COMMITMENT</span>
-                    <h2 className="section-title" style={{ marginBottom: '32px' }}>Analytical Verification & Batch Traceability</h2>
+                    <span className="section-tag">QUALITY &amp; VERIFICATION</span>
+                    <h2 className="section-title" style={{ marginBottom: '32px' }}>Verified COA &amp; Batch Traceability</h2>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '24px', marginBottom: '40px' }}>
                         <div style={{ padding: '24px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-secondary)' }}>
-                            <h4 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>HPLC Purity Analysis</h4>
+                            <h4 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>HPLC Purity Data</h4>
                             <p style={{ fontSize: '0.88rem', lineHeight: '1.6', color: 'var(--text-muted)' }}>
-                                Every batch is tested on a calibrated analytical C18 reverse-phase HPLC system with UV detection at 214 nm and 280 nm wavelengths. Purity is reported as area-percent, and chromatograms are archived for batch-to-batch consistency comparison.
+                                Each batch's purity is reported as area-percent from reversed-phase C18 HPLC analysis with UV detection at 214 nm and 280 nm. Purity values are independently verified by third-party laboratories, and chromatograms are archived with the batch record.
                             </p>
                         </div>
                         <div style={{ padding: '24px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-secondary)' }}>
-                            <h4 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>Mass Spectrometry (ESI-MS)</h4>
+                            <h4 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>Mass Spectrometry Identity</h4>
                             <p style={{ fontSize: '0.88rem', lineHeight: '1.6', color: 'var(--text-muted)' }}>
-                                Electrospray ionization mass spectrometry confirms the molecular weight of each peptide within +/- 1 Da of the theoretical mass. MS spectra are included in every Certificate of Analysis and serve as the definitive identity verification for custom sequences.
+                                Electrospray ionization mass spectrometry confirms the molecular weight of each peptide within +/- 1 Da of the theoretical mass. MS identity is verified by independent third-party testing and included in every Certificate of Analysis.
                             </p>
                         </div>
                         <div style={{ padding: '24px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-secondary)' }}>
                             <h4 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>Full-Release Certificate of Analysis</h4>
                             <p style={{ fontSize: '0.88rem', lineHeight: '1.6', color: 'var(--text-muted)' }}>
-                                Each shipment includes a signed COA documenting purity, mass identity, water content (Karl Fischer), endotoxin level (LAL assay), and residual counter-ion content. Batch numbers are permanently searchable on our public Quality verification page.
+                                Each shipment includes a signed COA documenting purity, mass identity, water content (Karl Fischer), endotoxin level (LAL assay), and residual counter-ion content. Batch numbers are permanently searchable on our public Quality verification page, and third-party test IDs can be confirmed directly with the testing laboratory.
                             </p>
                         </div>
                     </div>
 
                     <p style={{ fontSize: '1rem', lineHeight: '1.7', color: 'var(--text-secondary)' }}>
-                        Our quality management system is built on the principle that every peptide shipped should be analytically verified and fully traceable. We maintain retention samples of every production batch for post-market stability monitoring and archival re-analysis. Customers are encouraged to independently verify our analytical data through third-party laboratories, and we stand behind every batch with a no-cost resynthesis guarantee in the event of a verified quality discrepancy.
+                        Our sourcing model is built on the principle that every peptide shipped should be analytically verified and fully traceable. The manufacturer's Certificate of Analysis accompanies every order, and purity and identity are independently verified by third-party laboratories such as <a href="https://janoshik.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-color)', textDecoration: 'underline' }}>Janoshik Analytics</a> and Freedom Diagnostics. If a batch fails to meet its documented specification upon independent verification, we will replace it.
                     </p>
                 </div>
             </section>
 
-            {/* Physical Address Placeholder */}
+            {/* Logistics Partners */}
             <section className="about-location-section" style={{ padding: '60px 0 80px 0', backgroundColor: 'var(--bg-secondary)' }}>
+                <div className="section-container" style={{ maxWidth: '900px' }}>
+                    <span className="section-tag">LOGISTICS PARTNERS</span>
+                    <h2 className="section-title" style={{ marginBottom: '24px' }}>Global Delivery Through Trusted Logistics Partners</h2>
+                    <p style={{ fontSize: '1rem', lineHeight: '1.7', color: 'var(--text-secondary)', marginBottom: '28px', textAlign: 'center' }}>
+                        Every order is packed in sealed, light-protected vials and shipped with full tracking and customs documentation. Our logistics partners:
+                    </p>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+                        <div style={{ padding: '28px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-primary)' }}>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '8px' }}>Ketong International</h3>
+                            <p style={{ fontSize: '0.9rem', lineHeight: '1.7', color: 'var(--text-secondary)' }}>
+                                Building 6, Ma'anshan First Industrial Zone, Ma'anshan Community, Shajing Street, Bao'an District, Shenzhen, Guangdong, China
+                            </p>
+                        </div>
+                        <div style={{ padding: '28px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-primary)' }}>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '8px' }}>Shanghai Qiaochi International Logistics</h3>
+                            <p style={{ fontSize: '0.9rem', lineHeight: '1.7', color: 'var(--text-secondary)' }}>
+                                Building A, No. 1, 359 Yinxi Road, Jiuting, Songjiang District, Shanghai, China
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Contact */}
+            <section className="about-location-section" style={{ padding: '0 0 80px 0', backgroundColor: 'var(--bg-secondary)' }}>
                 <div className="section-container" style={{ maxWidth: '900px', textAlign: 'center' }}>
-                    <span className="section-tag">CONTACT & LOCATION</span>
+                    <span className="section-tag">CONTACT</span>
                     <h2 className="section-title" style={{ marginBottom: '24px' }}>Get in Touch</h2>
                     <p style={{ fontSize: '1rem', lineHeight: '1.7', color: 'var(--text-secondary)', marginBottom: '28px' }}>
-                        For security and operational reasons, our laboratory address is not publicly listed. Researchers, institutional buyers, and commercial partners are invited to contact us for facility details, on-site audit scheduling, and physical verification of our operations.
+                        Researchers, institutional buyers, and commercial partners are welcome to contact us for batch documentation, third-party test reports, logistics details, or to arrange a factory visit with an active order or cooperation agreement.
                     </p>
                     <div style={{
                         padding: '24px 32px',
@@ -258,7 +287,7 @@ export default function About() {
                         display: 'inline-block'
                     }}>
                         <p style={{ fontSize: '0.95rem', color: 'var(--text-primary)', fontWeight: 600, marginBottom: '4px' }}>
-                            Contact us for our laboratory address
+                            Contact our sourcing &amp; logistics team
                         </p>
                         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                             Email: {SUPPORT_EMAIL}
