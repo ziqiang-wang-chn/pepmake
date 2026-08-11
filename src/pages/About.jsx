@@ -37,7 +37,7 @@ export default function About() {
                     <span className="badge">ABOUT PEPMAKE</span>
                     <h1 className="page-title">{t('about.h1')}</h1>
                     <p className="page-subtitle">
-                        A trusted research peptide trading partner.
+                        A trusted research peptide trading partner. Working with an agent means one accountable contact across multiple audited factories — verified sourcing, quality guarantees, flexible bulk terms, and global logistics handled end-to-end, so you focus on research, not supply chains.
                     </p>
                 </div>
             </section>
@@ -56,11 +56,13 @@ export default function About() {
             {/* Logistics Partners */}
             <section className="about-credentials-section" style={{ padding: '60px 0 72px 0', backgroundColor: 'var(--bg-secondary)' }}>
                 <div className="section-container">
-                    <span className="section-tag">LOGISTICS PARTNERS</span>
-                    <h2 className="section-title" style={{ marginBottom: '12px', textAlign: 'center' }}>Global Delivery Through Trusted Partners</h2>
-                    <p style={{ textAlign: 'center', fontSize: '0.95rem', color: 'var(--text-muted)', marginBottom: '36px' }}>
-                        Every order ships through our logistics partners with full tracking and customs documentation.
-                    </p>
+                    <div style={{ textAlign: 'center' }}>
+                        <span className="section-tag">LOGISTICS PARTNERS</span>
+                        <h2 className="section-title" style={{ marginBottom: '12px' }}>Global Delivery Through Trusted Partners</h2>
+                        <p style={{ fontSize: '0.95rem', color: 'var(--text-muted)', marginBottom: '36px', maxWidth: '620px', marginLeft: 'auto', marginRight: 'auto' }}>
+                            Every order ships through our logistics partners with full tracking and customs documentation.
+                        </p>
+                    </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', alignItems: 'stretch' }}>
                         <div style={{ padding: '24px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-primary)', display: 'flex', flexDirection: 'column' }}>
@@ -70,7 +72,7 @@ export default function About() {
                             </p>
                             <iframe
                                 title="Ketong International location"
-                                src="https://www.google.com/maps?q=Bao%27an%20Shajing%20Shenzhen%20Guangdong%20China&z=13&output=embed"
+                                src="https://www.google.com/maps?q=22.72,113.82&z=13&output=embed"
                                 style={{ border: '0', borderRadius: 'var(--border-radius-sm)', width: '100%', height: '180px', marginTop: 'auto' }}
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
@@ -84,7 +86,7 @@ export default function About() {
                             </p>
                             <iframe
                                 title="Shanghai Qiaochi location"
-                                src="https://www.google.com/maps?q=Jiuting%20Songjiang%20Shanghai%20China&z=13&output=embed"
+                                src="https://www.google.com/maps?q=31.14,121.30&z=13&output=embed"
                                 style={{ border: '0', borderRadius: 'var(--border-radius-sm)', width: '100%', height: '180px', marginTop: 'auto' }}
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
