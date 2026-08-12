@@ -101,8 +101,8 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const chartObserverRef = useRef(null);
     const [viewportWidth, setViewportWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
 
-    // Responsive paging: 3 cards per page (desktop), 2 (tablet), 1 (mobile).
-    const getVisibleCount = () => (viewportWidth <= 600 ? 1 : viewportWidth <= 992 ? 2 : 3);
+    // Responsive paging — match CSS breakpoints in home.css: 3 cards/page (>992), 2 (901-992), 1 (<=900).
+    const getVisibleCount = () => (viewportWidth <= 900 ? 1 : viewportWidth <= 992 ? 2 : 3);
     const getPageCount = () => Math.max(1, Math.ceil(partners.length / getVisibleCount()));
 
     useEffect(() => {
@@ -928,7 +928,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                 className="partner-carousel-track"
                                 style={{
                                     transform: partners.length > 0
-                                        ? `translateX(-${((Math.min(partnerIndex, getPageCount() - 1) * getVisibleCount()) / partners.length) * 100}%)`
+                                        ? `translateX(-${Math.min(partnerIndex, getPageCount() - 1) * 100}%)`
                                         : 'translateX(0)'
                                 }}
                             >
