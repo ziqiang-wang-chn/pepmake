@@ -99,6 +99,23 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const partnerTouchStartXRef = useRef(0);
     const chartRef = useRef(null);
     const chartObserverRef = useRef(null);
+    const [viewportWidth, setViewportWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
+
+    // Responsive paging: 3 cards per page (desktop), 2 (tablet), 1 (mobile).
+    const getVisibleCount = () => (viewportWidth <= 600 ? 1 : viewportWidth <= 992 ? 2 : 3);
+    const getPageCount = () => Math.max(1, Math.ceil(partners.length / getVisibleCount()));
+
+    useEffect(() => {
+        const onResize = () => setViewportWidth(window.innerWidth);
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
+
+    // Clamp the active page when the partner list or visible count changes.
+    useEffect(() => {
+        setPartnerIndex(prev => Math.min(prev, Math.max(0, getPageCount() - 1)));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [viewportWidth, partners.length]);
     const heroCardRef = useRef(null);
     const [lightboxImage, setLightboxImage] = useState(null);
 
@@ -190,17 +207,18 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
         heroCardRef.current.style.transition = 'transform 0.5s ease-out';
     };
 
-    // Auto-advance partner carousel slowly
+    // Auto-advance partner carousel slowly (one page at a time)
     useEffect(() => {
         if (partners.length === 0) return undefined;
         const timer = setInterval(() => {
-            setPartnerIndex(prev => partners.length > 0 ? (prev + 1) % partners.length : 0);
+            setPartnerIndex(prev => partners.length > 0 ? (prev + 1) % getPageCount() : 0);
         }, 5500);
         return () => clearInterval(timer);
-    }, [partners.length]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [partners.length, viewportWidth]);
 
-    const nextPartner = () => setPartnerIndex(prev => partners.length > 0 ? (prev + 1) % partners.length : 0);
-    const prevPartner = () => setPartnerIndex(prev => partners.length > 0 ? (prev - 1 + partners.length) % partners.length : 0);
+    const nextPartner = () => setPartnerIndex(prev => Math.min(getPageCount() - 1, prev + 1));
+    const prevPartner = () => setPartnerIndex(prev => Math.max(0, prev - 1));
 
     const handlePartnerTouchStart = (e) => {
         partnerTouchStartXRef.current = e.touches[0].clientX;
@@ -906,26 +924,30 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             onMouseUp={handlePartnerMouseUp}
                             style={{ touchAction: 'pan-y' }}
                         >
-                            <div 
+                            <div
                                 className="partner-carousel-track"
-                                style={{ 
-                                    transform: `translateX(-${partnerIndex * (100 / (window.innerWidth <= 600 ? 1 : (window.innerWidth <= 992 ? 2 : 3)))}%)`
+                                style={{
+                                    transform: partners.length > 0
+                                        ? `translateX(-${((Math.min(partnerIndex, getPageCount() - 1) * getVisibleCount()) / partners.length) * 100}%)`
+                                        : 'translateX(0)'
                                 }}
                             >
-                            {partners.map((partner, idx) => {
-                                const dist = idx - partnerIndex;
-                                const isMobile = window.innerWidth <= 600;
-                                const isTablet = window.innerWidth <= 992;
-                                const visibleCount = isMobile ? 1 : (isTablet ? 2 : 3);
+                            {(() => {
+                                const visibleCount = getVisibleCount();
+                                const pageCount = getPageCount();
+                                const safePage = Math.min(partnerIndex, pageCount - 1);
+                                const pageStart = safePage * visibleCount;
+                                return partners.map((partner, idx) => {
+                                    const rel = idx - pageStart;
 
-                                let cardOpacity = 1;
-                                if (dist < 0) {
-                                    cardOpacity = Math.max(0.05, 1 + dist * 0.85);
-                                } else if (dist >= visibleCount) {
-                                    cardOpacity = Math.max(0.05, 1 - (dist - visibleCount + 1) * 0.85);
-                                } else {
-                                    cardOpacity = 1;
-                                }
+                                    let cardOpacity = 1;
+                                    if (rel < 0) {
+                                        cardOpacity = Math.max(0.05, 1 + rel * 0.85);
+                                    } else if (rel >= visibleCount) {
+                                        cardOpacity = Math.max(0.05, 1 - (rel - visibleCount + 1) * 0.85);
+                                    } else {
+                                        cardOpacity = 1;
+                                    }
 
                                 return (
                                     <div 
@@ -989,7 +1011,8 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         </div>
                                     </div>
                                 );
-                            })}
+                                });
+                            })()}
                         </div>
                     </div>
                         </>
@@ -998,13 +1021,13 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
                     {/* Navigation Dots */}
                     <div className="partner-dots-nav">
-                        {partners.length > 0 && partners.map((_, idx) => (
-                            <button 
-                                key={idx} 
-                                type="button" 
-                                className={`partner-dot ${partnerIndex === idx ? 'active' : ''}`}
+                        {partners.length > 0 && Array.from({ length: getPageCount() }, (_, idx) => (
+                            <button
+                                key={idx}
+                                type="button"
+                                className={`partner-dot ${Math.min(partnerIndex, getPageCount() - 1) === idx ? 'active' : ''}`}
                                 onClick={() => setPartnerIndex(idx)}
-                                aria-label={`Go to slide ${idx + 1}`}
+                                aria-label={`Go to page ${idx + 1}`}
                             />
                         ))}
                     </div>
