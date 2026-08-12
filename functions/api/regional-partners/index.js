@@ -11,7 +11,7 @@ export async function onRequestOptions() {
 export async function onRequestGet({ env }) {
     try {
         const partners = await env.DB.prepare(
-            `SELECT id, name, title, code, country, region, avatar, description, caps_json, email, linkedin
+            `SELECT id, name, title, code, country, region, avatar, description, caps_json, email, linkedin, phone, languages
              FROM regional_partners
              WHERE is_active = 1
              ORDER BY sort_order ASC, created_at ASC`
@@ -28,6 +28,8 @@ export async function onRequestGet({ env }) {
             avatar: p.avatar,
             desc: p.description,
             caps: JSON.parse(p.caps_json || '[]'),
+            phone: p.phone || '',
+            languages: p.languages || '',
         }));
 
         return jsonResponse({ success: true, partners: result }, 200, env);
