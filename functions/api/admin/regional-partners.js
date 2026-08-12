@@ -15,7 +15,7 @@ export async function onRequestGet({ request, env }) {
 
         const rows = await env.DB.prepare(`
             SELECT id, name, title, code, country, region, avatar, description, caps_json,
-                   email, linkedin, sort_order, is_active, created_at
+                   email, linkedin, phone, languages, sort_order, is_active, created_at
             FROM regional_partners
             ORDER BY sort_order ASC, id ASC
         `).all();
@@ -57,14 +57,16 @@ export async function onRequestPost({ request, env }) {
                 capsJson,
                 email,
                 cleanStr(body.linkedin, 300),
+                cleanStr(body.phone, 30),
+                cleanStr(body.languages, 200),
                 Number.parseInt(body.sort_order, 10) || 0,
                 body.is_active === false ? 0 : 1,
             ];
             if (action === 'create') {
                 await env.DB.prepare(`
                     INSERT INTO regional_partners
-                        (name, title, code, country, region, avatar, description, caps_json, email, linkedin, sort_order, is_active)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        (name, title, code, country, region, avatar, description, caps_json, email, linkedin, phone, languages, sort_order, is_active)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 `).bind(...payload).run();
                 return jsonResponse({ success: true, message: 'Partner created.' }, 200, env);
             }
@@ -73,7 +75,8 @@ export async function onRequestPost({ request, env }) {
             await env.DB.prepare(`
                 UPDATE regional_partners SET
                     name = ?, title = ?, code = ?, country = ?, region = ?, avatar = ?,
-                    description = ?, caps_json = ?, email = ?, linkedin = ?, sort_order = ?, is_active = ?
+                    description = ?, caps_json = ?, email = ?, linkedin = ?, phone = ?, languages = ?,
+                    sort_order = ?, is_active = ?
                 WHERE id = ?
             `).bind(...payload, id).run();
             return jsonResponse({ success: true, message: 'Partner updated.' }, 200, env);

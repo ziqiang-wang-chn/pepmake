@@ -197,7 +197,7 @@ export default function Admin() {
     const [rpPartners, setRpPartners] = useState([]);
     const [reqFilter, setReqFilter] = useState('all');
     const [reqNote, setReqNote] = useState('');
-    const [rpForm, setRpForm] = useState({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', sort_order: '', is_active: true });
+    const [rpForm, setRpForm] = useState({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true });
 
     const inputStyle = { width: '100%', height: 38, padding: '0 10px', fontSize: '0.82rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', background: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' };
 
@@ -252,7 +252,7 @@ export default function Admin() {
                 body: JSON.stringify(payload)
             });
             const data = await res.json();
-            if (data.success) { showToast(data.message); setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', sort_order: '', is_active: true }); fetchRegionalPartners(); }
+            if (data.success) { showToast(data.message); setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true }); fetchRegionalPartners(); }
             else showToast(data.error || 'Failed.');
         } catch { showToast('Failed.'); }
     };
@@ -1143,10 +1143,12 @@ export default function Admin() {
                         <input placeholder="简介" value={rpForm.description} onChange={e => setRpForm({ ...rpForm, description: e.target.value })} style={inputStyle} />
                         <input placeholder="单量上限(每日限额)" value={rpForm.caps} onChange={e => setRpForm({ ...rpForm, caps: e.target.value })} style={inputStyle} />
                         <input placeholder="电子邮箱" value={rpForm.email} onChange={e => setRpForm({ ...rpForm, email: e.target.value })} style={inputStyle} />
+                        <input placeholder="电话(打码显示, 如 +595 21xxxx0134)" value={rpForm.phone} onChange={e => setRpForm({ ...rpForm, phone: e.target.value })} style={inputStyle} />
+                        <input placeholder="语言(如 Español · English)" value={rpForm.languages} onChange={e => setRpForm({ ...rpForm, languages: e.target.value })} style={inputStyle} />
                         <input placeholder="排序" value={rpForm.sort_order} onChange={e => setRpForm({ ...rpForm, sort_order: e.target.value })} style={inputStyle} />
                         <div style={{ display: 'flex', gap: '8px', gridColumn: '1 / -1' }}>
                             <button type="button" onClick={() => saveRegionalPartner(rpForm.id ? 'update' : 'create')} style={{ padding: '10px 20px', background: 'var(--accent-color)', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}>{rpForm.id ? '保存修改' : '新增伙伴'}</button>
-                            {rpForm.id && <button type="button" onClick={() => setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', sort_order: '', is_active: true })} style={{ padding: '10px 20px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}>重置</button>}
+                            {rpForm.id && <button type="button" onClick={() => setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true })} style={{ padding: '10px 20px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}>重置</button>}
                         </div>
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
@@ -1163,7 +1165,7 @@ export default function Admin() {
                                     <td style={{ padding: '8px' }}>{p.region}</td>
                                     <td style={{ padding: '8px', color: p.is_active ? '#10b981' : '#ef4444' }}>{p.is_active ? '启用' : '停用'}</td>
                                     <td style={{ padding: '8px', display: 'flex', gap: '6px' }}>
-                                        <button type="button" onClick={() => setRpForm({ id: String(p.id), name: p.name || '', title: p.title || '', code: p.code || '', country: p.country || '', region: p.region || '', avatar: p.avatar || '', description: p.description || '', caps: (p.caps || []).join(', '), email: p.email || '', linkedin: p.linkedin || '', sort_order: String(p.sort_order || ''), is_active: !!p.is_active })} style={{ padding: '5px 10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '5px', cursor: 'pointer' }}>编辑</button>
+                                        <button type="button" onClick={() => setRpForm({ id: String(p.id), name: p.name || '', title: p.title || '', code: p.code || '', country: p.country || '', region: p.region || '', avatar: p.avatar || '', description: p.description || '', caps: (p.caps || []).join(', '), email: p.email || '', linkedin: p.linkedin || '', phone: p.phone || '', languages: p.languages || '', sort_order: String(p.sort_order || ''), is_active: !!p.is_active })} style={{ padding: '5px 10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '5px', cursor: 'pointer' }}>编辑</button>
                                         <button type="button" onClick={() => toggleRegionalPartner(p.id)} style={{ padding: '5px 10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '5px', cursor: 'pointer' }}>{p.is_active ? '停用' : '启用'}</button>
                                         <button type="button" onClick={() => deleteRegionalPartner(p.id)} style={{ padding: '5px 10px', background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '5px', cursor: 'pointer' }}>删除</button>
                                     </td>
