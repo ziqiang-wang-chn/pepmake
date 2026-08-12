@@ -943,16 +943,11 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                                         {partner.name}
                                                         <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
                                                     </h4>
-                                                    </div>
-                                                <div className="agent-avatar">
-                                                    <div className="agent-avatar-initials" style={{
-                                                        width: '56px', height: '56px', borderRadius: '50%',
-                                                        background: 'rgba(13, 148, 136, 0.12)', border: '1px solid var(--accent-color)',
-                                                        color: 'var(--accent-color)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                        fontSize: '1.15rem', fontWeight: 800
-                                                    }} aria-hidden="true">
-                                                        {partner.name.replace(/\b(Dr|Ing|Mr|Ms|Mrs)\.?\s*/gi, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
-                                                    </div>
+                                                    {partner.phone && (
+                                                        <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600, marginTop: '5px', letterSpacing: '0.05em' }}>
+                                                            📞 {partner.phone}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
                                             
@@ -984,17 +979,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                                     </span>
                                                 )}
                                             </div>
-
-                                            {/* Privacy-masked direct line */}
-                                            {partner.phone && (
-                                                <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                                                    <span aria-hidden="true">📞</span>
-                                                    <span style={{ filter: 'blur(3px)', userSelect: 'none', letterSpacing: '0.14em', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                                                        {partner.phone}
-                                                    </span>
-                                                    <span style={{ fontSize: '0.72rem' }}>· direct line on request</span>
-                                                </div>
-                                            )}
 
                                             <div className="agent-contacts" style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                                     <button type="button" className="btn btn-primary" style={{ width: '100%', padding: '12px 18px', fontSize: '0.85rem' }}>
