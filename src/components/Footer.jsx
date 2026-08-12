@@ -43,6 +43,7 @@ export default function Footer() {
                             <li><Link to="/partner" className="footer-nav-link">{t('footer.partner')}</Link></li>
                             <li><Link to="/about" className="footer-nav-link">{t('footer.about')}</Link></li>
                             <li><Link to="/faq" className="footer-nav-link">{t('nav.faq')}</Link></li>
+                            <li><Link to="/shipping" className="footer-nav-link">Shipping Policy</Link></li>
                         </ul>
                     </div>
 

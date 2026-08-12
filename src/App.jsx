@@ -19,6 +19,7 @@ const Checkout = lazy(() => import('./pages/Checkout'));
 const PartnerDashboard = lazy(() => import('./pages/Affiliate'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Privacy = lazy(() => import('./pages/Privacy'));
+const Shipping = lazy(() => import('./pages/Shipping'));
 const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Blog = lazy(() => import('./pages/Blog'));
@@ -43,6 +44,7 @@ function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, sh
                 <Route path="/partner/signup" element={<PartnerSignup showToast={showToast} />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/privacy" element={<Privacy />} />
+                <Route path="/shipping" element={<Shipping />} />
                 <Route path="/bossx" element={<Admin />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<Blog />} />
