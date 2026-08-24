@@ -47,6 +47,13 @@ async function main() {
     const browser = await chromium.launch({ headless: true, channel });
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
+    // Dismiss the client-side AgeGate before capture so crawler snapshots don't
+    // bake the 21+ overlay + duplicated <h1> into the static HTML. Real users
+    // still get the gate (their localStorage is fresh).
+    await page.addInitScript(() => {
+        try { localStorage.setItem('pepmake_age_verified', '1'); } catch {}
+    });
+
     let done = 0;
     for (const route of ROUTES) {
         const url = `${baseUrl}/${route === '/' ? '' : route}`;

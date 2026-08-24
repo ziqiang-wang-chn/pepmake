@@ -46,6 +46,7 @@ export const PRERENDER_ROUTES = new Set([
     "signup",
     "terms",
     "privacy",
+    "shipping",
     "category/antimicrobial-research",
     "category/antioxidant-research",
     "category/copper-peptide-research",
