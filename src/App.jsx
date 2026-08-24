@@ -530,15 +530,17 @@ function App() {
                 <link rel="alternate" hreflang="es" href={esUrl} />
                 <link rel="alternate" hreflang="x-default" href={enUrl} />
 
-                {/* Open Graph */}
+                {/* Open Graph — shared default (per-page og:image/title are set by the page, e.g. Products.jsx) */}
                 <meta property="og:type" content="website" />
                 <meta property="og:site_name" content="PEPMAKE" />
-                <meta property="og:image" content="https://pepmake.com/r2/product/bpc-157.webp?v=2" />
+                <meta property="og:title" content={document.title} />
+                <meta property="og:image" content="https://pepmake.com/images/hero_pepmake_lab_kit.webp" />
                 <meta property="og:url" content={canonicalUrl} />
 
                 {/* Twitter Card */}
                 <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:image" content="https://pepmake.com/r2/product/bpc-157.webp" />
+                <meta name="twitter:title" content={document.title} />
+                <meta name="twitter:image" content="https://pepmake.com/images/hero_pepmake_lab_kit.webp" />
 
                 {/* JSON-LD Organization + WebSite Schema */}
                 <script type="application/ld+json">

@@ -41,7 +41,7 @@ const ARTICLES_DATABASE = [
 
 ## 2. Solid-Phase Peptide Synthesis (SPPS) & Purity Control
 
-At **PEPMAKE Research Labs**, Retatrutide sequence chain assembly is executed using automated **Fmoc/tBu Solid-Phase Peptide Synthesis (SPPS)** on high-loading Rink Amide resin to ensure optimal amino acid coupling efficiency.
+Retatrutide sequence chain assembly is executed using automated **Fmoc/tBu Solid-Phase Peptide Synthesis (SPPS)** on high-loading Rink Amide resin to ensure optimal amino acid coupling efficiency, produced by our partner manufacturers.
 
 ### Key Quality Verification Standards:
 - **Mass Spectrometry (ESI-MS)**: Verifies exact molecular weight ($M_r = 4731.42 \\text{ g/mol}$).
@@ -563,8 +563,9 @@ export default function Blog() {
                     'jobTitle': activeArticle.authorRole
                 },
                 'publisher': {
+                    '@id': 'https://pepmake.com/#organization',
                     '@type': 'Organization',
-                    'name': 'PEPMAKE Research Labs',
+                    'name': 'PEPMAKE',
                     'logo': {
                         '@type': 'ImageObject',
                         'url': 'https://pepmake.com/favicon.svg'

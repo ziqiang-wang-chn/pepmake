@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import InquiryModal from '../components/InquiryModal';
+import ShareLink from '../components/ShareLink';
 import '../styles/pages/products.css';
 import { useI18n } from '../i18n';
 
@@ -78,7 +79,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         if (activeDetailId && ap) {
             const purity = ap.purity || '>99%';
             document.title = `${ap.name} Research Peptide (${purity} HPLC) | PEPMAKE`;
-            if (md) md.setAttribute('content', `${ap.name} lyophilized research compound ${purity} purity, HPLC & Mass Spectrometry batch-verified, COA included. For laboratory research use only.`);
+            if (md) md.setAttribute('content', `${ap.name} lyophilized research compound ${purity} purity, HPLC & Mass Spectrometry batch-verified. For laboratory research use only.`);
             let og = document.querySelector('meta[property="og:image"]');
             if (!og) {
                 og = document.createElement('meta');
@@ -259,13 +260,16 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                             "image": `https://pepmake.com${activeSpec?.image || activeProduct?.image || ''}`,
                             "sku": activeProduct?.abbreviation || activeProduct?.id || '',
                             "brand": { "@type": "Brand", "name": "PEPMAKE" },
-                            "offers": {
-                                "@type": "Offer",
-                                "price": activeSpec?.price?.toString() || '0',
-                                "priceCurrency": "USD",
-                                "availability": "https://schema.org/InStock",
-                                "url": `https://pepmake.com/products/${activeProduct?.slug || activeProduct?.id || ''}`
-                            }
+                            "offers": (() => {
+                                const prices = (activeProduct?.specs || []).map(s => Number(s.price)).filter(n => Number.isFinite(n));
+                                const base = {
+                                    "priceCurrency": "USD",
+                                    "availability": "https://schema.org/InStock",
+                                    "url": `https://pepmake.com/products/${activeProduct?.slug || activeProduct?.id || ''}`,
+                                };
+                                if (!prices.length) return { "@type": "Offer", "price": String(activeSpec?.price || 0), ...base };
+                                return { "@type": "AggregateOffer", "lowPrice": String(Math.min(...prices)), "highPrice": String(Math.max(...prices)), "offerCount": prices.length, ...base };
+                            })(),
                         })}
                     </script>
                                     <script type="application/ld+json">
@@ -297,7 +301,10 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                     src={activeSpec.image || activeProduct.image}
                                     alt={activeProduct.name}
                                     className="detail-main-image"
-                                    loading="lazy"
+                                    loading="eager"
+                                    fetchPriority="high"
+                                    width="1200"
+                                    height="1200"
                                     onClick={() => setLightboxImage(activeSpec.image || activeProduct.image)}
                                     style={{ cursor: 'zoom-in' }}
                                 />
@@ -343,7 +350,11 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                 <h1 className="detail-product-title">
                                     {activeProduct.name} <span className="detail-chemical-sub">{activeProduct.chemical}</span>
                                 </h1>
-                                
+
+                                <div style={{ margin: '0 0 14px 0' }}>
+                                    <ShareLink />
+                                </div>
+
                                 <blockquote className="detail-quote-slogan">{activeProduct.slogan}</blockquote>
                                 <p className="detail-full-description">{activeProduct.desc}</p>
                                 
@@ -569,6 +580,24 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
 
     return (
         <>
+            <Helmet>
+                <script type="application/ld+json">
+                    {JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "ItemList",
+                        "name": t('products.catalogH1'),
+                        "url": "https://pepmake.com/products",
+                        "numberOfItems": filteredProducts.length,
+                        "itemListElement": filteredProducts.slice(0, 200).map((p, i) => ({
+                            "@type": "ListItem",
+                            "position": i + 1,
+                            "name": p.name,
+                            "url": `https://pepmake.com/products/${p.slug || p.id}`,
+                        })),
+                        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+                    })}
+                </script>
+            </Helmet>
             <section className="products-showcase" style={{ paddingTop: '80px' }}>
                 <div className="section-container">
 
@@ -682,13 +711,13 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                 <span className="product-purity">{prod.purity}</span>
                                                 <Link to="/quality" className="coa-passed-badge" title="Click to verify Batch COA">✓ Passed COA</Link>
                                             </div>
-                                            <h3 
+                                            <Link
+                                                to={`/products/${prod.slug || prod.id}`}
                                                 className="product-name compact-title"
-                                                onClick={() => openDetail(prod.id)}
-                                                style={{ cursor: 'pointer', textAlign: 'center' }}
+                                                style={{ cursor: 'pointer', textAlign: 'center', display: 'block', textDecoration: 'none', color: 'inherit' }}
                                             >
                                                 {prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()}
-                                            </h3>
+                                            </Link>
                                             
                                             {/* Custom Spec Selector Dropdown */}
                                             <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>

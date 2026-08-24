@@ -21,7 +21,7 @@ export default function Footer() {
                             <span className="logo-text" style={{ color: '#ffffff', fontSize: '1.3rem', fontWeight: 800 }}>PEPMAKE</span>
                         </Link>
                         <p className="footer-brand-desc">
-                            Automated Fmoc SPPS custom peptide synthesis &amp; batch-certified analytical release. Serving bio-pharmaceutical institutions &amp; researchers worldwide.
+                            Custom peptide synthesis &amp; research peptides, batch-verified analytical release. Serving bio-pharmaceutical institutions &amp; researchers worldwide.
                         </p>
                     </div>
 

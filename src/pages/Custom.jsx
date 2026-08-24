@@ -71,6 +71,17 @@ export default function Custom() {
             <Helmet>
                 <title>{t('custom.title')}</title>
                 <meta name="description" content={t('custom.desc')} />
+                <script type="application/ld+json">
+                    {JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "Service",
+                        "name": "Custom Peptide Synthesis",
+                        "serviceType": "Custom peptide synthesis (GMP-grade, HPLC verified)",
+                        "provider": { "@type": "Organization", "@id": "https://pepmake.com/#organization", "name": "PEPMAKE" },
+                        "areaServed": "Worldwide",
+                        "description": "Bespoke peptide synthesis from milligram to kilogram scale, purity tiers from crude to >99%, HPLC & mass spectrometry QC, and COA available on request. Produced by our partner GMP manufacturers; large orders can be arranged for on-site inspection.",
+                    })}
+                </script>
             </Helmet>
 
             <div className="customizer-page-wrapper" style={{ backgroundColor: 'var(--bg-primary)', paddingBottom: '40px' }}>

@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
 
 const CATEGORY_META_ES = {
-    'glp-1-research': { name: 'Péptidos de investigación GLP-1', title: 'Péptidos de investigación GLP-1 — análogos GIP/GLP-1 | PEPMAKE', description: 'Péptidos agonistas del receptor GLP-1 de grado investigación para estudios de vías metabólicas. Verificados por HPLC y MS con COA.', intro: 'Agonistas del receptor GLP-1 y compuestos de la vía incretina estudiados en modelos de investigación metabólica y endocrinológica.' },
+    'glp-1-research': { name: 'Péptidos de investigación GLP-1', title: 'Péptidos de investigación GLP-1 — análogos GIP/GLP-1 | PEPMAKE', description: 'Péptidos agonistas del receptor GLP-1 de grado investigación para estudios de vías metabólicas. Verificados por HPLC y MS.', intro: 'Agonistas del receptor GLP-1 y compuestos de la vía incretina estudiados en modelos de investigación metabólica y endocrinológica.' },
     'tissue-repair-research': { name: 'Péptidos de investigación de reparación tisular', title: 'Péptidos de investigación de reparación tisular — BPC-157, TB-500 | PEPMAKE', description: 'Péptidos estudiados en investigación de remodelación tisular y matriz extracelular, incluyendo BPC-157, TB-500 y GHK-Cu.', intro: 'Péptidos investigados en modelos de remodelación tisular, angiogénesis y matriz extracelular, incluyendo BPC-157, TB-500 y GHK-Cu.' },
     'longevity-research': { name: 'Péptidos de investigación de longevidad', title: 'Péptidos de investigación de longevidad y celular | PEPMAKE', description: 'Péptidos estudiados en modelos de senescencia celular, mitocondria y longevidad. Verificados por HPLC.', intro: 'Compuestos examinados en investigación de senescencia celular, función mitocondrial y longevidad.' },
     'metabolic-research': { name: 'Péptidos de investigación metabólica', title: 'Péptidos de investigación metabólica — AOD-9604, MOTS-C | PEPMAKE', description: 'Péptidos para estudios de vías metabólicas: AOD-9604, MOTS-C y relacionados. Verificados por HPLC.', intro: 'Péptidos relevantes para la investigación de vías metabólicas, incluyendo AOD-9604 y MOTS-C.' },
@@ -26,7 +26,7 @@ const CATEGORY_META = {
     'glp-1-research': {
         name: 'GLP-1 Research Peptides',
         title: 'GLP-1 Research Peptides — GIP/GLP-1 Analogs | PEPMAKE',
-        description: 'Research-grade GLP-1 receptor agonist peptides for metabolic pathway studies. HPLC & MS batch-verified, COA included, worldwide shipping.',
+        description: 'Research-grade GLP-1 receptor agonist peptides for metabolic pathway studies. HPLC & MS batch-verified, worldwide shipping.',
         intro: 'GLP-1 receptor agonist and incretin pathway compounds studied in metabolic and endocrinology research models. Every batch is HPLC and mass spectrometry verified, with a certificate of analysis included.',
     },
     'tissue-repair-research': {
@@ -39,7 +39,7 @@ const CATEGORY_META = {
         name: 'Longevity Research Peptides',
         title: 'Longevity & Cellular Research Peptides | PEPMAKE',
         description: 'Peptides studied in cellular senescence, mitochondrial, and longevity research models. HPLC verified, laboratory research use only.',
-        intro: 'Compounds examined in cellular senescence, mitochondrial function, and longevity research workflows. Purity is verified by HPLC with batch COA documentation.',
+        intro: 'Compounds examined in cellular senescence, mitochondrial function, and longevity research workflows. Purity is verified by HPLC.',
     },
     'metabolic-research': {
         name: 'Metabolic Research Peptides',
@@ -56,14 +56,14 @@ const CATEGORY_META = {
     'nootropic-research': {
         name: 'Nootropic Research Peptides',
         title: 'Nootropic Research Peptides — Semax, Noopept Class | PEPMAKE',
-        description: 'Peptides studied in cognitive function research models. HPLC verified purity with COA. For laboratory research use only.',
+        description: 'Peptides studied in cognitive function research models. HPLC verified purity. For laboratory research use only.',
         intro: 'Peptide compounds investigated in cognitive and neurophysiology research models, batch-verified by HPLC and mass spectrometry.',
     },
     'antioxidant-research': {
         name: 'Antioxidant Research Peptides',
         title: 'Antioxidant Research Peptides — Glutathione | PEPMAKE',
         description: 'Antioxidant peptides for oxidative stress research, including glutathione. HPLC verified, laboratory research use only.',
-        intro: 'Peptides and compounds used in oxidative stress and antioxidant pathway research, verified by HPLC with COA.',
+        intro: 'Peptides and compounds used in oxidative stress and antioxidant pathway research, verified by HPLC.',
     },
     'mitochondrial-research': {
         name: 'Mitochondrial Research Peptides',
@@ -105,7 +105,7 @@ const CATEGORY_META = {
         name: 'Hormone Research Peptides',
         title: 'Hormone Research Peptides — HCG, HMG Analogs | PEPMAKE',
         description: 'Peptide hormones and analogs for endocrinology research. HPLC verified purity, laboratory research use only.',
-        intro: 'Peptide hormones and analogs used in endocrinology research models, verified by HPLC with COA.',
+        intro: 'Peptide hormones and analogs used in endocrinology research models, verified by HPLC.',
     },
     'research-blends': {
         name: 'Research Peptide Blends',
@@ -158,6 +158,22 @@ export default function CategoryPage() {
             <Helmet>
                 <title>{meta.title}</title>
                 <meta name="description" content={meta.description} />
+                <script type="application/ld+json">
+                    {JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "ItemList",
+                        "name": meta.name,
+                        "url": `https://pepmake.com/category/${category}`,
+                        "numberOfItems": products.length,
+                        "itemListElement": products.map((p, i) => ({
+                            "@type": "ListItem",
+                            "position": i + 1,
+                            "name": p.name,
+                            "url": `https://pepmake.com/products/${p.slug || p.id}`,
+                        })),
+                        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+                    })}
+                </script>
             </Helmet>
             <section style={{ padding: '95px 16px 60px', backgroundColor: 'var(--bg-primary)' }}>
                 <div className="section-container" style={{ maxWidth: '1200px' }}>

@@ -7,7 +7,7 @@ import { getConfig } from './_utils/site-config.js';
 import { PRERENDER_ROUTES } from './_utils/prerender-routes.js';
 
 // Search engines / social scrapers / AI crawlers that don't execute JS.
-const CRAWLER_UA = /(googlebot|bingbot|duckduckbot|baiduspider|yandex|petalbot|ia_archiver|applebot|facebookexternalhit|twitterbot|linkedinbot|slackbot|discordbot|whatsapp|telegrambot|perplexitybot|claudebot|anthropic|gptbot|chatgpt|bytespider|ccbot|amazonbot|semrushbot|ahrefsbot|dotbot|archive\.org_bot|sogou|exabot|mj12bot|seznamBot|microsoft preview|bingpreview)/i;
+const CRAWLER_UA = /(googlebot|bingbot|duckduckbot|baiduspider|yandex|petalbot|ia_archiver|applebot|facebookexternalhit|twitterbot|linkedinbot|slackbot|discordbot|whatsapp|telegrambot|perplexitybot|claudebot|anthropic|gptbot|chatgpt|oai|openai|bytespider|ccbot|amazonbot|semrushbot|ahrefsbot|dotbot|archive\.org_bot|sogou|exabot|mj12bot|seznamBot|microsoft preview|bingpreview)/i;
 
 let _origin = null;
 
@@ -44,6 +44,25 @@ export async function onRequest(context) {
             status: 404,
             headers: { 'X-Content-Type-Options': 'nosniff' },
         });
+    }
+
+    // Real 404 for unknown top-level routes (prevents soft-404 crawl-budget waste
+    // and accidental indexing of empty SPA shells). Known structural routes
+    // (/products/<slug>, /blog/<slug>, /category/<slug>, /es/*, assets, /api still pass).
+    const KNOWN_TOP = ['about','blog','bossx','category','checkout','contact','custom','faq','partner','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
+    const ASSET_PREFIX = ['/assets/','/images/','/fonts/','/r2/','/research/','/prerender/'];
+    const STATIC_FILES = ['/robots.txt','/sitemap.xml','/llms.txt','/favicon.svg','/favicon.ico','/index.html'];
+    if (!url.pathname.startsWith('/api/')) {
+        const seg = url.pathname.replace(/^\//, '').split('/');
+        let known = seg[0];
+        if (known === 'es') known = seg[1] || '';
+        const isAsset = ASSET_PREFIX.some(p => url.pathname.startsWith(p)) || STATIC_FILES.includes(url.pathname);
+        if (!isAsset && known && !KNOWN_TOP.includes(known)) {
+            return new Response('Not Found', {
+                status: 404,
+                headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
+            });
+        }
     }
 
     const routeKey = url.pathname === '/' ? '/' : url.pathname.replace(/^\//, '').replace(/\/$/, '');
