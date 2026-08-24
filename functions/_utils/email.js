@@ -215,7 +215,7 @@ export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0, pa
             : 'Your order has been saved. Complete your payment anytime via the button below.',
         order: { ...order, discount: order.discount || 0, creditApplied },
         items,
-        actionUrl: payLink || actionUrl,
+        actionUrl,
         actionText: order.payment_status === 'Paid' ? 'View Order' : 'Pay Now via Crypto →',
         contentBody: contentBody || undefined,
     });

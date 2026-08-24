@@ -22,16 +22,11 @@ export async function onRequestGet({ request, env }) {
         }
         if (order.order_status !== 'Pending') return errorResponse('Order can no longer be paid.', 409);
 
-        if (order.pay_link && order.payment_status === 'Pending') {
-            return jsonResponse({
-                success: true,
-                isPaid: false,
-                orderNumber,
-                finalTotal: Number(order.final_total),
-                payLink: order.pay_link,
-            });
-        }
-
+        // Always issue a FRESH OxaPay link for a pending order. A stored pay_link
+        // may already be closed (OxaPay voids the previous link for an order when a
+        // new session is created, or it expires) — returning it would send the
+        // customer to a dead "payment closed" page. A new session guarantees a
+        // working payment page; any stale link simply becomes invalid.
         const accessToken = url.searchParams.get('accessToken') || generateSalt(32);
         const payment = await createOxaPayment({
             request,
