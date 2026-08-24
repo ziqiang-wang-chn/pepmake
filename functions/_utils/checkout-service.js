@@ -123,7 +123,7 @@ async function applyPartnerCredit(env, order, partnerId, requestedCents) {
     return Math.round(Number(deduction?.amount || 0) * 100);
 }
 
-function queueOrderEmail(context, env, order, items, appliedCreditCents, actionUrl) {
+function queueOrderEmail(context, env, order, items, appliedCreditCents, actionUrl, payLink = null) {
     const html = orderCreatedEmail(
         {
             order_number: order.order_number,
@@ -142,7 +142,8 @@ function queueOrderEmail(context, env, order, items, appliedCreditCents, actionU
         },
         items.map(i => ({ name: i.name, specName: i.specName, price: dollars(i.unitPriceCents), quantity: i.quantity })),
         actionUrl,
-        appliedCreditCents
+        appliedCreditCents,
+        payLink
     );
 
     const promise = sendEmail({
@@ -317,6 +318,9 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                     VALUES (?, 'StoreCredit', 0, 'USD', 'Paid', datetime('now'), datetime('now'))
                 `).bind(order.id),
             ]);
+            // Order is fully covered (store credit) — clear the cart now, it's already Paid.
+            const settledCart = await loadCart(env, session.sessionId);
+            await replaceCartItems(env, session.sessionId, [], settledCart.version);
         } else if (isManual) {
             // Manual payment: store accessToken hash, return raw token to frontend
             const accessTokenHash = await sha256Hex(accessToken);
@@ -346,8 +350,6 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             }
         }
 
-        const cart = await loadCart(env, session.sessionId);
-        await replaceCartItems(env, session.sessionId, [], cart.version);
         order = await env.DB.prepare(`SELECT * FROM orders WHERE id = ?`).bind(order.id).first();
 
         const origin = new URL(request.url).origin;
@@ -356,7 +358,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             : finalCents === 0
                 ? `${origin}/checkout?status=return&orderId=${encodeURIComponent(order.order_number)}&accessToken=${encodeURIComponent(accessToken)}`
                 : `${origin}/checkout?orderId=${encodeURIComponent(order.order_number)}&action=pay&accessToken=${encodeURIComponent(accessToken)}`;
-        queueOrderEmail(context, env, order, cartItems, appliedCreditCents, actionUrl);
+        queueOrderEmail(context, env, order, cartItems, appliedCreditCents, actionUrl, payment.payLink || null);
 
         return appendCartCookie(jsonResponse(orderResponse(order, {
             payLink: payment.payLink,

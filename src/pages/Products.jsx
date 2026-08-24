@@ -76,8 +76,9 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             document.head.appendChild(md);
         }
         if (activeDetailId && ap) {
-            document.title = ap.name + ' Research Peptide (?99% HPLC) | PEPMAKE';
-            if (md) md.setAttribute('content', ap.name + ' lyophilized research compound ? ?99% purity, HPLC & Mass Spectrometry batch-verified, COA included. For laboratory research use only.');
+            const purity = ap.purity || '>99%';
+            document.title = `${ap.name} Research Peptide (${purity} HPLC) | PEPMAKE`;
+            if (md) md.setAttribute('content', `${ap.name} lyophilized research compound ${purity} purity, HPLC & Mass Spectrometry batch-verified, COA included. For laboratory research use only.`);
             let og = document.querySelector('meta[property="og:image"]');
             if (!og) {
                 og = document.createElement('meta');

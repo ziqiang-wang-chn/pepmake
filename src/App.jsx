@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
+import AgeGate from './components/AgeGate';
 import { SUPPORT_EMAIL } from './config/contactConfig';
 import Home from './pages/Home';
 
@@ -522,6 +523,7 @@ function App() {
 
     return (
         <>
+            <AgeGate />
             <Helmet>
                 <link rel="canonical" href={canonicalUrl} />
                 <link rel="alternate" hreflang="en" href={enUrl} />

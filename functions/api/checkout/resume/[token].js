@@ -49,6 +49,9 @@ export async function onRequestGet({ request, env, params }) {
             customerName: record.customer_name,
             countryCode: record.country_code,
             promoCode: record.promo_code,
+            phone: record.phone,
+            address: record.address,
+            postcode: record.postcode,
         } : {
             promoCode: record.promo_code, // Only promo code without PII
         };

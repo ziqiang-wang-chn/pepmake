@@ -21,6 +21,38 @@ export async function ensurePaymentCartSchema(env) {
     const applied = await env.DB.prepare(
         `SELECT 1 AS applied FROM app_schema_migrations WHERE version = ? LIMIT 1`
     ).bind(SCHEMA_VERSION).first();
+
+    // Always ensure the abandoned-checkout draft can store full shipping info.
+    // Runs even when the migration version is already recorded, so existing DBs
+    // self-heal and save-draft never crashes on a missing column.
+    await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS abandoned_checkouts (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            cart_session_id     TEXT NOT NULL,
+            email               TEXT NOT NULL,
+            customer_name       TEXT,
+            country_code        TEXT,
+            promo_code          TEXT,
+            phone               TEXT,
+            address             TEXT,
+            postcode            TEXT,
+            recovery_token      TEXT UNIQUE NOT NULL,
+            recovery_sent_at    DATETIME,
+            recovery_tier       TEXT DEFAULT 'gentle',
+            recovery_clicked_at DATETIME,
+            email_hash          TEXT NOT NULL,
+            expires_at          DATETIME NOT NULL,
+            merge_resolved      INTEGER DEFAULT 0,
+            status              TEXT DEFAULT 'pending',
+            order_number        TEXT,
+            created_at          DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at          DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    `).run();
+    await ensureColumn(env, 'abandoned_checkouts', 'phone', 'TEXT');
+    await ensureColumn(env, 'abandoned_checkouts', 'address', 'TEXT');
+    await ensureColumn(env, 'abandoned_checkouts', 'postcode', 'TEXT');
+
     if (applied) return;
 
     await env.DB.prepare(`

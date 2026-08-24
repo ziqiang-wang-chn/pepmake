@@ -2,6 +2,7 @@ import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { sha256Hex } from '../../_utils/crypto.js';
 import { appendCartCookie, getCartSession, isSameOriginRequest } from '../../_utils/cart-session.js';
 import { checkRateLimit } from '../../_utils/rate-limit.js';
+import { validateEmail } from '../../_utils/validation.js';
 
 export async function onRequestPost({ request, env }) {
     try {
@@ -10,12 +11,13 @@ export async function onRequestPost({ request, env }) {
         if (!(await checkRateLimit(env, 'save-draft', clientIp, 10, 600))) {
             return errorResponse('Too many attempts. Please try again later.', 429);
         }
-        const { email, customerName, countryCode, promoCode } = await request.json();
+        const { email, customerName, countryCode, promoCode, phone, address, postcode } = await request.json();
         const session = await getCartSession(request, env);
 
-        if (!email) return errorResponse('email is required.', 400);
+        const emailCheck = validateEmail(email || '');
+        if (!emailCheck.valid) return errorResponse(emailCheck.error || 'Invalid email format.', 400);
 
-        const normalizedEmail = email.toLowerCase().trim();
+        const normalizedEmail = emailCheck.value;
         const emailHash = (await sha256Hex(normalizedEmail)).slice(0, 12);
 
         // Upsert abandoned_checkouts
@@ -29,10 +31,12 @@ export async function onRequestPost({ request, env }) {
             await env.DB.prepare(`
                 UPDATE abandoned_checkouts
                 SET email = ?, customer_name = ?, country_code = ?, promo_code = ?,
+                    phone = ?, address = ?, postcode = ?,
                     email_hash = ?, updated_at = datetime('now')
                 WHERE id = ?
             `).bind(normalizedEmail, customerName || null, countryCode || null,
-                   promoCode || null, emailHash, existing.id).run();
+                   promoCode || null, phone || null, address || null, postcode || null,
+                   emailHash, existing.id).run();
         } else {
             recoveryToken = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
             const expiresAt = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
@@ -40,11 +44,11 @@ export async function onRequestPost({ request, env }) {
             await env.DB.prepare(`
                 INSERT INTO abandoned_checkouts
                 (cart_session_id, email, customer_name, country_code, promo_code,
-                 recovery_token, email_hash, expires_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                 phone, address, postcode, recovery_token, email_hash, expires_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `).bind(session.sessionId, normalizedEmail, customerName || null,
-                   countryCode || null, promoCode || null,
-                   recoveryToken, emailHash, expiresAt).run();
+                   countryCode || null, promoCode || null, phone || null, address || null,
+                   postcode || null, recoveryToken, emailHash, expiresAt).run();
         }
 
         // Also store email-cart alias for dual-key recovery

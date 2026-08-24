@@ -20,14 +20,31 @@ export function LanguageProvider({ children }) {
     }, [pathLang]);
 
     useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* ignore */ }
         document.documentElement.setAttribute('lang', lang);
     }, [lang]);
+
+    // One-time auto-detect: if the visitor hasn't explicitly chosen a language
+    // and their browser locale is Spanish, route them to the /es site.
+    // Default stays English. localStorage is only written on an explicit switch,
+    // so a first visit is never poisoned into an 'en' default.
+    useEffect(() => {
+        if (pathLang === 'es') return;
+        let stored = null;
+        try { stored = localStorage.getItem(STORAGE_KEY); } catch {}
+        if (stored === 'en') return;              // explicitly chose English
+        const basePath = location.pathname.replace(/^\/es(?=\/|$)/, '') || '/';
+        const esUrl = (basePath === '/' ? '/es' : '/es' + basePath) + location.search + location.hash;
+        if (stored === 'es') { navigate(esUrl); return; } // previously chose Spanish
+        const nav = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+        if (nav.startsWith('es')) navigate(esUrl);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const setLang = useCallback((next) => {
         if (next === pathLang) return;
         const basePath = location.pathname.replace(/^\/es(?=\/|$)/, '') || '/';
         navigate((next === 'es' ? '/es' : '') + basePath + location.search + location.hash);
+        try { localStorage.setItem(STORAGE_KEY, next); } catch { /* ignore */ }
         setLangState(next);
     }, [location.pathname, location.search, location.hash, navigate, pathLang]);
 

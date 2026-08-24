@@ -451,7 +451,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                 <picture>
                                     <source srcSet="/images/hero_pepmake_lab_kit.webp" type="image/webp" />
                                     <img
-                                        src="/images/hero_pepmake_lab_kit.png"
+                                        src="/images/hero_pepmake_lab_kit.webp"
                                         alt="PEPMAKE Authentic Research Peptide Kit Box with HPLC 99.8% Certified Vials"
                                         className="hero-3d-img"
                                         width="600"

@@ -6,9 +6,10 @@
 // ── Single source of truth for contact channels ──
 // Email templates (functions/_utils/email.js) and every page read from here,
 // so changing a number/handle/email updates the whole site at once.
-export const WHATSAPP_NUMBERS = ['447784653904', '447724592325'];
+export const WHATSAPP_NUMBERS = ['447784653904', '12072757186'];
 export const TELEGRAM_HANDLE = '@pepmake';
 export const TELEGRAM_USERNAME = TELEGRAM_HANDLE.replace('@', '');
+export const MESSENGER_USERNAME = 'com.pepmake'; // Facebook Page / Messenger username → https://m.me/com.pepmake
 export const SUPPORT_EMAIL = 'support@pepmake.com';
 
 /**
@@ -24,10 +25,10 @@ export const CONTACT_CONFIG = {
     whatsapp: {
         number: `+${WHATSAPP_NUMBERS[0]}`,
         displayNumber: '+44 7784 653904',
-        getChatUrl: (customText = '') => {
+        getChatUrl: (customText = '', number = WHATSAPP_NUMBERS[0]) => {
             const defaultMsg = 'Hi PEPMAKE, I would like to inquire about research peptides & custom synthesis.';
             const text = encodeURIComponent(customText || defaultMsg);
-            return `https://wa.me/${WHATSAPP_NUMBERS[0]}?text=${text}`;
+            return `https://wa.me/${number}?text=${text}`;
         }
     },
     telegram: {
@@ -39,6 +40,11 @@ export const CONTACT_CONFIG = {
             return `https://t.me/${TELEGRAM_USERNAME}?text=${text}`;
         },
         groupUrl: `https://t.me/${TELEGRAM_USERNAME}`
+    },
+    messenger: {
+        handle: `@${MESSENGER_USERNAME}`,
+        displayHandle: `@${MESSENGER_USERNAME}`,
+        getChatUrl: () => `https://m.me/${MESSENGER_USERNAME}`
     },
     email: {
         support: SUPPORT_EMAIL,
@@ -85,7 +91,7 @@ export const CONTACT_GROUPS = [
             },
             {
                 label: 'Calar (Global Support)',
-                value: '+44 7724 592325',
+                value: '+1 207 275 7186',
                 url: `https://wa.me/${WHATSAPP_NUMBERS[1]}?text=${encodeURIComponent('Hi PEPMAKE, customs & logistics inquiry.')}`,
                 subtitle: 'Global inquiries · 24h response'
             }

@@ -11,7 +11,7 @@
  */
 
 import { getConfig } from './site-config.js';
-import { getRandomWhatsAppNumber, TELEGRAM_USERNAME, SUPPORT_EMAIL } from '../../src/config/contactConfig.js';
+import { getRandomWhatsAppNumber, TELEGRAM_USERNAME, SUPPORT_EMAIL, MESSENGER_USERNAME } from '../../src/config/contactConfig.js';
 
 // ── Utils ────────────────────────────────────────────
 
@@ -105,16 +105,16 @@ export function generateUniversalEmailHtml(opts = {}) {
         </div>`;
     }
 
-    // Support contact footer for order/shipping emails
+    // Contact methods footer for order/shipping emails (WhatsApp / Telegram / Messenger)
     let supportFooter = '';
-    if (['PAYMENT_RECEIVED','ORDER_SHIPPED'].includes(type)) {
+    if (['ORDER_CREATED','PAYMENT_RECEIVED','ORDER_SHIPPED'].includes(type)) {
         const waNumber = getRandomWhatsAppNumber();
         supportFooter = `
         <div style="background:#1e293b;padding:16px;border-radius:8px;font-size:13px;color:#94a3b8;margin-top:20px;text-align:center;">
-            <strong style="color:#cbd5e1;display:block;margin-bottom:8px;">📞 Need Help?</strong>
-            <a href="https://wa.me/${waNumber}" target="_blank" style="color:#25D366;text-decoration:none;margin:0 8px;">💬 WhatsApp</a>
-            <a href="https://t.me/${TELEGRAM_USERNAME}" target="_blank" style="color:#24A1DE;text-decoration:none;margin:0 8px;">💬 Telegram</a>
-            <a href="mailto:${SUPPORT_EMAIL}" style="color:#cbd5e1;text-decoration:none;margin:0 8px;">📧 Email</a>
+            <strong style="color:#cbd5e1;display:block;margin-bottom:8px;">📞 Questions or want to pay another way? Contact us:</strong>
+            <a href="https://wa.me/${waNumber}" target="_blank" style="color:#25D366;text-decoration:none;margin:0 10px;">💬 WhatsApp</a>
+            <a href="https://t.me/${TELEGRAM_USERNAME}" target="_blank" style="color:#24A1DE;text-decoration:none;margin:0 10px;">💬 Telegram</a>
+            <a href="https://m.me/${MESSENGER_USERNAME}" target="_blank" style="color:#0084FF;text-decoration:none;margin:0 10px;">💬 Messenger</a>
         </div>`;
     }
 
@@ -193,13 +193,19 @@ export function generateUniversalEmailHtml(opts = {}) {
 
 // ── Convenience builders ─────────────────────────────
 
-export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0) {
+export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0, payLink = null) {
     const isManual = order.payment_method && order.payment_method !== 'OxaPay';
     const manualNote = isManual ? `
         <div style="background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;padding:12px 15px;border-radius:6px;margin-bottom:16px;color:#f59e0b;font-size:13px;line-height:1.7;">
             ⚠️ <strong>Include your order number ${escapeHtml(order.order_number)}</strong> in the transfer reference/note so we can match your payment faster.<br>
             ❌ <strong>Do NOT</strong> mention any product names (peptide, Tirzepatide, BPC-157, etc.) in the transfer reference.
         </div>` : null;
+    const cryptoPerk = isManual ? null : `
+        <div style="background:rgba(16,185,129,0.08);border-left:3px solid #10b981;padding:12px 15px;border-radius:6px;margin-bottom:16px;color:#a7f3d0;font-size:13px;line-height:1.7;">
+            ⚡ <strong>Crypto orders dispatch first</strong> for faster shipping.<br>
+            🎁 Enjoy a <strong>free BAC/diluent accessory kit</strong> with your crypto order.
+        </div>`;
+    const contentBody = [manualNote, cryptoPerk].filter(Boolean).join('');
 
     return generateUniversalEmailHtml({
         type: 'ORDER_CREATED',
@@ -209,9 +215,9 @@ export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0) {
             : 'Your order has been saved. Complete your payment anytime via the button below.',
         order: { ...order, discount: order.discount || 0, creditApplied },
         items,
-        actionUrl,
+        actionUrl: payLink || actionUrl,
         actionText: order.payment_status === 'Paid' ? 'View Order' : 'Pay Now via Crypto →',
-            contentBody: manualNote || undefined,
+        contentBody: contentBody || undefined,
     });
 }
 

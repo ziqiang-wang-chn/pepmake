@@ -1,0 +1,83 @@
+import React, { useState } from 'react';
+import { useI18n } from '../i18n';
+
+const AGE_KEY = 'pepmake_age_verified';
+
+/**
+ * First-visit age + research-use gate.
+ * Blocks entry until the visitor confirms they are 21 or older and that they
+ * understand the site is strictly for scientific research use.
+ */
+export default function AgeGate() {
+    const { t } = useI18n();
+    // Read the flag synchronously on first render so the gate appears immediately
+    // (no content flash before the overlay).
+    const [status, setStatus] = useState(() => {
+        try { return localStorage.getItem(AGE_KEY) ? 'dismissed' : 'show'; }
+        catch { return 'show'; }
+    });
+    const [under21, setUnder21] = useState(false);
+
+    if (status === 'dismissed') return null;
+
+    const confirm = () => {
+        try { localStorage.setItem(AGE_KEY, '1'); } catch {}
+        setStatus('dismissed');
+    };
+
+    const block = () => {
+        setUnder21(true);
+    };
+
+    return (
+        <div style={{
+            position: 'fixed', inset: 0, zIndex: 100000,
+            backgroundColor: 'rgba(8, 12, 20, 0.92)', backdropFilter: 'blur(10px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
+        }}>
+            <div style={{
+                background: 'var(--bg-primary)', border: '1px solid var(--border-color)',
+                borderRadius: 'var(--border-radius-lg)', maxWidth: '440px', width: '100%',
+                padding: '32px 28px', boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
+                textAlign: 'center', color: 'var(--text-primary)',
+            }}>
+                <div style={{ fontSize: '3rem', marginBottom: '8px' }}>🔬</div>
+                <h1 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0 0 10px 0', color: 'var(--text-primary)' }}>
+                    {t('agegate.ageTitle')}
+                </h1>
+                <p style={{ fontSize: '0.9rem', lineHeight: 1.7, color: 'var(--text-secondary)', margin: '0 0 20px 0' }}
+                   dangerouslySetInnerHTML={{ __html: t('agegate.ageBody') }} />
+                <div style={{ padding: '14px 16px', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-secondary)', textAlign: 'left', marginBottom: '22px' }}
+                     dangerouslySetInnerHTML={{ __html: t('agegate.researchBody') }} />
+
+                {under21 ? (
+                    <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 'var(--border-radius-md)', padding: '16px 18px', marginBottom: '4px' }}>
+                        <div style={{ fontSize: '1.4rem', marginBottom: '6px' }}>🚫</div>
+                        <p style={{ fontSize: '0.9rem', fontWeight: 700, color: '#ef4444', margin: '0 0 6px 0' }}>{t('agegate.blockedTitle')}</p>
+                        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0' }}>{t('agegate.blockedBody')}</p>
+                    </div>
+                ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <button
+                            type="button"
+                            onClick={confirm}
+                            className="btn btn-primary"
+                            style={{ width: '100%', padding: '14px', fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                            {t('agegate.enter21')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={block}
+                            style={{ width: '100%', padding: '11px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', background: 'none', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-secondary)' }}
+                        >
+                            {t('agegate.under21')}
+                        </button>
+                    </div>
+                )}
+                <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '18px 0 0 0', lineHeight: 1.5 }}
+                   dangerouslySetInnerHTML={{ __html: t('agegate.terms') }} />
+            </div>
+        </div>
+    );
+}

@@ -1,14 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { useI18n } from '../i18n';
 import { CONTACT_CONFIG } from '../config/contactConfig';
 
 export default function Privacy() {
+    const { t } = useI18n();
     return (
         <>
             <Helmet>
-                <title>Privacy Policy | PEPMAKE — GDPR & CCPA Compliant Data Protection</title>
-                <meta name="description" content="PEPMAKE Privacy Policy: How we collect, use, store, and protect your personal data. GDPR and CCPA compliant. PBKDF2-SHA256 password hashing, TLS 1.3 encryption, D1 encryption at rest." />
+                <title>{t('privacy.h1')} | PEPMAKE — GDPR & CCPA Compliant Data Protection</title>
+                <meta name="description" content={t('privacy.s1intro')} />
             </Helmet>
             <section style={{ padding: '120px 20px 80px 20px', minHeight: '80vh', backgroundColor: 'var(--bg-primary)' }}>
             <div style={{ maxWidth: '800px', margin: '0 auto' }}>
@@ -16,156 +18,124 @@ export default function Privacy() {
                     fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)',
                     marginBottom: '8px', fontFamily: 'var(--font-heading)',
                 }}>
-                    Privacy Policy
+                    {t('privacy.h1')}
                 </h1>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: '36px' }}>
-                    Last updated: July 22, 2026 · Effective immediately
+                    {t('privacy.updated')}
                 </p>
 
-                {/* Section */}
-                <Section title="1. Information We Collect">
-                    <p>
-                        When you place an order or register as a partner on PEPMAKE, we collect the following
-                        personal information necessary to fulfill your order and provide our services:
-                    </p>
+                {/* Section 1 */}
+                <Section title={t('privacy.s1')}>
+                    <p>{t('privacy.s1intro')}</p>
                     <ul>
-                        <li><strong>Contact Information:</strong> Full name / institution name, email address, phone number.</li>
-                        <li><strong>Shipping Information:</strong> Delivery address, postal code, and destination country.</li>
-                        <li><strong>Order Information:</strong> Products purchased, quantities, order totals, and payment status.</li>
-                        <li><strong>Partner Information:</strong> Social platform handles (if registering as a referral partner).</li>
-                        <li><strong>Technical Data:</strong> IP address, browser user agent, and referral source (via Cloudflare analytics).</li>
+                        {['s1li1','s1li2','s1li3','s1li4','s1li5'].map(k => (
+                            <li key={k} dangerouslySetInnerHTML={{ __html: t(`privacy.${k}`) }} />
+                        ))}
                     </ul>
                 </Section>
 
-                <Section title="2. How We Use Your Information">
-                    <p>We use your personal data strictly for the following purposes:</p>
+                {/* Section 2 */}
+                <Section title={t('privacy.s2')}>
+                    <p>{t('privacy.s2intro')}</p>
                     <ul>
-                        <li>Processing and fulfilling your orders (including customs documentation and logistics).</li>
-                        <li>Sending order confirmations, payment receipts, and shipment tracking notifications via email.</li>
-                        <li>Managing our partner referral program (attributing referrals and calculating commissions).</li>
-                        <li>Improving website performance and security (via Cloudflare Web Analytics and D1 database auditing).</li>
-                        <li>Complying with legal obligations, including tax reporting and anti-fraud measures.</li>
+                        {['s2li1','s2li2','s2li3','s2li4','s2li5'].map(k => (
+                            <li key={k} dangerouslySetInnerHTML={{ __html: t(`privacy.${k}`) }} />
+                        ))}
                     </ul>
-                    <p>
-                        We <strong>do not</strong> sell, rent, or share your personal data with third parties for their
-                        own marketing purposes.
-                    </p>
+                    <p dangerouslySetInnerHTML={{ __html: t('privacy.s2nosell') }} />
                 </Section>
 
-                <Section title="3. Legal Basis for Processing (GDPR)">
-                    <p>For users in the European Economic Area (EEA), our legal basis for processing your data includes:</p>
+                {/* Section 3 */}
+                <Section title={t('privacy.s3')}>
+                    <p>{t('privacy.s3intro')}</p>
                     <ul>
-                        <li><strong>Contractual Necessity:</strong> Processing your order and delivering products you purchased.</li>
-                        <li><strong>Legitimate Interest:</strong> Preventing fraud, securing our platform, and improving service quality.</li>
-                        <li><strong>Consent:</strong> For optional cookies (analytics and marketing), which you may withdraw at any time.</li>
+                        {['s3li1','s3li2','s3li3'].map(k => (
+                            <li key={k} dangerouslySetInnerHTML={{ __html: t(`privacy.${k}`) }} />
+                        ))}
                     </ul>
                 </Section>
 
-                <Section title="4. Data Storage & Retention">
+                {/* Section 4 */}
+                <Section title={t('privacy.s4')}>
                     <ul>
-                        <li>All data is stored in <strong>Cloudflare D1 (SQLite)</strong>, distributed across Cloudflare's global edge network.</li>
-                        <li>Order records are retained for <strong>7 years</strong> to comply with tax and accounting regulations.</li>
-                        <li>Partner referral data is retained for the duration of the partner relationship plus 2 years.</li>
-                        <li>Cookie consent preferences are stored in your browser's localStorage and expire after 365 days.</li>
-                        <li>You may request deletion of non-mandatory personal data by contacting us (see Section 9).</li>
+                        {['s4li1','s4li2','s4li3','s4li4','s4li5'].map(k => (
+                            <li key={k} dangerouslySetInnerHTML={{ __html: t(`privacy.${k}`) }} />
+                        ))}
                     </ul>
                 </Section>
 
-                <Section title="5. Cookies & Tracking Technologies">
-                    <p>We use the following categories of cookies:</p>
+                {/* Section 5 */}
+                <Section title={t('privacy.s5')}>
+                    <p>{t('privacy.s5intro')}</p>
                     <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '8px', fontSize: '0.88rem' }}>
                         <thead>
                             <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                                <th style={{ textAlign: 'left', padding: '10px 12px', color: 'var(--text-primary)' }}>Category</th>
-                                <th style={{ textAlign: 'left', padding: '10px 12px', color: 'var(--text-primary)' }}>Purpose</th>
-                                <th style={{ textAlign: 'left', padding: '10px 12px', color: 'var(--text-primary)' }}>Duration</th>
+                                <th style={{ textAlign: 'left', padding: '10px 12px', color: 'var(--text-primary)' }}>{t('privacy.catCol')}</th>
+                                <th style={{ textAlign: 'left', padding: '10px 12px', color: 'var(--text-primary)' }}>{t('privacy.purpCol')}</th>
+                                <th style={{ textAlign: 'left', padding: '10px 12px', color: 'var(--text-primary)' }}>{t('privacy.durCol')}</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>Strictly Necessary</td>
-                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>Session management, shopping cart, partner authentication</td>
-                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>Session / 24h</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{t('privacy.cat1')}</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{t('privacy.purp1')}</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{t('privacy.dur1')}</td>
                             </tr>
                             <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>Analytics</td>
-                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>Cloudflare Web Analytics (anonymous, no individual tracking)</td>
-                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>Persistent</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{t('privacy.cat2')}</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{t('privacy.purp2')}</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{t('privacy.dur2')}</td>
                             </tr>
                             <tr>
-                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>Referral & Marketing</td>
-                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>Referral code attribution and partner click tracking</td>
-                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>30 days</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{t('privacy.cat3')}</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{t('privacy.purp3')}</td>
+                                <td style={{ padding: '10px 12px', color: 'var(--text-secondary)' }}>{t('privacy.dur3')}</td>
                             </tr>
                         </tbody>
                     </table>
-                    <p style={{ marginTop: '12px' }}>
-                        You can manage your cookie preferences at any time by clearing your browser's localStorage
-                        or using the cookie consent banner that appears at the bottom of our website.
-                    </p>
+                    <p style={{ marginTop: '12px' }}>{t('privacy.s5note')}</p>
                 </Section>
 
-                <Section title="6. Data Security Measures">
-                    <p>We implement industry-standard security measures to protect your data:</p>
+                {/* Section 6 */}
+                <Section title={t('privacy.s6')}>
+                    <p>{t('privacy.s6intro')}</p>
                     <ul>
-                        <li>All API traffic is encrypted via HTTPS (TLS 1.3) with HSTS preload enabled.</li>
-                        <li>Passwords are hashed using PBKDF2-SHA256 with 100,000 iterations and per-user salt.</li>
-                        <li>Admin and partner authentication uses signed HMAC-SHA256 JWT tokens with short expiry.</li>
-                        <li>Payment processing is handled by OxaPay — we never store or process credit card numbers.</li>
-                        <li>Cloudflare D1 databases are encrypted at rest and in transit.</li>
-                        <li>Content Security Policy (CSP) headers prevent XSS and content injection attacks.</li>
-                        <li>Admin access is protected by IP rate limiting, JWT signatures, and audit logging.</li>
+                        {['s6li1','s6li2','s6li3','s6li4','s6li5','s6li6','s6li7'].map(k => (
+                            <li key={k} dangerouslySetInnerHTML={{ __html: t(`privacy.${k}`) }} />
+                        ))}
                     </ul>
                 </Section>
 
-                <Section title="7. Your Rights">
-                    <p>Depending on your jurisdiction, you may have the following rights:</p>
+                {/* Section 7 */}
+                <Section title={t('privacy.s7')}>
+                    <p>{t('privacy.s7intro')}</p>
                     <ul>
-                        <li><strong>Access:</strong> Request a copy of your personal data we hold.</li>
-                        <li><strong>Rectification:</strong> Correct inaccurate or incomplete data.</li>
-                        <li><strong>Erasure:</strong> Request deletion of your data (subject to legal retention requirements).</li>
-                        <li><strong>Portability:</strong> Receive your data in a structured, machine-readable format.</li>
-                        <li><strong>Objection:</strong> Object to processing based on legitimate interests.</li>
-                        <li><strong>Withdraw Consent:</strong> Withdraw cookie consent at any time via browser settings.</li>
+                        {['s7li1','s7li2','s7li3','s7li4','s7li5','s7li6'].map(k => (
+                            <li key={k} dangerouslySetInnerHTML={{ __html: t(`privacy.${k}`) }} />
+                        ))}
                     </ul>
-                    <p>
-                        To exercise any of these rights, contact us at the email address below. We will respond
-                        within 30 days as required by GDPR.
-                    </p>
+                    <p>{t('privacy.s7note')}</p>
                 </Section>
 
-                <Section title="8. International Data Transfers">
-                    <p>
-                        PEPMAKE operates on Cloudflare's global edge network. Your data may be processed in data
-                        centers located in the United States, European Union, and Asia-Pacific regions.
-                        Cloudflare maintains certifications under the EU-US Data Privacy Framework (DPF),
-                        UK Extension, and Swiss-US DPF for compliant cross-border data transfers.
-                    </p>
+                {/* Section 8 */}
+                <Section title={t('privacy.s8')}>
+                    <p>{t('privacy.s8body')}</p>
                 </Section>
 
-                <Section title="9. Contact & Data Protection Officer">
-                    <p>
-                        For privacy-related inquiries, data access requests, or to exercise your rights, contact us:
-                    </p>
+                {/* Section 9 */}
+                <Section title={t('privacy.s9')}>
+                    <p>{t('privacy.s9intro')}</p>
                     <p style={{ lineHeight: 1.8 }}>
                         📧 <strong>Email:</strong> privacy@pepmake.com<br />
                         📧 <strong>Orders:</strong> {CONTACT_CONFIG.email.orders}<br />
                         🌐 <strong>Website:</strong> https://pepmake.com
                     </p>
-                    <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '8px' }}>
-                        We aim to acknowledge all requests within 48 hours and resolve them within 30 calendar days.
-                        If you believe your data protection rights have been violated, you have the right to lodge a
-                        complaint with your local supervisory authority.
-                    </p>
+                    <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '8px' }}>{t('privacy.s9note')}</p>
                 </Section>
 
-                <Section title="10. Changes to This Policy">
-                    <p>
-                        We may update this Privacy Policy from time to time to reflect changes in our practices,
-                        legal requirements, or operational needs. We will notify registered users of material
-                        changes via email. The "Last updated" date at the top of this page indicates when the
-                        most recent changes took effect.
-                    </p>
+                {/* Section 10 */}
+                <Section title={t('privacy.s10')}>
+                    <p>{t('privacy.s10body')}</p>
                 </Section>
 
                 {/* Footer */}
@@ -175,13 +145,13 @@ export default function Privacy() {
                     textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.82rem',
                 }}>
                     <p>
-                        PEPMAKE Research Compounds & Analytical Chemistry Labs<br />
+                        {t('privacy.footer')}<br />
                         © {new Date().getFullYear()} PEPMAKE. All rights reserved.
                     </p>
                     <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', marginTop: '8px' }}>
-                        <Link to="/privacy" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Privacy Policy</Link>
-                        <Link to="/terms" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Terms of Service</Link>
-                        <Link to="/contact" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Contact Us</Link>
+                        <Link to="/privacy" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>{t('privacy.linkPrivacy')}</Link>
+                        <Link to="/terms" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>{t('privacy.linkTerms')}</Link>
+                        <Link to="/contact" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>{t('privacy.linkContact')}</Link>
                     </div>
                 </div>
             </div>

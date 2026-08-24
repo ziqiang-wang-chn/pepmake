@@ -4,6 +4,7 @@ import { sendEmail, paymentReceivedEmail, staffNotifyPaymentHtml, sendStaffNotif
 import { getSiteUrl } from '../../_utils/site-config.js';
 import { ensurePaymentCartSchema } from '../../_utils/schema.js';
 import { getNumber } from '../../_utils/site-config.js';
+import { loadCart, replaceCartItems } from '../../_utils/cart.js';
 
 function dollars(cents) {
     return Number((cents / 100).toFixed(2)).toFixed(2);
@@ -138,6 +139,10 @@ export async function onRequestPost(context) {
             ]);
             if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
             if (!results[2]?.meta?.changes) return jsonResponse({ success: true, message: 'Order already processed.' });
+
+            // Payment confirmed — the cart is no longer needed. Clear it now (not before payment).
+            const paidCart = await loadCart(env, order.session_id);
+            await replaceCartItems(env, order.session_id, [], paidCart.version);
 
             const itemResult = await env.DB.prepare(`
                 SELECT product_name AS name, specification AS specName, unit_price AS price, quantity
