@@ -52,6 +52,11 @@ export const CONTACT_CONFIG = {
         custom: SUPPORT_EMAIL,
         partner: SUPPORT_EMAIL
     },
+    social: {
+        facebook: 'https://www.facebook.com/com.pepmake', // Facebook: /com.pepmake
+        instagram: 'https://instagram.com/com.pepmake',   // Instagram: @com.pepmake
+        tiktok: 'https://tiktok.com/@pepmake.com',        // TikTok: @pepmake.com
+    },
     phone: {
         number: '+44 7784 653904',
         hours: 'Mon - Sat: 08:00 - 20:00 (UTC+8)'

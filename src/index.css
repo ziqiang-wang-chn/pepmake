@@ -1169,6 +1169,24 @@ img, svg {
     color: #f87171;
 }
 
+.footer-social {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 14px;
+    border-left: 1px solid rgba(148, 163, 184, 0.18);
+}
+.footer-social-link {
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.2s ease;
+    padding: 6px;
+}
+.footer-social-link:hover {
+    color: #ffffff;
+}
+
 /* Responsiveness Adaptations */
 @media (max-width: 992px) {
     .hero-grid {
