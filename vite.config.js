@@ -8,6 +8,9 @@ export default defineConfig({
     strictPort: true
   },
   build: {
+    // Keep dist/prerender across builds: vite's emptyOutDir would wipe the crawler
+    // snapshots on every build, which breaks prerendered content (and our deploy).
+    emptyOutDir: false,
     cssMinify: true,
     cssCodeSplit: true,
     rollupOptions: {

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/prerender.cjs",
+    "deploy": "node scripts/deploy.cjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
