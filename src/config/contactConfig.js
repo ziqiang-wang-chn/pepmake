@@ -6,7 +6,7 @@
 // ── Single source of truth for contact channels ──
 // Email templates (functions/_utils/email.js) and every page read from here,
 // so changing a number/handle/email updates the whole site at once.
-export const WHATSAPP_NUMBERS = ['447784653904', '12072757186'];
+export const WHATSAPP_NUMBERS = ['447784653904', '8615933534430'];
 export const TELEGRAM_HANDLE = '@pepmake';
 export const TELEGRAM_USERNAME = TELEGRAM_HANDLE.replace('@', '');
 export const MESSENGER_USERNAME = 'com.pepmake'; // Facebook Page / Messenger username → https://m.me/com.pepmake
@@ -96,7 +96,7 @@ export const CONTACT_GROUPS = [
             },
             {
                 label: 'Calar (Global Support)',
-                value: '+1 207 275 7186',
+                value: '+86 159 3353 4430',
                 url: `https://wa.me/${WHATSAPP_NUMBERS[1]}?text=${encodeURIComponent('Hi PEPMAKE, customs & logistics inquiry.')}`,
                 subtitle: 'Global inquiries · 24h response'
             }
