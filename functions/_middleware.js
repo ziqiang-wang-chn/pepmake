@@ -50,8 +50,8 @@ export async function onRequest(context) {
     // and accidental indexing of empty SPA shells). Known structural routes
     // (/products/<slug>, /blog/<slug>, /category/<slug>, /es/*, assets, /api still pass).
     const KNOWN_TOP = ['about','blog','bossx','category','checkout','contact','custom','faq','partner','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
-    const ASSET_PREFIX = ['/assets/','/images/','/fonts/','/r2/','/research/','/prerender/'];
-    const STATIC_FILES = ['/robots.txt','/sitemap.xml','/llms.txt','/favicon.svg','/favicon.ico','/index.html'];
+    const ASSET_PREFIX = ['/assets/','/images/','/fonts/','/r2/','/research/','/chejian/','/prerender/'];
+    const STATIC_FILES = ['/robots.txt','/sitemap.xml','/llms.txt','/favicon.svg','/favicon.ico','/index.html','/297eaa4c76b3442980a4d0740b132c61.txt'];
     if (!url.pathname.startsWith('/api/')) {
         const seg = url.pathname.replace(/^\//, '').split('/');
         let known = seg[0];
