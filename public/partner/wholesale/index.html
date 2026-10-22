@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>PEPMAKE™ B2B Wholesale Catalog & Specification Guide</title>
+    <!-- Privacy & Stealth: Block search engines and crawlers completely -->
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <meta name="googlebot" content="noindex, nofollow">
+    <meta name="bingbot" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    
+    <style>
+        :root {
+            --bg-body: #0b0f19;
+            --bg-card: rgba(17, 24, 39, 0.75);
+            --bg-card-hover: rgba(30, 41, 59, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --border-accent: rgba(13, 148, 136, 0.3);
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --teal-400: #2dd4bf;
+            --teal-500: #0d9488;
+            --teal-600: #0f766e;
+            --sky-400: #38bdf8;
+            --sky-500: #0ea5e9;
+            --amber-400: #fbbf24;
+            --amber-500: #d97706;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+            --shadow-glow: 0 0 25px rgba(13, 148, 136, 0.15);
+            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.4);
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(13, 148, 136, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.08), transparent 35%);
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            height: 70px;
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            filter: drop-shadow(0 2px 8px rgba(13, 148, 136, 0.4));
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 60%, var(--teal-400));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-badge {
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--amber-400);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: var(--radius-full);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--amber-400);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--amber-400);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 16px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--teal-500), var(--teal-600));
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(13, 148, 136, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--teal-400), var(--teal-500));
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(13, 148, 136, 0.5);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            border: 1px solid var(--border-glass);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px 20px;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Info Header Bar */
+        .doc-header-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .doc-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .doc-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .doc-subtitle {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .doc-tags {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .tag-chip {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tag-chip.active {
+            background: rgba(13, 148, 136, 0.12);
+            color: var(--teal-400);
+            border-color: var(--border-accent);
+        }
+
+        .action-cluster {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* PDF Viewer Container */
+        .viewer-wrapper {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 80vh;
+            position: relative;
+        }
+
+        .viewer-toolbar {
+            height: 48px;
+            background: rgba(15, 23, 42, 0.85);
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .toolbar-left, .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toolbar-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.82rem;
+            transition: all 0.15s;
+        }
+
+        .toolbar-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .viewer-frame-container {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            min-height: 78vh;
+            position: relative;
+            background: #1a1e29;
+        }
+
+        .pdf-frame {
+            width: 100%;
+            height: 100%;
+            min-height: 78vh;
+            border: none;
+            display: block;
+        }
+
+        /* Direct Links Accordion / Card */
+        .links-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .links-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 12px;
+        }
+
+        .link-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .link-box:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--border-accent);
+        }
+
+        .link-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .link-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .link-url {
+            font-size: 0.85rem;
+            color: var(--teal-400);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-decoration: none;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .link-copy-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-glass);
+            color: var(--text-secondary);
+            border-radius: var(--radius-md);
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+
+        .link-copy-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--teal-500);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px rgba(13, 148, 136, 0.3);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+            transform: translateY(100px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Fallback Notice for mobile / restricted browsers */
+        .pdf-fallback-box {
+            display: none;
+            padding: 40px 24px;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: var(--radius-lg);
+            margin: 20px;
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid var(--border-glass);
+            padding: 24px 20px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: rgba(11, 15, 25, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            color: var(--teal-400);
+        }
+
+        /* Fullscreen Mode */
+        body.fullscreen-mode .navbar,
+        body.fullscreen-mode .doc-header-card,
+        body.fullscreen-mode .links-card,
+        body.fullscreen-mode .footer {
+            display: none !important;
+        }
+
+        body.fullscreen-mode .main-container {
+            padding: 0;
+            max-width: 100vw;
+            height: 100vh;
+        }
+
+        body.fullscreen-mode .viewer-wrapper {
+            border-radius: 0;
+            border: none;
+            min-height: 100vh;
+            height: 100vh;
+        }
+
+        body.fullscreen-mode .viewer-frame-container,
+        body.fullscreen-mode .pdf-frame {
+            min-height: calc(100vh - 48px);
+            height: calc(100vh - 48px);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 16px;
+            }
+            .brand-badge {
+                display: none;
+            }
+            .doc-header-card {
+                padding: 16px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .action-cluster {
+                width: 100%;
+            }
+            .action-cluster .btn {
+                flex: 1;
+                font-size: 0.82rem;
+                padding: 10px 12px;
+            }
+            .link-grid {
+                grid-template-columns: 1fr;
+            }
+            .viewer-wrapper {
+                min-height: 65vh;
+            }
+            .viewer-frame-container, .pdf-frame {
+                min-height: 65vh;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <header class="navbar">
+        <div class="brand-container">
+            <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 32 32" fill="none">
+                <circle cx="8" cy="16" r="6" fill="#0d9488" opacity="0.9"/>
+                <line x1="14" y1="16" x2="20" y2="16" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="24" cy="16" r="5" fill="#0d9488" opacity="0.65"/>
+                <path d="M 8 10 A 9 9 0 0 1 24 10" stroke="#0d9488" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </svg>
+            <span class="brand-title">PEPMAKE™</span>
+            <span class="brand-badge"><span class="pulse-dot"></span> Confidential B2B</span>
+        </div>
+
+        <div class="nav-actions">
+            <button id="copyPageLinkBtn" class="btn btn-secondary" title="Copy Secret Link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Share Link</span>
+            </button>
+            <a id="navDownloadBtn" href="/r2/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf" class="btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download PDF</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-container">
+
+        <!-- Document Metadata & Action Card -->
+        <section class="doc-header-card">
+            <div class="doc-info">
+                <h1 class="doc-title">
+                    <span>Wholesale Catalog &amp; Specification Guide</span>
+                </h1>
+                <p class="doc-subtitle">
+                    Official B2B Distributor &amp; Institutional Research Catalog · Direct Synthesis Lab
+                </p>
+                <div class="doc-tags">
+                    <span class="tag-chip active">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        ≥99% HPLC Verified
+                    </span>
+                    <span class="tag-chip">wholesale.pdf</span>
+                    <span class="tag-chip">1.51 MB</span>
+                    <span class="tag-chip">5 Pages</span>
+                    <span class="tag-chip">ISO 9001 / cGMP Certified Facility</span>
+                </div>
+            </div>
+
+            <div class="action-cluster">
+                <a id="mainDownloadBtn" href="/r2/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Download (下载 PDF)</span>
+                </a>
+                <a id="openTabBtn" href="/r2/wholesale.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    <span>Open in New Tab (全屏浏览)</span>
+                </a>
+                <button id="toggleFullscreenBtn" class="btn btn-secondary" title="Toggle Fullscreen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                    </svg>
+                    <span>Fullscreen</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Interactive PDF Viewer Card -->
+        <section class="viewer-wrapper" id="viewerWrapper">
+            <div class="viewer-toolbar">
+                <div class="toolbar-left">
+                    <span>Document Viewer: <strong>wholesale.pdf</strong></span>
+                </div>
+                <div class="toolbar-right">
+                    <button class="toolbar-btn" id="printDocBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                        <span>Print</span>
+                    </button>
+                    <a class="toolbar-btn" href="/r2/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <span>Save</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="viewer-frame-container" id="frameContainer">
+                <object id="pdfObject" data="/r2/wholesale.pdf#toolbar=1&navpanes=1&scrollbar=1" type="application/pdf" class="pdf-frame">
+                    <iframe id="pdfIframe" src="/r2/wholesale.pdf#toolbar=1" class="pdf-frame" title="PEPMAKE Wholesale Catalog Preview">
+                        <div class="pdf-fallback-box" style="display:block;">
+                            <p style="font-size:1.1rem;margin-bottom:12px;color:var(--text-main);">Your browser does not support inline PDF embedding.</p>
+                            <p style="color:var(--text-secondary);margin-bottom:20px;">You can view the document directly or download it using the buttons below:</p>
+                            <a href="/r2/wholesale.pdf" target="_blank" class="btn btn-primary" style="margin-right:10px;">Open PDF Directly</a>
+                            <a href="/r2/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf" class="btn btn-secondary">Download Document</a>
+                        </div>
+                    </iframe>
+                </object>
+            </div>
+        </section>
+
+        <!-- Direct Links & Sharing Box -->
+        <section class="links-card">
+            <h2 class="links-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal-400)" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                <span>Direct Access Links (直达链接列表)</span>
+            </h2>
+            <div class="link-grid">
+                <!-- Preview Portal URL -->
+                <div class="link-box">
+                    <div class="link-meta">
+                        <span class="link-label">Online Viewer Portal (在线预览页面)</span>
+                        <a id="portalUrl" href="/partner/wholesale" class="link-url">https://pepmake.com/partner/wholesale</a>
+                    </div>
+                    <button class="link-copy-btn" onclick="copyText(document.getElementById('portalUrl').href, 'Portal URL copied!')">Copy</button>
+                </div>
+
+                <!-- Direct File Stream URL -->
+                <div class="link-box">
+                    <div class="link-meta">
+                        <span class="link-label">Direct PDF File (原始 PDF 文件)</span>
+                        <a id="fileUrl" href="/r2/wholesale.pdf" target="_blank" class="link-url">https://pepmake.com/r2/wholesale.pdf</a>
+                    </div>
+                    <button class="link-copy-btn" onclick="copyText(document.getElementById('fileUrl').href, 'Direct File URL copied!')">Copy</button>
+                </div>
+
+                <!-- 1-Click Direct Download URL -->
+                <div class="link-box">
+                    <div class="link-meta">
+                        <span class="link-label">1-Click Download (一键下载直链)</span>
+                        <a id="downloadUrl" href="/partner/wholesale?download=1" class="link-url">https://pepmake.com/partner/wholesale?download=1</a>
+                    </div>
+                    <button class="link-copy-btn" onclick="copyText(document.getElementById('downloadUrl').href, 'Download URL copied!')">Copy</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Confidential Footer -->
+    <footer class="footer">
+        <p>🔒 <strong>Confidential B2B Document</strong> — Intended solely for authorized partners, distributors, and research institutions.</p>
+        <p>© PEPMAKE™ Synthesis Lab. All products are strictly for in vitro laboratory research and manufacturing use only.</p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal-400)" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span id="toastMsg">Link copied to clipboard!</span>
+    </div>
+
+    <script>
+        // Adjust absolute URLs according to current host
+        (function() {
+            const origin = window.location.origin;
+            const portalUrl = document.getElementById('portalUrl');
+            const fileUrl = document.getElementById('fileUrl');
+            const downloadUrl = document.getElementById('downloadUrl');
+            if (portalUrl) portalUrl.textContent = origin + '/partner/wholesale';
+            if (fileUrl) fileUrl.textContent = origin + '/r2/wholesale.pdf';
+            if (downloadUrl) downloadUrl.textContent = origin + '/partner/wholesale?download=1';
+        })();
+
+        // Copy functionality
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMsg');
+            msg.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        function copyText(text, successMsg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg || 'Copied to clipboard!');
+                }).catch(() => {
+                    fallbackCopy(text, successMsg);
+                });
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg || 'Copied to clipboard!');
+            } catch (err) {
+                showToast('Failed to copy');
+            }
+            document.body.removeChild(ta);
+        }
+
+        document.getElementById('copyPageLinkBtn')?.addEventListener('click', () => {
+            copyText(window.location.origin + '/partner/wholesale', 'Wholesale portal link copied!');
+        });
+
+        // Fullscreen toggle
+        const toggleBtn = document.getElementById('toggleFullscreenBtn');
+        toggleBtn?.addEventListener('click', () => {
+            document.body.classList.toggle('fullscreen-mode');
+            const isFull = document.body.classList.contains('fullscreen-mode');
+            toggleBtn.querySelector('span').textContent = isFull ? 'Exit Fullscreen' : 'Fullscreen';
+        });
+
+        // Print handler
+        document.getElementById('printDocBtn')?.addEventListener('click', () => {
+            const iframe = document.getElementById('pdfIframe');
+            try {
+                if (iframe && iframe.contentWindow) {
+                    iframe.contentWindow.print();
+                    return;
+                }
+            } catch (e) {}
+            // Fallback: open print on raw file window
+            window.open('/r2/wholesale.pdf', '_blank');
+        });
+    </script>
+</body>
+</html>
