@@ -12,7 +12,17 @@
 # Cache images and fonts aggressively
 /r2/*
   X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self' https://pepmake.com
   Cache-Control: public, max-age=0, must-revalidate
+
+# Direct PDF files (price.pdf, pepdoc.pdf, wholesale.pdf)
+/*.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self' https://pepmake.com
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400, must-revalidate
 # Hashed assets: revalidate so a transient SPA-fallback response can never be
 # cached as HTML under a JS URL (which breaks module loading until purged).
 /assets/*

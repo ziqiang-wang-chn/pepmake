@@ -51,12 +51,12 @@ export async function onRequest(context) {
     // (/products/<slug>, /blog/<slug>, /category/<slug>, /es/*, assets, /api still pass).
     const KNOWN_TOP = ['about','blog','bossx','category','checkout','contact','custom','faq','partner','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
     const ASSET_PREFIX = ['/assets/','/images/','/fonts/','/r2/','/research/','/chejian/','/prerender/'];
-    const STATIC_FILES = ['/robots.txt','/sitemap.xml','/llms.txt','/favicon.svg','/favicon.ico','/index.html','/297eaa4c76b3442980a4d0740b132c61.txt'];
+    const STATIC_FILES = ['/robots.txt','/sitemap.xml','/llms.txt','/favicon.svg','/favicon.ico','/index.html','/297eaa4c76b3442980a4d0740b132c61.txt','/price.pdf','/pepdoc.pdf','/wholesale.pdf'];
     if (!url.pathname.startsWith('/api/')) {
         const seg = url.pathname.replace(/^\//, '').split('/');
         let known = seg[0];
         if (known === 'es') known = seg[1] || '';
-        const isAsset = ASSET_PREFIX.some(p => url.pathname.startsWith(p)) || STATIC_FILES.includes(url.pathname);
+        const isAsset = ASSET_PREFIX.some(p => url.pathname.startsWith(p)) || STATIC_FILES.includes(url.pathname) || url.pathname.endsWith('.pdf');
         if (!isAsset && known && !KNOWN_TOP.includes(known)) {
             return new Response('Not Found', {
                 status: 404,

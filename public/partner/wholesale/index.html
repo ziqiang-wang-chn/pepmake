@@ -12,7 +12,7 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>PEPMAKE™ B2B Wholesale Catalog & Specification Guide</title>
+    <title>PEPMAKE™ Document Portal · Wholesale Catalog, Price List & Technical Guide</title>
     <!-- Privacy & Stealth: Block search engines and crawlers completely -->
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <meta name="googlebot" content="noindex, nofollow">
@@ -24,10 +24,10 @@
     <style>
         :root {
             --bg-body: #0b0f19;
-            --bg-card: rgba(17, 24, 39, 0.75);
+            --bg-card: rgba(17, 24, 39, 0.78);
             --bg-card-hover: rgba(30, 41, 59, 0.85);
             --border-glass: rgba(255, 255, 255, 0.1);
-            --border-accent: rgba(13, 148, 136, 0.3);
+            --border-accent: rgba(13, 148, 136, 0.35);
             --text-main: #f8fafc;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
@@ -35,13 +35,11 @@
             --teal-500: #0d9488;
             --teal-600: #0f766e;
             --sky-400: #38bdf8;
-            --sky-500: #0ea5e9;
             --amber-400: #fbbf24;
-            --amber-500: #d97706;
             --radius-md: 10px;
             --radius-lg: 16px;
             --radius-full: 9999px;
-            --shadow-glow: 0 0 25px rgba(13, 148, 136, 0.15);
+            --shadow-glow: 0 0 25px rgba(13, 148, 136, 0.18);
             --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.4);
             --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
@@ -63,14 +61,14 @@
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
             background-image: 
-                radial-gradient(circle at 15% 15%, rgba(13, 148, 136, 0.12), transparent 35%),
-                radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.08), transparent 35%);
+                radial-gradient(circle at 15% 15%, rgba(13, 148, 136, 0.14), transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.09), transparent 35%);
         }
 
         /* Top Navigation Bar */
         .navbar {
             height: 70px;
-            background: rgba(11, 15, 25, 0.85);
+            background: rgba(11, 15, 25, 0.88);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border-glass);
@@ -94,7 +92,7 @@
         .brand-logo {
             width: 34px;
             height: 34px;
-            filter: drop-shadow(0 2px 8px rgba(13, 148, 136, 0.4));
+            filter: drop-shadow(0 2px 8px rgba(13, 148, 136, 0.45));
         }
 
         .brand-title {
@@ -183,19 +181,6 @@
             transform: translateY(-1px);
         }
 
-        .btn-icon {
-            padding: 8px;
-            border-radius: var(--radius-md);
-            color: var(--text-secondary);
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--border-glass);
-        }
-
-        .btn-icon:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--text-main);
-        }
-
         /* Main Container */
         .main-container {
             max-width: 1440px;
@@ -206,6 +191,96 @@
             display: flex;
             flex-direction: column;
             gap: 20px;
+        }
+
+        /* Document Switcher Tab Bar */
+        .doc-tabs-nav {
+            display: flex;
+            gap: 12px;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 8px;
+            box-shadow: var(--shadow-card);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 220px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background: rgba(13, 148, 136, 0.14);
+            border-color: var(--teal-500);
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(13, 148, 136, 0.25);
+        }
+
+        .tab-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active .tab-icon-box {
+            background: linear-gradient(135deg, var(--teal-500), var(--teal-600));
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(13, 148, 136, 0.4);
+        }
+
+        .tab-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .tab-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tab-desc {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tab-btn.active .tab-desc {
+            color: var(--teal-400);
         }
 
         /* Info Header Bar */
@@ -228,15 +303,33 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .doc-title-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .doc-title {
             font-size: 1.35rem;
             font-weight: 700;
             color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        }
+
+        .doc-badge-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            background: rgba(13, 148, 136, 0.16);
+            color: var(--teal-400);
+            border: 1px solid var(--border-accent);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
         .doc-subtitle {
@@ -316,12 +409,13 @@
             border: none;
             color: var(--text-secondary);
             cursor: pointer;
-            padding: 6px;
+            padding: 6px 10px;
             border-radius: var(--radius-md);
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             font-size: 0.82rem;
+            text-decoration: none;
             transition: all 0.15s;
         }
 
@@ -419,7 +513,7 @@
             border: 1px solid var(--border-glass);
             color: var(--text-secondary);
             border-radius: var(--radius-md);
-            padding: 6px 10px;
+            padding: 6px 12px;
             font-size: 0.75rem;
             font-weight: 500;
             cursor: pointer;
@@ -483,17 +577,9 @@
             gap: 6px;
         }
 
-        .footer a {
-            color: var(--text-secondary);
-            text-decoration: none;
-        }
-
-        .footer a:hover {
-            color: var(--teal-400);
-        }
-
         /* Fullscreen Mode */
         body.fullscreen-mode .navbar,
+        body.fullscreen-mode .doc-tabs-nav,
         body.fullscreen-mode .doc-header-card,
         body.fullscreen-mode .links-card,
         body.fullscreen-mode .footer {
@@ -526,6 +612,13 @@
             .brand-badge {
                 display: none;
             }
+            .doc-tabs-nav {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .tab-btn {
+                min-width: 100%;
+            }
             .doc-header-card {
                 padding: 16px;
                 flex-direction: column;
@@ -555,7 +648,7 @@
 
     <!-- Top Navigation Header -->
     <header class="navbar">
-        <div class="brand-container">
+        <a href="/" class="brand-container" title="PEPMAKE Home">
             <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 32 32" fill="none">
                 <circle cx="8" cy="16" r="6" fill="#0d9488" opacity="0.9"/>
                 <line x1="14" y1="16" x2="20" y2="16" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/>
@@ -564,17 +657,17 @@
             </svg>
             <span class="brand-title">PEPMAKE™</span>
             <span class="brand-badge"><span class="pulse-dot"></span> Confidential B2B</span>
-        </div>
+        </a>
 
         <div class="nav-actions">
-            <button id="copyPageLinkBtn" class="btn btn-secondary" title="Copy Secret Link">
+            <button id="copyPageLinkBtn" class="btn btn-secondary" title="Copy Direct Link">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
                 <span>Share Link</span>
             </button>
-            <a id="navDownloadBtn" href="/r2/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf" class="btn btn-primary">
+            <a id="navDownloadBtn" href="/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf" class="btn btn-primary">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
@@ -588,29 +681,79 @@
     <!-- Main Workspace -->
     <main class="main-container">
 
+        <!-- Multi-Document Navigation Tab Bar -->
+        <nav class="doc-tabs-nav" aria-label="Document Selection">
+            <!-- Tab 1: Wholesale Catalog -->
+            <button class="tab-btn active" data-doc="wholesale" id="tabWholesale">
+                <div class="tab-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </div>
+                <div class="tab-text">
+                    <span class="tab-title">Wholesale Catalog</span>
+                    <span class="tab-desc">wholesale.pdf · 1.51 MB</span>
+                </div>
+            </button>
+
+            <!-- Tab 2: Price List -->
+            <button class="tab-btn" data-doc="price" id="tabPrice">
+                <div class="tab-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                </div>
+                <div class="tab-text">
+                    <span class="tab-title">Official Price List</span>
+                    <span class="tab-desc">price.pdf · 328 KB</span>
+                </div>
+            </button>
+
+            <!-- Tab 3: PepDoc Specification Guide -->
+            <button class="tab-btn" data-doc="pepdoc" id="tabPepdoc">
+                <div class="tab-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        <line x1="12" y1="11" x2="12" y2="17"></line>
+                        <line x1="9" y1="14" x2="15" y2="14"></line>
+                    </svg>
+                </div>
+                <div class="tab-text">
+                    <span class="tab-title">Peptide Tech Dossier</span>
+                    <span class="tab-desc">pepdoc.pdf · 653 KB</span>
+                </div>
+            </button>
+        </nav>
+
         <!-- Document Metadata & Action Card -->
         <section class="doc-header-card">
             <div class="doc-info">
-                <h1 class="doc-title">
-                    <span>Wholesale Catalog &amp; Specification Guide</span>
-                </h1>
-                <p class="doc-subtitle">
+                <div class="doc-title-row">
+                    <h1 class="doc-title" id="docTitle">Wholesale Catalog &amp; Specification Guide</h1>
+                    <span class="doc-badge-pill" id="docBadge">B2B Wholesale</span>
+                </div>
+                <p class="doc-subtitle" id="docSubtitle">
                     Official B2B Distributor &amp; Institutional Research Catalog · Direct Synthesis Lab
                 </p>
-                <div class="doc-tags">
+                <div class="doc-tags" id="docTags">
                     <span class="tag-chip active">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                         ≥99% HPLC Verified
                     </span>
-                    <span class="tag-chip">wholesale.pdf</span>
-                    <span class="tag-chip">1.51 MB</span>
-                    <span class="tag-chip">5 Pages</span>
+                    <span class="tag-chip" id="tagFilename">wholesale.pdf</span>
+                    <span class="tag-chip" id="tagFilesize">1.51 MB</span>
+                    <span class="tag-chip" id="tagPages">5 Pages</span>
                     <span class="tag-chip">ISO 9001 / cGMP Certified Facility</span>
                 </div>
             </div>
 
             <div class="action-cluster">
-                <a id="mainDownloadBtn" href="/r2/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf" class="btn btn-primary">
+                <a id="mainDownloadBtn" href="/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf" class="btn btn-primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
@@ -618,7 +761,7 @@
                     </svg>
                     <span>Download (下载 PDF)</span>
                 </a>
-                <a id="openTabBtn" href="/r2/wholesale.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                <a id="openTabBtn" href="/wholesale.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
                         <polyline points="15 3 21 3 21 9"></polyline>
@@ -639,14 +782,14 @@
         <section class="viewer-wrapper" id="viewerWrapper">
             <div class="viewer-toolbar">
                 <div class="toolbar-left">
-                    <span>Document Viewer: <strong>wholesale.pdf</strong></span>
+                    <span>Document Viewer: <strong id="toolbarDocName">wholesale.pdf</strong></span>
                 </div>
                 <div class="toolbar-right">
                     <button class="toolbar-btn" id="printDocBtn">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                         <span>Print</span>
                     </button>
-                    <a class="toolbar-btn" href="/r2/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf">
+                    <a class="toolbar-btn" id="toolbarSaveBtn" href="/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                         <span>Save</span>
                     </a>
@@ -654,13 +797,13 @@
             </div>
 
             <div class="viewer-frame-container" id="frameContainer">
-                <object id="pdfObject" data="/r2/wholesale.pdf#toolbar=1&navpanes=1&scrollbar=1" type="application/pdf" class="pdf-frame">
-                    <iframe id="pdfIframe" src="/r2/wholesale.pdf#toolbar=1" class="pdf-frame" title="PEPMAKE Wholesale Catalog Preview">
+                <object id="pdfObject" data="/wholesale.pdf#toolbar=1&navpanes=1&scrollbar=1" type="application/pdf" class="pdf-frame">
+                    <iframe id="pdfIframe" src="/wholesale.pdf#toolbar=1" class="pdf-frame" title="PEPMAKE Document Preview">
                         <div class="pdf-fallback-box" style="display:block;">
                             <p style="font-size:1.1rem;margin-bottom:12px;color:var(--text-main);">Your browser does not support inline PDF embedding.</p>
                             <p style="color:var(--text-secondary);margin-bottom:20px;">You can view the document directly or download it using the buttons below:</p>
-                            <a href="/r2/wholesale.pdf" target="_blank" class="btn btn-primary" style="margin-right:10px;">Open PDF Directly</a>
-                            <a href="/r2/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf" class="btn btn-secondary">Download Document</a>
+                            <a id="fallbackOpenBtn" href="/wholesale.pdf" target="_blank" class="btn btn-primary" style="margin-right:10px;">Open PDF Directly</a>
+                            <a id="fallbackDownloadBtn" href="/wholesale.pdf" download="PEPMAKE-Wholesale-Catalog.pdf" class="btn btn-secondary">Download Document</a>
                         </div>
                     </iframe>
                 </object>
@@ -686,17 +829,17 @@
                 <!-- Direct File Stream URL -->
                 <div class="link-box">
                     <div class="link-meta">
-                        <span class="link-label">Direct PDF File (原始 PDF 文件)</span>
-                        <a id="fileUrl" href="/r2/wholesale.pdf" target="_blank" class="link-url">https://pepmake.com/r2/wholesale.pdf</a>
+                        <span class="link-label">Direct PDF File (原始 PDF 直链)</span>
+                        <a id="fileUrl" href="/wholesale.pdf" target="_blank" class="link-url">https://pepmake.com/wholesale.pdf</a>
                     </div>
-                    <button class="link-copy-btn" onclick="copyText(document.getElementById('fileUrl').href, 'Direct File URL copied!')">Copy</button>
+                    <button class="link-copy-btn" onclick="copyText(document.getElementById('fileUrl').href, 'Direct PDF URL copied!')">Copy</button>
                 </div>
 
                 <!-- 1-Click Direct Download URL -->
                 <div class="link-box">
                     <div class="link-meta">
-                        <span class="link-label">1-Click Download (一键下载直链)</span>
-                        <a id="downloadUrl" href="/partner/wholesale?download=1" class="link-url">https://pepmake.com/partner/wholesale?download=1</a>
+                        <span class="link-label">1-Click Direct Download (一键下载)</span>
+                        <a id="downloadUrl" href="/wholesale.pdf" class="link-url">https://pepmake.com/wholesale.pdf</a>
                     </div>
                     <button class="link-copy-btn" onclick="copyText(document.getElementById('downloadUrl').href, 'Download URL copied!')">Copy</button>
                 </div>
@@ -707,7 +850,7 @@
 
     <!-- Confidential Footer -->
     <footer class="footer">
-        <p>🔒 <strong>Confidential B2B Document</strong> — Intended solely for authorized partners, distributors, and research institutions.</p>
+        <p>🔒 <strong>Confidential B2B Documents</strong> — Intended solely for authorized partners, distributors, and research institutions.</p>
         <p>© PEPMAKE™ Synthesis Lab. All products are strictly for in vitro laboratory research and manufacturing use only.</p>
     </footer>
 
@@ -718,18 +861,162 @@
     </div>
 
     <script>
-        // Adjust absolute URLs according to current host
-        (function() {
+        // Document definitions
+        const DOCS = {
+            wholesale: {
+                id: 'wholesale',
+                filename: 'wholesale.pdf',
+                title: 'Wholesale Catalog & Specification Guide',
+                badge: 'B2B Wholesale',
+                subtitle: 'Official B2B Distributor & Institutional Research Catalog · Direct Synthesis Lab',
+                filesize: '1.51 MB',
+                pages: '5 Pages',
+                downloadName: 'PEPMAKE-Wholesale-Catalog.pdf',
+                highlights: '≥99% HPLC Verified',
+                extraTag: 'ISO 9001 / cGMP Certified Facility'
+            },
+            price: {
+                id: 'price',
+                filename: 'price.pdf',
+                title: 'Official Price List & Product Catalog',
+                badge: 'Price List 2026',
+                subtitle: 'Complete Peptide Portfolio Tiered Pricing, Volume Discounts & Lab Availability',
+                filesize: '328 KB',
+                pages: 'Complete Catalog',
+                downloadName: 'PEPMAKE-Price-List.pdf',
+                highlights: 'Real-Time Pricing',
+                extraTag: 'Tiered B2B Volume Rates'
+            },
+            pepdoc: {
+                id: 'pepdoc',
+                filename: 'pepdoc.pdf',
+                title: 'Peptide Technical Dossier & QA Guide',
+                badge: 'Technical Guide',
+                subtitle: 'Comprehensive Peptide Specifications, Analytical Quality Protocols & Handling Guidelines',
+                filesize: '653 KB',
+                pages: 'Technical Specs',
+                downloadName: 'PEPMAKE-Peptide-Technical-Guide.pdf',
+                highlights: 'HPLC & MS Validated',
+                extraTag: 'Storage & Handling Protocols'
+            }
+        };
+
+        let currentDocKey = 'wholesale';
+
+        function setDocument(key, updateUrl = true) {
+            const doc = DOCS[key] || DOCS.wholesale;
+            currentDocKey = doc.id;
+
+            // 1. Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.doc === doc.id;
+                btn.classList.toggle('active', isActive);
+            });
+
+            // 2. Update metadata
+            document.getElementById('docTitle').textContent = doc.title;
+            document.getElementById('docBadge').textContent = doc.badge;
+            document.getElementById('docSubtitle').textContent = doc.subtitle;
+            document.getElementById('tagFilename').textContent = doc.filename;
+            document.getElementById('tagFilesize').textContent = doc.filesize;
+            document.getElementById('tagPages').textContent = doc.pages;
+            document.getElementById('toolbarDocName').textContent = doc.filename;
+
+            // 3. Update direct and download links
+            const directPdfUrl = '/' + doc.filename;
             const origin = window.location.origin;
-            const portalUrl = document.getElementById('portalUrl');
-            const fileUrl = document.getElementById('fileUrl');
-            const downloadUrl = document.getElementById('downloadUrl');
-            if (portalUrl) portalUrl.textContent = origin + '/partner/wholesale';
-            if (fileUrl) fileUrl.textContent = origin + '/r2/wholesale.pdf';
-            if (downloadUrl) downloadUrl.textContent = origin + '/partner/wholesale?download=1';
+            const fullDirectUrl = origin + directPdfUrl;
+            const fullPortalUrl = origin + '/partner/wholesale?doc=' + doc.id;
+
+            // Nav & action buttons
+            const navDownload = document.getElementById('navDownloadBtn');
+            navDownload.href = directPdfUrl;
+            navDownload.setAttribute('download', doc.downloadName);
+
+            const mainDownload = document.getElementById('mainDownloadBtn');
+            mainDownload.href = directPdfUrl;
+            mainDownload.setAttribute('download', doc.downloadName);
+
+            const openTab = document.getElementById('openTabBtn');
+            openTab.href = directPdfUrl;
+
+            const toolbarSave = document.getElementById('toolbarSaveBtn');
+            toolbarSave.href = directPdfUrl;
+            toolbarSave.setAttribute('download', doc.downloadName);
+
+            // Fallback inside frame
+            const fbOpen = document.getElementById('fallbackOpenBtn');
+            if (fbOpen) fbOpen.href = directPdfUrl;
+            const fbDownload = document.getElementById('fallbackDownloadBtn');
+            if (fbDownload) {
+                fbDownload.href = directPdfUrl;
+                fbDownload.setAttribute('download', doc.downloadName);
+            }
+
+            // Direct Links Card
+            const portalUrlElem = document.getElementById('portalUrl');
+            portalUrlElem.textContent = fullPortalUrl;
+            portalUrlElem.href = fullPortalUrl;
+
+            const fileUrlElem = document.getElementById('fileUrl');
+            fileUrlElem.textContent = fullDirectUrl;
+            fileUrlElem.href = fullDirectUrl;
+
+            const downloadUrlElem = document.getElementById('downloadUrl');
+            downloadUrlElem.textContent = fullDirectUrl;
+            downloadUrlElem.href = fullDirectUrl;
+            downloadUrlElem.setAttribute('download', doc.downloadName);
+
+            // 4. Update PDF Frame & Object
+            const frameContainer = document.getElementById('frameContainer');
+            frameContainer.innerHTML = `
+                <object id="pdfObject" data="${directPdfUrl}#toolbar=1&navpanes=1&scrollbar=1" type="application/pdf" class="pdf-frame">
+                    <iframe id="pdfIframe" src="${directPdfUrl}#toolbar=1" class="pdf-frame" title="PEPMAKE ${doc.title} Preview">
+                        <div class="pdf-fallback-box" style="display:block;">
+                            <p style="font-size:1.1rem;margin-bottom:12px;color:var(--text-main);">Your browser does not support inline PDF embedding.</p>
+                            <p style="color:var(--text-secondary);margin-bottom:20px;">You can view the document directly or download it using the buttons below:</p>
+                            <a href="${directPdfUrl}" target="_blank" class="btn btn-primary" style="margin-right:10px;">Open PDF Directly</a>
+                            <a href="${directPdfUrl}" download="${doc.downloadName}" class="btn btn-secondary">Download Document</a>
+                        </div>
+                    </iframe>
+                </object>
+            `;
+
+            // 5. Update browser URL without reloading
+            if (updateUrl && window.history && window.history.replaceState) {
+                const newQuery = doc.id === 'wholesale' ? '/partner/wholesale' : '/partner/wholesale?doc=' + doc.id;
+                window.history.replaceState({ doc: doc.id }, '', newQuery);
+            }
+        }
+
+        // Initialize from URL query param (?doc=price or ?doc=pepdoc) or path
+        (function initFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const docParam = params.get('doc');
+            const path = window.location.pathname.toLowerCase();
+
+            if (docParam && DOCS[docParam.toLowerCase()]) {
+                setDocument(docParam.toLowerCase(), false);
+            } else if (path.includes('price')) {
+                setDocument('price', false);
+            } else if (path.includes('pepdoc')) {
+                setDocument('pepdoc', false);
+            } else {
+                setDocument('wholesale', false);
+            }
         })();
 
-        // Copy functionality
+        // Tab click listeners
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const docKey = btn.dataset.doc;
+                if (docKey && DOCS[docKey]) {
+                    setDocument(docKey, true);
+                }
+            });
+        });
+
+        // Toast functionality
         function showToast(text) {
             const toast = document.getElementById('toast');
             const msg = document.getElementById('toastMsg');
@@ -769,7 +1056,8 @@
         }
 
         document.getElementById('copyPageLinkBtn')?.addEventListener('click', () => {
-            copyText(window.location.origin + '/partner/wholesale', 'Wholesale portal link copied!');
+            const url = document.getElementById('portalUrl').href;
+            copyText(url, 'Document portal link copied!');
         });
 
         // Fullscreen toggle
@@ -790,7 +1078,7 @@
                 }
             } catch (e) {}
             // Fallback: open print on raw file window
-            window.open('/r2/wholesale.pdf', '_blank');
+            window.open('/' + DOCS[currentDocKey].filename, '_blank');
         });
     </script>
 </body>
