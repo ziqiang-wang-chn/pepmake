@@ -49,7 +49,16 @@ export async function onRequest(context) {
     // Real 404 for unknown top-level routes (prevents soft-404 crawl-budget waste
     // and accidental indexing of empty SPA shells). Known structural routes
     // (/products/<slug>, /blog/<slug>, /category/<slug>, /es/*, assets, /api still pass).
-    const KNOWN_TOP = ['about','blog','bossx','category','checkout','contact','custom','faq','partner','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
+    const KNOWN_TOP = ['about','blog','bossx','category','checkout','contact','custom','faq','partner','partner-signup','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
+    // Any top-level segment that carries at least one prerender route is a real page.
+    // Derived from the route table so a new static page (e.g. /after-sales) is not
+    // 404'd by the middleware just because nobody updated this list by hand.
+    const segments = (r) => r.replace(/^\//, '').split('/');
+    for (const r of PRERENDER_ROUTES) {
+        const parts = segments(r);
+        const top = parts[0] === 'es' ? parts[1] : parts[0];
+        if (top) KNOWN_TOP.push(top);
+    }
     const ASSET_PREFIX = ['/assets/','/images/','/fonts/','/r2/','/research/','/chejian/','/prerender/'];
     const STATIC_FILES = ['/robots.txt','/sitemap.xml','/llms.txt','/favicon.svg','/favicon.ico','/index.html','/297eaa4c76b3442980a4d0740b132c61.txt','/price.pdf','/pepdoc.pdf','/wholesale.pdf'];
     if (!url.pathname.startsWith('/api/')) {
