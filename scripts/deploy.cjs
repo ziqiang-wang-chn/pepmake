@@ -61,6 +61,9 @@ async function waitForLive(hash) {
 }
 
 async function main() {
+    // 0. Content gate: every product page must have complete, consistent content
+    run('node', ['scripts/validate-product-details.mjs']);
+
     // 1. Build
     run('npx', ['vite', 'build']);
 

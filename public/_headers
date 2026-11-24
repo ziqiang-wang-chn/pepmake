@@ -15,6 +15,11 @@
   Content-Security-Policy: frame-ancestors 'self' https://pepmake.com
   Cache-Control: public, max-age=0, must-revalidate
 
+# Dispatch proof photos (public/images/proof). Filenames are stable, so they get
+# a long cache — if you ever REPLACE an existing dispatch image, purge Cloudflare.
+/images/proof/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
 # Direct PDF files (price.pdf, pepdoc.pdf, wholesale.pdf)
 /*.pdf
   Content-Type: application/pdf

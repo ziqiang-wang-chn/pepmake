@@ -35,6 +35,14 @@ const faqList = [
     { id: 28, category: 'quality', qKey: 'faq.q28', aKey: 'faq.a28' },
     { id: 29, category: 'shipping', qKey: 'faq.q29', aKey: 'faq.a29' },
     { id: 30, category: 'quality', qKey: 'faq.q30', aKey: 'faq.a30' },
+    { id: 31, category: 'payment', qKey: 'faq.q31', aKey: 'faq.a31' },
+    { id: 32, category: 'shipping', qKey: 'faq.q32', aKey: 'faq.a32' },
+    { id: 33, category: 'payment', qKey: 'faq.q33', aKey: 'faq.a33' },
+    { id: 34, category: 'payment', qKey: 'faq.q34', aKey: 'faq.a34' },
+    { id: 35, category: 'payment', qKey: 'faq.q35', aKey: 'faq.a35' },
+    { id: 36, category: 'quality', qKey: 'faq.q36', aKey: 'faq.a36' },
+    { id: 37, category: 'quality', qKey: 'faq.q37', aKey: 'faq.a37' },
+    { id: 38, category: 'quality', qKey: 'faq.q38', aKey: 'faq.a38' },
 ];
 
 export default function Faq() {

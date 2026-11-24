@@ -189,6 +189,10 @@
     <loc>https://pepmake.com/shipping</loc>
     <lastmod>2026-08-12</lastmod>
   </url>
+  <url>
+    <loc>https://pepmake.com/after-sales</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
 
   <url>
     <loc>https://pepmake.com/category/antimicrobial-research</loc>
@@ -533,6 +537,14 @@
   <url>
     <loc>https://pepmake.com/es/about</loc>
     <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/es/shipping</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://pepmake.com/es/after-sales</loc>
+    <lastmod>2026-11-24</lastmod>
   </url>
   <url>
     <loc>https://pepmake.com/es/partner</loc>

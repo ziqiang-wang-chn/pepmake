@@ -1,0 +1,1603 @@
+{
+  "RT": {
+    "catalogCode": "RT",
+    "description": "Retatrutide (LY3437943) is a research peptide that acts at the GIP, GLP-1 and glucagon receptors.",
+    "aliases": [
+      "LY3437943"
+    ],
+    "coa": [
+      {
+        "spec": "20mg/vial x 10 vials",
+        "label": "Retatrutide 20 mg sample report",
+        "url": "/r2/coa/Retatrutide-20mg.pdf"
+      },
+      {
+        "spec": "30mg/vial x 10 vials",
+        "label": "Retatrutide 30 mg sample report",
+        "url": "/r2/coa/Retatrutide-30mg.pdf"
+      },
+      {
+        "spec": "40mg/vial x 10 vials",
+        "label": "Retatrutide 40 mg sample report",
+        "url": "/r2/coa/Retatrutide-40mg.pdf"
+      }
+    ],
+    "related": [
+      {
+        "id": "TR",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "RC",
+        "reason": "Catalog blend containing Retatrutide."
+      },
+      {
+        "id": "SUR",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "glp-1-research-peptides-buyers-guide": "Background reading discussing Retatrutide.",
+      "retatrutide-research-peptide": "Background reading discussing Retatrutide."
+    }
+  },
+  "TR": {
+    "catalogCode": "TR",
+    "description": "Tirzepatide is a dual GIP and GLP-1 receptor agonist listed as a single-compound research material.",
+    "aliases": [],
+    "coa": [
+      {
+        "spec": null,
+        "label": "Tirzepatide sample report",
+        "url": "/r2/coa/Tirzepatide.pdf"
+      }
+    ],
+    "related": [
+      {
+        "id": "RT",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SUR",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "MAZ",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "glp-1-research-peptides-buyers-guide": "Background reading discussing Tirzepatide.",
+      "tirzepatide-research-peptide": "Background reading discussing Tirzepatide."
+    }
+  },
+  "SM": {
+    "catalogCode": "SM",
+    "description": "Semaglutide is a GLP-1 receptor agonist listed here as a standalone research material.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "RT",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TR",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "CS",
+        "reason": "Catalog blend containing Semaglutide."
+      },
+      {
+        "id": "SUR",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "glp-1-research-peptides-buyers-guide": "Background reading discussing Semaglutide.",
+      "semaglutide-research-peptide": "Background reading discussing Semaglutide."
+    }
+  },
+  "SUR": {
+    "catalogCode": "SUR",
+    "description": "Survodutide (BI 456906) is a dual glucagon and GLP-1 receptor agonist listed for metabolic research.",
+    "aliases": [
+      "BI 456906"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "RT",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TR",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "MAZ",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "MAZ": {
+    "catalogCode": "MAZ",
+    "description": "Mazdutide (IBI362) is a dual GLP-1 and glucagon receptor agonist listed for metabolic research.",
+    "aliases": [
+      "IBI362"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "RT",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TR",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SUR",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "CGL": {
+    "catalogCode": "CGL",
+    "description": "Cagrilintide (AM833) is a long-acting amylin analog. This listing contains cagrilintide alone.",
+    "aliases": [
+      "AM833"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "CS",
+        "reason": "Catalog blend containing Cagrilintide."
+      },
+      {
+        "id": "RC",
+        "reason": "Catalog blend containing Cagrilintide."
+      },
+      {
+        "id": "RT",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TR",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "BPC": {
+    "catalogCode": "BPC",
+    "description": "BPC-157 is a 15-amino-acid peptide listed here as a single-compound research material.",
+    "aliases": [],
+    "coa": [
+      {
+        "spec": "10mg/vial x 10 vials",
+        "label": "BPC-157 10 mg sample report",
+        "url": "/r2/coa/BPC-10mg.pdf"
+      }
+    ],
+    "related": [
+      {
+        "id": "TB",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "BB",
+        "reason": "Catalog blend containing BPC-157."
+      },
+      {
+        "id": "GLOW",
+        "reason": "Catalog blend containing BPC-157."
+      },
+      {
+        "id": "KLOW",
+        "reason": "Catalog blend containing BPC-157."
+      }
+    ],
+    "articles": {
+      "bpc-157-vs-tb-500": "Background reading discussing BPC-157.",
+      "what-is-bpc-157": "Background reading discussing BPC-157."
+    }
+  },
+  "TB": {
+    "catalogCode": "TB",
+    "description": "The catalog lists this item as TB-500 (TB). The archived TB10 sample report identifies thymosin beta-4.",
+    "aliases": [],
+    "identityNote": "The name TB-500 is used for different materials. The TB10 report is evidence for the sample identified in that report. Ask QA to confirm the material in your lot.",
+    "sources": [
+      {
+        "label": "TB-500 terminology in published literature",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22962027/"
+      }
+    ],
+    "coa": [
+      {
+        "spec": "10mg/vial x 10 vials",
+        "label": "TB-500 10 mg sample report",
+        "url": "/r2/coa/TB4(Thymosin-Beta-4-Acetate).pdf",
+        "lot": "2026/6/15TB10"
+      }
+    ],
+    "related": [
+      {
+        "id": "BPC",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "BB",
+        "reason": "Catalog blend containing TB-500."
+      },
+      {
+        "id": "GLOW",
+        "reason": "Catalog blend containing TB-500."
+      },
+      {
+        "id": "KLOW",
+        "reason": "Catalog blend containing TB-500."
+      }
+    ],
+    "articles": {}
+  },
+  "CU": {
+    "catalogCode": "CU",
+    "description": "GHK-Cu (Copper Tripeptide-1) is the copper complex of the GHK tripeptide.",
+    "aliases": [
+      "Copper Tripeptide-1"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "AU",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "NP8",
+        "reason": "Related research material."
+      },
+      {
+        "id": "GLOW",
+        "reason": "Catalog blend containing GHK-CU."
+      },
+      {
+        "id": "KLOW",
+        "reason": "Catalog blend containing GHK-CU."
+      }
+    ],
+    "articles": {
+      "ghk-cu-copper-peptide-skin-research": "Background reading discussing GHK-CU.",
+      "peptide-skincare-ingredients-guide": "Background reading discussing GHK-CU."
+    }
+  },
+  "AU": {
+    "catalogCode": "AU",
+    "description": "AHK-Cu is the copper complex of the AHK tripeptide, which has a different sequence from GHK-Cu.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "CU",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "ghk-cu-copper-peptide-skin-research": "Background reading discussing AHK-CU.",
+      "peptide-skincare-ingredients-guide": "Background reading discussing AHK-CU."
+    }
+  },
+  "KP": {
+    "catalogCode": "KP",
+    "description": "KPV is a tripeptide corresponding to the C-terminal three residues of alpha-MSH.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "LL37",
+        "reason": "Related research material."
+      },
+      {
+        "id": "KLOW",
+        "reason": "Catalog blend containing KPV."
+      },
+      {
+        "id": "BPC",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TB",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "TSM": {
+    "catalogCode": "TSM",
+    "description": "Tesamorelin is a 44-amino-acid analog of human growth hormone-releasing hormone (GHRH).",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "SMO",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TIP",
+        "reason": "Catalog blend containing Tesamorelin."
+      },
+      {
+        "id": "G2",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "G6",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "G2": {
+    "catalogCode": "G2",
+    "description": "GHRP-2 (pralmorelin) is a synthetic hexapeptide studied in growth hormone signaling research.",
+    "aliases": [
+      "Pralmorelin"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "G6",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "IP",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TSM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SMO",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "G6": {
+    "catalogCode": "G6",
+    "description": "GHRP-6 is a synthetic hexapeptide studied in growth hormone signaling research.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "G2",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "IP",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TSM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SMO",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "IP": {
+    "catalogCode": "IP",
+    "description": "Ipamorelin is a synthetic pentapeptide studied in growth hormone signaling research. This listing contains ipamorelin alone.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "G2",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "G6",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "CP",
+        "reason": "Catalog blend containing Ipamorelin."
+      },
+      {
+        "id": "TIP",
+        "reason": "Catalog blend containing Ipamorelin."
+      }
+    ],
+    "articles": {
+      "ipamorelin-research-peptide": "Background reading discussing Ipamorelin."
+    }
+  },
+  "SMO": {
+    "catalogCode": "SMO",
+    "description": "Sermorelin corresponds to the amidated 1–29 fragment of growth hormone-releasing hormone, also called GRF 1-29 amide.",
+    "aliases": [
+      "GRF 1-29 amide"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "TSM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "G2",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "G6",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "IP",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "sermorelin-research-peptide": "Background reading discussing Sermorelin."
+    }
+  },
+  "CD": {
+    "catalogCode": "CD",
+    "description": "This catalog item is the CJC-1295 variant with a Drug Affinity Complex (DAC).",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "CND",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TSM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "G2",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "G6",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "cjc-1295-research-peptide": "Background reading discussing CJC-1295 with DAC."
+    }
+  },
+  "CND": {
+    "catalogCode": "CND",
+    "description": "This catalog item is the non-DAC modified GRF(1–29) variant, also called Mod GRF 1-29.",
+    "aliases": [
+      "Mod GRF 1-29"
+    ],
+    "coa": [
+      {
+        "spec": "5mg/vial x 10 vials",
+        "label": "CJC-1295 no DAC 5 mg sample report",
+        "url": "/r2/coa/CJC-1295-Without-DAC.pdf",
+        "lot": "202260705CND5"
+      }
+    ],
+    "related": [
+      {
+        "id": "CD",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "CP",
+        "reason": "Catalog blend containing CJC-1295 no DAC."
+      },
+      {
+        "id": "TSM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "G2",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "cjc-1295-research-peptide": "Background reading discussing CJC-1295 no DAC."
+    }
+  },
+  "IG": {
+    "catalogCode": "IG",
+    "description": "Long R3 IGF-I is an insulin-like growth factor I analog with an N-terminal extension and an arginine substitution at position 3.",
+    "aliases": [
+      "Long R3 IGF-I"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "TSM",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "G2",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "G6",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "IP",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "MS": {
+    "catalogCode": "MS",
+    "description": "MOTS-C is a 16-amino-acid mitochondrial-derived peptide listed for metabolic research.",
+    "aliases": [],
+    "coa": [
+      {
+        "spec": "40mg/vial x 10 vials",
+        "label": "MOTS-C 40 mg sample report",
+        "url": "/r2/coa/MOTS-C.pdf",
+        "lot": "2026/6/14MS40"
+      }
+    ],
+    "related": [
+      {
+        "id": "2S",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "HUM",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "mots-c-research-peptide": "Background reading discussing MOTS-C."
+    }
+  },
+  "2S": {
+    "catalogCode": "2S",
+    "description": "SS-31 (elamipretide) is a synthetic tetrapeptide listed for mitochondrial research.",
+    "aliases": [
+      "Elamipretide"
+    ],
+    "coa": [
+      {
+        "spec": "10mg/vial x 10 vials",
+        "label": "SS-31 10 mg sample report",
+        "url": "/r2/coa/SS-31.pdf",
+        "lot": "202607052S10"
+      }
+    ],
+    "related": [
+      {
+        "id": "MS",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "HUM",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "HUM": {
+    "catalogCode": "HUM",
+    "description": "Humanin is a 24-amino-acid mitochondrial-derived peptide.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "MS",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "2S",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "NJ": {
+    "catalogCode": "NJ",
+    "description": "NAD+ is the oxidized form of nicotinamide adenine dinucleotide, a cellular redox coenzyme.",
+    "aliases": [
+      "nicotinamide adenine dinucleotide"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "GTT",
+        "reason": "Related research material."
+      },
+      {
+        "id": "ET",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "F410",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TY",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "nad-plus-longevity-research": "Background reading discussing NAD+."
+    }
+  },
+  "ET": {
+    "catalogCode": "ET",
+    "description": "Epitalon (also spelled Epithalon) is a synthetic tetrapeptide commonly designated AEDG.",
+    "aliases": [
+      "Epithalon",
+      "AEDG"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "NJ",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "F410",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TY",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TA",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "epitalon-research-peptide": "Background reading discussing Epitalon."
+    }
+  },
+  "F410": {
+    "catalogCode": "F410",
+    "description": "FOXO4-DRI is a D-retro-inverso peptide derived from a region of FOXO4. It is listed for cellular senescence research.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "NJ",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "ET",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TY",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TA",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "TY": {
+    "catalogCode": "TY",
+    "description": "Thymalin is listed as a thymus-derived peptide preparation. Request the composition and lot documentation from QA.",
+    "aliases": [],
+    "identityNote": "Ask QA for the lot-specific composition of this preparation.",
+    "coa": [],
+    "related": [
+      {
+        "id": "TA",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "NJ",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "ET",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "F410",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "TA": {
+    "catalogCode": "TA",
+    "description": "Thymosin Alpha-1, also known as thymalfasin, is a 28-amino-acid peptide listed for immunology research.",
+    "aliases": [
+      "thymalfasin"
+    ],
+    "photoPack": "10mg/vial x 10 vials",
+    "coa": [],
+    "related": [
+      {
+        "id": "TY",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "NJ",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "ET",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "F410",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "thymosin-alpha-1-research-peptide": "Background reading discussing Thymosin Alpha-1."
+    }
+  },
+  "PIN": {
+    "catalogCode": "PIN",
+    "description": "Pinealon is a synthetic tripeptide commonly designated EDR.",
+    "aliases": [
+      "EDR"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "NJ",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "ET",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "F410",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TY",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "TG": {
+    "catalogCode": "TG",
+    "description": "Cortagen is a synthetic tetrapeptide commonly designated AEDP.",
+    "aliases": [
+      "AEDP"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "NJ",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "ET",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "F410",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TY",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "LAX": {
+    "catalogCode": "LAX",
+    "description": "Cartalax is a synthetic tripeptide commonly designated AED.",
+    "aliases": [
+      "AED"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "NJ",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "ET",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "F410",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TY",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "VE": {
+    "catalogCode": "VE",
+    "description": "Vesugen is a synthetic tripeptide commonly designated KED.",
+    "aliases": [
+      "KED"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "NJ",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "ET",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "F410",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "TY",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "MT1": {
+    "catalogCode": "MT1",
+    "description": "Melanotan I (afamelanotide, also called NDP-MSH) is a linear analog of alpha-MSH.",
+    "aliases": [
+      "NDP-MSH",
+      "afamelanotide"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "MT2",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "PT",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "MT2": {
+    "catalogCode": "MT2",
+    "description": "Melanotan II is a cyclic melanocortin peptide with an amidated terminus.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "MT1",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "PT",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "melanotan-ii-research-peptide": "Background reading discussing Melanotan II."
+    }
+  },
+  "PT": {
+    "catalogCode": "PT",
+    "description": "PT-141 (bremelanotide) is a cyclic melanocortin peptide with a free carboxyl terminus.",
+    "aliases": [
+      "Bremelanotide"
+    ],
+    "identityNote": "Vyleesi is a branded finished formulation of bremelanotide. This catalog entry is a research material listed as PT-141.",
+    "sources": [
+      {
+        "label": "FDA identity reference for bremelanotide",
+        "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/210557s005lbl.pdf"
+      }
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "MT2",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "MT1",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "pt-141-research-peptide": "Background reading discussing PT-141."
+    }
+  },
+  "DS": {
+    "catalogCode": "DS",
+    "description": "DSIP is the nine-amino-acid delta sleep-inducing peptide, listed for neuropeptide research.",
+    "aliases": [
+      "delta sleep-inducing peptide"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "SK",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "XA",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "OT",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "VP",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "dsip-research-peptide": "Background reading discussing DSIP."
+    }
+  },
+  "SK": {
+    "catalogCode": "SK",
+    "description": "Selank is a synthetic seven-amino-acid analog of tuftsin.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "XA",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "XS",
+        "reason": "Catalog blend containing Selank."
+      },
+      {
+        "id": "DS",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "OT",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "selank-research-peptide": "Background reading discussing Selank."
+    }
+  },
+  "XA": {
+    "catalogCode": "XA",
+    "description": "Semax is a synthetic seven-amino-acid peptide derived from the ACTH(4–10) research scaffold.",
+    "aliases": [],
+    "coa": [
+      {
+        "spec": "10mg/vial x 10 vials",
+        "label": "Semax 10 mg sample report",
+        "url": "/r2/coa/Semax.pdf",
+        "lot": "2026/6/13XA10"
+      }
+    ],
+    "related": [
+      {
+        "id": "SK",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "ADA",
+        "reason": "Related research material."
+      },
+      {
+        "id": "XS",
+        "reason": "Catalog blend containing Semax."
+      },
+      {
+        "id": "DS",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "semax-research-peptide": "Background reading discussing Semax."
+    }
+  },
+  "OT": {
+    "catalogCode": "OT",
+    "description": "Oxytocin is a nine-amino-acid peptide with a disulfide bridge.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "DS",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SK",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "XA",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "VP",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "oxytocin-research-peptide": "Background reading discussing Oxytocin."
+    }
+  },
+  "VP": {
+    "catalogCode": "VP",
+    "description": "VIP is the 28-amino-acid vasoactive intestinal peptide.",
+    "aliases": [
+      "vasoactive intestinal peptide"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "DS",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SK",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "XA",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "OT",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "KS": {
+    "catalogCode": "KS",
+    "description": "Kisspeptin-10 is the C-terminal decapeptide shared by the kisspeptin isoforms.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "HCG",
+        "reason": "Related research material."
+      },
+      {
+        "id": "DS",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SK",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "XA",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "kisspeptin-10-research-peptide": "Background reading discussing Kisspeptin-10."
+    }
+  },
+  "PE": {
+    "catalogCode": "PE",
+    "description": "PE-22-28 is a seven-amino-acid spadin analog listed for neuropeptide research.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "DS",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "SK",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "XA",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "OT",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "LL37": {
+    "catalogCode": "LL37",
+    "description": "LL-37 is a 37-amino-acid human cathelicidin-derived peptide studied in innate immunity.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "KP",
+        "reason": "Related research material."
+      }
+    ],
+    "articles": {}
+  },
+  "GTT": {
+    "catalogCode": "GTT",
+    "description": "Glutathione (GSH) is the reduced form of glutathione, a tripeptide involved in cellular redox balance.",
+    "aliases": [
+      "GSH"
+    ],
+    "photoPack": "1500mg/vial x 10 vials",
+    "coa": [],
+    "related": [
+      {
+        "id": "NJ",
+        "reason": "Related research material."
+      }
+    ],
+    "articles": {
+      "glutathione-research-peptide": "Background reading discussing Glutathione."
+    }
+  },
+  "ADA": {
+    "catalogCode": "ADA",
+    "description": "Adamax is listed as a modified Semax derivative. Request the exact chemical identity from QA if your study requires it.",
+    "aliases": [],
+    "coa": [
+      {
+        "spec": "10mg/vial x 10 vials",
+        "label": "Adamax 10 mg sample report",
+        "url": "/r2/coa/Adamax.pdf",
+        "lot": "2026/6/16ADA10"
+      }
+    ],
+    "related": [
+      {
+        "id": "XA",
+        "reason": "Related research material."
+      }
+    ],
+    "articles": {}
+  },
+  "AOD": {
+    "catalogCode": "AOD",
+    "description": "AOD-9604 is a modified fragment of human growth hormone. Use the AOD-9604 designation when requesting identity documentation.",
+    "aliases": [],
+    "coa": [
+      {
+        "spec": null,
+        "label": "AOD-9604 sample report",
+        "url": "/r2/coa/A0D.pdf"
+      }
+    ],
+    "related": [
+      {
+        "id": "RA",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "AP",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "AM",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "aod-9604-research-peptide": "Background reading discussing AOD-9604."
+    }
+  },
+  "RA": {
+    "catalogCode": "RA",
+    "description": "ARA-290 (cibinetide) is a short peptide derived from the helix B region of erythropoietin.",
+    "aliases": [
+      "Cibinetide"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "AOD",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "AP",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "AM",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "AP": {
+    "catalogCode": "AP",
+    "description": "Adipotide (FTPP) is a chimeric peptide listed for metabolic research.",
+    "aliases": [
+      "FTPP"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "AOD",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "RA",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "AM",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "HCG": {
+    "catalogCode": "HCG",
+    "description": "Human chorionic gonadotropin (hCG) is a glycoprotein hormone. Vial strength is listed in international units (IU).",
+    "aliases": [
+      "human chorionic gonadotropin"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "KS",
+        "reason": "Related research material."
+      }
+    ],
+    "articles": {}
+  },
+  "NP8": {
+    "catalogCode": "NP8",
+    "description": "SNAP-8 is the catalog name for Acetyl Octapeptide-3.",
+    "aliases": [
+      "Acetyl Octapeptide-3"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "CU",
+        "reason": "Related research material."
+      }
+    ],
+    "articles": {}
+  },
+  "AM": {
+    "catalogCode": "AM",
+    "description": "5-Amino-1MQ (5-amino-1-methylquinolinium) is a small-molecule NNMT inhibitor listed for metabolic research.",
+    "aliases": [
+      "5-amino-1-methylquinolinium"
+    ],
+    "coa": [
+      {
+        "spec": "10mg/vial x 10 vials",
+        "label": "5-Amino-1MQ 10 mg sample report",
+        "url": "/r2/coa/5-amino-1mq.pdf",
+        "lot": "2026070510AM"
+      }
+    ],
+    "related": [
+      {
+        "id": "AOD",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "RA",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "AP",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "nad-plus-longevity-research": "Background on NAD+ research and the role of NNMT in that context."
+    }
+  },
+  "GLOW": {
+    "catalogCode": "GLOW",
+    "description": "Catalog blend of BPC-157, GHK-Cu and the thymosin component listed as TB-500. The archived 70 mg sample report identifies that component as thymosin beta-4.",
+    "aliases": [],
+    "composition": "TB-500 + BPC-157 + GHK-CU",
+    "coa": [
+      {
+        "spec": "70mg/vial x 10 vials",
+        "label": "GLOW Blend 70 mg sample report",
+        "url": "/r2/coa/TB10+BPC10+CU50(GLOW).pdf",
+        "lot": "20260705BBG70"
+      }
+    ],
+    "related": [
+      {
+        "id": "TB",
+        "reason": "Listed component of GLOW Blend."
+      },
+      {
+        "id": "BPC",
+        "reason": "Listed component of GLOW Blend."
+      },
+      {
+        "id": "CU",
+        "reason": "Listed component of GLOW Blend."
+      },
+      {
+        "id": "KLOW",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "what-is-bpc-157": "Background on the named components or catalog blend."
+    }
+  },
+  "KLOW": {
+    "catalogCode": "KLOW",
+    "description": "Catalog blend of BPC-157, GHK-Cu, KPV and the thymosin component listed as TB-500. The archived 80 mg sample report identifies that component as thymosin beta-4.",
+    "aliases": [],
+    "composition": "TB-500 + BPC-157 + GHK-CU + KPV",
+    "coa": [
+      {
+        "spec": "80mg/vial x 10 vials",
+        "label": "KLOW Blend 80 mg sample report",
+        "url": "/r2/coa/TB10+BPC10+CU50+KPV10(KLOW).pdf",
+        "lot": "20260705KL80"
+      }
+    ],
+    "related": [
+      {
+        "id": "TB",
+        "reason": "Listed component of KLOW Blend."
+      },
+      {
+        "id": "BPC",
+        "reason": "Listed component of KLOW Blend."
+      },
+      {
+        "id": "CU",
+        "reason": "Listed component of KLOW Blend."
+      },
+      {
+        "id": "KP",
+        "reason": "Listed component of KLOW Blend."
+      }
+    ],
+    "articles": {}
+  },
+  "BB": {
+    "catalogCode": "BB",
+    "description": "Catalog blend of BPC-157 and the thymosin component listed as TB-500. Request the exact thymosin identity and component amounts for the lot from QA.",
+    "aliases": [],
+    "composition": "BPC-157 + TB-500",
+    "photoPack": "10mg/vial x 10 vials",
+    "coa": [],
+    "related": [
+      {
+        "id": "BPC",
+        "reason": "Listed component of BPC-157 + TB-500 Blend."
+      },
+      {
+        "id": "TB",
+        "reason": "Listed component of BPC-157 + TB-500 Blend."
+      },
+      {
+        "id": "GLOW",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "KLOW",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "what-is-bpc-157": "Background on the named components or catalog blend."
+    }
+  },
+  "CP": {
+    "catalogCode": "CP",
+    "description": "Catalog blend of CJC-1295 no DAC (modified GRF(1–29)) and ipamorelin. The selected pack label gives the combined fill per vial.",
+    "aliases": [],
+    "composition": "CJC-1295 no DAC + Ipamorelin",
+    "coa": [
+      {
+        "spec": "10mg/vial x 10 vials",
+        "label": "CJC-1295 + Ipamorelin Blend 10 mg sample report",
+        "url": "/r2/coa/CND5+IPA5(CP10).pdf",
+        "lot": "2026/6/16CP10"
+      }
+    ],
+    "related": [
+      {
+        "id": "CND",
+        "reason": "Listed component of CJC-1295 + Ipamorelin Blend."
+      },
+      {
+        "id": "IP",
+        "reason": "Listed component of CJC-1295 + Ipamorelin Blend."
+      },
+      {
+        "id": "TIP",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "GLOW",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "cjc-1295-research-peptide": "Background on the named components or catalog blend.",
+      "ipamorelin-research-peptide": "Background on the named components or catalog blend."
+    }
+  },
+  "TIP": {
+    "catalogCode": "TIP",
+    "description": "Catalog blend of tesamorelin and ipamorelin. The selected pack label gives the combined fill per vial.",
+    "aliases": [],
+    "composition": "Tesamorelin + Ipamorelin",
+    "coa": [],
+    "related": [
+      {
+        "id": "TSM",
+        "reason": "Listed component of Tesamorelin + Ipamorelin Blend."
+      },
+      {
+        "id": "IP",
+        "reason": "Listed component of Tesamorelin + Ipamorelin Blend."
+      },
+      {
+        "id": "CP",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "GLOW",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "ipamorelin-research-peptide": "Background on the named components or catalog blend."
+    }
+  },
+  "CS": {
+    "catalogCode": "CS",
+    "description": "Catalog blend of cagrilintide and semaglutide. The selected pack label gives the combined fill per vial.",
+    "aliases": [],
+    "composition": "Cagrilintide + Semaglutide",
+    "identityNote": "CagriSema is the name of a separate clinical formulation developed by Novo Nordisk. The catalog blend is identified by its component names and code CS.",
+    "sources": [
+      {
+        "label": "Novo Nordisk clinical formulation reference",
+        "url": "https://www.novonordisk.com/news-and-media/news-and-ir-materials/news-details.html?id=131155"
+      }
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "CGL",
+        "reason": "Listed component of Cagrilintide + Semaglutide Blend."
+      },
+      {
+        "id": "SM",
+        "reason": "Listed component of Cagrilintide + Semaglutide Blend."
+      },
+      {
+        "id": "RC",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "GLOW",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "RC": {
+    "catalogCode": "RC",
+    "description": "Catalog blend of retatrutide and cagrilintide. The selected pack label gives the combined fill per vial.",
+    "aliases": [],
+    "composition": "Retatrutide + Cagrilintide",
+    "coa": [],
+    "related": [
+      {
+        "id": "RT",
+        "reason": "Listed component of Retatrutide + Cagrilintide Blend."
+      },
+      {
+        "id": "CGL",
+        "reason": "Listed component of Retatrutide + Cagrilintide Blend."
+      },
+      {
+        "id": "CS",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "GLOW",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "XS": {
+    "catalogCode": "XS",
+    "description": "Catalog blend of Semax and Selank. The selected pack label gives the combined fill per vial.",
+    "aliases": [],
+    "composition": "Semax + Selank",
+    "coa": [],
+    "related": [
+      {
+        "id": "XA",
+        "reason": "Listed component of Semax + Selank Blend."
+      },
+      {
+        "id": "SK",
+        "reason": "Listed component of Semax + Selank Blend."
+      },
+      {
+        "id": "GLOW",
+        "reason": "Listed in the same catalog category."
+      },
+      {
+        "id": "KLOW",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {
+      "selank-research-peptide": "Background on the named components or catalog blend.",
+      "semax-research-peptide": "Background on the named components or catalog blend."
+    }
+  },
+  "WA": {
+    "catalogCode": "WA",
+    "description": "Bacteriostatic water is a laboratory solution listed with 0.9% benzyl alcohol. Vial size is listed by volume.",
+    "aliases": [],
+    "coa": [],
+    "related": [
+      {
+        "id": "B12",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  },
+  "B12": {
+    "catalogCode": "B12",
+    "description": "Vitamin B-12 is listed as a cyanocobalamin solution. The pack label gives vial volume. Ask QA for the concentration if your work requires it.",
+    "aliases": [
+      "cyanocobalamin"
+    ],
+    "coa": [],
+    "related": [
+      {
+        "id": "WA",
+        "reason": "Listed in the same catalog category."
+      }
+    ],
+    "articles": {}
+  }
+}

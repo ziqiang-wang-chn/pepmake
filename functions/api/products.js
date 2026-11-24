@@ -6,6 +6,7 @@
  * Cache is invalidated when products are updated (via wrangler deploy or manual purge).
  */
 import { getSiteUrl } from '../_utils/site-config.js';
+import descriptions from '../../content/product-descriptions.json' with { type: 'json' };
 
 /**
  * Generates a clean URL slug from a product display name, e.g.
@@ -74,6 +75,8 @@ export async function onRequestGet(context) {
             const imageUrl = `/r2/product/${p.id}.webp?v=2`;
             const cleanName = (p.name || '').replace(/[一-龥]/g, '').trim();
             const cleanAbbr = (p.abbreviation || '').replace(/[一-龥]/g, '').trim();
+            const isSupply = p.category === 'lab-supplies';
+            const isBlend = /blend/i.test(cleanName);
 
             return {
                 id: p.id,
@@ -83,13 +86,19 @@ export async function onRequestGet(context) {
                 category: p.category,
                 isPowder: p.is_powder === 1,
                 image: imageUrl,
-                chemical: cleanAbbr ? `Research Compound (${cleanAbbr})` : (p.category ? `${p.category} Compound` : 'Research Grade Compound'),
-                purity: p.purity || '>99.0% Purity',
-                badge: 'In Stock',
+                chemical: isSupply
+                    ? 'Laboratory Consumable'
+                    : isBlend
+                        ? 'Pre-measured Research Blend'
+                        : `Research Compound (${cleanAbbr || p.id})`,
+                purity: isSupply ? null : p.purity || null,
                 tag: p.tag || '',
-                slogan: `"Premium grade ${cleanName} validation."`,
-                desc: (p.description || `High stability ${cleanName} lyophilized formulation. Verified by HPLC & Mass Spectrometry standards.`).replace(/[一-龥]/g, '').trim(),
-                tags: ['Research', 'HPLC Verified', 'GMP Grade'],
+                desc: descriptions[p.id] || (p.description || '').replace(/[一-龥]/g, '').trim(),
+                tags: isSupply
+                    ? ['Laboratory', 'RUO']
+                    : isBlend
+                        ? ['Blend', 'RUO']
+                        : ['Research', 'RUO'],
                 purityImage: p.purity_image ? `/r2/images/${p.purity_image}` : null,
                 specs: (specsByProduct[p.id] || []).map(s => ({
                     specId: s.specId,

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import CONTACT_CONFIG from '../config/contactConfig';
 import '../styles/pages/custom.css';
@@ -453,7 +454,132 @@ export default function Custom() {
                         </div>
                     </div>
                 </section>
+
+                {/* 4. SPECIFICATION PLAYBOOK — what you can specify, what you get by default */}
+                <section id="specifications" style={{ padding: '72px 0', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-light)' }}>
+                    <div className="section-container">
+                        <div style={{ maxWidth: '780px', marginBottom: '40px' }}>
+                            <span className="section-tag" style={{ color: 'var(--accent-color)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.8rem' }}>
+                                {t('custom.spec.kicker')}
+                            </span>
+                            <h2 style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--text-primary)', margin: '10px 0 14px 0', lineHeight: 1.3 }}>
+                                {t('custom.spec.heading')}
+                            </h2>
+                            <p style={{ fontSize: '1rem', color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
+                                {t('custom.spec.intro')}
+                            </p>
+                        </div>
+
+                        {/* Vial and neck matrix */}
+                        <div style={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '28px', marginBottom: '24px' }}>
+                            <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
+                                {t('custom.spec.vialHeading')}
+                            </h3>
+                            <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.7, margin: '0 0 18px 0' }}>
+                                {t('custom.spec.vialBody')}
+                            </p>
+                            <div style={{ overflowX: 'auto' }}>
+                                <table style={{ width: '100%', minWidth: '470px', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                                    <thead>
+                                        <tr style={{ backgroundColor: 'var(--bg-secondary)' }}>
+                                            <th style={{ textAlign: 'left', padding: '10px 14px', borderBottom: '1px solid var(--border-color)', color: 'var(--text-primary)', fontWeight: 700, whiteSpace: 'nowrap' }}>{t('custom.spec.colVial')}</th>
+                                            <th style={{ textAlign: 'left', padding: '10px 14px', borderBottom: '1px solid var(--border-color)', color: 'var(--text-primary)', fontWeight: 700, whiteSpace: 'nowrap' }}>{t('custom.spec.colNeck')}</th>
+                                            <th style={{ textAlign: 'left', padding: '10px 14px', borderBottom: '1px solid var(--border-color)', color: 'var(--text-primary)', fontWeight: 700, whiteSpace: 'nowrap' }}>{t('custom.spec.colCap')}</th>
+                                            <th style={{ textAlign: 'left', padding: '10px 14px', borderBottom: '1px solid var(--border-color)', color: 'var(--text-primary)', fontWeight: 700, whiteSpace: 'nowrap' }}>{t('custom.spec.colGlass')}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {[
+                                            { vial: '3 ml', neck: '13 mm', cap: 'P-01', glass: t('custom.spec.glassClear') },
+                                            { vial: '5 ml', neck: '20 mm', cap: 'P-02', glass: t('custom.spec.glassClear') },
+                                            { vial: '10 ml', neck: '20 mm', cap: 'P-02', glass: t('custom.spec.glassClear') },
+                                            { vial: 'All sizes', neck: '—', cap: 'P-01 / P-02', glass: t('custom.spec.glassAmber') },
+                                        ].map((row, idx) => (
+                                            <tr key={idx} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                                                <td style={{ padding: '10px 14px', color: 'var(--text-primary)', fontWeight: 600, whiteSpace: 'nowrap' }}>{row.vial}</td>
+                                                <td style={{ padding: '10px 14px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{row.neck}</td>
+                                                <td style={{ padding: '10px 14px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{row.cap}</td>
+                                                <td style={{ padding: '10px 14px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{row.glass}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {/* Cap colour charts */}
+                        <div style={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '28px', marginBottom: '24px' }}>
+                            <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
+                                {t('custom.spec.capHeading')}
+                            </h3>
+                            <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.7, margin: '0 0 22px 0' }}>
+                                {t('custom.spec.capBody')}
+                            </p>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '26px' }}>
+                                <figure style={{ margin: 0 }}>
+                                    <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                                        <a href="/images/cap-chart-p01-13mm.png" target="_blank" rel="noopener noreferrer" style={{ display: 'block' }}>
+                                            <img
+                                                src="/images/cap-chart-p01-13mm.webp"
+                                                alt="PEPMAKE P-01 13 mm cap colour chart — photographed matte, gloss, flip-off and tear-off caps"
+                                                width="1000" height="1248"
+                                                style={{ width: '100%', minWidth: '640px', maxWidth: '980px', height: 'auto', display: 'block', margin: '0 auto', borderRadius: '10px', border: '1px solid var(--border-color)' }}
+                                            />
+                                        </a>
+                                    </div>
+                                    <figcaption style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '10px', textAlign: 'center' }}>
+                                        {t('custom.spec.cap13Caption')} · <span style={{ color: 'var(--accent-color)' }}>{t('custom.spec.zoom')}</span>
+                                    </figcaption>
+                                </figure>
+                                <div style={{ border: '1px dashed var(--border-color)', borderRadius: '10px', padding: '22px 24px', maxWidth: '980px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
+                                    <h4 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
+                                        {t('custom.spec.cap20Title')}
+                                    </h4>
+                                    <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
+                                        {t('custom.spec.cap20Body')}
+                                    </p>
+                                </div>
+                            </div>
+                            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.6, margin: '18px 0 0 0' }}>
+                                {t('custom.spec.capNote')}
+                            </p>
+                        </div>
+
+                        {/* Remaining specification cards */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+                            {[
+                                { h: 'custom.spec.labelHeading', b: 'custom.spec.labelBody' },
+                                { h: 'custom.spec.cartonHeading', b: 'custom.spec.cartonBody' },
+                                { h: 'custom.spec.fillHeading', b: 'custom.spec.fillBody' },
+                                { h: 'custom.spec.payHeading', b: 'custom.spec.payBody' },
+                            ].map(card => (
+                                <div key={card.h} style={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '24px' }}>
+                                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
+                                        {t(card.h)}
+                                    </h3>
+                                    <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
+                                        {t(card.b)}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div style={{ marginTop: '28px' }}>
+                            <Link to="/after-sales" style={{ color: 'var(--accent-color)', fontWeight: 700, fontSize: '0.92rem', textDecoration: 'none' }}>
+                                {t('custom.spec.policyLink')}
+                            </Link>
+                        </div>
+                    </div>
+                </section>
             </div>
         </>
     );
 }
+
+
+
+
+
+
+
+

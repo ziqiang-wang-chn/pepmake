@@ -120,7 +120,7 @@ INSERT INTO product_specs (product_id, specification, price, original_price, cos
 ('TSM','2mg/vial x 10 vials',48,NULL,190,0.12),
 ('TSM','5mg/vial x 10 vials',89,NULL,350,0.12),
 ('TSM','10mg/vial x 10 vials',165,NULL,650,0.12),
-('TSM','15mg/vial x 11 vials',244,NULL,960,0.12),
+('TSM','15mg/vial x 10 vials',244,NULL,960,0.12),
 ('TSM','20mg/vial x 10 vials',279,NULL,1100,0.12),
 ('G2','5mg/vial x 10 vials',41,NULL,160,0.12),
 ('G2','10mg/vial x 10 vials',56,NULL,220,0.12),

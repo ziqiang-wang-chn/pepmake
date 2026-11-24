@@ -13,7 +13,9 @@ UPDATE products SET name = 'BPC-157 + TB-500 Blend' WHERE name = 'BPC+TB Blend';
 UPDATE products SET name = 'CJC-1295 + Ipamorelin Blend' WHERE name = 'CJC+Ipamorelin Blend';
 UPDATE products SET name = 'Tesamorelin + Ipamorelin Blend' WHERE name = 'Tesamorelin+Ipamorelin Blend';
 UPDATE products SET name = 'Cagrilintide + Semaglutide Blend' WHERE name = 'Cagrilintide+Semaglutide Blend';
+UPDATE products SET name = 'Cagrilintide + Semaglutide Blend' WHERE name = 'CagriSema Blend';
 UPDATE products SET name = 'Retatrutide + Cagrilintide Blend' WHERE name = 'Reta+Cagrilintide Blend';
+UPDATE products SET name = 'Retatrutide + Cagrilintide Blend' WHERE name = 'RetaCagri Blend';
 UPDATE products SET name = 'Semax + Selank Blend' WHERE name = 'Semax+Selank Blend';
 
 UPDATE products SET category = 'longevity-research' WHERE category = 'anti-aging';

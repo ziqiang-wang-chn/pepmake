@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
+import RecentDispatches from '../components/RecentDispatches';
 
 export default function Shipping() {
     const { t } = useI18n();
@@ -70,6 +71,9 @@ export default function Shipping() {
                     <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: '1.8', marginBottom: '32px' }}>
                         {t('shipping.packBody')}
                     </p>
+
+                    {/* Recent dispatches — real, de-identified shipment photos */}
+                    <RecentDispatches />
 
                     {/* Tracking */}
                     <h2 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '14px' }}>{t('shipping.trackingHeading')}</h2>

@@ -206,7 +206,6 @@ export default function CategoryPage() {
                                         <div className="compact-card-body">
                                             <div className="product-header" style={{ marginBottom: '8px' }}>
                                                 <span className="product-purity">{prod.purity || '>99%'}</span>
-                                                <span className="product-badge">{prod.badge || 'In Stock'}</span>
                                             </div>
                                             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>{prod.name}</h2>
                                             <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>{prod.chemical}</p>

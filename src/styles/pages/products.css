@@ -468,6 +468,51 @@
     object-fit: contain;
 }
 
+.detail-product-photo {
+    margin: 0;
+}
+
+.detail-photo-preview {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: zoom-in;
+}
+
+.detail-product-photo figcaption,
+.detail-photo-unavailable,
+.detail-pack-unit-price {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.detail-photo-unavailable,
+.detail-batch-documentation {
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-secondary);
+}
+
+.detail-batch-documentation h2 {
+    font-size: 1rem;
+    margin: 0 0 8px;
+}
+
+.detail-batch-documentation p {
+    font-size: 0.86rem;
+    margin: 0 0 10px;
+}
+
+.detail-options-block label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
 .detail-content-box {
     display: flex;
     flex-direction: column;
@@ -784,3 +829,94 @@ body.is-mobile-device .product-card.compact-card {
         transform: none;
     }
 }
+
+.product-research-details {
+    display: grid;
+    gap: 24px;
+    padding-block: 32px;
+}
+.product-research-details section {
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: clamp(16px, 4vw, 26px);
+    /* Grid items default to min-content, which lets the wide pack table push
+       the whole card past the viewport on mobile. Keep the card at container
+       width and let the table scroll inside it. */
+    min-width: 0;
+}
+.product-research-details h2 { margin-bottom: 14px; }
+.product-research-details h3 { margin-top: 14px; font-size: 1rem; }
+.product-research-details dt { font-weight: 700; }
+.product-research-details dd { margin: 0 0 10px; overflow-wrap: anywhere; }
+.product-research-details a { color: var(--accent-color); text-decoration: underline; }
+.product-research-details ul { padding-inline-start: 20px; }
+.product-research-details li { margin-block: 8px; }
+.product-research-table { overflow-x: auto; }
+.product-research-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.product-research-table caption { text-align: left; margin-bottom: 8px; }
+.product-research-table th, .product-research-table td { border-bottom: 1px solid var(--border-color); padding: 10px; }
+
+/* ===== Per-product identity, pack table, Q&A, related blocks ===== */
+.product-research-details .identity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px 24px;
+}
+.product-research-details .identity-grid dt {
+    margin: 0 0 4px;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.product-research-details .identity-grid dd {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.identity-note {
+    margin: 18px 0 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--accent-color);
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+.section-lede { margin: -4px 0 14px; font-size: 0.86rem; color: var(--text-muted); }
+.product-research-table th { white-space: nowrap; }
+.product-research-table td { font-variant-numeric: tabular-nums; }
+.product-research-table tr.is-selected { background: rgba(13, 148, 136, 0.06); }
+.pack-select {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: var(--text-primary);
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    text-decoration: underline dotted;
+}
+.pack-select:hover { color: var(--accent-color); }
+.product-research-table .muted { color: var(--text-muted); font-size: 0.82rem; white-space: nowrap; }
+.product-faq-item h3 { margin: 18px 0 6px; font-size: 0.98rem; }
+.product-faq-item p { margin: 0; font-size: 0.9rem; line-height: 1.6; }
+.faq-more { margin-top: 14px; font-size: 0.84rem; color: var(--text-muted); }
+.related-product-list,
+.related-article-list { list-style: none; padding: 0; margin: 0; }
+.related-product-list li,
+.related-article-list li { padding: 14px 0; border-bottom: 1px solid var(--border-color); }
+.related-product-list li:last-child,
+.related-article-list li:last-child { border-bottom: 0; padding-bottom: 4px; }
+.related-product-list a,
+.related-article-list a { font-weight: 700; font-size: 0.95rem; }
+.related-meta {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+.related-product-list p,
+.related-article-list p { margin: 6px 0 0; font-size: 0.87rem; line-height: 1.6; color: var(--text-secondary); }

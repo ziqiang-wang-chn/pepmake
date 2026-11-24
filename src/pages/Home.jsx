@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import CountryFlagSVG from '../components/CountryFlagSVG';
 import { useI18n } from '../i18n';
+import { PressMarquee } from '../components/PressMarquee';
 import '../styles/pages/home.css';
 
 const processSteps = [
@@ -502,6 +503,9 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                     </div>
                 </div>
             </section>
+
+            {/* Global press coverage marquee — grayscale logos, centered outlet summary */}
+            <PressMarquee />
 
             {/* Hot Peptides Module (Top 4 Trending) */}
             <section id="hot-peptides" className="hot-peptides-section">

@@ -67,8 +67,8 @@ export default {
     'home.partnerViaPepmake': 'Consultas gestionadas por PEPMAKE',
 
     // ---------- Products ----------
-    'products.catalogTitle': 'Catálogo de péptidos de investigación | PEPMAKE — Verificado HPLC y MS',
-    'products.catalogDesc': 'Explore péptidos de grado investigación: agonistas GLP-1, péptidos para investigación metabólica, compuestos para investigación de reparación tisular y síntesis personalizada. Cada lote verificado por HPLC y espectrometría de masas.',
+    'products.catalogTitle': 'Péptidos de investigación y suministros de laboratorio | PEPMAKE',
+    'products.catalogDesc': 'Compare péptidos de investigación, mezclas y suministros de laboratorio por código, presentación y precio por caja. Cada ficha muestra los informes disponibles y cómo solicitar la documentación del lote.',
     'products.catalogH1': 'Catálogo de péptidos de investigación',
     'products.searchPlaceholder': 'Buscar por nombre de péptido, abreviatura, compuesto químico o etiqueta (p. ej. BPC-157, RET, SEMA, Epitalon)...',
     'products.vialNote': '💊 Los colores de las tapas de los viales son solo de referencia. Los colores reales varían según el lote de producción.',
@@ -440,6 +440,10 @@ export default {
     'shipping.contactQ': '¿Preguntas sobre un envío, seguimiento o reclamación? Contacte con nuestro equipo de logística.',
     'shipping.goContact': 'Ir a la página de contacto →',
     'shipping.ruo': 'Solo para uso en investigación de laboratorio.',
+    'shipping.dispatchHeading': 'Envíos recientes',
+    'shipping.dispatchIntro': 'Paquetes reales que salen de nuestras instalaciones, fotografiados antes de la entrega al transportista. Cada foto se publica con su fecha de envío. Los números de seguimiento, nombres y direcciones se ocultan antes de exportar la imagen.',
+    'shipping.dispatchStat': '{photos} envíos verificados · {countries} países de destino',
+    'shipping.dispatchDays': '{n} días en tránsito',
     'checkout.manualUnsupported': 'Los pagos manuales ya no están disponibles',
     'checkout.manualUnsupportedBody': 'Pague con criptomoneda (OxaPay) o contáctenos por WhatsApp, Telegram o Messenger para gestionar su pedido.',
 };

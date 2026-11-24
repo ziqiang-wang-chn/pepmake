@@ -274,6 +274,60 @@ export default function Quality() {
                 </div>
             </section>
 
+            {/* 3. RELEASE STANDARDS — what we test and what the numbers mean */}
+            <section style={{ paddingTop: '60px', paddingBottom: '70px', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-color)' }}>
+                <div className="section-container" style={{ maxWidth: '960px' }}>
+                    <div style={{ maxWidth: '760px', marginBottom: '36px' }}>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '0.14em' }}>{t('quality.spec.kicker')}</span>
+                        <h2 style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--text-primary)', margin: '10px 0 12px 0', lineHeight: 1.3 }}>{t('quality.spec.heading')}</h2>
+                        <p style={{ fontSize: '0.98rem', color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>{t('quality.spec.intro')}</p>
+                    </div>
+
+                    {/* Process control */}
+                    <div style={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '28px', marginBottom: '20px' }}>
+                        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 14px 0' }}>{t('quality.spec.procHeading')}</h3>
+                        <ol style={{ margin: 0, paddingLeft: '20px', color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.9 }}>
+                            <li>{t('quality.spec.proc1')}</li>
+                            <li>{t('quality.spec.proc2')}</li>
+                            <li>{t('quality.spec.proc3')}</li>
+                            <li>{t('quality.spec.proc4')}</li>
+                            <li>{t('quality.spec.proc5')}</li>
+                        </ol>
+                        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.7, margin: '16px 0 0 0', paddingTop: '14px', borderTop: '1px solid var(--border-light)' }}>{t('quality.spec.procNote')}</p>
+                    </div>
+
+                    {/* Assay / endotoxin / heavy metals / reports */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px', marginBottom: '20px' }}>
+                        {[
+                            { h: 'quality.spec.assayHeading', b: 'quality.spec.assayBody' },
+                            { h: 'quality.spec.endoHeading', b: 'quality.spec.endoBody' },
+                            { h: 'quality.spec.hmHeading', b: 'quality.spec.hmBody' },
+                            { h: 'quality.spec.reportHeading', b: 'quality.spec.reportBody' },
+                        ].map(card => (
+                            <div key={card.h} style={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '24px' }}>
+                                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>{t(card.h)}</h3>
+                                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>{t(card.b)}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* How to read a COA */}
+                    <div style={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '28px', marginBottom: '20px' }}>
+                        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 14px 0' }}>{t('quality.spec.coaHeading')}</h3>
+                        <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.8, margin: '0 0 12px 0' }}>{t('quality.spec.coa1')}</p>
+                        <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.8, margin: '0 0 12px 0' }}>{t('quality.spec.coa2')}</p>
+                        <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.8, margin: '0 0 12px 0' }}>{t('quality.spec.coa3')}</p>
+                        <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.8, margin: 0 }}>{t('quality.spec.coa4')}</p>
+                    </div>
+
+                    {/* Reconstitution */}
+                    <div style={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '28px' }}>
+                        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>{t('quality.spec.reconHeading')}</h3>
+                        <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.8, margin: 0 }}>{t('quality.spec.reconBody')}</p>
+                    </div>
+                </div>
+            </section>
+
             <style>{`
                 @media (max-width: 768px) {
                     .coa-pdf-viewer {

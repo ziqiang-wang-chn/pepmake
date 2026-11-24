@@ -12,8 +12,8 @@ export async function onRequestOptions() {
 export async function onRequestGet({ env }) {
     try {
         if (!env.BUCKET) return jsonResponse({ success: true, coas: [] }, 200, env);
-        const listed = await env.BUCKET.list({ prefix: 'coa' });
-        const objects = listed?.objects || [];
+        const listed = await env.BUCKET.list({ prefix: 'coa/' });
+        const objects = (listed?.objects || []).filter((obj) => /\/[^/]+\.pdf$/i.test(obj.key) && obj.size > 0);
         const coas = objects.map(obj => ({
             key: obj.key,
             name: (obj.key || '').replace(/^coa\//, '').replace(/\.pdf$/i, ''),

@@ -9,10 +9,9 @@ const btnStyle = {
     textDecoration: 'none',
 };
 
-export default function ShareLink() {
+export default function ShareLink({ url = typeof window === 'undefined' ? '' : window.location.href }) {
     const { t } = useI18n();
     const [copied, setCopied] = useState(false);
-    const url = typeof window !== 'undefined' ? window.location.href : '';
     const wa = `https://wa.me/?text=${encodeURIComponent(url)}`;
 
     const copy = async () => {

@@ -1,26 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import InquiryModal from '../components/InquiryModal';
 import ShareLink from '../components/ShareLink';
+import ProductResearchDetails from '../components/ProductResearchDetails';
+import { SUPPORT_EMAIL } from '../config/contactConfig';
 import '../styles/pages/products.css';
 import { useI18n } from '../i18n';
+import { getProductDetails, coaForPack, parseSpec, formatMoney, productPhoto, productPackFaqs } from '../data/productDetails';
 
-export default function Products({ addToCart, showToast, checkoutNow }) {
-    const { t } = useI18n();
-    const navigate = useNavigate();
+export default function Products({ addToCart, checkoutNow }) {
+    const { t, lang } = useI18n();
+    const catalogPath = lang === 'es' ? '/es/products' : '/products';
     const [searchParams] = useSearchParams();
     const { productId: productIdParam } = useParams();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [selectedSpecs, setSelectedSpecs] = useState({
-        epitalon: 0,
-        bpc157: 0,
-        ghkcu: 0,
-        research: 0
-    });
-    const [relatedArticles, setRelatedArticles] = useState([]);
+    const [selectedSpecs, setSelectedSpecs] = useState({});
 
     useEffect(() => {
         fetch('/api/products')
@@ -49,92 +45,25 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         }
     }, [searchParams]);
 
-    const [activeDetailId, setActiveDetailId] = useState(null);
-    const savedScrollY = useRef(0);  // Saves scroll position before entering detail view
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalProduct, setModalProduct] = useState('');
-    const [modalQty, setModalQty] = useState('');
+    const productQuery = productIdParam || searchParams.get('detail') || searchParams.get('product') || searchParams.get('id');
+    const productKey = productQuery?.toLowerCase();
+    const activeProduct = productKey && products.find((p) =>
+        [p.slug, p.id, p.name].some((value) => value?.toLowerCase() === productKey));
+    const productDetails = getProductDetails(activeProduct?.id);
+    const description = productDetails?.description || activeProduct?.desc;
+    const activeSpecIndex = selectedSpecs[activeProduct?.id] || 0;
+    const activeSpec = activeProduct?.specs?.[activeSpecIndex];
+    const detailImage = activeProduct ? productPhoto(activeProduct, activeSpec) : null;
+    const pageUrl = activeProduct ? 'https://pepmake.com' + catalogPath + '/' + (activeProduct.slug || activeProduct.id) : null;
 
-    // Restore scroll position after catalog re-renders when closing detail view
     useEffect(() => {
-        if (activeDetailId === null && savedScrollY.current > 0) {
-            const y = savedScrollY.current;
-            const timer = setTimeout(() => {
-                window.scrollTo({ top: y, behavior: 'instant' });
-            }, 0);
-            return () => clearTimeout(timer);
-        }
-    }, [activeDetailId]);
-
-    // Imperative SEO updates (title/description) - avoids duplicate <title> tags
-    // that occur when multiple Helmet instances manage the same tag.
-    useEffect(() => {
-        const ap = products.find(p => p.id === activeDetailId);
-        let md = document.querySelector('meta[name="description"]');
-        if (!md) {
-            md = document.createElement('meta');
-            md.setAttribute('name', 'description');
-            document.head.appendChild(md);
-        }
-        if (activeDetailId && ap) {
-            const purity = ap.purity || '>99%';
-            document.title = `${ap.name} Research Peptide (${purity} HPLC) | PEPMAKE`;
-            if (md) md.setAttribute('content', `${ap.name} lyophilized research compound ${purity} purity, HPLC & Mass Spectrometry batch-verified. For laboratory research use only.`);
-            let og = document.querySelector('meta[property="og:image"]');
-            if (!og) {
-                og = document.createElement('meta');
-                og.setAttribute('property', 'og:image');
-                document.head.appendChild(og);
-            }
-            og.setAttribute('content', 'https://pepmake.com' + (ap.image || ''));
-        } else {
-            document.title = t('products.catalogTitle');
-            if (md) md.setAttribute('content', t('products.catalogDesc'));
-        }
-    }, [activeDetailId, products]);
-
+        setLightboxImage(null);
+        if (productQuery) window.scrollTo({ top: 0, behavior: 'instant' });
+    }, [productQuery]);
 
     const handleSpecChange = (productId, index) => {
-        setSelectedSpecs(prev => ({
-            ...prev,
-            [productId]: index
-        }));
+        setSelectedSpecs((prev) => ({ ...prev, [productId]: index }));
     };
-
-    // Open detail view, saving current scroll position first
-    const openDetail = (productId) => {
-        savedScrollY.current = window.scrollY;
-        setActiveDetailId(productId);
-        window.scrollTo({ top: 0, behavior: 'instant' });
-
-    };
-
-    // Close detail view — scroll restore handled by useEffect above
-    const closeDetail = () => {
-        setActiveDetailId(null);
-    };
-
-
-    const handleInquiryClick = (product, selectedQty) => {
-        setModalProduct(`${product.name} (${product.chemical})`);
-        setModalQty(selectedQty);
-        setIsModalOpen(true);
-    };
-
-    useEffect(() => {
-        const productQuery = searchParams.get('detail') || searchParams.get('product') || searchParams.get('id') || productIdParam;
-        if (productQuery && products.length > 0) {
-            const match = products.find(
-                p => (p.slug && p.slug.toLowerCase() === productQuery.toLowerCase()) ||
-                     p.id.toLowerCase() === productQuery.toLowerCase() ||
-                     p.name.toLowerCase() === productQuery.toLowerCase()
-            );
-            if (match) {
-                setActiveDetailId(match.id);
-                window.scrollTo({ top: 0, behavior: 'instant' });
-            }
-        }
-    }, [searchParams, products, productIdParam]);
 
     const [visibleCount, setVisibleCount] = useState(12);
     const sentinelRef = useRef(null);
@@ -147,7 +76,6 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             (prod.name && prod.name.toLowerCase().includes(query)) ||
             (prod.abbreviation && prod.abbreviation.toLowerCase().includes(query)) ||
             (prod.chemical && prod.chemical.toLowerCase().includes(query)) ||
-            (prod.badge && prod.badge.toLowerCase().includes(query)) ||
             (prod.tags && prod.tags.some(tag => tag.toLowerCase().includes(query)))
         );
     });
@@ -184,26 +112,6 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         };
     }, [loading, filteredProducts.length, visibleCount]);
 
-    // Fetch research articles related to the active product (research archive block)
-    useEffect(() => {
-        if (!activeDetailId) {
-            setRelatedArticles([]);
-            return;
-        }
-        const product = products.find(p => p.id === activeDetailId);
-        if (!product) return;
-        let cancelled = false;
-        fetch(`/api/articles?related=${encodeURIComponent(product.name)}&limit=8`)
-            .then(res => res.json())
-            .then(data => {
-                if (!cancelled && data.success && Array.isArray(data.articles)) {
-                    setRelatedArticles(data.articles);
-                }
-            })
-            .catch(() => {});
-        return () => { cancelled = true; };
-    }, [activeDetailId, products]);
-
     if (loading) {
         return (
             <div style={{ paddingTop: '80px', paddingLeft: '24px', paddingRight: '24px', maxWidth: '1200px', margin: '0 auto' }}>
@@ -228,237 +136,212 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
         );
     }
 
-    const activeProduct = products.find(p => p.id === activeDetailId);
+    const imagePreview = lightboxImage && createPortal(
+                <div
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        zIndex: 99999,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '20px'
+                    }}
+                    onClick={() => setLightboxImage(null)}
+                >
+                    {/* Backdrop */}
+                    <div style={{
+                        position: 'absolute',
+                        inset: 0,
+                        backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                        backdropFilter: 'blur(8px)',
+                        WebkitBackdropFilter: 'blur(8px)'
+                    }} />
+                    {/* Modal card */}
+                    <div
+                        style={{
+                            position: 'relative',
+                            maxWidth: 'min(92vw, 600px)',
+                            maxHeight: '90vh',
+                            backgroundColor: 'var(--bg-primary)',
+                            borderRadius: 'var(--border-radius-lg)',
+                            boxShadow: '0 24px 64px rgba(0,0,0,0.4)',
+                            overflow: 'hidden',
+                            display: 'flex',
+                            flexDirection: 'column'
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Close button */}
+                        <button
+                            type="button"
+                            onClick={() => setLightboxImage(null)}
+                            aria-label="Close preview"
+                            style={{
+                                position: 'absolute',
+                                top: '10px',
+                                right: '10px',
+                                zIndex: 2,
+                                width: '36px',
+                                height: '36px',
+                                borderRadius: '50%',
+                                border: 'none',
+                                background: 'rgba(0,0,0,0.5)',
+                                color: '#fff',
+                                fontSize: '1.3rem',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                lineHeight: 1
+                            }}
+                        >
+                            &times;
+                        </button>
+                        <img
+                            src={lightboxImage}
+                            alt="Product preview"
+                            style={{
+                                width: '100%',
+                                height: 'auto',
+                                maxHeight: '85vh',
+                                objectFit: 'contain',
+                                display: 'block'
+                            }}
+                        />
+                    </div>
+                </div>,
+                document.body
+            );
 
     const visibleProducts = filteredProducts.slice(0, visibleCount);
 
     if (activeProduct) {
-        const activeSpecIndex = selectedSpecs[activeProduct.id] || 0;
-        const activeSpec = activeProduct.specs[activeSpecIndex];
+        const activePack = parseSpec(activeSpec);
+        const faqs = productPackFaqs(activeProduct, activeSpec);
+        const pdfLinkLabel = 'Archived sample report (PDF)';
+        const imageCaption = productDetails?.photoPack ? 'Photo shows ' + productDetails.photoPack + '.' : 'Representative photo of ' + activeProduct.name + ' packaging.';
+        const prices = activeProduct.specs.map((spec) => parseSpec(spec).price).filter((price) => Number.isFinite(price) && price > 0);
+        const imageUrl = detailImage && new URL(detailImage, pageUrl).href;
+        const specCoa = coaForPack(productDetails, activeSpec?.qty);
+        const qaSubject = encodeURIComponent(`Lot documentation request for ${activeProduct.name} (${activeProduct.id})`);
+        const qaBody = encodeURIComponent(`Hello PEPMAKE QA,\r\n\r\nPlease confirm the available documentation for this product.\r\n\r\nProduct: ${activeProduct.name} (${activeProduct.id})\r\nPack: ${activeSpec?.qty || '[enter pack]'}\r\nLot number, if known: [enter lot]\r\n`);
 
         return (
             <>
                 <Helmet>
-                    
-                    
+                    <title>{activeProduct.name} | {activeProduct.category === 'lab-supplies' ? 'Laboratory Supply' : 'Research Catalog'} | PEPMAKE</title>
+                    <meta name="description" content={description} />
+                    <meta property="og:title" content={activeProduct.name + ' | PEPMAKE'} />
+                    <meta property="og:description" content={description} />
+                    <meta property="og:url" content={pageUrl} />
+                    {imageUrl && <meta property="og:image" content={imageUrl} />}
+                    <meta name="twitter:title" content={activeProduct.name + ' | PEPMAKE'} />
+                    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+                    <link rel="canonical" href={pageUrl} />
                     <script type="application/ld+json">
                         {JSON.stringify({
-                            "@context": "https://schema.org",
-                            "@type": "ImageObject",
-                            "contentUrl": `https://pepmake.com${activeSpec?.image || activeProduct?.image || ''}`,
-                            "name": activeProduct?.name || '',
-                            "description": activeProduct?.desc || '',
-                            "caption": `${activeProduct?.name} — ${activeProduct?.purity || '>99%'} purity, HPLC & MS verified research peptide from PEPMAKE`
+                            '@context': 'https://schema.org',
+                            '@type': 'Product',
+                            name: activeProduct.name,
+                            description,
+                            image: imageUrl || undefined,
+                            sku: activeProduct.id,
+                            category: activeProduct.category,
+                            url: pageUrl,
+                            brand: { '@type': 'Brand', name: 'PEPMAKE' },
+                            offers: prices.length ? {
+                                '@type': 'AggregateOffer',
+                                lowPrice: Math.min(...prices),
+                                highPrice: Math.max(...prices),
+                                offerCount: prices.length,
+                                priceCurrency: 'USD',
+                                url: pageUrl,
+                            } : undefined,
                         })}
                     </script>
                     <script type="application/ld+json">
                         {JSON.stringify({
-                            "@context": "https://schema.org",
-                            "@type": "Product",
-                            "name": activeProduct?.name || '',
-                            "description": activeProduct?.desc || '',
-                            "image": `https://pepmake.com${activeSpec?.image || activeProduct?.image || ''}`,
-                            "sku": activeProduct?.abbreviation || activeProduct?.id || '',
-                            "brand": { "@type": "Brand", "name": "PEPMAKE" },
-                            "offers": (() => {
-                                const prices = (activeProduct?.specs || []).map(s => Number(s.price)).filter(n => Number.isFinite(n));
-                                const base = {
-                                    "priceCurrency": "USD",
-                                    "availability": "https://schema.org/InStock",
-                                    "url": `https://pepmake.com/products/${activeProduct?.slug || activeProduct?.id || ''}`,
-                                };
-                                if (!prices.length) return { "@type": "Offer", "price": String(activeSpec?.price || 0), ...base };
-                                return { "@type": "AggregateOffer", "lowPrice": String(Math.min(...prices)), "highPrice": String(Math.max(...prices)), "offerCount": prices.length, ...base };
-                            })(),
+                            '@context': 'https://schema.org',
+                            '@type': 'BreadcrumbList',
+                            itemListElement: [
+                                { '@type': 'ListItem', position: 1, name: 'Home', item: new URL(lang === 'es' ? '/es' : '/', pageUrl).href },
+                                { '@type': 'ListItem', position: 2, name: 'Catalog', item: new URL(catalogPath, pageUrl).href },
+                                { '@type': 'ListItem', position: 3, name: activeProduct.name, item: pageUrl },
+                            ],
                         })}
                     </script>
-                                    <script type="application/ld+json">
+                    <script type="application/ld+json">
                         {JSON.stringify({
-                            "@context": "https://schema.org",
-                            "@type": "BreadcrumbList",
-                            "itemListElement": [
-                                { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pepmake.com/" },
-                                { "@type": "ListItem", "position": 2, "name": "Research Peptides", "item": "https://pepmake.com/products" },
-                                { "@type": "ListItem", "position": 3, "name": activeProduct?.name || '', "item": `https://pepmake.com/products/${activeProduct?.slug || activeProduct?.id || ''}` }
-                            ]
+                            '@context': 'https://schema.org',
+                            '@type': 'FAQPage',
+                            mainEntity: faqs.map(({ q, a }) => ({
+                                '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a },
+                            })),
                         })}
                     </script>
                 </Helmet>
                 <section className="product-detail-section">
                     <div className="section-container">
-                        <button 
-                            type="button" 
-                            className="btn btn-secondary btn-back"
-                            onClick={() => closeDetail()}
-                        >
-                            ← {t('products.backToCatalog')}
-                        </button>
-                        
+                        <Link to={catalogPath} className="btn btn-secondary btn-back">← {t('products.backToCatalog')}</Link>
+
                         <div className="detail-layout">
-                            {/* Left Image Column with Visual COA / HPLC Spectrum Proof Badges */}
                             <div className="detail-image-box" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                                <img
-                                    src={activeSpec.image || activeProduct.image}
-                                    alt={activeProduct.name}
-                                    className="detail-main-image"
-                                    loading="eager"
-                                    fetchPriority="high"
-                                    width="1200"
-                                    height="1200"
-                                    onClick={() => setLightboxImage(activeSpec.image || activeProduct.image)}
-                                    style={{ cursor: 'zoom-in' }}
-                                />
-                                
-                                {/* Visual QC Evidence & COA Download Card */}
-                                <div style={{ padding: '14px 16px', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>📊 Analytical HPLC &amp; MS Evidence</span>
-                                        <span style={{ fontSize: '0.72rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '2px 8px', borderRadius: '10px', fontWeight: 700 }}>Purity {activeProduct.purity}</span>
-                                    </div>
-                                    <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
-                                        Batch PM-2026 analytical certificate verified by High-Performance Liquid Chromatography.
-                                    </p>
-                                    <Link 
-                                        to="/quality" 
-                                        style={{
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            gap: '6px',
-                                            padding: '8px 12px',
-                                            fontSize: '0.8rem',
-                                            fontWeight: 700,
-                                            borderRadius: 'var(--border-radius-sm)',
-                                            backgroundColor: 'var(--bg-primary)',
-                                            border: '1px solid var(--accent-color)',
-                                            color: 'var(--accent-color)',
-                                            textDecoration: 'none',
-                                            boxShadow: '0 2px 6px rgba(13, 148, 136, 0.1)'
-                                        }}
-                                    >
-                                        📄 Preview &amp; Download Official COA (PDF) &rarr;
-                                    </Link>
+                                {detailImage ? (
+                                    <figure className="detail-product-photo">
+                                        <button type="button" className="detail-photo-preview" onClick={() => setLightboxImage(detailImage)} aria-label={'Enlarge photo of ' + activeProduct.name}>
+                                            <img src={detailImage} alt={activeProduct.name + ' packaging'} className="detail-main-image" fetchPriority="high" width="1200" height="1200" />
+                                        </button>
+                                        <figcaption>{imageCaption}</figcaption>
+                                    </figure>
+                                ) : (
+                                    <p className="detail-photo-unavailable">No photo is available for this pack.</p>
+                                )}
+                                <div className="detail-batch-documentation">
+                                    <h2>Batch documentation</h2>
+                                    {specCoa && (
+                                        <p>
+                                            <a href={specCoa.url} target="_blank" rel="noopener noreferrer">{pdfLinkLabel}</a>
+                                            {specCoa.lot ? ' · Tested lot ' + specCoa.lot : ' · Lot number unavailable in report'}
+                                        </p>
+                                    )}
+                                    <p>Ask QA for documentation for your exact pack and lot.</p>
+                                    <a className="btn btn-secondary btn-sm" href={`mailto:${SUPPORT_EMAIL}?subject=${qaSubject}&body=${qaBody}`}>Email QA for lot documentation</a>
                                 </div>
                             </div>
-                            
+
                             <div className="detail-content-box">
-                                <div className="detail-header-meta">
-                                    <span className="product-purity">{activeProduct.purity}</span>
-                                    <span className="product-badge">{activeProduct.badge}</span>
-                                </div>
-                                
-                                <h1 className="detail-product-title">
-                                    {activeProduct.name} <span className="detail-chemical-sub">{activeProduct.chemical}</span>
-                                </h1>
+                                {activeProduct.purity && activeProduct.category !== 'lab-supplies' && (
+                                    <div className="detail-header-meta"><span className="product-purity">Catalog purity {activeProduct.purity}</span></div>
+                                )}
+                                <h1 className="detail-product-title">{activeProduct.name}</h1>
+                                <div style={{ margin: '0 0 14px 0' }}><ShareLink url={pageUrl} /></div>
+                                <p className="detail-full-description">{description}</p>
 
-                                <div style={{ margin: '0 0 14px 0' }}>
-                                    <ShareLink />
-                                </div>
-
-                                <blockquote className="detail-quote-slogan">{activeProduct.slogan}</blockquote>
-                                <p className="detail-full-description">{activeProduct.desc}</p>
-                                
-                                <div className="detail-tags-row">
-                                    {activeProduct.tags.map((tag, idx) => (
-                                        <span key={idx} className="effect-tag">{tag}</span>
-                                    ))}
-                                </div>
-
-                                {/* Requirement 1: Specification Selector Dropdown + Per-mg Math Breakdown */}
-                                <div className="detail-options-block" style={{ marginTop: '18px', marginBottom: '18px' }}>
-                                    <label style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                        Select Specification Package:
-                                    </label>
-                                    <select 
-                                        value={activeSpecIndex}
-                                        onChange={(e) => handleSpecChange(activeProduct.id, Number(e.target.value))}
-                                        style={{
-                                            width: '100%',
-                                            height: '44px',
-                                            padding: '0 14px',
-                                            fontSize: '0.92rem',
-                                            fontWeight: 700,
-                                            borderRadius: 'var(--border-radius-sm)',
-                                            border: '1px solid var(--accent-color)',
-                                            backgroundColor: 'var(--bg-primary)',
-                                            color: 'var(--text-primary)',
-                                            cursor: 'pointer',
-                                            boxShadow: '0 2px 8px rgba(13, 148, 136, 0.12)'
-                                        }}
-                                    >
-                                        {activeProduct.specs.map((spec, idx) => {
-                                            const mgMatch = spec.qty.match(/(\d+(\.\d+)?)\s*mg/i);
-                                            const vialsMatch = spec.qty.match(/(\d+)\s*vial/i);
-                                            let unitPriceHint = '';
-                                            if (mgMatch && vialsMatch) {
-                                                const totalMg = parseFloat(mgMatch[1]) * parseInt(vialsMatch[1], 10);
-                                                if (totalMg > 0) {
-                                                    const perMg = (spec.price / totalMg).toFixed(2);
-                                                    unitPriceHint = ` (~$${perMg}/mg)`;
-                                                }
-                                            }
-                                            return (
-                                                <option key={idx} value={idx}>
-                                                    {spec.qty} — ${spec.price.toFixed(2)}{unitPriceHint}
-                                                </option>
-                                            );
-                                        })}
-                                    </select>
-                                    
-                                    {/* Unit Price Breakdown Indicator */}
-                                    {(() => {
-                                        const mgMatch = activeSpec.qty.match(/(\d+(\.\d+)?)\s*mg/i);
-                                        const vialsMatch = activeSpec.qty.match(/(\d+)\s*vial/i);
-                                        if (mgMatch && vialsMatch) {
-                                            const totalMg = parseFloat(mgMatch[1]) * parseInt(vialsMatch[1], 10);
-                                            const perMg = (activeSpec.price / totalMg).toFixed(2);
-                                            const perVial = (activeSpec.price / parseInt(vialsMatch[1], 10)).toFixed(2);
-                                            return (
-                                                <div style={{ marginTop: '8px', fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', gap: '14px' }}>
-                                                    <span>💡 <strong>${perVial}</strong> / vial</span>
-                                                    <span>⚖️ <strong>${perMg}</strong> / mg</span>
-                                                </div>
-                                            );
-                                        }
-                                        return null;
-                                    })()}
-                                </div>
-
-                                {/* Requirement 2: High Hierarchy Price Display */}
-                                <div className="detail-price-panel" style={{ marginBottom: '18px', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-                                    <span className="price-label" style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>Package Price:</span>
-                                    <span className="price-val" style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--accent-color)', fontFamily: 'var(--font-heading)' }}>
-                                        ${activeSpec.price.toFixed(2)}
-                                    </span>
-                                    <small className="price-unit" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>/ {activeSpec.qty}</small>
-                                </div>
+                                {activeSpec && <>
+                                    <div className="detail-options-block" style={{ margin: '18px 0' }}>
+                                        <label htmlFor="detail-pack">Select a pack</label>
+                                        <select id="detail-pack" className="form-input" value={activeSpecIndex} onChange={(event) => handleSpecChange(activeProduct.id, Number(event.target.value))}>
+                                            {activeProduct.specs.map((spec, index) => (
+                                                <option key={spec.specId || spec.qty} value={index}>{spec.qty} · {formatMoney(parseSpec(spec).price)} per box</option>
+                                            ))}
+                                        </select>
+                                        {activePack.perVial != null && (
+                                            <p className="detail-pack-unit-price">{formatMoney(activePack.perVial)} / vial{activePack.perUnit != null && ` · ${formatMoney(activePack.perUnit, activePack.unit === 'IU' ? 4 : 2)} / ${activePack.unit}`}</p>
+                                        )}
+                                    </div>
+                                    <div className="detail-price-panel">
+                                        <strong className="price-val">{formatMoney(activePack.price)}</strong> per box · {activeSpec.qty}
+                                    </div>
+                                </>}
 
                                 {/* Requirement 3: RUO Compliance Disclaimer Card */}
                                 <div style={{ padding: '10px 14px', backgroundColor: 'rgba(239, 68, 68, 0.06)', borderRadius: 'var(--border-radius-sm)', border: '1px solid rgba(239, 68, 68, 0.2)', marginBottom: '20px', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>⚠️</span>
-                                    <span><strong>Research Use Only (RUO):</strong> Compound sold strictly for laboratory R&amp;D experimentation. Not intended for human or animal therapeutic use.</span>
+                                    <span><strong>For laboratory research use only.</strong></span>
                                 </div>
 
-                                {/* Quality Refund Guarantee */}
-                                <div style={{
-                                    marginTop: '14px',
-                                    padding: '10px 14px',
-                                    borderRadius: 'var(--border-radius-sm)',
-                                    backgroundColor: 'rgba(13, 148, 136, 0.06)',
-                                    border: '1px solid rgba(13, 148, 136, 0.2)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '8px',
-                                    fontSize: '0.82rem',
-                                    fontWeight: 700,
-                                    color: 'var(--accent-color)',
-                                    textAlign: 'center',
-                                    justifyContent: 'center'
-                                }}>
-                                    🛡️ Not 99%+ Pure? Full Refund. Instantly.
-                                </div>
-
-                                {/* Requirement 2: Clear CTA Hierarchy (Primary: {t('products.addToCart')}, Secondary: {t('products.buyNow')}) */}
+                                {activeSpec && Number.isFinite(activePack.price) && activePack.price > 0 && (
                                 <div className="detail-action-buttons" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '100%', marginTop: '16px' }}>
                                     <button 
                                         type="button" 
@@ -508,79 +391,39 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                         ⚡ {t('products.buyNow')}
                                     </button>
                                 </div>
+                                )}
                             </div>
                         </div>
                     </div>
                 </section>
 
-                {relatedArticles.length > 0 && (
-                    <section style={{ background: 'var(--bg-primary)', padding: '40px 0 56px 0' }}>
-                        <div className="section-container">
-                            <div style={{ marginBottom: '22px' }}>
-                                <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>
-                                    Research Archive
-                                </h2>
-                                <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                                    Peer-reviewed context and lab guides related to {activeProduct.name}.
-                                </p>
-                            </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
-                                {relatedArticles.map(art => (
-                                    <Link
-                                        key={art.slug}
-                                        to={`/blog/${art.slug}`}
-                                        style={{
-                                            display: 'block',
-                                            background: 'var(--bg-secondary)',
-                                            border: '1px solid var(--border-color)',
-                                            borderRadius: 'var(--border-radius-md)',
-                                            overflow: 'hidden',
-                                            textDecoration: 'none',
-                                            transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                                            boxShadow: 'var(--shadow-sm)'
-                                        }}
-                                    >
-                                        {art.cover_image && (
-                                            <div style={{ height: '150px', overflow: 'hidden', background: 'var(--bg-tertiary)' }}>
-                                                <img
-                                                    src={art.cover_image}
-                                                    alt={art.title}
-                                                    loading="lazy"
-                                                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                                                />
-                                            </div>
-                                        )}
-                                        <div style={{ padding: '14px 16px' }}>
-                                            <div style={{ fontSize: '0.72rem', color: 'var(--accent-color)', fontWeight: 700, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                                {art.category}
-                                            </div>
-                                            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.4, marginBottom: '8px' }}>
-                                                {art.title}
-                                            </div>
-                                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                                                {art.excerpt}
-                                            </div>
-                                        </div>
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                    </section>
-                )}
-                
-                <InquiryModal 
-                    isOpen={isModalOpen}
-                    onClose={() => setIsModalOpen(false)}
-                    productName={`${activeProduct.name} (${activeProduct.chemical})`}
-                    selectedQty={activeSpec.qty}
+                <ProductResearchDetails
+                    product={activeProduct}
+                    products={products}
+                    selectedSpecIndex={activeSpecIndex}
+                    onSelectSpec={(index) => handleSpecChange(activeProduct.id, index)}
                 />
+
+                {imagePreview}
             </>
+        );
+    }
+
+    if (productQuery) {
+        return (
+            <section className="section-container product-detail-section">
+                <Helmet><title>Product unavailable | PEPMAKE</title><meta name="robots" content="noindex" /></Helmet>
+                <h1>Product unavailable</h1>
+                <Link to={catalogPath}>{t('products.backToCatalog')}</Link>
+            </section>
         );
     }
 
     return (
         <>
             <Helmet>
+                <title>{t('products.catalogTitle')}</title>
+                <meta name="description" content={t('products.catalogDesc')} />
                 <script type="application/ld+json">
                     {JSON.stringify({
                         "@context": "https://schema.org",
@@ -688,6 +531,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                     const activeSpecIndex = selectedSpecs[prod.id] || 0;
                                     const activeSpec = prod.specs ? (prod.specs[activeSpecIndex] || prod.specs[0]) : { qty: '', price: 0 };
                                     if (!activeSpec) return null;
+                                    const photo = productPhoto(prod, activeSpec);
 
                                     return (
                                         <div key={prod.id} className="product-card compact-card">
@@ -696,23 +540,22 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                 style={{ cursor: 'zoom-in' }}
                                                 title="Click image to enlarge • Click card to view details"
                                             >
-                                                <img
-                                                    src={activeSpec.image || prod.image}
+                                                {photo ? <img
+                                                    src={photo}
                                                     alt={`${prod.name} ${prod.chemical || ''}`}
                                                     className="product-card-image"
                                                     width="300"
                                                     height="300"
                                                     loading="lazy"
                                                     decoding="async"
-                                                    onClick={(e) => { e.stopPropagation(); setLightboxImage(activeSpec.image || prod.image); }}
-                                                />
+                                                    onClick={(e) => { e.stopPropagation(); setLightboxImage(photo); }}
+                                                /> : <span className="muted">No photo for this pack</span>}
                                             </div>
                                             <div className="product-header">
-                                                <span className="product-purity">{prod.purity}</span>
-                                                <Link to="/quality" className="coa-passed-badge" title="Click to verify Batch COA">✓ Passed COA</Link>
+                                                {prod.purity && prod.category !== 'lab-supplies' && <span className="product-purity">Catalog purity {prod.purity}</span>}
                                             </div>
                                             <Link
-                                                to={`/products/${prod.slug || prod.id}`}
+                                                to={`${catalogPath}/${prod.slug || prod.id}`}
                                                 className="product-name compact-title"
                                                 style={{ cursor: 'pointer', textAlign: 'center', display: 'block', textDecoration: 'none', color: 'inherit' }}
                                             >
@@ -771,14 +614,13 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
                                                  >
                                                      {t('products.addToCart')}
                                                  </button>
-                                                 <button 
-                                                     type="button"
+                                                 <Link
                                                      className="btn btn-secondary" 
                                                      style={{ flex: 1, padding: '6px 10px', fontSize: '0.8rem' }}
-                                                     onClick={() => openDetail(prod.id)}
+                                                     to={`${catalogPath}/${prod.slug || prod.id}`}
                                                  >
                                                      Details
-                                                 </button>
+                                                 </Link>
                                              </div>
                                         </div>
                                     );
@@ -822,91 +664,7 @@ export default function Products({ addToCart, showToast, checkoutNow }) {
             </section>
 
 
-            {/* Image Preview Modal */}
-            {lightboxImage && createPortal(
-                <div
-                    style={{
-                        position: 'fixed',
-                        inset: 0,
-                        zIndex: 99999,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '20px'
-                    }}
-                    onClick={() => setLightboxImage(null)}
-                >
-                    {/* Backdrop */}
-                    <div style={{
-                        position: 'absolute',
-                        inset: 0,
-                        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                        backdropFilter: 'blur(8px)',
-                        WebkitBackdropFilter: 'blur(8px)'
-                    }} />
-                    {/* Modal card */}
-                    <div
-                        style={{
-                            position: 'relative',
-                            maxWidth: 'min(92vw, 600px)',
-                            maxHeight: '90vh',
-                            backgroundColor: 'var(--bg-primary)',
-                            borderRadius: 'var(--border-radius-lg)',
-                            boxShadow: '0 24px 64px rgba(0,0,0,0.4)',
-                            overflow: 'hidden',
-                            display: 'flex',
-                            flexDirection: 'column'
-                        }}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        {/* Close button */}
-                        <button
-                            type="button"
-                            onClick={() => setLightboxImage(null)}
-                            aria-label="Close preview"
-                            style={{
-                                position: 'absolute',
-                                top: '10px',
-                                right: '10px',
-                                zIndex: 2,
-                                width: '36px',
-                                height: '36px',
-                                borderRadius: '50%',
-                                border: 'none',
-                                background: 'rgba(0,0,0,0.5)',
-                                color: '#fff',
-                                fontSize: '1.3rem',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                lineHeight: 1
-                            }}
-                        >
-                            &times;
-                        </button>
-                        <img
-                            src={lightboxImage}
-                            alt="Product preview"
-                            style={{
-                                width: '100%',
-                                height: 'auto',
-                                maxHeight: '85vh',
-                                objectFit: 'contain',
-                                display: 'block'
-                            }}
-                        />
-                    </div>
-                </div>,
-                document.body
-            )}
-
-            <InquiryModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                productName={modalProduct}
-                selectedQty={modalQty}
-            />
+            {imagePreview}
         </>
     );
 }

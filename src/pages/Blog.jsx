@@ -725,7 +725,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             {getRelatedProducts(activeArticle).map((comp, idx) => (
                                 <Link
                                     key={idx}
-                                    to={`/products?q=${encodeURIComponent(comp.name)}`}
+                                    to={`/products?detail=${encodeURIComponent(comp.name)}&q=${encodeURIComponent(comp.name)}`}
                                     style={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
@@ -919,7 +919,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                                 {getRelatedProducts(art).map((comp, cIdx) => (
                                                     <Link
                                                         key={cIdx}
-                                                        to={`/products?q=${encodeURIComponent(comp.name)}`}
+                                                        to={`/products?detail=${encodeURIComponent(comp.name)}&q=${encodeURIComponent(comp.name)}`}
                                                         style={{
                                                             display: 'inline-flex',
                                                             alignItems: 'center',

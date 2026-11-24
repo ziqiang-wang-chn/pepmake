@@ -45,7 +45,7 @@
   {"product_id":"TSM","specification":"2mg/vial x 10 vials","price":48,"original_price":null,"cost_rmb":190,"unit_weight":0.12},
   {"product_id":"TSM","specification":"5mg/vial x 10 vials","price":89,"original_price":null,"cost_rmb":350,"unit_weight":0.12},
   {"product_id":"TSM","specification":"10mg/vial x 10 vials","price":165,"original_price":null,"cost_rmb":650,"unit_weight":0.12},
-  {"product_id":"TSM","specification":"15mg/vial x 11 vials","price":244,"original_price":null,"cost_rmb":960,"unit_weight":0.12},
+  {"product_id":"TSM","specification":"15mg/vial x 10 vials","price":244,"original_price":null,"cost_rmb":960,"unit_weight":0.12},
   {"product_id":"TSM","specification":"20mg/vial x 10 vials","price":279,"original_price":null,"cost_rmb":1100,"unit_weight":0.12},
   {"product_id":"G2","specification":"5mg/vial x 10 vials","price":41,"original_price":null,"cost_rmb":160,"unit_weight":0.12},
   {"product_id":"G2","specification":"10mg/vial x 10 vials","price":56,"original_price":null,"cost_rmb":220,"unit_weight":0.12},
