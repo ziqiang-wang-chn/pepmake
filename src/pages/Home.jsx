@@ -40,9 +40,12 @@ const processSteps = [
 ];
 
 const standardCards = [
-    { image: "/chejian/chejian-2.webp?v=2" },
-    { image: "/chejian/chejian-3.webp?v=2" },
-    { image: "/chejian/chejian-4.webp?v=2" }
+    { image: "/chejian/chejian-2.webp?v=3" },
+    { image: "/chejian/chejian-9.webp?v=3" },
+    { image: "/chejian/chejian-6.webp?v=3" },
+    { image: "/chejian/chejian-7.webp?v=3" },
+    { image: "/chejian/chejian-8.webp?v=3" },
+    { image: "/chejian/chejian-3.webp?v=3" }
 ];
 
 const hotProductsData = [
@@ -507,6 +510,45 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             {/* Global press coverage marquee — grayscale logos, centered outlet summary */}
             <PressMarquee />
 
+            {/* Sterile Cleanroom & Quality Standards Grid - Display ONLY images */}
+            <section className="cleanroom-standards-section">
+                <div className="section-container">
+                    <div className="section-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
+                        <h2 className="section-title">{t('home.cleanroomTitle')}</h2>
+                    </div>
+
+                    {/* Desktop Grid (visible on PC) */}
+                    <div className="standards-grid desktop-only-grid">
+                        {standardCards.map((card, idx) => (
+                            <div key={idx} className="standard-card">
+                                <div className="standard-card-image-wrapper">
+                                    <img src={card.image} alt="Cleanroom Facility" className="standard-card-image" loading="lazy" decoding="async" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Mobile Horizontal Swipeable Container (Request 4: 左右滑动) */}
+                    <div className="standards-mobile-carousel">
+                        <div className="carousel-swipe-container" style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', gap: '14px', paddingBottom: '12px', WebkitOverflowScrolling: 'touch' }}>
+                            {standardCards.map((card, idx) => (
+                                <div key={idx} className="standard-card" style={{ flex: '0 0 85%', scrollSnapAlign: 'center' }}>
+                                    <div className="standard-card-image-wrapper">
+                                        <img
+                                            src={card.image}
+                                            alt="Cleanroom Facility"
+                                            className="standard-card-image"
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             {/* Hot Peptides Module (Top 4 Trending) */}
             <section id="hot-peptides" className="hot-peptides-section">
                 <div className="section-container">
@@ -791,44 +833,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                     {renderActiveSVG()}
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Sterile Cleanroom & Quality Standards Grid - Display ONLY images */}
-            <section className="cleanroom-standards-section">
-                <div className="section-container">
-                    <div className="section-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
-                        <h2 className="section-title">{t('home.cleanroomTitle')}</h2>
-                    </div>
-
-                    {/* Desktop Grid (visible on PC) */}
-                    <div className="standards-grid desktop-only-grid">
-                        {standardCards.map((card, idx) => (
-                            <div key={idx} className="standard-card">
-                                <div className="standard-card-image-wrapper">
-                                    <img src={card.image} alt="Cleanroom Facility" className="standard-card-image" />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Mobile Horizontal Swipeable Container (Request 4: 左右滑动) */}
-                    <div className="standards-mobile-carousel">
-                        <div className="carousel-swipe-container" style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', gap: '14px', paddingBottom: '12px', WebkitOverflowScrolling: 'touch' }}>
-                            {standardCards.map((card, idx) => (
-                                <div key={idx} className="standard-card" style={{ flex: '0 0 85%', scrollSnapAlign: 'center' }}>
-                                    <div className="standard-card-image-wrapper">
-                                        <img
-                                            src={card.image}
-                                            alt="Cleanroom Facility"
-                                            className="standard-card-image"
-                                            loading="lazy"
-                                        />
-                                    </div>
-                                </div>
-                            ))}
                         </div>
                     </div>
                 </div>
