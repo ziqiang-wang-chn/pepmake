@@ -177,15 +177,8 @@ export function PressMarquee() {
     );
 
     return (
-        <section className="press-marquee" aria-labelledby="press-marquee-heading">
+        <section className="press-marquee" aria-label="Press coverage of peptide research">
             <div className="section-container">
-                <div className="press-marquee-header">
-                    <span className="press-eyebrow">Global Media Coverage of Peptide Science</span>
-                    <h2 id="press-marquee-heading" className="press-title">
-                        Peptide Research Featured Across Major Outlets
-                    </h2>
-                </div>
-
                 <div className="press-viewport" ref={viewportRef}>
                     <div className="press-track">
                         {renderGroup(false)}
@@ -195,27 +188,23 @@ export function PressMarquee() {
 
                 <div className="press-summary" aria-live="polite">
                     <div key={active.id} className="press-summary-inner">
-                        <div className="press-summary-meta">
-                            <span className="press-summary-outlet">{active.name}</span>
-                            <span className="press-summary-date">{active.date}</span>
-                        </div>
-                        <h3 className="press-summary-title">{active.title}</h3>
-                        <p className="press-summary-text">{active.summary}</p>
                         <a
                             className="press-summary-link"
                             href={active.url}
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            Read original report <span aria-hidden="true">↗</span>
+                            <span className="press-summary-outlet">{active.name}</span>
+                            <span className="press-summary-meta"> · {active.date}</span>
+                            {' '}
+                            <span className="press-summary-title">{active.title}</span>
+                            <span className="press-summary-arrow" aria-hidden="true"> ↗</span>
                         </a>
                     </div>
                 </div>
 
                 <p className="press-disclaimer">
-                    Third-party coverage concerns the cited peptide medications and studies.
-                    Names and logos belong to their respective owners; inclusion does not imply
-                    endorsement of PEPMAKE.
+                    Coverage concerns the cited peptide medications and studies; logos belong to their owners and imply no PEPMAKE endorsement.
                 </p>
             </div>
         </section>
