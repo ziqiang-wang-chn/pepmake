@@ -40,6 +40,7 @@ export default function Footer() {
                         <h4 className="footer-col-title">{t('footer.explore')}</h4>
                         <ul className="footer-nav-list">
                             <li><Link to="/blog" className="footer-nav-link">{t('footer.blog')}</Link></li>
+                            <li><Link to="/feedback" className="footer-nav-link">{t('nav.blog')}</Link></li>
                             <li><Link to="/partner" className="footer-nav-link">{t('footer.partner')}</Link></li>
                             <li><Link to="/about" className="footer-nav-link">{t('footer.about')}</Link></li>
                             <li><Link to="/faq" className="footer-nav-link">{t('nav.faq')}</Link></li>

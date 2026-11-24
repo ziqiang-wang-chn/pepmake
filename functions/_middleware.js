@@ -49,7 +49,7 @@ export async function onRequest(context) {
     // Real 404 for unknown top-level routes (prevents soft-404 crawl-budget waste
     // and accidental indexing of empty SPA shells). Known structural routes
     // (/products/<slug>, /blog/<slug>, /category/<slug>, /es/*, assets, /api still pass).
-    const KNOWN_TOP = ['about','blog','bossx','category','checkout','contact','custom','faq','partner','partner-signup','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
+    const KNOWN_TOP = ['about','blog','bossx','category','checkout','contact','custom','faq','feedback','partner','partner-signup','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
     // Any top-level segment that carries at least one prerender route is a real page.
     // Derived from the route table so a new static page (e.g. /after-sales) is not
     // 404'd by the middleware just because nobody updated this list by hand.

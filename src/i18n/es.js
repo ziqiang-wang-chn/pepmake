@@ -18,6 +18,7 @@ export default {
     'nav.customization': 'Personalización',
     'nav.coas': 'COA',
     'nav.research': 'Investigación',
+    'nav.blog': 'Blog',
     'nav.faq': 'FAQ',
     'nav.contact': 'Contacto',
     'footer.brand': 'PEPMAKE',
@@ -446,4 +447,20 @@ export default {
     'shipping.dispatchDays': '{n} días en tránsito',
     'checkout.manualUnsupported': 'Los pagos manuales ya no están disponibles',
     'checkout.manualUnsupportedBody': 'Pague con criptomoneda (OxaPay) o contáctenos por WhatsApp, Telegram o Messenger para gestionar su pedido.',
+
+    // ---------- Opiniones de clientes (/feedback) ----------
+    'feedback.title': 'Opiniones de clientes | PEPMAKE',
+    'feedback.desc': 'Notas breves de investigadores y compradores sobre envío, embalaje, análisis y liquidación, cada una con la captura de pantalla de la que proviene.',
+    'feedback.kicker': 'OPINIONES DE CLIENTES',
+    'feedback.h1': 'Lo que escriben los compradores cuando llega el paquete',
+    'feedback.intro': 'Notas breves con las palabras del propio cliente, cada una junto a la captura de la que sale. Nombres, números y referencias de pedido se pixelan antes de publicar cualquier cosa.',
+    'feedback.emptyTitle': 'Estamos reuniendo las primeras notas',
+    'feedback.emptyBody': 'Publicamos una nota solo cuando el cliente acepta y la captura puede compartirse sin datos personales. Mientras tanto, la biblioteca de COA y la galería de envíos muestran la misma cadena de evidencia.',
+    'feedback.emptyCta1': 'Abrir la biblioteca de COA',
+    'feedback.emptyCta2': 'Ver envíos recientes',
+    'feedback.count': '{n} notas publicadas',
+    'feedback.badgeVerified': 'Pedido verificado',
+    'feedback.viewScreenshot': 'Abrir captura',
+    'feedback.close': 'Cerrar',
+    'feedback.screenshotAlt': 'Captura de mensaje de cliente',
 };

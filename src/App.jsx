@@ -22,6 +22,7 @@ const Terms = lazy(() => import('./pages/Terms'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Shipping = lazy(() => import('./pages/Shipping'));
 const AfterSales = lazy(() => import('./pages/AfterSales'));
+const Feedback = lazy(() => import('./pages/Feedback'));
 const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Blog = lazy(() => import('./pages/Blog'));
@@ -48,6 +49,7 @@ function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, sh
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/shipping" element={<Shipping />} />
                 <Route path="/after-sales" element={<AfterSales />} />
+                <Route path="/feedback" element={<Feedback />} />
                 <Route path="/bossx" element={<Admin />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<Blog />} />

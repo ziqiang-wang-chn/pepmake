@@ -18,6 +18,7 @@ export default {
     'nav.customization': 'Customization',
     'nav.coas': 'COAs',
     'nav.research': 'Research',
+    'nav.blog': 'Blog',
     'nav.faq': 'FAQ',
     'nav.contact': 'Contact',
     'footer.brand': 'PEPMAKE',
@@ -568,5 +569,21 @@ export default {
     'shipping.dispatchDays': '{n} days in transit',
     'checkout.manualUnsupported': 'Manual payments are no longer supported',
     'checkout.manualUnsupportedBody': 'Please pay with cryptocurrency (OxaPay) or contact us via WhatsApp, Telegram or Messenger to arrange your order.',
+
+    // ---------- Customer feedback (/feedback) ----------
+    'feedback.title': 'Customer Feedback | PEPMAKE',
+    'feedback.desc': 'Short notes from researchers and buyers about dispatch, packaging, testing and settlement — each one shown with the screenshot it came from.',
+    'feedback.kicker': 'CUSTOMER FEEDBACK',
+    'feedback.h1': 'What buyers write once the parcel lands',
+    'feedback.intro': "Short notes in the customer's own words, each paired with the screenshot it came from. Names, numbers and order references are pixelated out before anything is published.",
+    'feedback.emptyTitle': 'The first notes are being collected',
+    'feedback.emptyBody': 'A note goes up only when the customer agrees and the screenshot can be shared with personal details removed. Until then, the COA library and the dispatch gallery carry the same trail of evidence.',
+    'feedback.emptyCta1': 'Open the COA library',
+    'feedback.emptyCta2': 'See recent dispatches',
+    'feedback.count': '{n} published notes',
+    'feedback.badgeVerified': 'Order verified',
+    'feedback.viewScreenshot': 'Open screenshot',
+    'feedback.close': 'Close',
+    'feedback.screenshotAlt': 'Customer message screenshot',
 };
 

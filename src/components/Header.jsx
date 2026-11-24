@@ -11,12 +11,15 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
     const [isSearching, setIsSearching] = useState(false);
     const navigate = useNavigate();
 
-    const isProducts = currentPath.startsWith('/products');
-    const isCustom = currentPath.startsWith('/custom');
-    const isQuality = currentPath.startsWith('/quality');
-    const isBlog = currentPath.startsWith('/blog');
-    const isFaq = currentPath.startsWith('/faq');
-    const isContact = currentPath.startsWith('/contact');
+    // Nav highlighting works on both the English and the /es site.
+    const navPath = currentPath.replace(/^\/es(?=\/|$)/, '') || '/';
+    const isProducts = navPath.startsWith('/products');
+    const isCustom = navPath.startsWith('/custom');
+    const isQuality = navPath.startsWith('/quality');
+    const isBlog = navPath.startsWith('/blog');
+    const isFeedback = navPath.startsWith('/feedback');
+    const isFaq = navPath.startsWith('/faq');
+    const isContact = navPath.startsWith('/contact');
 
     // 100% Dynamic & Asynchronous search directly against D1 Database API (/api/products?q=...)
     useEffect(() => {
@@ -112,6 +115,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                         <Link to="/custom" className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.customization')}</Link>
                         <Link to="/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.coas')}</Link>
                         <Link to="/blog" className={`nav-link ${isBlog ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.research')}</Link>
+                        <Link to="/feedback" className={`nav-link ${isFeedback ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.blog')}</Link>
                         <Link to="/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.faq')}</Link>
                         <Link to="/contact" className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.contact')}</Link>
                     </nav>
