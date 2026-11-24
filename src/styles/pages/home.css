@@ -1376,11 +1376,65 @@
     overflow-x: hidden;
 }
 
-.standards-grid {
+/* Single-row scroller: one horizontal track, arrows on desktop, swipe on mobile */
+.standards-row {
+    position: relative;
     margin-top: 48px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 32px;
+}
+
+.standards-row-track {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 24px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    cursor: grab;
+    /* keep hover lift from being clipped */
+    padding: 4px 2px 12px;
+    margin: -4px -2px 0;
+}
+
+.standards-row-track::-webkit-scrollbar {
+    display: none;
+}
+
+.standards-row-track:active {
+    cursor: grabbing;
+}
+
+.standards-row-nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.standards-nav-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 1.35rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    box-shadow: var(--shadow-sm);
+}
+
+.standards-nav-btn:hover {
+    border-color: rgba(13, 148, 136, 0.45);
+    color: var(--accent-color);
+    box-shadow: 0 8px 20px rgba(13, 148, 136, 0.08);
 }
 
 .standard-card {
@@ -1394,6 +1448,8 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    flex: 0 0 clamp(250px, 22vw, 340px);
+    scroll-snap-align: start;
 }
 
 .standard-card:hover {
@@ -1404,8 +1460,10 @@
 
 .standard-card-image-wrapper {
     width: 100%;
-    height: 280px;
+    height: auto;
+    aspect-ratio: 3 / 4;
     overflow: hidden;
+    flex: 0 0 auto;
 }
 
 .standard-card-image {
@@ -1786,6 +1844,18 @@
     }
     .standards-mobile-carousel .standard-card-image-wrapper {
         height: 320px;
+    }
+
+    /* Mobile: single-row scroller — hide arrows, wide cards, native swipe */
+    .standards-row-nav {
+        display: none;
+    }
+    .standard-card {
+        flex: 0 0 82%;
+    }
+    .standards-row-track {
+        gap: 14px;
+        overflow-x: auto;
     }
 
     .assurance-grid {

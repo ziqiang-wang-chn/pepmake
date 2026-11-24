@@ -93,7 +93,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const { t } = useI18n();
     const navigate = useNavigate();
     const [activeStep, setActiveStep] = useState(0);
-    const [activeSlide, setActiveSlide] = useState(0);
     const [partnerIndex, setPartnerIndex] = useState(0);
     const [partnerTouchStartX, setPartnerTouchStartX] = useState(0);
     const [partnerIsDragging, setPartnerIsDragging] = useState(false);
@@ -122,6 +121,39 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     }, [viewportWidth, partners.length]);
     const heroCardRef = useRef(null);
     const [lightboxImage, setLightboxImage] = useState(null);
+
+    // --- Cleanroom single-row scroller (desktop + mobile share one track) ---
+    const standardsTrackRef = useRef(null);
+    const standardsDragRef = useRef({ active: false, startX: 0, startScroll: 0, moved: false });
+
+    const scrollStandards = (dir) => {
+        const el = standardsTrackRef.current;
+        if (!el) return;
+        const card = el.querySelector('.standard-card');
+        const step = card ? card.getBoundingClientRect().width + 24 : el.clientWidth * 0.8;
+        el.scrollBy({ left: dir * step, behavior: 'smooth' });
+    };
+
+    const onStandardsPointerDown = (e) => {
+        if (e.pointerType === 'touch') return; // touch keeps native momentum scrolling
+        const el = standardsTrackRef.current;
+        if (!el) return;
+        standardsDragRef.current = { active: true, startX: e.clientX, startScroll: el.scrollLeft, moved: false };
+    };
+
+    const onStandardsPointerMove = (e) => {
+        const st = standardsDragRef.current;
+        if (!st.active) return;
+        const el = standardsTrackRef.current;
+        if (!el) return;
+        const dx = e.clientX - st.startX;
+        if (Math.abs(dx) > 4) st.moved = true;
+        el.scrollLeft = st.startScroll - dx;
+    };
+
+    const onStandardsPointerUp = () => {
+        standardsDragRef.current.active = false;
+    };
 
     // Callback ref: fires when the chart element mounts.
     // Creates an IntersectionObserver immediately on DOM attachment to trigger the draw animation.
@@ -517,22 +549,18 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         <h2 className="section-title">{t('home.cleanroomTitle')}</h2>
                     </div>
 
-                    {/* Desktop Grid (visible on PC) */}
-                    <div className="standards-grid desktop-only-grid">
-                        {standardCards.map((card, idx) => (
-                            <div key={idx} className="standard-card">
-                                <div className="standard-card-image-wrapper">
-                                    <img src={card.image} alt="Cleanroom Facility" className="standard-card-image" loading="lazy" decoding="async" />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Mobile Horizontal Swipeable Container (Request 4: 左右滑动) */}
-                    <div className="standards-mobile-carousel">
-                        <div className="carousel-swipe-container" style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', gap: '14px', paddingBottom: '12px', WebkitOverflowScrolling: 'touch' }}>
+                    {/* Single-row horizontal scroller — same track on desktop and mobile */}
+                    <div className="standards-row">
+                        <div
+                            className="standards-row-track"
+                            ref={standardsTrackRef}
+                            onPointerDown={onStandardsPointerDown}
+                            onPointerMove={onStandardsPointerMove}
+                            onPointerUp={onStandardsPointerUp}
+                            onPointerLeave={onStandardsPointerUp}
+                        >
                             {standardCards.map((card, idx) => (
-                                <div key={idx} className="standard-card" style={{ flex: '0 0 85%', scrollSnapAlign: 'center' }}>
+                                <div key={idx} className="standard-card">
                                     <div className="standard-card-image-wrapper">
                                         <img
                                             src={card.image}
@@ -540,10 +568,16 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                             className="standard-card-image"
                                             loading="lazy"
                                             decoding="async"
+                                            draggable="false"
                                         />
                                     </div>
                                 </div>
                             ))}
+                        </div>
+
+                        <div className="standards-row-nav">
+                            <button type="button" className="standards-nav-btn" aria-label="Previous facility photo" onClick={() => scrollStandards(-1)}>&#8249;</button>
+                            <button type="button" className="standards-nav-btn" aria-label="Next facility photo" onClick={() => scrollStandards(1)}>&#8250;</button>
                         </div>
                     </div>
                 </div>
