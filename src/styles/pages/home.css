@@ -1376,65 +1376,84 @@
     overflow-x: hidden;
 }
 
-/* Single-row scroller: one horizontal track, arrows on desktop, swipe on mobile */
-.standards-row {
+/* Auto-scrolling marquee: two identical sets, shifted by one set + one gap = seamless loop */
+.standards-marquee {
+    --marquee-gap: 24px;
+    --marquee-duration: 52s;
     position: relative;
     margin-top: 48px;
+    overflow: hidden;
 }
 
-.standards-row-track {
+/* soft fade on both edges so cards dissolve instead of getting chopped */
+.standards-marquee::before,
+.standards-marquee::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 64px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.standards-marquee::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--bg-secondary) 0%, transparent 100%);
+}
+
+.standards-marquee::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--bg-secondary) 0%, transparent 100%);
+}
+
+.standards-marquee-viewport {
+    overflow: hidden;
+    /* breathing room so the hover lift + shadow are not clipped by the track */
+    padding: 8px 0 14px;
+}
+
+.standards-marquee-track {
     display: flex;
-    flex-wrap: nowrap;
-    gap: 24px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scroll-padding-left: 0;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    cursor: grab;
-    /* keep hover lift from being clipped */
-    padding: 4px 2px 12px;
-    margin: -4px -2px 0;
+    width: max-content;
+    gap: var(--marquee-gap);
+    animation: standards-marquee-scroll var(--marquee-duration) linear infinite;
+    will-change: transform;
 }
 
-.standards-row-track::-webkit-scrollbar {
-    display: none;
-}
-
-.standards-row-track:active {
-    cursor: grabbing;
-}
-
-.standards-row-nav {
+.standards-marquee-set {
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 20px;
+    flex: 0 0 auto;
+    gap: var(--marquee-gap);
 }
 
-.standards-nav-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: 1px solid var(--border-color);
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    font-size: 1.35rem;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: var(--transition-smooth);
-    box-shadow: var(--shadow-sm);
+@keyframes standards-marquee-scroll {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(calc(-50% - (var(--marquee-gap) / 2)), 0, 0);
+    }
 }
 
-.standards-nav-btn:hover {
-    border-color: rgba(13, 148, 136, 0.45);
-    color: var(--accent-color);
-    box-shadow: 0 8px 20px rgba(13, 148, 136, 0.08);
+/* pause on hover so a visitor can actually look at a photo */
+.standards-marquee:hover .standards-marquee-track {
+    animation-play-state: paused;
+}
+
+/* accessibility: no motion, swipe instead */
+@media (prefers-reduced-motion: reduce) {
+    .standards-marquee-track {
+        animation: none;
+    }
+    .standards-marquee-viewport {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .standards-marquee-viewport::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 .standard-card {
@@ -1449,13 +1468,20 @@
     flex-direction: column;
     align-items: stretch;
     flex: 0 0 clamp(250px, 22vw, 340px);
-    scroll-snap-align: start;
 }
 
 .standard-card:hover {
     border-color: rgba(13, 148, 136, 0.4);
     box-shadow: 0 10px 30px rgba(13, 148, 136, 0.05);
     transform: translateY(-4px);
+}
+
+.standard-card-image-wrapper {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    flex: 0 0 auto;
 }
 
 .standard-card-image-wrapper {
@@ -1846,16 +1872,13 @@
         height: 320px;
     }
 
-    /* Mobile: single-row scroller — hide arrows, wide cards, native swipe */
-    .standards-row-nav {
-        display: none;
+    /* Mobile: marquee keeps drifting, tighter gap, narrower cards */
+    .standards-marquee {
+        --marquee-gap: 14px;
+        --marquee-duration: 42s;
     }
     .standard-card {
-        flex: 0 0 82%;
-    }
-    .standards-row-track {
-        gap: 14px;
-        overflow-x: auto;
+        flex: 0 0 250px;
     }
 
     .assurance-grid {
