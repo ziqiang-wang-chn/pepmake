@@ -581,6 +581,7 @@ export default {
     'feedback.emptyCta1': 'Open the COA library',
     'feedback.emptyCta2': 'See recent dispatches',
     'feedback.count': '{n} published notes',
+    'feedback.countOne': '1 note published',
     'feedback.badgeVerified': 'Order verified',
     'feedback.viewScreenshot': 'Open screenshot',
     'feedback.close': 'Close',

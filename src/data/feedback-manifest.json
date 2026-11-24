@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-11-24T02:18:42.692Z",
+  "outputDir": "public/images/feedback",
+  "count": 1,
+  "items": [
+    {
+      "sourceFile": "9-watermarked.jpeg",
+      "base": "feedback-001",
+      "seq": 1,
+      "width": 739,
+      "height": 1600,
+      "exifDate": null,
+      "exifHadGps": false,
+      "masked": true,
+      "files": {
+        "480": {
+          "w": 480,
+          "h": 1039,
+          "bytes": 46614
+        },
+        "960": {
+          "w": 739,
+          "h": 1600,
+          "bytes": 78542
+        },
+        "1440": {
+          "w": 739,
+          "h": 1600,
+          "bytes": 78542
+        }
+      }
+    }
+  ]
+}

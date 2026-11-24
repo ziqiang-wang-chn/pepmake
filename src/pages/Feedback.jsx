@@ -25,12 +25,29 @@ function srcSet(base) {
     return [480, 960, 1440].map(w => `/images/feedback/${base}-${w}.webp ${w}w`).join(', ');
 }
 
+/** Pick the language variant of a field that may be a string or { en, es }. */
+function pick(field, lang) {
+    if (!field) return '';
+    if (typeof field === 'string') return field;
+    return field[lang] || field.en || '';
+}
+
+/** Body may be one string or an array of paragraphs. */
+function paragraphs(field, lang) {
+    if (!field) return [];
+    if (typeof field === 'string') return [field];
+    const value = field[lang] || field.en;
+    if (!value) return [];
+    return Array.isArray(value) ? value : [value];
+}
+
 export default function Feedback() {
     const { t, lang } = useI18n();
     const [openEntry, setOpenEntry] = useState(null);
 
     const records = useMemo(
-        () => FEEDBACK.filter(e => e && e.base && e.quote).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
+        () => FEEDBACK.filter(e => e && e.base && (e.quote || e.body))
+            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
         []
     );
 
@@ -41,9 +58,7 @@ export default function Feedback() {
         return () => document.removeEventListener('keydown', onKey);
     }, [openEntry]);
 
-    const quoteOf = (e) => e.quote[lang] || e.quote.en || '';
-    const altOf = (e) => (e.alt && (e.alt[lang] || e.alt.en)) || t('feedback.screenshotAlt');
-
+    const altOf = (e) => pick(e.alt, lang) || t('feedback.screenshotAlt');
     const canonical = lang === 'es' ? 'https://pepmake.com/es/feedback' : 'https://pepmake.com/feedback';
 
     return (
@@ -77,10 +92,12 @@ export default function Feedback() {
                         </div>
                     ) : (
                         <>
-                            <p className="fb-count">{t('feedback.count', { n: records.length })}</p>
-                            <div className="fb-grid">
+                            <p className="fb-count">
+                                {records.length === 1 ? t('feedback.countOne') : t('feedback.count', { n: records.length })}
+                            </p>
+                            <div className="fb-list">
                                 {records.map((e) => (
-                                    <article className="fb-card" key={e.id || e.base}>
+                                    <article className="fb-entry" key={e.id || e.base}>
                                         <button
                                             type="button"
                                             className="fb-shot"
@@ -90,7 +107,7 @@ export default function Feedback() {
                                             <img
                                                 src={`/images/feedback/${e.base}-960.webp`}
                                                 srcSet={srcSet(e.base)}
-                                                sizes="(max-width: 720px) 92vw, (max-width: 1080px) 46vw, 320px"
+                                                sizes="(max-width: 900px) 92vw, 300px"
                                                 width={e.w || 960}
                                                 height={e.h || 1440}
                                                 alt={altOf(e)}
@@ -99,16 +116,25 @@ export default function Feedback() {
                                             />
                                         </button>
 
-                                        <blockquote className="fb-quote">&ldquo;{quoteOf(e)}&rdquo;</blockquote>
+                                        <div className="fb-body">
+                                            {pick(e.heading, lang) && <h2 className="fb-heading">{pick(e.heading, lang)}</h2>}
 
-                                        <div className="fb-meta">
-                                            {e.product && <span className="fb-meta-item">{e.product}</span>}
-                                            {e.country && <span className="fb-meta-item">{regionName(e.country, lang)}</span>}
-                                            {e.date && <time className="fb-meta-item" dateTime={e.date}>{e.date}</time>}
-                                            {e.verified && <span className="fb-badge">{t('feedback.badgeVerified')}</span>}
+                                            {e.quote && (
+                                                <blockquote className="fb-quote">&ldquo;{pick(e.quote, lang)}&rdquo;</blockquote>
+                                            )}
+
+                                            {paragraphs(e.body, lang).map((p, i) => (
+                                                <p className="fb-paragraph" key={i}>{p}</p>
+                                            ))}
+
+                                            <div className="fb-meta">
+                                                {e.product && <span className="fb-meta-item">{e.product}</span>}
+                                                {e.country && <span className="fb-meta-item">{regionName(e.country, lang)}</span>}
+                                                {e.date && <time className="fb-meta-item" dateTime={e.date}>{e.date}</time>}
+                                                {e.verified && <span className="fb-badge">{t('feedback.badgeVerified')}</span>}
+                                                {e.source && <span className="fb-meta-item fb-source">{SOURCE_LABEL[e.source] || SOURCE_LABEL.other}</span>}
+                                            </div>
                                         </div>
-
-                                        <span className="fb-source">{SOURCE_LABEL[e.source] || SOURCE_LABEL.other}</span>
                                     </article>
                                 ))}
                             </div>

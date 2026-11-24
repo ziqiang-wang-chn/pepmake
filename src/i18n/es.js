@@ -459,6 +459,7 @@ export default {
     'feedback.emptyCta1': 'Abrir la biblioteca de COA',
     'feedback.emptyCta2': 'Ver envíos recientes',
     'feedback.count': '{n} notas publicadas',
+    'feedback.countOne': '1 nota publicada',
     'feedback.badgeVerified': 'Pedido verificado',
     'feedback.viewScreenshot': 'Abrir captura',
     'feedback.close': 'Cerrar',
