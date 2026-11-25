@@ -5,6 +5,8 @@ import { useI18n } from '../i18n';
 import CONTACT_CONFIG from '../config/contactConfig';
 import '../styles/pages/custom.css';
 
+const capChartPath = import.meta.env.DEV ? '/images/cap-chart-p01-13mm' : '/r2/images/cap-chart-p01-13mm';
+
 export default function Custom() {
     const { t } = useI18n();
     const [userName, setUserName] = useState('');
@@ -86,37 +88,104 @@ export default function Custom() {
             </Helmet>
 
             <div className="customizer-page-wrapper">
-                {/* 1. TOP HERO SECTION: Re-positioned as Full-Spectrum Custom Entry */}
                 <section className="page-hero">
                     <div className="section-container">
-                        <span className="page-eyebrow">PEPMAKE&#174; ONE-STOP CUSTOMIZATION</span>
-                        <h1 className="page-title">{t('custom.h1')}</h1>
-                        <p className="page-subtitle">
-                            From sequence synthesis to OEM private labeling (custom tags, vial cap colors, specialized vials), delivering end-to-end scientific and commercial customization.
-                        </p>
-
-                        {/* 3 Key Promise Badges */}
-                        <div className="custom-promise-grid">
-                            <div className="card promise-card">
-                                <h4 className="promise-title">100% NDA Protected</h4>
-                                <span className="promise-sub">Strict Intellectual Confidentiality</span>
+                        <div className="custom-hero-grid">
+                            <div className="custom-hero-copy">
+                                <h1 className="page-title">{t('custom.h1')}</h1>
+                                <p className="page-subtitle">
+                                    Custom peptide synthesis and OEM packaging, including vial caps, labels and vials.
+                                </p>
                             </div>
-
-                            <div className="card promise-card">
-                                <h4 className="promise-title">24h Technical Response</h4>
-                                <span className="promise-sub">Lab Specialist 1-on-1 Feasibility</span>
+                            <a className="custom-hero-cap" href={capChartPath + '.png'} target="_blank" rel="noopener noreferrer">
+                                <img src={capChartPath + '.webp'} alt="" width="1000" height="1248" />
+                                <span>P-01 · 13 mm — {t('custom.spec.zoom')}</span>
+                            </a>
+                            <div className="custom-hero-actions">
+                                <a className="btn btn-primary" href="#custom-quote">{t('custom.cta')}</a>
+                                <a className="spec-policy-link" href="#specifications">{t('custom.spec.kicker')}</a>
                             </div>
+                        </div>
 
-                            <div className="card promise-card">
-                                <h4 className="promise-title">End-to-End OEM / Private Label</h4>
-                                <span className="promise-sub">Turnkey Filling, Caps &amp; Boxes</span>
+                    </div>
+                </section>
+
+                <section id="specifications" className="section-y">
+                    <div className="section-container">
+                        <div className="section-head is-left">
+                            <span className="section-tag">{t('custom.spec.kicker')}</span>
+                            <h2 className="section-title">{t('custom.spec.heading')}</h2>
+                            <p className="section-desc">{t('custom.spec.intro')}</p>
+                        </div>
+
+                        {/* Vial and neck matrix */}
+                        <div className="card is-static spec-block">
+                            <h3 className="spec-block-title">{t('custom.spec.vialHeading')}</h3>
+                            <p className="spec-block-body">{t('custom.spec.vialBody')}</p>
+                            <div className="spec-table-scroll">
+                                <table className="spec-table">
+                                    <thead>
+                                        <tr>
+                                            <th>{t('custom.spec.colVial')}</th>
+                                            <th>{t('custom.spec.colNeck')}</th>
+                                            <th>{t('custom.spec.colCap')}</th>
+                                            <th>{t('custom.spec.colGlass')}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {[
+                                            { vial: '3 ml', neck: '13 mm', cap: 'P-01', glass: t('custom.spec.glassClear') },
+                                            { vial: '5 ml', neck: '20 mm', cap: 'P-02', glass: t('custom.spec.glassClear') },
+                                            { vial: '10 ml', neck: '20 mm', cap: 'P-02', glass: t('custom.spec.glassClear') },
+                                            { vial: 'All sizes', neck: '&#8212;', cap: 'P-01 / P-02', glass: t('custom.spec.glassAmber') },
+                                        ].map((row, idx) => (
+                                            <tr key={idx}>
+                                                <td>{row.vial}</td>
+                                                <td>{row.neck}</td>
+                                                <td>{row.cap}</td>
+                                                <td>{row.glass}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             </div>
+                        </div>
+
+                        {/* Cap colour charts */}
+                        <div id="cap-colours" className="card is-static spec-block">
+                            <h3 className="spec-block-title">{t('custom.spec.capHeading')}</h3>
+                            <p className="spec-block-body">{t('custom.spec.capBody')}</p>
+                            <div className="spec-note-box">
+                                <h4 className="spec-note-title">{t('custom.spec.cap20Title')}</h4>
+                                <p className="spec-note-body">{t('custom.spec.cap20Body')}</p>
+                            </div>
+                            <p className="spec-footnote">{t('custom.spec.capNote')}</p>
+                        </div>
+
+                        {/* Remaining specification cards */}
+                        <div className="spec-grid">
+                            {[
+                                { h: 'custom.spec.labelHeading', b: 'custom.spec.labelBody' },
+                                { h: 'custom.spec.cartonHeading', b: 'custom.spec.cartonBody' },
+                                { h: 'custom.spec.fillHeading', b: 'custom.spec.fillBody' },
+                                { h: 'custom.spec.payHeading', b: 'custom.spec.payBody' },
+                            ].map(card => (
+                                <div key={card.h} className="card is-static spec-block spec-block-sm">
+                                    <h3 className="spec-block-title">{t(card.h)}</h3>
+                                    <p className="spec-block-body">{t(card.b)}</p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="spec-policy-row">
+                            <Link to="/after-sales" className="spec-policy-link">
+                                {t('custom.spec.policyLink')}
+                            </Link>
                         </div>
                     </div>
                 </section>
 
-                {/* 2 & 3. MAIN SECTION: Streamlined Request Form + VIP Direct Channel */}
-                <section className="section-y">
+                <section id="custom-quote" className="section-y">
                     <div className="section-container">
                         <div className="custom-main-grid">
 
@@ -335,98 +404,6 @@ export default function Custom() {
                                     </p>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* 4. SPECIFICATION PLAYBOOK - what you can specify, what you get by default */}
-                <section id="specifications" className="section-y">
-                    <div className="section-container">
-                        <div className="section-head is-left">
-                            <span className="section-tag">{t('custom.spec.kicker')}</span>
-                            <h2 className="section-title">{t('custom.spec.heading')}</h2>
-                            <p className="section-desc">{t('custom.spec.intro')}</p>
-                        </div>
-
-                        {/* Vial and neck matrix */}
-                        <div className="card is-static spec-block">
-                            <h3 className="spec-block-title">{t('custom.spec.vialHeading')}</h3>
-                            <p className="spec-block-body">{t('custom.spec.vialBody')}</p>
-                            <div className="spec-table-scroll">
-                                <table className="spec-table">
-                                    <thead>
-                                        <tr>
-                                            <th>{t('custom.spec.colVial')}</th>
-                                            <th>{t('custom.spec.colNeck')}</th>
-                                            <th>{t('custom.spec.colCap')}</th>
-                                            <th>{t('custom.spec.colGlass')}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {[
-                                            { vial: '3 ml', neck: '13 mm', cap: 'P-01', glass: t('custom.spec.glassClear') },
-                                            { vial: '5 ml', neck: '20 mm', cap: 'P-02', glass: t('custom.spec.glassClear') },
-                                            { vial: '10 ml', neck: '20 mm', cap: 'P-02', glass: t('custom.spec.glassClear') },
-                                            { vial: 'All sizes', neck: '&#8212;', cap: 'P-01 / P-02', glass: t('custom.spec.glassAmber') },
-                                        ].map((row, idx) => (
-                                            <tr key={idx}>
-                                                <td>{row.vial}</td>
-                                                <td>{row.neck}</td>
-                                                <td>{row.cap}</td>
-                                                <td>{row.glass}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        {/* Cap colour charts */}
-                        <div className="card is-static spec-block">
-                            <h3 className="spec-block-title">{t('custom.spec.capHeading')}</h3>
-                            <p className="spec-block-body">{t('custom.spec.capBody')}</p>
-                            <div className="spec-figure-stack">
-                                <figure className="spec-figure">
-                                    <div className="spec-figure-scroll">
-                                        <a href="/images/cap-chart-p01-13mm.png" target="_blank" rel="noopener noreferrer" className="spec-figure-link">
-                                            <img
-                                                src="/images/cap-chart-p01-13mm.webp"
-                                                alt="PEPMAKE P-01 13 mm cap colour chart — photographed matte, gloss, flip-off and tear-off caps"
-                                                width="1000" height="1248"
-                                            />
-                                        </a>
-                                    </div>
-                                    <figcaption className="spec-figcaption">
-                                        {t('custom.spec.cap13Caption')} · <span className="spec-zoom">{t('custom.spec.zoom')}</span>
-                                    </figcaption>
-                                </figure>
-                                <div className="spec-note-box">
-                                    <h4 className="spec-note-title">{t('custom.spec.cap20Title')}</h4>
-                                    <p className="spec-note-body">{t('custom.spec.cap20Body')}</p>
-                                </div>
-                            </div>
-                            <p className="spec-footnote">{t('custom.spec.capNote')}</p>
-                        </div>
-
-                        {/* Remaining specification cards */}
-                        <div className="spec-grid">
-                            {[
-                                { h: 'custom.spec.labelHeading', b: 'custom.spec.labelBody' },
-                                { h: 'custom.spec.cartonHeading', b: 'custom.spec.cartonBody' },
-                                { h: 'custom.spec.fillHeading', b: 'custom.spec.fillBody' },
-                                { h: 'custom.spec.payHeading', b: 'custom.spec.payBody' },
-                            ].map(card => (
-                                <div key={card.h} className="card is-static spec-block spec-block-sm">
-                                    <h3 className="spec-block-title">{t(card.h)}</h3>
-                                    <p className="spec-block-body">{t(card.b)}</p>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="spec-policy-row">
-                            <Link to="/after-sales" className="spec-policy-link">
-                                {t('custom.spec.policyLink')}
-                            </Link>
                         </div>
                     </div>
                 </section>

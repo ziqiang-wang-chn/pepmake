@@ -171,7 +171,7 @@ export function PressMarquee() {
                     className={`press-logo-item${m.id === activeId ? ' is-active' : ''}`}
                 >
                     <img
-                        src={`https://www.google.com/s2/favicons?domain=${m.domain}&sz=128`}
+                        src={`/r2/media/${m.domain}.webp`}
                         alt={`${m.name} logo`}
                         width="34"
                         height="34"

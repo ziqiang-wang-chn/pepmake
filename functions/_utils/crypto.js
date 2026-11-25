@@ -189,7 +189,7 @@ export async function createToken(payload, secret, ttlSeconds = 86400) {
 /**
  * Verifies a JWT token and returns the payload if valid, null otherwise.
  */
-export async function verifyToken(token, secret) {
+export async function verifyToken(token, secret, requiredRole) {
     try {
         if (!token || typeof token !== 'string') return null;
         const parts = token.split('.');
@@ -227,7 +227,9 @@ export async function verifyToken(token, secret) {
             return null;
         }
 
-        // Validate required fields — partner token needs partnerId, admin token needs isAdmin
+        if (requiredRole) return payload.role === requiredRole ? payload : null;
+
+        // The default verifier accepts partner or operations admin tokens.
         if (!payload.partnerId && !payload.isAdmin) {
             console.error('[JWT-VERIFY] Token missing both partnerId and isAdmin fields');
             return null;

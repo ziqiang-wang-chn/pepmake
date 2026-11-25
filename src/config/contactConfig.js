@@ -5,7 +5,7 @@
  * functions/_utils/whatsapp.js (server-only) and every WhatsApp CTA points at
  * /api/whatsapp?agent=<id>, which resolves the number server-side and 302s to
  * wa.me. This bundle therefore ships only masked display strings and opaque
- * agent ids: no E.164 number appears in the DOM, the JS, or any API response.
+ * agent ids. The destination number is sent in the redirect's Location header.
  */
 
 // -- Single source of truth for public handles / addresses --
@@ -27,7 +27,7 @@ export const WHATSAPP_AGENTS = [
     {
         id: 'bella',
         label: 'Bella (Global Support)',
-        displayNumber: '+44 7784 65••••',
+        displayNumber: '+44 7784 65 ••••',
         subtitle: 'Global inquiries · 24h response',
         greeting: 'Hi PEPMAKE, I have a question.'
     },
@@ -41,14 +41,14 @@ export const WHATSAPP_AGENTS = [
     {
         id: 'noah',
         label: 'Noah (Global Support)',
-        displayNumber: '+44 7596 32••••',
+        displayNumber: '+44 7596 32 ••••',
         subtitle: 'Global inquiries · 24h response',
         greeting: 'Hi PEPMAKE, I have a question.'
     },
     {
         id: 'aria',
         label: 'Aria (EU & UK Support)',
-        displayNumber: '+44 7518 74••••',
+        displayNumber: '+44 7518 74 ••••',
         subtitle: 'EU & UK inquiries · 24h response',
         greeting: 'Hi PEPMAKE, I have an EU/UK order inquiry.'
     }

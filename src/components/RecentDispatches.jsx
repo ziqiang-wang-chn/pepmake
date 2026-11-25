@@ -59,7 +59,7 @@ export default function RecentDispatches({ dispatches = DISPATCHES }) {
             position: i + 1,
             item: {
                 '@type': 'ImageObject',
-                contentUrl: `https://pepmake.com/images/proof/${d.base}-1440.webp`,
+                contentUrl: `https://pepmake.com/r2/images/proof/${d.base}-1440.webp`,
                 name: (d.alt && (d.alt[lang] || d.alt.en)) || d.id || 'Dispatch photo',
                 datePublished: d.date,
                 width: d.w,
@@ -100,7 +100,7 @@ export default function RecentDispatches({ dispatches = DISPATCHES }) {
                     // real width in the descriptor to keep srcset honest.
                     const maxW = d.w || 1440;
                     const srcSet = [480, 960, 1440]
-                        .map(w => `/images/proof/${d.base}-${w}.webp ${Math.min(w, maxW)}w`)
+                        .map(w => `/r2/images/proof/${d.base}-${w}.webp ${Math.min(w, maxW)}w`)
                         .join(', ');
                     return (
                         <figure
@@ -121,7 +121,7 @@ export default function RecentDispatches({ dispatches = DISPATCHES }) {
                                         sizes="(max-width: 640px) 88vw, (max-width: 900px) 44vw, 280px"
                                     />
                                     <img
-                                        src={`/images/proof/${d.base}-960.webp`}
+                                        src={`/r2/images/proof/${d.base}-960.webp`}
                                         width={d.w || 1440}
                                         height={d.h || 1080}
                                         alt={alt}

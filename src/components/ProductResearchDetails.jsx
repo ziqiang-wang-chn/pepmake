@@ -34,10 +34,9 @@ export default function ProductResearchDetails({ product, products = [], selecte
     const relatedArticles = useMemo(() => {
         const specific = articles
             .filter((article) => articleMatchesProduct(article, product, details))
-            .map((article) => ({ ...article, note: details?.articles?.[article.slug] }))
-            .filter((article) => article.note);
+            .map((article) => ({ ...article, note: details?.articles?.[article.slug] || article.legacy_slugs?.map(slug => details?.articles?.[slug]).find(Boolean) || article.search_description || article.excerpt }));
         if (specific.length) return { items: specific.slice(0, 4), general: false };
-        const bySlug = new Map(articles.map((article) => [article.slug, article]));
+        const bySlug = new Map(articles.flatMap(article => [article.slug, ...(article.legacy_slugs || [])].map(slug => [slug, article])));
         const general = GENERAL_GUIDES.map((guide) => {
             const article = bySlug.get(guide.slug);
             return article ? { ...article, note: guide.note } : null;
@@ -210,9 +209,9 @@ export default function ProductResearchDetails({ product, products = [], selecte
                     <ul className="related-article-list">
                         {relatedArticles.items.map((article) => (
                             <li key={article.slug}>
-                                <Link to={`/blog/${article.slug}`}>{article.title}</Link>
+                                <Link to={`/blog/${encodeURIComponent(article.slug)}`}>{article.title}</Link>
                                 <span className="related-meta">{article.category}</span>
-                                <p>{article.note}</p>
+                                {article.note && <p>{article.note}</p>}
                             </li>
                         ))}
                     </ul>

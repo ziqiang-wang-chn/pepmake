@@ -40,12 +40,12 @@ const processSteps = [
 ];
 
 const standardCards = [
-    { image: '/chejian/chejian-2', capKey: 'home.cleanroomCap1' },
-    { image: '/chejian/chejian-9', capKey: 'home.cleanroomCap2' },
-    { image: '/chejian/chejian-8', capKey: 'home.cleanroomCap3' },
-    { image: '/chejian/chejian-3', capKey: 'home.cleanroomCap4' },
-    { image: '/chejian/chejian-6', capKey: 'home.cleanroomCap5' },
-    { image: '/chejian/chejian-7', capKey: 'home.cleanroomCap6' }
+    { image: '/r2/chejian/chejian-2', capKey: 'home.cleanroomCap1' },
+    { image: '/r2/chejian/chejian-9', capKey: 'home.cleanroomCap2' },
+    { image: '/r2/chejian/chejian-8', capKey: 'home.cleanroomCap3' },
+    { image: '/r2/chejian/chejian-3', capKey: 'home.cleanroomCap4' },
+    { image: '/r2/chejian/chejian-6', capKey: 'home.cleanroomCap5' },
+    { image: '/r2/chejian/chejian-7', capKey: 'home.cleanroomCap6' }
 ];
 
 const hotProductsData = [

@@ -67,7 +67,7 @@ export default function Quality() {
                     <div className="video-grid">
                         {CONTACT_CONFIG.factoryVideos.map((video, idx) => {
                             const isPlaying = playingVideoId === video.id;
-                            const youtubeThumbnail = 'https://img.youtube.com/vi/' + video.youtubeId + '/hqdefault.jpg';
+                            const youtubeThumbnail = video.poster;
 
                             return (
                                 <div key={video.id} className="card video-card">

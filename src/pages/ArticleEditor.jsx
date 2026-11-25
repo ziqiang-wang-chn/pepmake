@@ -1,0 +1,378 @@
+import { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import SimpleMarkdownRenderer from '../components/SimpleMarkdownRenderer';
+import { articleImageUrl, isArticleR2Image } from '../data/articleImages';
+import '../styles/pages/blog.css';
+import '../styles/pages/article-editor.css';
+
+const previewKey = 'blogadm-preview';
+const sessionKey = 'pepmake_blog_admin_token';
+const articlesPerPage = 10;
+
+const empty = {
+    title: '', content: '', cover_image: '', cover_alt: '', search_description: '',
+    seo_title: '', seo_keywords: '', slug: '', related_products: '', indexable: true,
+};
+
+function ArticleCoverField({ value, alt, onSelect, uploading }) {
+    const cover = articleImageUrl(value.trim());
+    const isValid = isArticleR2Image(cover);
+    return (
+        <div className="article-editor-cover">
+            <label>
+                {uploading ? '正在上传封面…' : '选择封面图'}
+                <input type="file" accept=".webp,image/webp" aria-describedby="article-cover-help"
+                    onChange={event => {
+                        const file = event.target.files?.[0];
+                        event.target.value = '';
+                        if (file) onSelect(file);
+                    }} />
+            </label>
+            <small id="article-cover-help">请从本地选择 WebP 文件，最大 5 MB。上传后自动设为当前文章封面。</small>
+            {isValid && <img src={cover} alt={alt || '文章封面预览'} />}
+        </div>
+    );
+}
+
+async function requestArticle(query = '', options) {
+    const headers = new Headers(options?.headers);
+    const token = sessionStorage.getItem(sessionKey);
+    if (token) headers.set('Authorization', 'Bearer ' + token);
+    const response = await fetch('/api/pepadm' + query, { ...options, headers });
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+        throw new Error('文章接口未返回 JSON。请通过本地 Cloudflare Pages 打开后台，或检查文章 API 是否已启动。');
+    }
+    const data = await response.json();
+    if (response.status === 401 && query !== '?action=login') {
+        sessionStorage.removeItem(sessionKey);
+        throw new Error('登录已过期。请刷新页面重新登录，刷新前可复制未保存的内容。');
+    }
+    if (!response.ok) throw new Error(data.error || '文章请求失败，请重试。');
+    return data;
+}
+
+export default function ArticleEditor() {
+    const [authenticated, setAuthenticated] = useState(() => Boolean(sessionStorage.getItem(sessionKey)));
+    const [password, setPassword] = useState('');
+    const [loginError, setLoginError] = useState('');
+    const [loggingIn, setLoggingIn] = useState(false);
+
+    async function login(event) {
+        event.preventDefault();
+        setLoggingIn(true);
+        setLoginError('');
+        try {
+            const { token } = await requestArticle('?action=login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password }),
+            });
+            sessionStorage.setItem(sessionKey, token);
+            setPassword('');
+            setAuthenticated(true);
+        } catch (problem) {
+            setLoginError(problem.message);
+        } finally {
+            setLoggingIn(false);
+        }
+    }
+
+    if (authenticated) return <ArticleWorkspace onLogout={() => {
+        sessionStorage.removeItem(sessionKey);
+        setAuthenticated(false);
+    }} />;
+
+    return (
+        <section className="section-container section-y" lang="zh-CN">
+            <Helmet><title>文章后台登录 | PEPMAKE</title><meta name="robots" content="noindex" /></Helmet>
+            <form className="card article-editor-form article-editor-login" onSubmit={login}>
+                <h1>文章后台登录</h1>
+                <label>密码
+                    <input type="password" autoComplete="current-password" value={password}
+                        onChange={event => setPassword(event.target.value)} required disabled={loggingIn} />
+                </label>
+                {loginError && <p role="alert">{loginError}</p>}
+                <button className="btn btn-primary" disabled={loggingIn}>{loggingIn ? '正在登录…' : '登录'}</button>
+            </form>
+        </section>
+    );
+}
+
+function ArticleWorkspace({ onLogout }) {
+    const [articles, setArticles] = useState([]);
+    const [search, setSearch] = useState('');
+    const [requestedPage, setPage] = useState(1);
+    const [listLoaded, setListLoaded] = useState(false);
+    const [listLoading, setListLoading] = useState(true);
+    const [listError, setListError] = useState('');
+    const [draft, set草稿] = useState(empty);
+    const [busy, setBusy] = useState(false);
+    const [uploading, setUploading] = useState(false);
+    const [message, setMessage] = useState('');
+    const [error, setError] = useState('');
+    const setField = (field, value) => set草稿(previous => ({ ...previous, [field]: value }));
+
+    async function refreshList() {
+        setListLoading(true);
+        setListError('');
+        try {
+            const { articles: records } = await requestArticle();
+            if (!Array.isArray(records)) throw new Error('文章接口未返回有效列表。');
+            setArticles(records);
+            setListLoaded(true);
+        } catch (problem) {
+            setListError(problem.message);
+        } finally {
+            setListLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        refreshList();
+    }, []);
+
+    function load(article) {
+        const fields = Object.fromEntries(Object.keys(empty).map(key => [key, article[key] ?? empty[key]]));
+        set草稿({ ...article, ...fields, indexable: fields.indexable !== 0 });
+    }
+
+    async function edit(id) {
+        setBusy(true);
+        setError('');
+        setMessage('');
+        try {
+            load((await requestArticle('?id=' + id)).article);
+        } catch (problem) {
+            setError(problem.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function uploadCover(file) {
+        setError('');
+        setMessage('');
+        if (!/\.webp$/i.test(file.name)) {
+            setError('请先将图片转换为 WebP，再选择文件上传。');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            setError('封面图片不得超过 5 MB。');
+            return;
+        }
+        setBusy(true);
+        setUploading(true);
+        try {
+            const { cover_image } = await requestArticle('?action=upload-cover', {
+                method: 'POST',
+                headers: { 'Content-Type': 'image/webp' },
+                body: file,
+            });
+            setField('cover_image', cover_image);
+            setMessage('封面已上传并关联到当前编辑内容。保存或发布文章后生效。');
+        } catch (problem) {
+            setError(problem.message);
+        } finally {
+            setUploading(false);
+            setBusy(false);
+        }
+    }
+
+    async function save(event) {
+        event.preventDefault();
+        const action = event.nativeEvent.submitter?.value || 'save';
+        setBusy(true);
+        setError('');
+        setMessage('');
+        try {
+            const { article } = await requestArticle('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...draft, action }),
+            });
+            load(article);
+            setMessage(article.is_published ? '已保存发布内容。' : '草稿已保存。');
+            await refreshList();
+        } catch (problem) {
+            setError(problem.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function remove() {
+        if (!draft.id) return;
+        const label = draft.title.trim() || '这篇未命名文章';
+        if (!window.confirm(`确定删除《${label}》吗？删除后无法恢复，文章链接会立即失效。`)) return;
+        setBusy(true);
+        setError('');
+        setMessage('');
+        try {
+            const { message: result } = await requestArticle('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'delete', id: draft.id }),
+            });
+            load(empty);
+            setMessage(result || '文章已删除。');
+            await refreshList();
+        } catch (problem) {
+            setError(problem.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    const input = (field, label, { required = false, help } = {}) => (
+        <label>{label}
+            {help && <small id={field + '-help'}>{help}</small>}
+            <input required={required} value={draft[field]} aria-describedby={help ? field + '-help' : undefined}
+                onChange={event => setField(field, event.target.value)} />
+        </label>
+    );
+    function openPreview() {
+        try {
+            sessionStorage.setItem(previewKey, JSON.stringify({
+                title: draft.title, content: draft.content, cover_image: draft.cover_image, cover_alt: draft.cover_alt,
+            }));
+            const tab = window.open(window.location.pathname.replace(/\/$/, '') + '/preview', '_blank');
+            if (!tab) throw new Error();
+            tab.opener = null;
+            setError('');
+        } catch {
+            setError('无法打开预览，请允许此站点打开新标签页后重试。');
+        }
+    }
+
+    const query = search.trim().toLowerCase();
+    const matchingArticles = articles.filter(article =>
+        [article.title, article.slug].some(value => value?.toLowerCase().includes(query))
+    );
+    const pageCount = Math.max(1, Math.ceil(matchingArticles.length / articlesPerPage));
+    const page = Math.min(requestedPage, pageCount);
+    const pageStart = (page - 1) * articlesPerPage;
+    const visibleArticles = matchingArticles.slice(pageStart, pageStart + articlesPerPage);
+
+    return (
+        <>
+            <Helmet><title>文章管理 | PEPMAKE</title><meta name="robots" content="noindex" /></Helmet>
+            <section lang="zh-CN" className="section-container section-y article-editor">
+                <aside className="card article-editor-list">
+                    <h2>历史文章</h2>
+                    <button type="button" className="btn btn-outline" disabled={busy} onClick={onLogout}>退出登录</button>
+                    <button type="button" className="btn btn-outline" disabled={busy} onClick={() => {
+                        load(empty);
+                        setError('');
+                        setMessage('');
+                    }}>新建文章</button>
+                    <label className="article-editor-search">
+                        搜索文章
+                        <input type="search" className="form-input" value={search}
+                            placeholder="输入标题或 URL 标识"
+                            onChange={event => {
+                                setSearch(event.target.value);
+                                setPage(1);
+                            }} />
+                    </label>
+                    <div className="article-editor-history" role="region" aria-label="历史文章" tabIndex={0}>
+                        {listLoading && <span role="status">正在加载文章…</span>}
+                        {listError && <p role="alert">{listError}</p>}
+                        {listError && (
+                            <button type="button" className="btn btn-outline btn-sm" disabled={listLoading || busy}
+                                onClick={refreshList}>重新加载</button>
+                        )}
+                        {listLoaded && !listLoading && !listError && !visibleArticles.length && (
+                            <span>{query ? '没有找到匹配的文章。' : '暂无文章。'}</span>
+                        )}
+                        {visibleArticles.map(article => (
+                            <button key={article.id} type="button" className="article-editor-item" disabled={busy}
+                                aria-current={draft.id === article.id ? 'true' : undefined} onClick={() => edit(article.id)}>
+                                {article.title}<small>{article.is_published ? '已发布' : '草稿'}</small>
+                            </button>
+                        ))}
+                    </div>
+                    {listLoaded && matchingArticles.length > 0 && (
+                        <nav className="article-editor-pagination" aria-label="文章列表分页">
+                            <span role="status">共 {matchingArticles.length} 篇 · 第 {page} / {pageCount} 页</span>
+                            {pageCount > 1 && (
+                                <div className="article-editor-page-buttons">
+                                    <button type="button" className="btn btn-outline btn-sm" disabled={page === 1}
+                                        onClick={() => setPage(page - 1)}>上一页</button>
+                                    <button type="button" className="btn btn-outline btn-sm" disabled={page === pageCount}
+                                        onClick={() => setPage(page + 1)}>下一页</button>
+                                </div>
+                            )}
+                        </nav>
+                    )}
+                </aside>
+                <form className="card article-editor-form" onSubmit={save}>
+                    <fieldset disabled={busy}>
+                        {input('title', '文章标题', { required: true, help: '显示在 Research 列表卡片和文章正文顶部（<h1>），也是 SEO 标题的默认值。' })}
+                        <ArticleCoverField value={draft.cover_image ?? ''} alt={draft.cover_alt}
+                            onSelect={uploadCover} uploading={uploading} />
+                        {input('cover_alt', '封面替代文本', { help: '供屏幕阅读器读取，也用于描述封面图片的内容。' })}
+                        <label>正文（Markdown）
+                            <textarea rows={16} value={draft.content} onChange={event => setField('content', event.target.value)} />
+                        </label>
+                        <div className="article-editor-actions">
+                            <button className="btn btn-outline" type="button" onClick={openPreview}>预览文章</button>
+                        </div>
+                        {input('related_products', '关联产品（用英文逗号分隔）')}
+                        <fieldset className="article-editor-seo">
+                            <legend>SEO 设置</legend>
+                            {input('seo_title', 'SEO 标题', { help: '写入 <title>、og:title 和 twitter:title，用于浏览器标签页、搜索结果标题参考和分享预览。留空时使用文章标题，系统会自动追加品牌后缀。' })}
+                            <label>搜索描述
+                                <small id="search-description-help">写入 meta description、og:description 和 twitter:description，也显示在 Research 列表卡片中。留空时使用原有文章摘要。</small>
+                                <textarea rows={3} value={draft.search_description} aria-describedby="search-description-help"
+                                onChange={event => setField('search_description', event.target.value)} /></label>
+                            {input('seo_keywords', '关键词（Keywords）', { help: '用英文逗号分隔，写入文章 HTML 的 meta keywords。留空时省略该标签。' })}
+                            {input('slug', 'URL 别名', { help: '用于文章链接 /blog/别名。留空时根据标题生成，发布后修改会将旧链接跳转到新地址。' })}
+                            <div>
+                                <label className="article-editor-check"><input type="checkbox" checked={draft.indexable}
+                                    aria-describedby="indexable-help"
+                                    onChange={event => setField('indexable', event.target.checked)} /> 允许搜索引擎索引</label>
+                                <small id="indexable-help">关闭后，已发布文章仍可在站内访问。页面会输出 noindex，并从站点地图移除。</small>
+                            </div>
+                        </fieldset>
+                        {draft.published_at && <p>发布时间 <time dateTime={draft.published_at}>{draft.published_at}</time></p>}
+                        <div className="article-editor-actions">
+                            <button className="btn btn-outline" type="submit" value="save">{draft.is_published ? '保存修改' : '保存草稿'}</button>
+                            {!draft.is_published && <button className="btn btn-primary" type="submit" value="publish">发布文章</button>}
+                            {!!draft.is_published && <a href={'/blog/' + encodeURIComponent(draft.slug)} className="btn btn-primary">查看文章</a>}
+                            {!!draft.id && <button className="btn btn-outline article-editor-delete" type="button" onClick={remove}>删除文章</button>}
+                        </div>
+                    </fieldset>
+                    {message && <p role="status">{message}</p>}
+                    {error && <p role="alert">{error}</p>}
+                </form>
+            </section>
+        </>
+    );
+}
+
+export function ArticlePreview() {
+    const [draft] = useState(() => {
+        try {
+            return JSON.parse(sessionStorage.getItem(previewKey));
+        } catch {
+            return null;
+        }
+    });
+    const cover = articleImageUrl(draft?.cover_image?.trim());
+    return (
+        <>
+            <Helmet><title>文章预览 | PEPMAKE</title><meta name="robots" content="noindex" /></Helmet>
+            {draft ? (
+                <>
+                    <section className="page-hero"><div className="section-container">
+                        <h1 className="page-title">{draft.title || '未命名文章'}</h1>
+                    </div></section>
+                    <section className="section-y"><div className="section-container article-editor-preview">
+                        {cover && isArticleR2Image(cover) && <img className="article-card-cover" src={cover} alt={draft.cover_alt} />}
+                        <article className="markdown-article-body prose"><SimpleMarkdownRenderer content={draft.content} /></article>
+                    </div></section>
+                </>
+            ) : <p lang="zh-CN" className="section-container section-y">暂无预览内容，请从文章编辑页打开预览。</p>}
+        </>
+    );
+}

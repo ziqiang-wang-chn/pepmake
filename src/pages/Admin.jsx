@@ -191,15 +191,33 @@ export default function Admin() {
         if (activeTab === 'partners') fetchPartners();
         if (activeTab === 'partnerRequests') fetchPartnerRequests();
         if (activeTab === 'regionalPartners') fetchRegionalPartners();
+        if (activeTab === 'messages') fetchMessages();
     }, [isAuthenticated, activeTab, orderFilter]);
 
         const [partnerRequests, setPartnerRequests] = useState([]);
+    // Read-only inbox: contact form messages + custom synthesis inquiries
+    const [contactMessages, setContactMessages] = useState([]);
+    const [customInquiries, setCustomInquiries] = useState([]);
+    const [loadingMessages, setLoadingMessages] = useState(false);
     const [rpPartners, setRpPartners] = useState([]);
     const [reqFilter, setReqFilter] = useState('all');
     const [reqNote, setReqNote] = useState('');
     const [rpForm, setRpForm] = useState({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true });
 
     const inputStyle = { width: '100%', height: 38, padding: '0 10px', fontSize: '0.82rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-light)', background: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' };
+
+    const fetchMessages = async () => {
+        setLoadingMessages(true);
+        try {
+            const res = await fetch('/api/admin/messages?type=all&limit=200', { headers: getAuthHeaders() });
+            const data = await res.json();
+            if (data.success) {
+                setContactMessages(data.messages || []);
+                setCustomInquiries(data.inquiries || []);
+            } else showToast(data.error || 'Load failed.');
+        } catch { showToast('Load failed.'); }
+        finally { setLoadingMessages(false); }
+    };
 
     const fetchPartnerRequests = async () => {
         try {
@@ -778,6 +796,18 @@ export default function Admin() {
                     >
                         区域合作伙伴
                     </button>
+                    <button
+                        onClick={() => setActiveTab('messages')}
+                        style={{
+                            padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
+                            background: activeTab === 'messages' ? 'var(--bg-primary)' : 'transparent',
+                            borderColor: activeTab === 'messages' ? 'var(--text-primary)' : 'var(--border-light)',
+                            color: activeTab === 'messages' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                            transition: 'var(--transition-smooth)'
+                        }}
+                    >
+                        消息与定制咨询
+                    </button>
                     {isSuperAdmin && (
                         <button
                             onClick={() => setActiveTab('calculator')}
@@ -1173,6 +1203,60 @@ export default function Admin() {
                             ))}
                         </tbody>
                     </table>
+                </div>
+            )}
+
+            {activeTab === 'messages' && (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '10px' }}>
+                        <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>消息与定制咨询（只读）</h2>
+                        <button type="button" onClick={fetchMessages} style={{ padding: '8px 16px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, color: 'var(--text-primary)' }}>{loadingMessages ? '刷新中…' : '刷新'}</button>
+                    </div>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: 0, marginBottom: '22px' }}>
+                        此页面仅供查看，不提供修改或删除操作。新增的记录会同时发送邮件提醒到 STAFF_NOTIFY_EMAIL（orders@pepmake.com）。
+                    </p>
+
+                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 12px 0' }}>联系表单消息（{contactMessages.length}）</h3>
+                    {contactMessages.length === 0 ? (
+                        <p style={{ color: 'var(--text-muted)', marginBottom: '26px' }}>暂无联系表单消息</p>
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '26px' }}>
+                            {contactMessages.map(m => (
+                                <div key={m.id} style={{ padding: '16px', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', background: 'var(--bg-primary)' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                                        <strong style={{ color: 'var(--text-primary)' }}>{m.message_id} · {m.name}</strong>
+                                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{String(m.created_at || '')}</span>
+                                    </div>
+                                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+                                        <a href={'mailto:' + m.email} style={{ color: 'var(--accent-ink)' }}>{m.email}</a>
+                                        {m.handle ? ' · ' + m.channel + '：' + m.handle : (m.channel && m.channel !== 'email' ? ' · 偏好渠道：' + m.channel : '')}
+                                        <div style={{ marginTop: '8px', whiteSpace: 'pre-wrap', color: 'var(--text-primary)' }}>{m.message}</div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 12px 0' }}>定制合成咨询（{customInquiries.length}）</h3>
+                    {customInquiries.length === 0 ? (
+                        <p style={{ color: 'var(--text-muted)' }}>暂无定制咨询</p>
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {customInquiries.map(q => (
+                                <div key={q.id} style={{ padding: '16px', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', background: 'var(--bg-primary)' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                                        <strong style={{ color: 'var(--text-primary)' }}>{q.inquiry_id} · {q.name}</strong>
+                                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{String(q.created_at || '')}</span>
+                                    </div>
+                                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+                                        <a href={'mailto:' + q.email} style={{ color: 'var(--accent-ink)' }}>{q.email}</a>
+                                        {q.file_url ? <span> · <a href={q.file_url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent-ink)' }}>下载附件 {q.file_name || ''}</a></span> : null}
+                                        <div style={{ marginTop: '8px', whiteSpace: 'pre-wrap', color: 'var(--text-primary)' }}>{q.specifications || '（未填写规格说明）'}</div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             )}
 

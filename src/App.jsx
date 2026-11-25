@@ -25,6 +25,8 @@ const AfterSales = lazy(() => import('./pages/AfterSales'));
 const Feedback = lazy(() => import('./pages/Feedback'));
 const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
 const Admin = lazy(() => import('./pages/Admin'));
+const ArticleEditor = lazy(() => import('./pages/ArticleEditor'));
+const ArticlePreview = lazy(() => import('./pages/ArticleEditor').then(module => ({ default: module.ArticlePreview })));
 const Blog = lazy(() => import('./pages/Blog'));
 const About = lazy(() => import('./pages/About'));
 const CategoryPage = lazy(() => import('./pages/CategoryPage'));
@@ -51,6 +53,8 @@ function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, sh
                 <Route path="/after-sales" element={<AfterSales />} />
                 <Route path="/feedback" element={<Feedback />} />
                 <Route path="/bossx" element={<Admin />} />
+                <Route path="/blogadm" element={<ArticleEditor />} />
+                <Route path="/blogadm/preview" element={<ArticlePreview />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<Blog />} />
                 <Route path="/about" element={<About />} />
@@ -538,13 +542,13 @@ function App() {
                 <meta property="og:type" content="website" />
                 <meta property="og:site_name" content="PEPMAKE" />
                 <meta property="og:title" content={document.title} />
-                <meta property="og:image" content="https://pepmake.com/images/hero_pepmake_lab_kit.webp" />
+                <meta property="og:image" content="https://pepmake.com/r2/images/hero_pepmake_lab_kit.webp" />
                 <meta property="og:url" content={canonicalUrl} />
 
                 {/* Twitter Card */}
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="twitter:title" content={document.title} />
-                <meta name="twitter:image" content="https://pepmake.com/images/hero_pepmake_lab_kit.webp" />
+                <meta name="twitter:image" content="https://pepmake.com/r2/images/hero_pepmake_lab_kit.webp" />
 
                 {/* JSON-LD Organization + WebSite Schema */}
                 <script type="application/ld+json">
@@ -554,7 +558,7 @@ function App() {
                         "@id": "https://pepmake.com/#organization",
                         "name": "PEPMAKE",
                         "url": "https://pepmake.com",
-                        "logo": "https://pepmake.com/favicon.svg",
+                        "logo": "https://pepmake.com/r2/favicon.svg",
                         "email": SUPPORT_EMAIL,
                         "description": "Premium research peptides (>99% purity) with HPLC & Mass Spectrometry verification. Custom synthesis, GMP-grade lyophilized powders.",
                         "contactPoint": {

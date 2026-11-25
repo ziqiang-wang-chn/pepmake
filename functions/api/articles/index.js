@@ -10,13 +10,13 @@
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
     try {
         const url = new URL(request.url);
         const slug = url.searchParams.get('slug');
         const category = url.searchParams.get('category');
         const related = url.searchParams.get('related');
-        const limit = Math.min(parseInt(url.searchParams.get('limit') || '100', 10), 100);
+        const limit = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get('limit'), 10) || 100));
 
         if (!env.DB) {
             return errorResponse('Database binding missing', 500);
@@ -25,18 +25,19 @@ export async function onRequestGet({ request, env }) {
         // 1. Single Article Detail View by Slug
         if (slug) {
             const article = await env.DB.prepare(
-                `SELECT id, slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, views_count, related_products, faq_json
+                `SELECT id, slug, title, excerpt, content, category, author, author_role, published_at, read_time, tags, cover_image, views_count, related_products, faq_json, cover_alt, search_description, seo_title, seo_keywords, indexable
                  FROM articles 
-                 WHERE slug = ? AND is_published = 1 
+                 WHERE (slug = ? OR id = (SELECT article_id FROM article_slug_aliases WHERE slug = ?)) AND is_published = 1
                  LIMIT 1`
-            ).bind(slug).first();
+            ).bind(slug, slug).first();
 
             if (!article) {
                 return errorResponse('Article not found', 404);
             }
 
             // Increment views count asynchronously
-            env.DB.prepare(`UPDATE articles SET views_count = views_count + 1 WHERE id = ?`).bind(article.id).run().catch(() => {});
+            const increment = env.DB.prepare(`UPDATE articles SET views_count = COALESCE(views_count, 0) + 1 WHERE id = ?`).bind(article.id).run().catch(() => {});
+            waitUntil?.(increment);
 
             // Parse comma-separated tags into array
             const formattedArticle = {
@@ -51,7 +52,8 @@ export async function onRequestGet({ request, env }) {
         }
 
         // 2. Article Catalog List View
-        let query = `SELECT id, slug, title, excerpt, category, author, author_role, published_at, read_time, tags, cover_image, views_count, related_products, faq_json
+        let query = `SELECT id, slug, title, excerpt, category, author, author_role, published_at, read_time, tags, cover_image, views_count, related_products, faq_json, cover_alt, search_description, seo_title, seo_keywords, indexable,
+                            (SELECT json_group_array(alias.slug) FROM article_slug_aliases alias WHERE alias.article_id = articles.id) AS legacy_slugs
                      FROM articles 
                      WHERE is_published = 1`;
         const params = [];
@@ -72,6 +74,7 @@ export async function onRequestGet({ request, env }) {
 
         const articles = (results || []).map(art => ({
             ...art,
+            legacy_slugs: JSON.parse(art.legacy_slugs),
             tags: art.tags ? art.tags.split(',').map(t => t.trim()) : []
         }));
 

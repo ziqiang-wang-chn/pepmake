@@ -22,7 +22,7 @@ function regionName(code, lang) {
 }
 
 function srcSet(base) {
-    return [480, 960, 1440].map(w => `/images/feedback/${base}-${w}.webp ${w}w`).join(', ');
+    return [480, 960, 1440].map(w => `/r2/images/feedback/${base}-${w}.webp ${w}w`).join(', ');
 }
 
 /** Pick the language variant of a field that may be a string or { en, es }. */
@@ -108,7 +108,7 @@ export default function Feedback() {
                                                 aria-label={t('feedback.viewScreenshot')}
                                             >
                                                 <img
-                                                    src={`/images/feedback/${e.base}-960.webp`}
+                                                    src={`/r2/images/feedback/${e.base}-960.webp`}
                                                     srcSet={srcSet(e.base)}
                                                     sizes="(max-width: 900px) 92vw, 300px"
                                                     width={e.w || 960}
@@ -153,7 +153,7 @@ export default function Feedback() {
                         &times;
                     </button>
                     <img
-                        src={`/images/feedback/${openEntry.base}-1440.webp`}
+                        src={`/r2/images/feedback/${openEntry.base}-1440.webp`}
                         alt={altOf(openEntry)}
                         onClick={(e) => e.stopPropagation()}
                     />

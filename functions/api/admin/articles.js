@@ -7,6 +7,7 @@
 
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { authenticateAdmin } from '../../_utils/admin-auth.js';
+import { articleImageUrl, DEFAULT_ARTICLE_COVER, hasNonR2ArticleImages, isArticleR2Image } from '../../../src/data/articleImages.js';
 
 export async function onRequestGet({ request, env }) {
     const auth = await authenticateAdmin(request, env);
@@ -56,8 +57,13 @@ export async function onRequestPost({ request, env }) {
         }
 
         // ACTION 3: CREATE OR UPDATE ARTICLE
-        if (!title || !content) {
+        if (!title || typeof content !== 'string' || !content.trim()) {
             return errorResponse('Title and Markdown content are required', 400);
+        }
+        const cover = typeof cover_image === 'string' && cover_image.trim()
+            ? articleImageUrl(cover_image.trim()) : DEFAULT_ARTICLE_COVER;
+        if (!isArticleR2Image(cover) || hasNonR2ArticleImages(content)) {
+            return errorResponse('Use /r2/ paths for the cover and Markdown images', 400);
         }
 
         const generatedSlug = slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
@@ -79,7 +85,7 @@ export async function onRequestPost({ request, env }) {
                 published_at || new Date().toISOString().split('T')[0],
                 read_time || '5 min read',
                 tags || 'Peptide, Research',
-                cover_image || 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80',
+                cover,
                 is_published !== undefined ? (is_published ? 1 : 0) : 1,
                 id
             ).run();
@@ -101,7 +107,7 @@ export async function onRequestPost({ request, env }) {
                 published_at || new Date().toISOString().split('T')[0],
                 read_time || '5 min read',
                 tags || 'Peptide, Research',
-                cover_image || 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80',
+                cover,
                 is_published !== undefined ? (is_published ? 1 : 0) : 1
             ).run();
 

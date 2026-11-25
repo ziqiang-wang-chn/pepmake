@@ -1,3 +1,4 @@
+import { articlePage, articleSitemap } from './_utils/article-pages.js';
 /**
  * Cloudflare Pages Functions middleware.
  * Handles CORS preflight and attaches security headers to all API responses.
@@ -47,7 +48,7 @@ export async function onRequest(context) {
     // Real 404 for unknown top-level routes (prevents soft-404 crawl-budget waste
     // and accidental indexing of empty SPA shells). Known structural routes
     // (/products/<slug>, /blog/<slug>, /category/<slug>, /es/*, assets, /api still pass).
-    const KNOWN_TOP = ['about','blog','bossx','category','checkout','contact','custom','faq','feedback','partner','partner-signup','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
+    const KNOWN_TOP = ['about','blog','blogadm','bossx','category','checkout','contact','custom','faq','feedback','partner','partner-signup','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
     // Any top-level segment that carries at least one prerender route is a real page.
     // Derived from the route table so a new static page (e.g. /after-sales) is not
     // 404'd by the middleware just because nobody updated this list by hand.
@@ -73,32 +74,50 @@ export async function onRequest(context) {
     }
 
     const routeKey = url.pathname === '/' ? '/' : url.pathname.replace(/^\//, '').replace(/\/$/, '');
-    // Serve prerendered snapshots to every client: browsers get instant first
-    // paint from the static HTML, then React mounts over it. The snapshot embeds
-    // a guard that hides #root until the age-gate decision renders, preventing
-    // flash / CLS.
-    if (PRERENDER_ROUTES.has(routeKey) && context.env.ASSETS) {
-        try {
-            const assetPath = routeKey === '/' ? '/prerender/index.html' : `/prerender/${routeKey}.html`;
-            const asset = await context.env.ASSETS.fetch(new Request(`https://${url.host}${assetPath}`));
-            if (asset.ok) {
-                return new Response(asset.body, {
-                    status: 200,
-                    headers: {
-                        'Content-Type': 'text/html; charset=utf-8',
-                        'X-Content-Type-Options': 'nosniff',
-                        'X-Frame-Options': 'DENY',
-                        'Referrer-Policy': 'strict-origin-when-cross-origin',
-                        'Cache-Control': 'public, max-age=0, must-revalidate',
-                    },
-                });
+    if (url.pathname === '/sitemap.xml' && context.env.DB) return articleSitemap(context);
+    // A prerender run must see the deployment's NEW shell, not the old snapshot it
+    // is about to replace — otherwise every snapshot keeps referencing the previous
+    // bundle hash. scripts/prerender.cjs sends this header on every request.
+    const bypassSnapshot = context.request.headers.get('x-prerender-fresh') === '1';
+    const servePage = async (allowSnapshot = true) => {
+        // Serve prerendered snapshots to every client: browsers get instant first
+        // paint from the static HTML, then React mounts over it. The snapshot embeds
+        // a guard that hides #root until the age-gate decision renders, preventing
+        // flash / CLS.
+        if (allowSnapshot && !bypassSnapshot && PRERENDER_ROUTES.has(routeKey) && context.env.ASSETS) {
+            try {
+                const assetPath = routeKey === '/' ? '/prerender/index.html' : `/prerender/${routeKey}.html`;
+                const asset = await context.env.ASSETS.fetch(new Request(`https://${url.host}${assetPath}`));
+                if (asset.ok) {
+                    return new Response(asset.body, {
+                        status: 200,
+                        headers: {
+                            'Content-Type': 'text/html; charset=utf-8',
+                            'X-Content-Type-Options': 'nosniff',
+                            'X-Frame-Options': 'DENY',
+                            'Referrer-Policy': 'strict-origin-when-cross-origin',
+                            'Cache-Control': 'public, max-age=0, must-revalidate',
+                        },
+                    });
+                }
+            } catch (err) {
+                console.error('[PRERENDER] asset fetch failed:', err.message);
             }
-        } catch (err) {
-            console.error('[PRERENDER] asset fetch failed:', err.message);
         }
-    }
 
-    const response = await context.next();
+        return context.next();
+    };
+
+    if (context.env.DB) {
+        const article = await articlePage(context, url, servePage);
+        if (article) return article;
+    }
+    const response = await servePage();
+    if (/^(?:\/es)?\/blogadm(?:\/preview)?\/?$/.test(url.pathname)) {
+        const headers = new Headers(response.headers);
+        headers.set('X-Robots-Tag', 'noindex');
+        return new Response(response.body, { status: response.status, headers });
+    }
 
     // Only add security headers to API routes
     if (url.pathname.startsWith('/api/')) {

@@ -8,6 +8,7 @@ import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { getNumber } from '../../_utils/site-config.js';
 import { validateEmail } from '../../_utils/validation.js';
 import { checkRateLimit } from '../../_utils/rate-limit.js';
+import { sendStaffNotification, staffCustomInquiryNotifyHtml } from '../../_utils/email.js';
 
 export async function onRequestOptions() {
     return new Response(null, {
@@ -31,7 +32,8 @@ export async function onRequest(context) {
     return handleCustomSubmit(context);
 }
 
-async function handleCustomSubmit({ request, env }) {
+async function handleCustomSubmit(context) {
+    const { request, env } = context;
     try {
         const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
         if (!(await checkRateLimit(env, 'custom-submit', clientIp, 5, 600))) {
@@ -112,6 +114,17 @@ async function handleCustomSubmit({ request, env }) {
             INSERT INTO custom_inquiries (inquiry_id, name, email, specifications, file_name, file_key, file_url, file_size, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')
         `).bind(inquiryId, name, email, specifications, fileName, fileKey, fileUrl, fileSize).run();
+
+        // Alert the staff inbox (orders@pepmake.com) about the new inquiry.
+        try {
+            sendStaffNotification(
+                context, env,
+                `[PEPMAKE] New custom synthesis inquiry ${inquiryId} — ${name}`,
+                staffCustomInquiryNotifyHtml({ inquiry_id: inquiryId, name, email, specifications, file_name: fileName, file_url: fileUrl }),
+            );
+        } catch (mailErr) {
+            console.error('Custom inquiry staff notification failed:', mailErr);
+        }
 
         return jsonResponse({
             success: true,

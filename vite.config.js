@@ -5,7 +5,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 8080,
-    strictPort: true
+    strictPort: true,
+    proxy: {
+      '^/api/pepadm(?:\\?|$)': process.env.PEPADM_API_ORIGIN || 'http://127.0.0.1:8788'
+    }
   },
   build: {
     // Keep dist/prerender across builds: vite's emptyOutDir would wipe the crawler

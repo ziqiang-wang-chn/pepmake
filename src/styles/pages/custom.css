@@ -10,37 +10,82 @@
     overflow-x: hidden;
 }
 
-/* --------------------------------------------------------------------------
-   Hero promise cards
-   -------------------------------------------------------------------------- */
-.custom-promise-grid {
+.customizer-page-wrapper .page-hero {
+    padding-block: clamp(20px, 4vw, 56px);
+    background: #f0f5f3;
+}
+
+.custom-hero-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 20px;
-    margin-top: 34px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
+    grid-template-areas: "copy cap" "actions cap";
+    align-content: center;
+    align-items: center;
+    gap: 18px clamp(24px, 5vw, 72px);
     text-align: left;
 }
 
-.promise-card {
+.custom-hero-copy {
+    grid-area: copy;
+    align-self: end;
+}
+
+.custom-hero-copy .page-subtitle {
+    margin-inline: 0;
+    margin-bottom: 0;
+}
+
+.custom-hero-actions {
+    grid-area: actions;
+    align-self: start;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 20px 22px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
 }
 
-.promise-title {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-size: 0.98rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+.custom-hero-cap {
+    grid-area: cap;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    background: var(--bg-primary);
     color: var(--text-primary);
+    font-weight: 600;
 }
 
-.promise-sub {
-    font-size: 0.85rem;
-    line-height: 1.55;
-    color: var(--text-muted);
+.custom-hero-cap img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: clamp(220px, 30vw, 360px);
+    object-fit: contain;
+}
+
+#custom-quote,
+#specifications {
+    scroll-margin-top: 100px;
+}
+
+#custom-quote {
+    background: #f5f7f6;
+    border-top: 1px solid var(--border-light);
+}
+
+@media (max-width: 640px) {
+    .custom-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "copy" "cap" "actions";
+        gap: 12px;
+    }
+
+    .custom-hero-cap img {
+        max-height: 200px;
+    }
 }
 
 /* --------------------------------------------------------------------------
@@ -396,47 +441,6 @@
     border-bottom: none;
 }
 
-.spec-figure-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-
-.spec-figure {
-    margin: 0;
-}
-
-.spec-figure-scroll {
-    overflow-x: auto;
-    border: 1px solid var(--border-light);
-    border-radius: var(--border-radius-sm);
-}
-
-.spec-figure-link {
-    display: block;
-}
-
-.spec-figure-link img {
-    display: block;
-    width: 100%;
-    min-width: 640px;
-    max-width: 980px;
-    height: auto;
-}
-
-.spec-figcaption {
-    margin-top: 10px;
-    font-size: 0.82rem;
-    line-height: 1.6;
-    color: var(--text-muted);
-}
-
-.spec-zoom {
-    color: var(--text-muted);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
 .spec-note-box {
     max-width: 980px;
     padding: 20px 22px;
@@ -520,11 +524,6 @@
     .custom-field-row {
         grid-template-columns: 1fr;
         gap: 14px;
-    }
-
-    .custom-promise-grid {
-        grid-template-columns: 1fr;
-        margin-top: 26px;
     }
 
     .spec-grid {

@@ -7,6 +7,7 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { validateEmail } from '../../_utils/validation.js';
 import { checkRateLimit } from '../../_utils/rate-limit.js';
+import { sendStaffNotification, staffContactNotifyHtml } from '../../_utils/email.js';
 
 export async function onRequestOptions() {
     return new Response(null, {
@@ -30,7 +31,8 @@ export async function onRequest(context) {
     return handleContactSubmit(context);
 }
 
-async function handleContactSubmit({ request, env }) {
+async function handleContactSubmit(context) {
+    const { request, env } = context;
     try {
         const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
         if (!(await checkRateLimit(env, 'contact-submit', clientIp, 5, 600))) {
@@ -89,6 +91,17 @@ async function handleContactSubmit({ request, env }) {
             INSERT INTO contact_messages (message_id, name, email, channel, handle, message, status)
             VALUES (?, ?, ?, ?, ?, ?, 'unread')
         `).bind(messageId, name, email, channel, handle, message).run();
+
+        // Alert the staff inbox (orders@pepmake.com) so the message is not missed.
+        try {
+            sendStaffNotification(
+                context, env,
+                `[PEPMAKE] New contact message ${messageId} — ${name}`,
+                staffContactNotifyHtml({ message_id: messageId, name, email, channel, handle, message }),
+            );
+        } catch (mailErr) {
+            console.error('Contact staff notification failed:', mailErr);
+        }
 
         return jsonResponse({
             success: true,

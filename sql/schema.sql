@@ -162,6 +162,8 @@ CREATE TABLE IF NOT EXISTS articles (
     read_time TEXT DEFAULT '5 min read',
     tags TEXT,                                 -- Comma separated tags e.g. "Retatrutide, HPLC, Quality"
     cover_image TEXT,
+    related_products TEXT,
+    faq_json TEXT,
     is_published INTEGER DEFAULT 1,
     views_count INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP

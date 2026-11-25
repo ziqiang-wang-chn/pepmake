@@ -4,6 +4,23 @@
  */
 import { jsonResponse, errorResponse, handleOptions } from '../../_utils/response.js';
 
+function maskPhone(phone) {
+    const value = String(phone ?? '').trim();
+    if (!value) return '';
+
+    const existingMask = /(?:[•*][\s-]*)+$/;
+    const hiddenTail = /(?:[\s().-]*\d){4}[\s().-]*$/;
+    if (!existingMask.test(value) && !hiddenTail.test(value)) return '••••';
+
+    const prefix = value
+        .replace(existingMask.test(value) ? existingMask : hiddenTail, '')
+        .replace(/[\s().-]+$/, '');
+
+    return /^[+\d\s().-]+$/.test(prefix) && /\d/.test(prefix)
+        ? prefix + ' ••••'
+        : '••••';
+}
+
 export async function onRequestOptions() {
     return handleOptions();
 }
@@ -17,8 +34,7 @@ export async function onRequestGet({ env }) {
              ORDER BY sort_order ASC, created_at ASC`
         ).all();
 
-        // NOTE: only non-contact fields are exposed to the public. email/linkedin
-        // stay in the DB and are used server-side for partner notifications only.
+        // Send the phone display value only. Email and LinkedIn stay server-side.
         const result = partners.results.map(p => ({
             id: p.id,
             name: p.name,
@@ -28,7 +44,7 @@ export async function onRequestGet({ env }) {
             avatar: p.avatar,
             desc: p.description,
             caps: JSON.parse(p.caps_json || '[]'),
-            phone: p.phone || '',
+            phone: maskPhone(p.phone),
             languages: p.languages || '',
         }));
 

@@ -1,7 +1,7 @@
 /**
  * GET /r2/:path*
  * Proxies objects from the pepmake-assets R2 bucket.
- * Fallbacks seamlessly to Cloudflare Pages static assets (/public/*) if R2 bucket is empty/unbound.
+ * Legacy paths may fall back to Cloudflare Pages static assets.
  */
 
 export async function onRequestGet({ request, params, env }) {
@@ -16,6 +16,7 @@ export async function onRequestGet({ request, params, env }) {
         });
     }
     const key = Array.isArray(pathParts) ? pathParts.join('/') : pathParts;
+    const r2OnlyImage = /^(?:favicon\.svg|images\/(?:hero_pepmake_lab_kit\.webp|cap-chart-p01-13mm\.(?:png|webp)|(?:feedback|proof)\/[\w.-]+\.webp)|(?:research|chejian|media|video)\/[\w.-]+\.webp)$/.test(key);
 
     // 1. Try fetching from Cloudflare R2 bucket if bound and available
     if (env.BUCKET) {
@@ -59,12 +60,12 @@ export async function onRequestGet({ request, params, env }) {
                 return new Response(object.body, { headers });
             }
         } catch (err) {
-            console.warn(`[R2] Bucket fetch failed (${err.message}), falling back to static assets`);
+            console.warn(`[R2] Bucket fetch failed (${err.message})`);
         }
     }
 
     // 2. Fallback to Cloudflare Pages static assets in public/ (dist/)
-    if (env.ASSETS) {
+    if (!r2OnlyImage && env.ASSETS) {
         try {
             const url = new URL(request.url);
             const staticAssetUrl = new URL(`/${key}`, url.origin);

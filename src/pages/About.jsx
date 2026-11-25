@@ -20,7 +20,7 @@ export default function About() {
                         "@id": "https://pepmake.com/#organization",
                         "name": "PEPMAKE",
                         "url": "https://pepmake.com",
-                        "logo": "https://pepmake.com/favicon.svg",
+                        "logo": "https://pepmake.com/r2/favicon.svg",
                         "description": "Research peptide trading company sourcing from partner institutions including Tide Lab, with quality guarantees and worldwide logistics.",
                         "contactPoint": {
                             "@type": "ContactPoint",

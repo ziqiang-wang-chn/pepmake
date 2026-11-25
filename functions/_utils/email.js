@@ -27,6 +27,38 @@ function trackingUrl(number, carrier) {
     return `https://t.17track.net/en#nums=${encodeURIComponent(number)}`;
 }
 
+const num = (value) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : 0;
+};
+
+const pick = (obj, camel, snake) =>
+    (obj[camel] !== undefined && obj[camel] !== null) ? obj[camel] : obj[snake];
+
+/**
+ * Normalize a DB row (snake_case) or a hand-built object (camelCase) into the
+ * single shape the template engine expects. Without this, calls that pass a raw
+ * D1 row render empty order numbers and "$0.00" totals.
+ */
+export function normalizeOrder(order) {
+    if (!order) return null;
+    return {
+        orderNumber: pick(order, 'orderNumber', 'order_number'),
+        createdAt: pick(order, 'createdAt', 'created_at'),
+        customerName: pick(order, 'customerName', 'customer_name'),
+        subtotal: num(pick(order, 'subtotal', 'subtotal')),
+        discount: num(pick(order, 'discount', 'discount')),
+        shippingFee: num(pick(order, 'shippingFee', 'shipping_fee')),
+        creditApplied: num(pick(order, 'creditApplied', 'credit_offset')),
+        finalTotal: num(pick(order, 'finalTotal', 'final_total')),
+        shippingAddress: pick(order, 'shippingAddress', 'shipping_address'),
+        shippingCountry: pick(order, 'shippingCountry', 'shipping_country'),
+        postalCode: pick(order, 'postalCode', 'postal_code'),
+        trackingNumber: pick(order, 'trackingNumber', 'tracking_number'),
+        carrier: pick(order, 'carrier', 'carrier'),
+    };
+}
+
 // ── Send ─────────────────────────────────────────────
 
 export async function sendEmail({ env, to, subject, htmlText }) {
@@ -85,6 +117,7 @@ export function generateUniversalEmailHtml(opts = {}) {
     const actionText = opts.actionText || null;
     const contentBody = opts.contentBody || null;
     const isOrder = ['ORDER_CREATED','PAYMENT_RECEIVED','ORDER_SHIPPED','ABANDONED_CART'].includes(type);
+    const ord = normalizeOrder(order);
 
     // Items table
     const itemsHtml = items.map(it => `
@@ -133,11 +166,11 @@ export function generateUniversalEmailHtml(opts = {}) {
 <tr><td style="padding:30px 25px;">
     ${contentBody ? `<div style="margin-bottom:25px;line-height:1.6;color:#cbd5e1;font-size:14px;">${contentBody}</div>` : ''}
 
-    ${isOrder && order ? `
+    ${isOrder && ord ? `
     <table width="100%" cellspacing="0" cellpadding="0" style="background:#1e293b;border-radius:8px;padding:15px;margin-bottom:25px;">
-        <tr><td style="font-size:13px;color:#94a3b8;">Order: <strong style="color:#f8fafc;font-size:14px;">${escapeHtml(order.orderNumber)}</strong></td>
-            <td align="right" style="font-size:13px;color:#94a3b8;">${escapeHtml(order.createdAt || '')}</td></tr>
-        ${order.customerName ? `<tr><td colspan="2" style="font-size:13px;color:#94a3b8;padding-top:4px;">Customer: <strong style="color:#f8fafc;">${escapeHtml(order.customerName)}</strong></td></tr>` : ''}
+        <tr><td style="font-size:13px;color:#94a3b8;">Order: <strong style="color:#f8fafc;font-size:14px;">${escapeHtml(ord.orderNumber || '')}</strong></td>
+            <td align="right" style="font-size:13px;color:#94a3b8;">${escapeHtml(ord.createdAt || '')}</td></tr>
+        ${ord.customerName ? `<tr><td colspan="2" style="font-size:13px;color:#94a3b8;padding-top:4px;">Customer: <strong style="color:#f8fafc;">${escapeHtml(ord.customerName)}</strong></td></tr>` : ''}
     </table>` : ''}
 
     ${isOrder && items.length > 0 ? `
@@ -149,14 +182,14 @@ export function generateUniversalEmailHtml(opts = {}) {
         <tbody>${itemsHtml}</tbody>
     </table>` : ''}
 
-    ${isOrder && order ? `
+    ${isOrder && ord ? `
     <table width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:25px;font-size:14px;color:#cbd5e1;">
-        ${order.subtotal ? `<tr><td style="padding:4px 0;color:#94a3b8;">Subtotal:</td><td align="right">$${parseFloat(order.subtotal).toFixed(2)}</td></tr>` : ''}
-        ${order.discount ? `<tr><td style="padding:4px 0;color:#f59e0b;">Discount:</td><td align="right" style="color:#f59e0b;">-$${parseFloat(order.discount).toFixed(2)}</td></tr>` : ''}
-        ${order.shippingFee !== undefined ? `<tr><td style="padding:4px 0;color:#94a3b8;">Shipping:</td><td align="right">${order.shippingFee == 0 ? '<span style="color:#10b981;">FREE</span>' : '$'+parseFloat(order.shippingFee).toFixed(2)}</td></tr>` : ''}
-        ${order.creditApplied > 0 ? `<tr><td style="padding:4px 0;color:#10b981;">Store Credit:</td><td align="right" style="color:#10b981;">-$${parseFloat(order.creditApplied).toFixed(2)}</td></tr>` : ''}
+        ${ord.subtotal ? `<tr><td style="padding:4px 0;color:#94a3b8;">Subtotal:</td><td align="right">$${ord.subtotal.toFixed(2)}</td></tr>` : ''}
+        ${ord.discount ? `<tr><td style="padding:4px 0;color:#f59e0b;">Discount:</td><td align="right" style="color:#f59e0b;">-$${ord.discount.toFixed(2)}</td></tr>` : ''}
+        ${ord.shippingFee != null ? `<tr><td style="padding:4px 0;color:#94a3b8;">Shipping:</td><td align="right">${ord.shippingFee == 0 ? '<span style="color:#10b981;">FREE</span>' : '$'+ord.shippingFee.toFixed(2)}</td></tr>` : ''}
+        ${ord.creditApplied > 0 ? `<tr><td style="padding:4px 0;color:#10b981;">Store Credit:</td><td align="right" style="color:#10b981;">-$${ord.creditApplied.toFixed(2)}</td></tr>` : ''}
         <tr style="border-top:1px solid #1e293b;font-weight:bold;font-size:16px;color:#fff;">
-            <td style="padding:12px 0 4px 0;">Total:</td><td align="right" style="color:#10b981;font-size:18px;">$${parseFloat(order.finalTotal || 0).toFixed(2)} USD</td></tr>
+            <td style="padding:12px 0 4px 0;">Total:</td><td align="right" style="color:#10b981;font-size:18px;">$${ord.finalTotal.toFixed(2)} USD</td></tr>
     </table>` : ''}
 
     ${cta}
@@ -168,16 +201,16 @@ export function generateUniversalEmailHtml(opts = {}) {
 	        <a href="${siteUrl}/signup" target="_blank" style="display:inline-block;background:#10b981;color:#fff;text-decoration:none;padding:10px 24px;border-radius:6px;font-weight:700;font-size:14px;">Apply Now →</a>
 	    </div>` : ''}
 
-	    ${type === 'ORDER_SHIPPED' && order && order.trackingNumber ? `
+	    ${type === 'ORDER_SHIPPED' && ord && ord.trackingNumber ? `
     <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);padding:16px;border-radius:8px;text-align:center;margin-top:10px;">
-        <strong style="color:#10b981;font-size:14px;">📦 Tracking: ${escapeHtml(order.trackingNumber)}</strong>
-        <div style="margin-top:6px;"><a href="${trackingUrl(order.trackingNumber, order.carrier)}" target="_blank" style="color:#38bdf8;font-size:13px;">Track on 17Track →</a></div>
+        <strong style="color:#10b981;font-size:14px;">📦 Tracking: ${escapeHtml(ord.trackingNumber)}</strong>
+        <div style="margin-top:6px;"><a href="${trackingUrl(ord.trackingNumber, ord.carrier)}" target="_blank" style="color:#38bdf8;font-size:13px;">Track on 17Track →</a></div>
     </div>` : ''}
 
-    ${isOrder && order && order.shippingAddress ? `
+    ${isOrder && ord && ord.shippingAddress ? `
     <div style="background:#1e293b;padding:15px;border-radius:8px;font-size:13px;color:#94a3b8;margin-top:20px;">
         <strong style="color:#cbd5e1;display:block;margin-bottom:5px;">Shipping to:</strong>
-        ${escapeHtml(order.customerName || '')}<br>${escapeHtml(order.shippingAddress)}<br>${escapeHtml(order.shippingCountry || '')} (${escapeHtml(order.postalCode || '')})
+        ${escapeHtml(ord.customerName || '')}<br>${escapeHtml(ord.shippingAddress)}<br>${escapeHtml(ord.shippingCountry || '')} (${escapeHtml(ord.postalCode || '')})
     </div>` : ''}
 
     ${supportFooter}
@@ -375,6 +408,77 @@ export function staffNotifyPaymentHtml(order, items) {
  * Sent to a regional partner (company alias inbox) after a staff member
  * confirms a partner contact request. Contains only the customer's details.
  */
+
+// ── Staff alert builders ─────────────────────────────
+
+function staffShell(accent, title, bodyHtml, footer = '→ Open the Admin Dashboard to review.') {
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;background:#0b0f19;font-family:'Segoe UI',Arial,sans-serif;color:#e2e8f0;">
+<div style="max-width:560px;margin:24px auto;padding:24px;background:#0f172a;border:1px solid #1e293b;border-left:4px solid ${accent};border-radius:12px;">
+    <div style="font-size:20px;font-weight:800;color:#fff;margin-bottom:6px;">PEP<span style="color:#10b981;">MAKE</span> <span style="font-size:13px;font-weight:600;color:#64748b;">· staff alert</span></div>
+    <h2 style="color:#f8fafc;font-size:17px;margin:0 0 16px 0;">${escapeHtml(title)}</h2>
+    ${bodyHtml}
+    <p style="margin-top:18px;font-size:12px;color:#64748b;">${footer}</p>
+</div></body></html>`;
+}
+
+function staffRows(rows) {
+    return `<table style="width:100%;color:#cbd5e1;font-size:13px;line-height:1.7;">${rows
+        .filter(r => r && r[1] !== undefined && r[1] !== null && r[1] !== '')
+        .map(r => `<tr><td style="padding:3px 0;color:#64748b;width:130px;vertical-align:top;">${escapeHtml(r[0])}</td><td style="color:#f8fafc;word-break:break-word;">${r[2] ? r[2] : escapeHtml(String(r[1]))}</td></tr>`)
+        .join('')}</table>`;
+}
+
+/** New contact-form message. */
+export function staffContactNotifyHtml(msg) {
+    const body = staffRows([
+        ['Message ID', msg.message_id || msg.messageId],
+        ['Name', msg.name],
+        ['Email', msg.email, `<a href="mailto:${escapeHtml(msg.email || '')}" style="color:#38bdf8;">${escapeHtml(msg.email || '')}</a>`],
+        ['Preferred channel', msg.channel || 'email'],
+        ['Handle', msg.handle || '—'],
+        ['Received', msg.created_at || msg.createdAt || new Date().toISOString()],
+    ]) + `<div style="margin-top:14px;padding:14px;background:#1e293b;border-radius:8px;color:#e2e8f0;font-size:14px;line-height:1.7;white-space:pre-wrap;">${escapeHtml(msg.message || '')}</div>`;
+    return staffShell('#10b981', '📬 New Contact Form Message', body, '→ The message is stored in contact_messages and visible in Admin → Messages.');
+}
+
+/** New custom synthesis inquiry (with optional uploaded file). */
+export function staffCustomInquiryNotifyHtml(inq) {
+    const body = staffRows([
+        ['Inquiry ID', inq.inquiry_id || inq.inquiryId],
+        ['Name', inq.name],
+        ['Email', inq.email, `<a href="mailto:${escapeHtml(inq.email || '')}" style="color:#38bdf8;">${escapeHtml(inq.email || '')}</a>`],
+        ['Received', inq.created_at || inq.createdAt || new Date().toISOString()],
+        ['Attachment', inq.file_name || 'None', inq.file_url ? `<a href="${escapeHtml(inq.file_url)}" style="color:#38bdf8;">${escapeHtml(inq.file_name || 'View file')} →</a>` : null],
+    ]) + `<div style="margin-top:14px;padding:14px;background:#1e293b;border-radius:8px;color:#e2e8f0;font-size:14px;line-height:1.7;white-space:pre-wrap;">${escapeHtml(inq.specifications || '')}</div>`;
+    return staffShell('#38bdf8', '🧪 New Custom Synthesis Inquiry', body, '→ The inquiry is stored in custom_inquiries and visible in Admin → Messages.');
+}
+
+/** New order placed (created), regardless of payment state. */
+export function staffNewOrderNotifyHtml(order, items, note) {
+    const ord = normalizeOrder(order) || {};
+    const itemsHtml = (items || []).map(i => {
+        const price = Number(i.price ?? i.unit_price ?? 0) || 0;
+        const qty = Number(i.quantity || 1) || 1;
+        return `<tr><td style="padding:6px 8px;border-bottom:1px solid #1e293b;">${escapeHtml(i.name || i.product_name || 'Product')}</td><td style="padding:6px 8px;border-bottom:1px solid #1e293b;color:#94a3b8;">${escapeHtml(i.specName || i.specification || '')}</td><td style="padding:6px 8px;border-bottom:1px solid #1e293b;text-align:center;">x${qty}</td><td style="padding:6px 8px;border-bottom:1px solid #1e293b;text-align:right;">$${(price * qty).toFixed(2)}</td></tr>`;
+    }).join('');
+    const body = staffRows([
+        ['Order', ord.orderNumber, `<strong>${escapeHtml(ord.orderNumber || '')}</strong>`],
+        ['Status', (order.payment_status || 'Pending') + ' / ' + (order.order_status || 'Pending')],
+        ['Customer', ord.customerName],
+        ['Email', order.customer_email, `<a href="mailto:${escapeHtml(order.customer_email || '')}" style="color:#38bdf8;">${escapeHtml(order.customer_email || '')}</a>`],
+        ['Phone', order.customer_phone],
+        ['Ship to', [ord.shippingAddress, ord.shippingCountry, ord.postalCode].filter(Boolean).join(', ')],
+        ['Subtotal', `$${(ord.subtotal || 0).toFixed(2)}`],
+        ['Shipping', `$${(ord.shippingFee || 0).toFixed(2)}`],
+        ['Store credit', ord.creditApplied > 0 ? `-$${ord.creditApplied.toFixed(2)}` : null],
+        ['Total', `<strong style="color:#10b981;font-size:15px;">$${(ord.finalTotal || 0).toFixed(2)} USD</strong>`],
+    ]) + (itemsHtml ? `<table style="width:100%;margin-top:12px;border-collapse:collapse;color:#cbd5e1;font-size:12px;">${itemsHtml}</table>` : '')
+      + (order.pay_link || order.payLink ? `<p style="margin-top:12px;font-size:12px;"><a href="${escapeHtml(order.pay_link || order.payLink)}" style="color:#38bdf8;">Open OxaPay payment link →</a></p>` : '')
+      + (note ? `<div style="margin-top:14px;padding:12px 14px;background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;border-radius:6px;color:#fbbf24;font-size:13px;line-height:1.6;">${escapeHtml(note)}</div>` : '');
+    return staffShell('#10b981', '🧾 New Order Received', body);
+}
+
 export function partnerContactLeadEmail(partner, req) {
     const contactLabel = req.contact_type === 'whatsapp' ? 'WhatsApp' : 'Telegram';
     return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>

@@ -7,7 +7,7 @@ import { generateUUID, generateSalt, sha256Hex, verifyToken } from './crypto.js'
 import { appendCartCookie, getCartSession, isSameOriginRequest } from './cart-session.js';
 import { loadCart, loadCheckoutCart, replaceCartItems } from './cart.js';
 import { createOxaPayment } from './oxapay.js';
-import { sendEmail, orderCreatedEmail } from './email.js';
+import { sendEmail, orderCreatedEmail, sendStaffNotification, staffNewOrderNotifyHtml } from './email.js';
 import { ensurePaymentCartSchema } from './schema.js';
 import { getNumber } from './site-config.js';
 
@@ -131,7 +131,6 @@ function queueOrderEmail(context, env, order, items, appliedCreditCents, actionU
             subtotal: Number(order.subtotal || 0),
             discount: 0,
             shippingFee: Number(order.shipping_fee || 0),
-            creditApplied: 0,
             finalTotal: Number(order.final_total || 0),
             shippingAddress: order.shipping_address,
             shippingCountry: order.shipping_country,
@@ -142,7 +141,7 @@ function queueOrderEmail(context, env, order, items, appliedCreditCents, actionU
         },
         items.map(i => ({ name: i.name, specName: i.specName, price: dollars(i.unitPriceCents), quantity: i.quantity })),
         actionUrl,
-        appliedCreditCents,
+        dollars(appliedCreditCents),
         payLink
     );
 
@@ -329,6 +328,15 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                     INSERT OR IGNORE INTO order_cart_merges (order_id, cart_session_id, merged_at)
                     VALUES (?, ?, datetime('now'))
                 `).bind(order.id, session.sessionId).run();
+                sendStaffNotification(
+                    context, env,
+                    `[STAFF] ACTION NEEDED: payment link failed — ${order.order_number}`,
+                    staffNewOrderNotifyHtml(
+                        order,
+                        cartItems.map(i => ({ name: i.name, specName: i.specName, price: dollars(i.unitPriceCents), quantity: i.quantity })),
+                        `Payment link creation failed: ${payment.error || 'unknown error'}. The order is saved, but the customer cannot pay until a link is issued manually.`,
+                    ),
+                );
                 return appendCartCookie(jsonResponse({
                     success: false,
                     orderSaved: true,
@@ -346,6 +354,15 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             ? `${origin}/checkout?status=return&orderId=${encodeURIComponent(order.order_number)}&accessToken=${encodeURIComponent(accessToken)}`
             : `${origin}/checkout?orderId=${encodeURIComponent(order.order_number)}&action=pay&accessToken=${encodeURIComponent(accessToken)}`;
         queueOrderEmail(context, env, order, cartItems, appliedCreditCents, actionUrl, payment.payLink || null);
+        sendStaffNotification(
+            context, env,
+            `[STAFF] New order ${order.order_number} — $${Number(order.final_total || 0).toFixed(2)}${finalCents === 0 ? ' (store credit)' : ' (awaiting payment)'}`,
+            staffNewOrderNotifyHtml(
+                order,
+                cartItems.map(i => ({ name: i.name, specName: i.specName, price: dollars(i.unitPriceCents), quantity: i.quantity })),
+                finalCents === 0 ? `Fully covered by store credit ($${dollars(appliedCreditCents)}). Order was marked Paid without a payment gateway step.` : null,
+            ),
+        );
 
         return appendCartCookie(jsonResponse(orderResponse(order, {
             payLink: payment.payLink,

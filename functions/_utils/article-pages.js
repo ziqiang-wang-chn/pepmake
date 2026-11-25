@@ -1,0 +1,85 @@
+import { articleImageUrl } from '../../src/data/articleImages.js';
+const site = 'https://pepmake.com';
+const escape = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
+const articlePath = slug => '/blog/' + encodeURIComponent(slug);
+
+export async function articlePage(context, url, servePage) {
+    const match = url.pathname.match(/^(\/es)?\/blog(?:\/([^/]+)\/?)?$/);
+    if (!match || !['GET', 'HEAD'].includes(context.request.method)) return;
+    let slug;
+    try {
+        slug = match[2] ? decodeURIComponent(match[2]) : url.searchParams.get('slug');
+    } catch {
+        return new Response('Not Found', { status: 404 });
+    }
+    if (!slug) return;
+
+    const article = await context.env.DB.prepare(`
+        SELECT slug, title, seo_title, seo_keywords, search_description, excerpt, cover_image, indexable, editor_updated_at
+        FROM articles WHERE is_published = 1
+        AND (slug = ? OR id = (SELECT article_id FROM article_slug_aliases WHERE slug = ?))
+    `).bind(slug, slug).first();
+    if (!article && url.pathname === '/blog/peptide-injection-safety-manual') return;
+    if (!article) return new Response('Article not found', { status: 404 });
+
+    const path = (match[1] || '') + articlePath(article.slug);
+    if (url.pathname !== path || url.searchParams.has('slug')) {
+        url.pathname = path;
+        url.searchParams.delete('slug');
+        return Response.redirect(url.toString(), 301);
+    }
+
+    const page = await servePage(!article.editor_updated_at);
+    const headers = new Headers(page.headers);
+    if (!article.indexable) headers.set('X-Robots-Tag', 'noindex');
+    headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+    const response = new Response(page.body, { status: page.status, headers });
+    if (context.request.method === 'HEAD' || !page.ok) return response;
+
+    const title = (article.seo_title || article.title) + ' | PEPMAKE';
+    const description = article.search_description || article.excerpt || '';
+    const canonical = site + path;
+    const image = article.cover_image ? new URL(articleImageUrl(article.cover_image), site).href : '';
+    const tags = [
+        ['name', 'description', description],
+        ['name', 'keywords', article.seo_keywords],
+        ['property', 'og:type', 'article'],
+        ['property', 'og:title', title],
+        ['property', 'og:description', description],
+        ['property', 'og:url', canonical],
+        ['property', 'og:image', image],
+        ['name', 'twitter:title', title],
+        ['name', 'twitter:description', description],
+        ['name', 'twitter:image', image],
+        ['name', 'robots', article.indexable ? '' : 'noindex'],
+    ];
+    const rewriter = new HTMLRewriter().on('title, link[rel="canonical"]', { element(node) { node.remove(); } });
+    for (const [attr, key] of tags) {
+        rewriter.on(`meta[${attr}="${key}"]`, { element(node) { node.remove(); } });
+    }
+    return rewriter.on('head', {
+        element(node) {
+            node.append(`<title>${escape(title)}</title><link rel="canonical" href="${escape(canonical)}">`, { html: true });
+            for (const [attr, key, value] of tags) {
+                if (value) node.append(`<meta ${attr}="${key}" content="${escape(value)}">`, { html: true });
+            }
+        },
+    }).transform(response);
+}
+
+export async function articleSitemap(context) {
+    const base = await context.next();
+    if (!base.ok || context.request.method === 'HEAD') return base;
+    const { results } = await context.env.DB.prepare(
+        'SELECT slug FROM articles WHERE is_published = 1 AND indexable = 1 ORDER BY slug'
+    ).all();
+    const entries = results.map(({ slug }) => `  <url><loc>${site}${articlePath(slug)}</loc></url>`).join('\n');
+    const xml = (await base.text())
+        .replace(/<url>\s*<loc>https:\/\/pepmake\.com\/(?:es\/)?blog\/[^<]+<\/loc>[\s\S]*?<\/url>/g, '')
+        .replace('</urlset>', entries + '\n</urlset>');
+    return new Response(xml, {
+        headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate' },
+    });
+}

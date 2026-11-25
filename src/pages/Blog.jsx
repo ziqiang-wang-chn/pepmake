@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import '../styles/pages/blog.css';
+import { Helmet } from 'react-helmet-async';
+import { articleImageUrl, DEFAULT_ARTICLE_COVER } from '../data/articleImages';
+import SimpleMarkdownRenderer from '../components/SimpleMarkdownRenderer';
 import { useI18n } from '../i18n';
 
 // --- SAMPLE HIGH-QUALITY RESEARCH ARTICLES DATABASE ---
@@ -16,7 +19,7 @@ const ARTICLES_DATABASE = [
         publishedAt: '2026-07-15',
         readTime: '7 min read',
         tags: ['Retatrutide', 'Triple Agonist', 'HPLC Quality', 'Peptide Synthesis'],
-        image: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80',
+        image: DEFAULT_ARTICLE_COVER,
         content: `# Retatrutide (GIP/GLP-1/Glucagon Triple Agonist): Mechanism of Action & Synthesis Quality Analysis
 
 > **Notice for Researchers**: This document is published for laboratory study, bio-chemical research, and analytical purity evaluation purposes only.
@@ -88,7 +91,7 @@ PEPMAKE provides batch-specific **HPLC Chromatograms and Mass Spec Certificate o
         publishedAt: '2026-07-10',
         readTime: '9 min read',
         tags: ['BPC-157', 'TB-500', 'Tissue Regeneration', 'Angiogenesis'],
-        image: 'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1200&q=80',
+        image: '/r2/research/bpc-157-vs-tb-500.webp',
         content: `# Synergistic Cellular Repair: Comparative Study on BPC-157 Pentapeptide & TB-500
 
 > **Scientific Insight**: Combined administration of BPC-157 and TB-500 exhibits complementary bio-signaling pathways in ligament, tendon, and endothelial tissue repair models.
@@ -148,7 +151,7 @@ function verifyPeptideIdentity(sampleMass, theoreticalMass) {
         publishedAt: '2026-06-28',
         readTime: '6 min read',
         tags: ['Epitalon', 'Telomerase', 'Longevity Research', 'Peptide Science'],
-        image: 'https://images.unsplash.com/photo-1507668077129-56e32842fceb?auto=format&fit=crop&w=1200&q=80',
+        image: '/r2/research/peptide-coa-guide.webp',
         content: `# Epitalon (Tetrapeptide): Telomerase Activation & Pineal Gland Regulation
 
 > **Abstract**: Epitalon (Epithalon) is a synthetic tetrapeptide (Ala-Glu-Asp-Gly) modeled after pineal gland bio-extracts, demonstrated to induce telomerase activity in human somatic cells.
@@ -190,186 +193,6 @@ const safeParseJson = (value) => {
         return [];
     }
 };
-
-// --- LIGHTWEIGHT MARKDOWN RENDERER ---
-function SimpleMarkdownRenderer({ content }) {
-    if (!content) return null;
-
-    const lines = content.split('\n');
-    const elements = [];
-    let inCodeBlock = false;
-    let codeBuffer = [];
-    let codeLanguage = '';
-    let inTable = false;
-    let tableRows = [];
-
-    const parseInline = (text) => {
-        if (!text) return '';
-        let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
-        formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-        formatted = formatted.replace(/\$(.*?)\$/g, '<span class="inline-math">$1</span>');
-        formatted = formatted.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="markdown-link" target="_blank" rel="noopener">$1</a>');
-
-        return <span dangerouslySetInnerHTML={{ __html: formatted }} />;
-    };
-
-    const flushTable = (key) => {
-        if (tableRows.length === 0) return null;
-        const headerRow = tableRows[0];
-        const bodyRows = tableRows.slice(2);
-
-        const parseCells = (rowStr) => {
-            return rowStr.split('|').slice(1, -1).map(c => c.trim());
-        };
-
-        const headers = parseCells(headerRow);
-
-        const tableNode = (
-            <div key={key} className="markdown-table-wrapper" style={{ overflowX: 'auto', margin: '24px 0' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                    <thead>
-                        <tr style={{ background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-light)' }}>
-                            {headers.map((h, i) => (
-                                <th key={i} style={{ padding: '12px 16px', textAlign: 'left', color: 'var(--text-primary)', fontWeight: 700 }}>
-                                    {parseInline(h)}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {bodyRows.map((r, ri) => {
-                            const cells = parseCells(r);
-                            return (
-                                <tr key={ri} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                                    {cells.map((c, ci) => (
-                                        <td key={ci} style={{ padding: '10px 16px' }}>
-                                            {parseInline(c)}
-                                        </td>
-                                    ))}
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
-            </div>
-        );
-
-        tableRows = [];
-        inTable = false;
-        return tableNode;
-    };
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-
-        if (line.trim().startsWith('```')) {
-            if (inCodeBlock) {
-                elements.push(
-                    <div key={`code-${i}`} style={{ background: 'var(--text-primary)', color: 'var(--bg-primary)', padding: '18px 20px', borderRadius: '8px', margin: '20px 0', overflowX: 'auto', fontFamily: 'monospace', fontSize: '0.88rem', border: '1px solid rgba(255,255,255,0.14)' }}>
-                        {codeLanguage && <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', fontWeight: 700, marginBottom: '8px', textTransform: 'uppercase' }}>{codeLanguage}</div>}
-                        <pre style={{ margin: 0 }}><code>{codeBuffer.join('\n')}</code></pre>
-                    </div>
-                );
-                codeBuffer = [];
-                inCodeBlock = false;
-            } else {
-                inCodeBlock = true;
-                codeLanguage = line.trim().replace('```', '');
-            }
-            continue;
-        }
-
-        if (inCodeBlock) {
-            codeBuffer.push(line);
-            continue;
-        }
-
-        if (line.trim().startsWith('|')) {
-            inTable = true;
-            tableRows.push(line.trim());
-            if (i === lines.length - 1 || !lines[i + 1].trim().startsWith('|')) {
-                const tableEl = flushTable(`table-${i}`);
-                if (tableEl) elements.push(tableEl);
-            }
-            continue;
-        } else if (inTable) {
-            const tableEl = flushTable(`table-${i}`);
-            if (tableEl) elements.push(tableEl);
-        }
-
-        const trimmed = line.trim();
-
-        if (trimmed === '---' || trimmed === '***') {
-            elements.push(<hr key={`hr-${i}`} style={{ border: 'none', borderTop: '1px solid var(--border-light)', margin: '30px 0' }} />);
-            continue;
-        }
-
-        if (trimmed.startsWith('# ')) {
-            elements.push(<h2 key={`h2-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '1.7rem', marginTop: '32px', marginBottom: '14px', lineHeight: 1.25 }}>{parseInline(trimmed.substring(2))}</h2>);
-            continue;
-        }
-        if (trimmed.startsWith('## ')) {
-            elements.push(<h2 key={`h2-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '1.45rem', marginTop: '30px', marginBottom: '14px', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px' }}>{parseInline(trimmed.substring(3))}</h2>);
-            continue;
-        }
-        if (trimmed.startsWith('### ')) {
-            elements.push(<h3 key={`h3-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '1.15rem', marginTop: '24px', marginBottom: '10px' }}>{parseInline(trimmed.substring(4))}</h3>);
-            continue;
-        }
-
-        if (trimmed.startsWith('> ')) {
-            const quoteContent = trimmed.substring(2);
-            let alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--border-color)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-secondary)' };
-            
-            if (quoteContent.includes('[!IMPORTANT]')) {
-                alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--text-primary)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
-            } else if (quoteContent.includes('[!TIP]')) {
-                alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--border-color)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
-            } else if (quoteContent.includes('[!NOTE]')) {
-                alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--border-color)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
-            }
-
-            elements.push(
-                <blockquote key={`bq-${i}`} style={alertStyle}>
-                    {parseInline(quoteContent.replace(/\[!(IMPORTANT|TIP|NOTE|WARNING)\]/g, ''))}
-                </blockquote>
-            );
-            continue;
-        }
-
-        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-            elements.push(
-                <li key={`li-${i}`} style={{ margin: '6px 0 6px 20px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                    {parseInline(trimmed.substring(2))}
-                </li>
-            );
-            continue;
-        }
-
-        if (/^\d+\.\s/.test(trimmed)) {
-            const contentStr = trimmed.replace(/^\d+\.\s/, '');
-            elements.push(
-                <li key={`nli-${i}`} style={{ margin: '6px 0 6px 20px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                    {parseInline(contentStr)}
-                </li>
-            );
-            continue;
-        }
-
-        if (trimmed === '') {
-            continue;
-        }
-
-        elements.push(
-            <p key={`p-${i}`} style={{ color: 'var(--text-secondary)', lineHeight: 1.75, margin: '14px 0', fontSize: '1rem' }}>
-                {parseInline(trimmed)}
-            </p>
-        );
-    }
-
-    return <div>{elements}</div>;
-}
 
 export default function Blog() {
     const { t } = useI18n();
@@ -427,15 +250,19 @@ export default function Blog() {
                         id: a.slug,
                         slug: a.slug,
                         title: a.title,
-                        excerpt: a.excerpt,
+                        excerpt: a.search_description || a.excerpt,
+                        seoTitle: a.seo_title,
+                        seoKeywords: a.seo_keywords,
+                        coverAlt: a.cover_alt,
+                        indexable: a.indexable !== 0,
                         content: a.content || '',
                         category: a.category || 'Peptide Science',
                         author: a.author || 'PEPMAKE Researcher',
                         authorRole: a.author_role || 'Biochemist',
-                        publishedAt: a.published_at || new Date().toISOString().split('T')[0],
+                        publishedAt: a.published_at || '',
                         readTime: a.read_time || '5 min read',
                         tags: Array.isArray(a.tags) ? a.tags : (a.tags ? a.tags.split(',') : []),
-                        image: a.cover_image || 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80',
+                        image: articleImageUrl(a.cover_image) || (a.cover_alt == null ? DEFAULT_ARTICLE_COVER : null),
                         relatedProducts: a.related_products || '',
                         faq: a.faq_json ? (typeof a.faq_json === 'string' ? safeParseJson(a.faq_json) : a.faq_json) : []
                     }));
@@ -443,13 +270,15 @@ export default function Blog() {
                     // clobber article content already loaded by the slug fetch.
                     setArticles(prev => {
                         const prevBySlug = new Map(prev.map(item => [item.slug, item]));
-                        return formatted.map(f => {
+                        const merged = formatted.map(f => {
                             const existing = prevBySlug.get(f.slug);
                             if (existing && existing.content) {
                                 return { ...f, content: existing.content, faq: existing.faq && existing.faq.length ? existing.faq : f.faq };
                             }
                             return f;
                         });
+                        const listed = new Set(formatted.map(item => item.slug));
+                        return [...merged, ...prev.filter(item => item.content && !listed.has(item.slug))];
                     });
                 } else {
                     setArticles(prev => (prev && prev.length ? prev : ARTICLES_DATABASE));
@@ -470,17 +299,26 @@ export default function Blog() {
         const fetchSingleArticle = async (retries = 3) => {
             try {
                 const res = await fetch(`/api/articles?slug=${encodeURIComponent(selectedSlug)}`);
+                if (res.status === 404) return;
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success && data.article && data.article.content) {
                     const a = data.article;
+                    if (a.slug !== selectedSlug) {
+                        window.location.replace("/blog/" + encodeURIComponent(a.slug));
+                        return;
+                    }
                     setArticles(prev => {
                         const exists = prev.some(item => item.slug === a.slug);
                         const updatedItem = {
                             id: a.slug,
                             slug: a.slug,
                             title: a.title,
-                            excerpt: a.excerpt,
+                            excerpt: a.search_description || a.excerpt,
+                            seoTitle: a.seo_title,
+                            seoKeywords: a.seo_keywords,
+                            coverAlt: a.cover_alt,
+                            indexable: a.indexable !== 0,
                             content: a.content,
                             category: a.category || 'Peptide Science',
                             author: a.author,
@@ -488,7 +326,8 @@ export default function Blog() {
                             publishedAt: a.published_at,
                             readTime: a.read_time,
                             tags: Array.isArray(a.tags) ? a.tags : (a.tags ? a.tags.split(',') : []),
-                            image: a.cover_image,
+                            image: articleImageUrl(a.cover_image),
+                            relatedProducts: a.related_products || '',
                             faq: a.faq_json ? (typeof a.faq_json === 'string' ? safeParseJson(a.faq_json) : a.faq_json) : []
                         };
                         if (exists) {
@@ -521,7 +360,7 @@ export default function Blog() {
         const activeArticle = articles.find(a => a.slug === selectedSlug);
 
         if (activeArticle) {
-            document.title = `${activeArticle.title} | PEPMAKE`;
+            document.title = `${activeArticle.seoTitle || activeArticle.title} | PEPMAKE`;
 
             const updateMetaTag = (attrName, attrValue, content) => {
                 let element = document.querySelector(`meta[${attrName}="${attrValue}"]`);
@@ -534,13 +373,18 @@ export default function Blog() {
             };
 
             updateMetaTag('name', 'description', activeArticle.excerpt);
-            updateMetaTag('name', 'keywords', activeArticle.tags.join(', ') + ', peptide research, HPLC purity');
-            updateMetaTag('property', 'og:title', activeArticle.title);
+            if (activeArticle.seoKeywords) {
+                updateMetaTag('name', 'keywords', activeArticle.seoKeywords);
+            } else {
+                document.querySelector('meta[name="keywords"]')?.remove();
+            }
+            updateMetaTag('property', 'og:title', document.title);
             updateMetaTag('property', 'og:description', activeArticle.excerpt);
             updateMetaTag('property', 'og:image', activeArticle.image);
             updateMetaTag('property', 'og:type', 'article');
             updateMetaTag('name', 'twitter:card', 'summary_large_image');
-            updateMetaTag('name', 'twitter:title', activeArticle.title);
+            updateMetaTag('name', 'twitter:title', document.title);
+            updateMetaTag('name', 'twitter:description', activeArticle.excerpt);
 
             let scriptJsonLd = document.getElementById('jsonld-article-schema');
             if (!scriptJsonLd) {
@@ -568,7 +412,7 @@ export default function Blog() {
                     'name': 'PEPMAKE',
                     'logo': {
                         '@type': 'ImageObject',
-                        'url': 'https://pepmake.com/favicon.svg'
+                        'url': 'https://pepmake.com/r2/favicon.svg'
                     }
                 }
             };
@@ -635,6 +479,9 @@ export default function Blog() {
         }
 
         window.scrollTo(0, 0);
+        return () => {
+            document.querySelector('meta[name="keywords"]')?.remove();
+        };
     }, [selectedSlug, articles, t]);
 
     const activeArticle = articles.find(a => a.slug === selectedSlug);
@@ -685,6 +532,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
             {/* VIEW 1: ARTICLE DETAIL VIEW */}
             {activeArticle ? (
                 <div>
+                    {activeArticle.indexable === false && <Helmet><meta name="robots" content="noindex" /></Helmet>}
                     <section className="page-hero">
                         <div className="section-container">
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' }}>
@@ -731,16 +579,17 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                     </div>
 
                     {/* Article Cover Hero Image */}
-                    <div className="article-card-image-wrapper" style={{ marginBottom: '40px', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-md)' }}>
+                    {activeArticle.image && <div className="article-card-image-wrapper" style={{ marginBottom: '40px', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-md)' }}>
                         <img
                             src={activeArticle.image}
-                            alt={activeArticle.title}
+                            alt={activeArticle.coverAlt ?? activeArticle.title}
                             className="article-card-cover"
                             style={{ width: '100%', maxHeight: '420px', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
                             onClick={() => setLightboxImage(activeArticle.image)}
                         />
                     </div>
 
+                    }
                     {/* Article Markdown Main Content */}
                     <article className="markdown-article-body prose" style={{ margin: '0 auto' }}>
                         {activeArticle.content ? (
@@ -765,6 +614,20 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                         )}
                     </article>
 
+
+                    {activeArticle.content && (() => {
+                        const products = new Set(getRelatedProducts(activeArticle).map(product => product.name.toLowerCase()));
+                        const related = articles.filter(article => article.slug !== activeArticle.slug &&
+                            getRelatedProducts(article).some(product => products.has(product.name.toLowerCase()))).slice(0, 4);
+                        return related.length > 0 && (
+                            <section className="card" style={{ marginTop: '32px', padding: '24px' }}>
+                                <h2>Related Research</h2>
+                                <ul>{related.map(article => (
+                                    <li key={article.slug}><Link to={'/blog/' + encodeURIComponent(article.slug)}>{article.title}</Link></li>
+                                ))}</ul>
+                            </section>
+                        );
+                    })()}
 
                     {/* CTA Box to Products */}
                     <div className="card" style={{ marginTop: '40px', padding: '30px', textAlign: 'center' }}>
@@ -867,12 +730,12 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                 {paginatedArticles.map(art => (
                                     <article key={art.id} className="card blog-article-card">
                                         <div className="blog-article-image">
-                                            <img
+                                            {art.image && <img
                                                 src={art.image}
-                                                alt={art.title}
+                                                alt={art.coverAlt ?? art.title}
                                                 style={{ cursor: 'zoom-in' }}
                                                 onClick={(e) => { e.stopPropagation(); setLightboxImage(art.image); }}
-                                            />
+                                            />}
                                             <span className="pill blog-article-category">
                                                 {art.category}
                                             </span>
@@ -884,7 +747,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                                 <span>{art.readTime}</span>
                                             </div>
                                             <h2 className="blog-article-title">
-                                                <Link to={`/blog/${art.slug}`}>
+                                                <Link to={`/blog/${encodeURIComponent(art.slug)}`}>
                                                     {art.title}
                                                 </Link>
                                             </h2>
@@ -910,7 +773,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
                                             {/* Article Action Footer */}
                                             <div className="blog-article-footer">
-                                                <Link to={`/blog/${art.slug}`}>
+                                                <Link to={`/blog/${encodeURIComponent(art.slug)}`}>
                                                     Read Article &rarr;
                                                 </Link>
                                             </div>

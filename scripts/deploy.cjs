@@ -23,7 +23,7 @@ const path = require('path');
 const BASE = process.env.PRERENDER_BASE_URL || 'https://pepmake.com';
 const BRANCH = process.env.DEPLOY_BRANCH || 'master';
 const waitMs = () => 3000;
-const maxTries = 50; // ~2.5 min
+const maxTries = 100; // ~5 min — Cloudflare Pages propagation can exceed 2.5 min
 
 function run(cmd, args, env = {}) {
     console.log(`\n▶ ${cmd} ${args.join(' ')}`);
@@ -43,15 +43,28 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 function deploy() { run('npx', ['wrangler', 'pages', 'deploy', 'dist', '--branch', BRANCH]); }
 
 async function waitForLive(hash) {
+    // Probe the hashed bundle itself, not the HTML at "/": the root URL is served
+    // from a prerendered snapshot of the PREVIOUS build, so its script tag keeps
+    // pointing at the old hash until the snapshot deploy at the end of this script.
     console.log(`\n⏳ Waiting for ${BASE} to serve build index-${hash}.js ...`);
+    const assetUrl = `${BASE}/assets/index-${hash}.js`;
     for (let i = 0; i < maxTries; i++) {
         try {
-            const res = await fetch(`${BASE}/?cb=${Date.now()}`, { headers: { 'User-Agent': 'pepmake-deploy-check' } });
-            const html = await res.text();
-            const m = html.match(/\/assets\/index-([A-Za-z0-9_-]+)\.js/);
-            if (m && m[1] === hash) {
-                console.log(`✓ New build is live on ${BASE} (after ${i * (waitMs() / 1000).toFixed(0)}s).`);
-                return true;
+            const asset = await fetch(assetUrl, { headers: { 'User-Agent': 'pepmake-deploy-check' } });
+            const assetOk = asset.ok;
+            await asset.body?.cancel();
+            if (assetOk) {
+                // The bundle alone only proves the static asset shipped. The prerender
+                // step below relies on the Worker honouring x-prerender-fresh, so also
+                // require the fresh shell (new functions + new index.html) to be live.
+                const fresh = await fetch(`${BASE}/?__fresh=${Date.now()}`, {
+                    headers: { 'User-Agent': 'pepmake-deploy-check', 'x-prerender-fresh': '1' },
+                });
+                const html = fresh.ok ? await fresh.text() : '';
+                if (html.includes(`/assets/index-${hash}.js`)) {
+                    console.log(`✓ New build and fresh shell are live on ${BASE} (after ${i * (waitMs() / 1000).toFixed(0)}s).`);
+                    return true;
+                }
             }
         } catch (e) { /* transient network error — keep polling */ }
         await sleep(waitMs());
