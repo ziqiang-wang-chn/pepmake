@@ -4,7 +4,7 @@
 
 /* Checkout Page Section */
 .checkout-page-section {
-    /* Base layout is handled by component inline styles */
+    padding: 64px 0;
 }
 
 /* Checkout Modal Content */
@@ -15,8 +15,8 @@
 
 /* Country Dropdown Option */
 .country-option:focus-visible {
-    background-color: var(--bg-hover, rgba(13, 148, 136, 0.08));
-    outline: 2px solid var(--accent-color);
+    background-color: var(--bg-tertiary);
+    outline: 2px solid var(--border-color);
     outline-offset: -2px;
 }
 
@@ -27,6 +27,10 @@
 
 /* ===== Checkout Responsive ===== */
 @media (max-width: 768px) {
+    .checkout-page-section {
+        padding: 40px 0;
+    }
+
     .checkout-trust-badge {
         font-size: 0.7rem;
         padding: 6px 10px;

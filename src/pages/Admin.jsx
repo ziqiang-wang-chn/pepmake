@@ -33,11 +33,11 @@ const COUNTRY_MAP = {
     'MEXICO': '🇲🇽 墨西哥 (Mexico)',
     'HK': '🇭🇰 中国香港 (Hong Kong SAR)',
     'HONG KONG': '🇭🇰 中国香港 (Hong Kong SAR)',
-    'DEFAULT': '🌐 通用全球区域 (Global Default)'
+    'DEFAULT': '通用全球区域 (Global Default)'
 };
 
 const getCountryCnName = (str) => {
-    if (!str) return '🌐 全球其他国家';
+    if (!str) return '全球其他国家';
     const key = str.trim().toUpperCase();
     return COUNTRY_MAP[key] || `🌐 ${str}`;
 };
@@ -199,7 +199,7 @@ export default function Admin() {
     const [reqNote, setReqNote] = useState('');
     const [rpForm, setRpForm] = useState({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true });
 
-    const inputStyle = { width: '100%', height: 38, padding: '0 10px', fontSize: '0.82rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', background: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' };
+    const inputStyle = { width: '100%', height: 38, padding: '0 10px', fontSize: '0.82rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-light)', background: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' };
 
     const fetchPartnerRequests = async () => {
         try {
@@ -626,13 +626,13 @@ export default function Admin() {
             <Helmet>
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
-            <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '100px 20px', background: 'var(--bg-primary)' }}>
+            <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--page-top) 20px', background: 'var(--bg-primary)' }}>
                 <div style={{
-                    width: '100%', maxWidth: '420px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)',
+                    width: '100%', maxWidth: '420px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
                     borderRadius: 'var(--border-radius-md)', padding: '40px 30px', boxShadow: 'var(--shadow-md)', textAlign: 'center'
                 }}>
                     <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px', fontFamily: 'var(--font-heading)' }}>
-                        PEP<span style={{ color: 'var(--accent-color)' }}>MAKE</span> <span style={{ fontSize: '0.75rem', background: 'var(--accent-light)', color: 'var(--accent-color)', padding: '3px 10px', borderRadius: '20px', border: '1px solid var(--border-color)', verticalAlign: 'middle' }}>管理后台</span>
+                        PEP<span style={{ color: 'var(--text-primary)' }}>MAKE</span> <span style={{ fontSize: '0.75rem', background: 'var(--bg-tertiary)', color: 'var(--text-primary)', padding: '3px 10px', borderRadius: '20px', border: '1px solid var(--border-light)', verticalAlign: 'middle' }}>管理后台</span>
                     </div>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '30px' }}>
                         运营管理与订单履约控制中心
@@ -650,27 +650,27 @@ export default function Admin() {
                                 placeholder="请输入管理员密码..."
                                 required
                                 style={{
-                                    width: '100%', padding: '12px 16px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)',
+                                    width: '100%', padding: '12px 16px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
                                     borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.95rem', outline: 'none'
                                 }}
                             />
                             <div style={{ marginTop: '8px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                                💡 提示：高级超级管理员密码可解锁“成本与利润核算面板”。
+                                提示：高级超级管理员密码可解锁“成本与利润核算面板”。
                             </div>
                         </div>
 
                         {authError && (
-                            <div style={{ color: '#ef4444', fontSize: '0.85rem', marginBottom: '15px', background: 'rgba(239,68,68,0.1)', padding: '10px', borderRadius: 'var(--border-radius-sm)', border: '1px solid rgba(239,68,68,0.2)' }}>
-                                ⚠️ {authError}
+                            <div style={{ color: '#ef4444', fontSize: '0.85rem', marginBottom: '15px', background: 'var(--bg-primary)', padding: '10px', borderRadius: 'var(--border-radius-sm)', border: '1px solid rgba(239,68,68,0.35)' }}>
+                                {authError}
                             </div>
                         )}
 
                         <button
                             type="submit"
                             style={{
-                                width: '100%', padding: '12px', background: 'var(--accent-color)',
+                                width: '100%', padding: '12px', background: 'var(--text-primary)',
                                 color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, fontSize: '0.95rem', cursor: 'pointer',
-                                boxShadow: '0 4px 12px rgba(13, 148, 136, 0.25)', transition: 'var(--transition-smooth)'
+                                boxShadow: 'var(--shadow-sm)', transition: 'var(--transition-smooth)'
                             }}
                         >
                             登录管理后台 →
@@ -687,80 +687,80 @@ export default function Admin() {
         <Helmet>
             <meta name="robots" content="noindex, nofollow" />
         </Helmet>
-        <div style={{ minHeight: '90vh', padding: '95px 20px 30px', width: '92%', maxWidth: '1920px', margin: '0 auto', background: 'var(--bg-primary)', color: 'var(--text-secondary)' }}>
+        <div style={{ minHeight: '90vh', padding: 'var(--page-top) 20px 30px', width: '92%', maxWidth: '1920px', margin: '0 auto', background: 'var(--bg-primary)', color: 'var(--text-secondary)' }}>
             
             {/* Top Header Bar */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', flexWrap: 'wrap', gap: '15px', borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', flexWrap: 'wrap', gap: '15px', borderBottom: '1px solid var(--border-light)', paddingBottom: '20px' }}>
                 <div>
                     <h1 style={{ color: 'var(--text-primary)', fontSize: '1.75rem', margin: 0, fontWeight: 800, fontFamily: 'var(--font-heading)' }}>
-                        PEP<span style={{ color: 'var(--accent-color)' }}>MAKE</span> <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 400 }}>运营管理控制中心</span>
+                        PEP<span style={{ color: 'var(--text-primary)' }}>MAKE</span> <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 400 }}>运营管理控制中心</span>
                     </h1>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                     {isSuperAdmin && (
-                        <span style={{ fontSize: '0.8rem', background: 'rgba(14,165,233,0.15)', color: 'var(--accent-blue)', border: '1px solid rgba(14,165,233,0.3)', padding: '5px 14px', borderRadius: '20px', fontWeight: 700 }}>
-                            👑 超级管理员 (全权限解锁)
+                        <span style={{ fontSize: '0.8rem', background: 'var(--bg-tertiary)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', padding: '5px 14px', borderRadius: '20px', fontWeight: 700 }}>
+                            超级管理员 (全权限解锁)
                         </span>
                     )}
                     <button
                         onClick={handleLogout}
                         style={{
-                            padding: '10px 22px', background: '#ef4444', color: '#ffffff', border: 'none',
+                            padding: '10px 22px', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-light)',
                             borderRadius: 'var(--border-radius-sm)', cursor: 'pointer', fontWeight: 800, fontSize: '0.9rem', transition: 'var(--transition-smooth)',
-                            display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 4px 12px rgba(239, 68, 68, 0.3)'
+                            display: 'flex', alignItems: 'center', gap: '6px', boxShadow: 'var(--shadow-sm)'
                         }}
                     >
-                        🚪 安全退出登录 (Logout)
+                        安全退出登录 (Logout)
                     </button>
                 </div>
             </div>
 
             {/* Navigation Tabs (With Logout Action Button) */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '30px', gap: '12px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', paddingBottom: '16px', marginBottom: '30px', gap: '12px', flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', gap: '12px', overflowX: 'auto' }}>
                     <button
                         onClick={() => setActiveTab('orders')}
                         style={{
                             padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
-                            background: activeTab === 'orders' ? 'var(--accent-color)' : 'var(--bg-secondary)',
-                            borderColor: activeTab === 'orders' ? 'var(--accent-color)' : 'var(--border-color)',
-                            color: activeTab === 'orders' ? '#ffffff' : 'var(--text-secondary)',
+                            background: activeTab === 'orders' ? 'var(--bg-primary)' : 'transparent',
+                            borderColor: activeTab === 'orders' ? 'var(--text-primary)' : 'var(--border-light)',
+                            color: activeTab === 'orders' ? 'var(--text-primary)' : 'var(--text-secondary)',
                             transition: 'var(--transition-smooth)'
                         }}
                     >
-                        📦 订单履约与物流发货
+                        订单履约与物流发货
                     </button>
                     <button
                         onClick={() => setActiveTab('shipping')}
                         style={{
                             padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
-                            background: activeTab === 'shipping' ? 'var(--accent-color)' : 'var(--bg-secondary)',
-                            borderColor: activeTab === 'shipping' ? 'var(--accent-color)' : 'var(--border-color)',
-                            color: activeTab === 'shipping' ? '#ffffff' : 'var(--text-secondary)',
+                            background: activeTab === 'shipping' ? 'var(--bg-primary)' : 'transparent',
+                            borderColor: activeTab === 'shipping' ? 'var(--text-primary)' : 'var(--border-light)',
+                            color: activeTab === 'shipping' ? 'var(--text-primary)' : 'var(--text-secondary)',
                             transition: 'var(--transition-smooth)'
                         }}
                     >
-                        ✈️ 全球运费规则管理 (D1)
+                        全球运费规则管理 (D1)
                     </button>
                     <button
                         onClick={() => setActiveTab('partners')}
                         style={{
                             padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
-                            background: activeTab === 'partners' ? 'var(--accent-color)' : 'var(--bg-secondary)',
-                            borderColor: activeTab === 'partners' ? 'var(--accent-color)' : 'var(--border-color)',
-                            color: activeTab === 'partners' ? '#ffffff' : 'var(--text-secondary)',
+                            background: activeTab === 'partners' ? 'var(--bg-primary)' : 'transparent',
+                            borderColor: activeTab === 'partners' ? 'var(--text-primary)' : 'var(--border-light)',
+                            color: activeTab === 'partners' ? 'var(--text-primary)' : 'var(--text-secondary)',
                             transition: 'var(--transition-smooth)'
                         }}
                     >
-                        👥 合伙人抵扣余额监控
+                        合伙人抵扣余额监控
                     </button>
                     <button
                         onClick={() => setActiveTab('partnerRequests')}
                         style={{
                             padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
-                            background: activeTab === 'partnerRequests' ? 'var(--accent-color)' : 'var(--bg-secondary)',
-                            borderColor: activeTab === 'partnerRequests' ? 'var(--accent-color)' : 'var(--border-color)',
-                            color: activeTab === 'partnerRequests' ? '#ffffff' : 'var(--text-secondary)',
+                            background: activeTab === 'partnerRequests' ? 'var(--bg-primary)' : 'transparent',
+                            borderColor: activeTab === 'partnerRequests' ? 'var(--text-primary)' : 'var(--border-light)',
+                            color: activeTab === 'partnerRequests' ? 'var(--text-primary)' : 'var(--text-secondary)',
                             transition: 'var(--transition-smooth)'
                         }}
                     >
@@ -770,9 +770,9 @@ export default function Admin() {
                         onClick={() => setActiveTab('regionalPartners')}
                         style={{
                             padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
-                            background: activeTab === 'regionalPartners' ? 'var(--accent-color)' : 'var(--bg-secondary)',
-                            borderColor: activeTab === 'regionalPartners' ? 'var(--accent-color)' : 'var(--border-color)',
-                            color: activeTab === 'regionalPartners' ? '#ffffff' : 'var(--text-secondary)',
+                            background: activeTab === 'regionalPartners' ? 'var(--bg-primary)' : 'transparent',
+                            borderColor: activeTab === 'regionalPartners' ? 'var(--text-primary)' : 'var(--border-light)',
+                            color: activeTab === 'regionalPartners' ? 'var(--text-primary)' : 'var(--text-secondary)',
                             transition: 'var(--transition-smooth)'
                         }}
                     >
@@ -783,13 +783,13 @@ export default function Admin() {
                             onClick={() => setActiveTab('calculator')}
                             style={{
                                 padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
-                                background: activeTab === 'calculator' ? 'var(--accent-blue)' : 'var(--bg-secondary)',
-                                borderColor: activeTab === 'calculator' ? 'var(--accent-blue)' : 'var(--border-color)',
-                                color: activeTab === 'calculator' ? '#ffffff' : 'var(--accent-blue)',
+                                background: activeTab === 'calculator' ? 'var(--bg-primary)' : 'transparent',
+                                borderColor: activeTab === 'calculator' ? 'var(--text-primary)' : 'var(--border-light)',
+                                color: activeTab === 'calculator' ? 'var(--text-primary)' : 'var(--text-secondary)',
                                 transition: 'var(--transition-smooth)'
                             }}
                         >
-                            💰 成本与纯利润快捷核算
+                            成本与纯利润快捷核算
                         </button>
                     )}
                 </div>
@@ -814,9 +814,9 @@ export default function Admin() {
                                     key={st.key}
                                     onClick={() => setOrderFilter(st.key)}
                                     style={{
-                                        padding: '8px 16px', borderRadius: '20px', border: '1px solid var(--border-color)', fontSize: '0.8rem', cursor: 'pointer',
-                                        background: orderFilter === st.key ? 'var(--accent-blue)' : 'var(--bg-secondary)',
-                                        color: orderFilter === st.key ? '#ffffff' : 'var(--text-secondary)', fontWeight: 600,
+                                        padding: '8px 16px', borderRadius: '20px', border: '1px solid var(--border-light)', fontSize: '0.8rem', cursor: 'pointer',
+                                        background: orderFilter === st.key ? 'var(--bg-primary)' : 'transparent',
+                                        color: orderFilter === st.key ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: 600,
                                         transition: 'var(--transition-smooth)'
                                     }}
                                 >
@@ -830,14 +830,14 @@ export default function Admin() {
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="🔍 检索订单号/客户名/邮箱/运单号..."
-                                style={{ padding: '8px 14px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.85rem', width: '260px' }}
+                                placeholder="检索订单号/客户名/邮箱/运单号..."
+                                style={{ padding: '8px 14px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.85rem', width: '260px' }}
                             />
-                            <button onClick={exportCSV} style={{ padding: '8px 14px', background: 'var(--bg-secondary)', color: 'var(--accent-color)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
-                                📥 导出 Excel / CSV
+                            <button onClick={exportCSV} style={{ padding: '8px 14px', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
+                                导出 Excel / CSV
                             </button>
-                            <button onClick={() => fetchOrders(orderFilter)} style={{ padding: '8px 14px', background: 'var(--bg-secondary)', color: 'var(--accent-color)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
-                                🔄 刷新
+                            <button onClick={() => fetchOrders(orderFilter)} style={{ padding: '8px 14px', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
+                                刷新
                             </button>
                         </div>
                     </div>
@@ -845,12 +845,12 @@ export default function Admin() {
                     {loadingOrders ? (
                         <div style={{ textAlign: 'center', padding: '50px', color: 'var(--text-muted)' }}>正在从 D1 数据库加载订单数据...</div>
                     ) : filteredOrders.length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '60px', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>暂无符合条件的订单记录。</div>
+                        <div style={{ textAlign: 'center', padding: '60px', background: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-light)', color: 'var(--text-muted)' }}>暂无符合条件的订单记录。</div>
                     ) : (
-                        <div style={{ overflowX: 'auto', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+                        <div style={{ overflowX: 'auto', background: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                                 <thead>
-                                    <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)' }}>
+                                    <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-light)' }}>
                                         <th style={{ padding: '14px 16px' }}>订单编号</th>
                                         <th style={{ padding: '14px 16px' }}>客户信息</th>
                                         <th style={{ padding: '14px 16px' }}>收货目的地 (中文)</th>
@@ -859,8 +859,8 @@ export default function Admin() {
                                         <th style={{ padding: '14px 16px' }}>应付总金额</th>
                                         <th style={{ padding: '14px 16px' }}>订单状态</th>
                                         {isSuperAdmin && (
-                                            <th style={{ padding: '14px 16px', background: 'rgba(14,165,233,0.1)', color: 'var(--accent-blue)' }}>
-                                                👑 成本与纯利 (超级管理员)
+                                            <th style={{ padding: '14px 16px', background: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}>
+                                                成本与纯利 (超级管理员)
                                             </th>
                                         )}
                                         <th style={{ padding: '14px 16px' }}>内部备注</th>
@@ -869,8 +869,8 @@ export default function Admin() {
                                 </thead>
                                 <tbody>
                                     {filteredOrders.map(order => (
-                                        <tr key={order.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--accent-color)' }}>
+                                        <tr key={order.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--text-primary)' }}>
                                                 {order.order_number}
                                                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 400, marginTop: '2px' }}>{new Date(order.created_at).toLocaleString()}</div>
                                             </td>
@@ -891,11 +891,11 @@ export default function Admin() {
                                                 <button
                                                     onClick={() => setSelectedOrderForItems(order)}
                                                     style={{
-                                                        padding: '6px 12px', background: 'var(--accent-light)', color: 'var(--accent-color)',
-                                                        border: '1px solid var(--border-color)', borderRadius: '20px', fontWeight: 700, cursor: 'pointer', fontSize: '0.78rem'
+                                                        padding: '6px 12px', background: 'var(--bg-tertiary)', color: 'var(--text-primary)',
+                                                        border: '1px solid var(--border-light)', borderRadius: '20px', fontWeight: 700, cursor: 'pointer', fontSize: '0.78rem'
                                                     }}
                                                 >
-                                                    🔍 查看明细 ({order.items ? order.items.length : 0}件)
+                                                    查看明细 ({order.items ? order.items.length : 0}件)
                                                 </button>
                                             </td>
 
@@ -903,22 +903,22 @@ export default function Admin() {
                                             <td style={{ padding: '14px 16px' }}>
                                                 {order.partner_name ? (
                                                     <div>
-                                                        <span style={{ color: 'var(--accent-color)', fontWeight: 700, fontSize: '0.8rem' }}>🤝 合伙人: {order.partner_name}</span>
+                                                        <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.8rem' }}>合伙人: {order.partner_name}</span>
                                                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>({order.referrer_code || order.partner_main_code})</div>
                                                     </div>
                                                 ) : (
-                                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>🌱 自然流量 (Organic)</span>
+                                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>自然流量 (Organic)</span>
                                                 )}
                                             </td>
 
-                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--accent-color)' }}>
+                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--text-primary)' }}>
                                                 ${parseFloat(order.final_total).toFixed(2)} USD
                                             </td>
                                             <td style={{ padding: '14px 16px' }}>
                                                 <span style={{
                                                     padding: '4px 12px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 700,
-                                                    background: order.fulfillment_status === 'Shipped' ? 'rgba(14, 165, 233, 0.15)' : order.payment_status === 'Paid' || order.payment_status === 'Confirmed' ? 'rgba(13, 148, 136, 0.15)' : order.payment_status === 'ProofRejected' || order.payment_status === 'Failed' || order.payment_status === 'Expired' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(245, 158, 11, 0.15)',
-                                                    color: order.fulfillment_status === 'Shipped' ? 'var(--accent-blue)' : order.payment_status === 'Paid' || order.payment_status === 'Confirmed' ? 'var(--accent-color)' : order.payment_status === 'ProofRejected' || order.payment_status === 'Failed' || order.payment_status === 'Expired' ? '#ef4444' : '#f59e0b',
+                                                    background: order.fulfillment_status === 'Shipped' ? 'rgba(14, 165, 233, 0.15)' : order.payment_status === 'Paid' || order.payment_status === 'Confirmed' ? 'var(--bg-tertiary)' : order.payment_status === 'ProofRejected' || order.payment_status === 'Failed' || order.payment_status === 'Expired' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(245, 158, 11, 0.15)',
+                                                    color: order.fulfillment_status === 'Shipped' ? 'var(--accent-blue)' : order.payment_status === 'Paid' || order.payment_status === 'Confirmed' ? 'var(--text-primary)' : order.payment_status === 'ProofRejected' || order.payment_status === 'Failed' || order.payment_status === 'Expired' ? '#ef4444' : 'var(--text-secondary)',
                                                     border: '1px solid rgba(0,0,0,0.05)'
                                                 }}>
                                                     {{Pending:'待支付',ManualPending:'待审核',ProofSubmitted:'凭证已提交',ProofRejected:'凭证被拒',Paid:'已支付',Confirmed:'已确认',Completed:'已完成',Failed:'支付失败',Expired:'已过期',Underpaid:'少付异常',Cancelled:'已取消',Refunded:'已退款',Shipped:'已发货'}[order.payment_status] || order.payment_status}
@@ -933,13 +933,13 @@ export default function Admin() {
                                                         <div style={{ fontSize: '0.78rem', color: '#ef4444' }}>
                                                             成本: <strong>￥{costData.itemCostRmb.toFixed(0)}</strong>
                                                         </div>
-                                                        <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--accent-color)', marginTop: '2px' }}>
+                                                        <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '2px' }}>
                                                             纯利: <strong>+￥{costData.netProfitRmb.toFixed(0)}</strong>
                                                         </div>
-                                                        <div style={{ fontSize: '0.72rem', color: 'var(--accent-blue)', fontWeight: 700 }}>
+                                                        <div style={{ fontSize: '0.72rem', color: 'var(--text-primary)', fontWeight: 700 }}>
                                                             利润率: {costData.profitMargin}%
                                                         </div>
-                                                        {!costData.itemCostRmb && <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>⚠ 未配置成本</div>}
+                                                        {!costData.itemCostRmb && <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>未配置成本</div>}
                                                     </td>
                                                 );
                                             })()}
@@ -966,11 +966,11 @@ export default function Admin() {
                                                         return (
                                                             <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
                                                                 <button onClick={() => { setSelectedOrderForConfirm(order); setConfirmAction('approve'); setApproveMessage(''); }}
-                                                                    style={{ padding: '6px 10px', background: '#10b981', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}>
-                                                                    ✓ Approve</button>
+                                                                    style={{ padding: '6px 10px', background: 'var(--accent-ink)', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}>
+                                                                    Approve</button>
                                                                 <button onClick={() => { setSelectedOrderForConfirm(order); setConfirmAction('reject'); setConfirmFeedback(''); }}
                                                                     style={{ padding: '6px 10px', background: '#ef4444', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}>
-                                                                    ✕ Reject</button>
+                                                                    Reject</button>
                                                             </div>
                                                         );
                                                     }
@@ -978,8 +978,8 @@ export default function Admin() {
                                                     if (order.payment_status === 'Paid' || order.payment_status === 'Confirmed') {
                                                         return (
                                                             <button onClick={() => { setSelectedOrderForFulfill(order); setTrackingInput(order.tracking_number || ''); }}
-                                                                style={{ padding: '8px 14px', background: 'var(--accent-color)', color: '#fff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer', fontSize: '0.8rem', boxShadow: 'var(--shadow-sm)' }}>
-                                                                {order.tracking_number ? '修改单号' : '📦 发货 / 填单号'}
+                                                                style={{ padding: '8px 14px', background: 'var(--text-primary)', color: '#fff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer', fontSize: '0.8rem', boxShadow: 'var(--shadow-sm)' }}>
+                                                                {order.tracking_number ? '修改单号' : '发货 / 填单号'}
                                                             </button>
                                                         );
                                                     }
@@ -1001,7 +1001,7 @@ export default function Admin() {
                 <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                         <h3 style={{ color: 'var(--text-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>全球物流渠道资费规则 (Cloudflare D1 数据库)</h3>
-                        <button onClick={() => openEditRate(null)} style={{ padding: '10px 18px', background: 'var(--accent-color)', color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer' }}>
+                        <button onClick={() => openEditRate(null)} style={{ padding: '10px 18px', background: 'var(--text-primary)', color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer' }}>
                             + 新增国家运费规则
                         </button>
                     </div>
@@ -1009,10 +1009,10 @@ export default function Admin() {
                     {loadingRates ? (
                         <div style={{ textAlign: 'center', padding: '50px', color: 'var(--text-muted)' }}>正在加载运费规则...</div>
                     ) : (
-                        <div style={{ overflowX: 'auto', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+                        <div style={{ overflowX: 'auto', background: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                                 <thead>
-                                    <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)' }}>
+                                    <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-light)' }}>
                                         <th style={{ padding: '14px 16px' }}>国家代码</th>
                                         <th style={{ padding: '14px 16px' }}>国家名称 (中文映射)</th>
                                         <th style={{ padding: '14px 16px' }}>渠道专线名称</th>
@@ -1024,12 +1024,12 @@ export default function Admin() {
                                 </thead>
                                 <tbody>
                                     {shippingRates.map(rate => (
-                                        <tr key={rate.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--accent-color)' }}>{rate.country_code}</td>
+                                        <tr key={rate.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--text-primary)' }}>{rate.country_code}</td>
                                             <td style={{ padding: '14px 16px', color: 'var(--text-primary)' }}>{getCountryCnName(rate.country_code)}</td>
                                             <td style={{ padding: '14px 16px' }}>{rate.channel_name}</td>
-                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--accent-color)' }}>${rate.base_price.toFixed(2)} USD</td>
-                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: '#f59e0b' }}>+${rate.extra_price.toFixed(2)} USD</td>
+                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--text-primary)' }}>${rate.base_price.toFixed(2)} USD</td>
+                                            <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>+${rate.extra_price.toFixed(2)} USD</td>
                                             <td style={{ padding: '14px 16px' }}>{rate.estimated_days}</td>
                                             <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                                                 <button onClick={() => openEditRate(rate)} style={{ padding: '6px 12px', background: 'var(--bg-tertiary)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}>
@@ -1048,17 +1048,17 @@ export default function Admin() {
             {/* TAB 3: PARTNERS STORE CREDIT MONITOR */}
             {activeTab === 'partners' && (
                 <div>
-                    <div style={{ background: 'var(--accent-light)', border: '1px solid var(--border-color)', padding: '14px 20px', borderRadius: 'var(--border-radius-sm)', marginBottom: '24px', color: 'var(--accent-color)', fontSize: '0.85rem', fontWeight: 500 }}>
-                        ℹ️ <strong>抵扣政策说明：</strong> 合伙人推广佣金累计为商城 Store Credit 抵扣余额，<strong>不可直接提现为 USDT</strong>。合伙人在购买产品结账时可 100% 用于抵扣订单金额。
+                    <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-light)', padding: '14px 20px', borderRadius: 'var(--border-radius-sm)', marginBottom: '24px', color: 'var(--text-primary)', fontSize: '0.85rem', fontWeight: 500 }}>
+                        <strong>抵扣政策说明：</strong> 合伙人推广佣金累计为商城 Store Credit 抵扣余额，<strong>不可直接提现为 USDT</strong>。合伙人在购买产品结账时可 100% 用于抵扣订单金额。
                     </div>
 
                     {loadingPartners ? (
                         <div style={{ textAlign: 'center', padding: '50px', color: 'var(--text-muted)' }}>正在加载合伙人数据...</div>
                     ) : (
-                        <div style={{ overflowX: 'auto', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+                        <div style={{ overflowX: 'auto', background: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                                 <thead>
-                                    <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)' }}>
+                                    <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-light)' }}>
                                         <th style={{ padding: '14px 16px' }}>合伙人姓名</th>
                                         <th style={{ padding: '14px 16px' }}>电子邮箱</th>
                                         <th style={{ padding: '14px 16px' }}>主推广码</th>
@@ -1070,14 +1070,14 @@ export default function Admin() {
                                 </thead>
                                 <tbody>
                                     {partners.map(p => (
-                                        <tr key={p.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                                        <tr key={p.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                                             <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--text-primary)' }}>{p.name}</td>
                                             <td style={{ padding: '14px 16px' }}>{p.email}</td>
-                                            <td style={{ padding: '14px 16px', color: 'var(--accent-color)', fontWeight: 700 }}>{p.main_code}</td>
+                                            <td style={{ padding: '14px 16px', color: 'var(--text-primary)', fontWeight: 700 }}>{p.main_code}</td>
                                             <td style={{ padding: '14px 16px' }}>{p.totalOrders} 笔单</td>
-                                            <td style={{ padding: '14px 16px', color: 'var(--accent-color)', fontWeight: 700 }}>${p.totalEarned.toFixed(2)} USD</td>
+                                            <td style={{ padding: '14px 16px', color: 'var(--text-primary)', fontWeight: 700 }}>${p.totalEarned.toFixed(2)} USD</td>
                                             <td style={{ padding: '14px 16px', color: '#ef4444' }}>-${p.totalDeducted.toFixed(2)} USD</td>
-                                            <td style={{ padding: '14px 16px', color: 'var(--accent-blue)', fontWeight: 800, fontSize: '0.95rem' }}>${p.storeCreditBalance.toFixed(2)} USD</td>
+                                            <td style={{ padding: '14px 16px', color: 'var(--text-primary)', fontWeight: 800, fontSize: '0.95rem' }}>${p.storeCreditBalance.toFixed(2)} USD</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -1093,21 +1093,21 @@ export default function Admin() {
                     <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 18px 0' }}>合作申请审核</h2>
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px', alignItems: 'center' }}>
                         {['all','pending','confirmed','closed'].map(st => (
-                            <button key={st} type="button" onClick={() => { setReqFilter(st); setTimeout(fetchPartnerRequests, 0); }} style={{ padding: '6px 14px', borderRadius: '20px', border: '1px solid var(--border-color)', fontSize: '0.8rem', cursor: 'pointer', background: reqFilter === st ? 'var(--accent-color)' : 'var(--bg-secondary)', color: reqFilter === st ? '#fff' : 'var(--text-secondary)', fontWeight: 600 }}>
+                            <button key={st} type="button" onClick={() => { setReqFilter(st); setTimeout(fetchPartnerRequests, 0); }} style={{ padding: '6px 14px', borderRadius: '20px', border: '1px solid var(--border-light)', fontSize: '0.8rem', cursor: 'pointer', background: reqFilter === st ? 'var(--bg-primary)' : 'transparent', color: reqFilter === st ? '#fff' : 'var(--text-secondary)', fontWeight: 600 }}>
                                 {st === 'all' ? '全部' : st === 'pending' ? '待处理' : st === 'confirmed' ? '已确认' : '已关闭'}
                             </button>
                         ))}
-                        <input value={reqNote} onChange={e => setReqNote(e.target.value)} placeholder="填写处理备注/审核结果：" style={{ flex: 1, minWidth: '180px', height: 36, padding: '0 12px', fontSize: '0.85rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }} />
+                        <input value={reqNote} onChange={e => setReqNote(e.target.value)} placeholder="填写处理备注/审核结果：" style={{ flex: 1, minWidth: '180px', height: 36, padding: '0 12px', fontSize: '0.85rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-light)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }} />
                     </div>
                     {partnerRequests.length === 0 ? (
                         <p style={{ color: 'var(--text-muted)' }}>暂无待处理</p>
                     ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                             {partnerRequests.map(rq => (
-                                <div key={rq.id} style={{ padding: '18px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', background: 'var(--bg-primary)' }}>
+                                <div key={rq.id} style={{ padding: '18px', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', background: 'var(--bg-primary)' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                                         <strong style={{ color: 'var(--text-primary)' }}>#{rq.id} {rq.customer_name}</strong>
-                                        <span style={{ fontSize: '0.78rem', padding: '3px 10px', borderRadius: '12px', background: rq.status === 'pending' ? 'rgba(245,158,11,0.15)' : (rq.status === 'confirmed' ? 'rgba(16,185,129,0.15)' : 'rgba(148,163,184,0.15)' ), color: rq.status === 'pending' ? '#f59e0b' : (rq.status === 'confirmed' ? '#10b981' : '#94a3b8'), fontWeight: 700 }}>{rq.status === 'pending' ? '待处理' : rq.status === 'confirmed' ? '已确认' : '已关闭'}</span>
+                                        <span style={{ fontSize: '0.78rem', padding: '3px 10px', borderRadius: '12px', background: rq.status === 'pending' ? 'rgba(245,158,11,0.15)' : (rq.status === 'confirmed' ? 'rgba(16,185,129,0.15)' : 'rgba(148,163,184,0.15)' ), color: rq.status === 'pending' ? 'var(--text-secondary)' : (rq.status === 'confirmed' ? 'var(--accent-ink)' : '#94a3b8'), fontWeight: 700 }}>{rq.status === 'pending' ? '待处理' : rq.status === 'confirmed' ? '已确认' : '已关闭'}</span>
                                     </div>
                                     <div style={{ fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-secondary)' }}>
                                         申请：{rq.partner_name}（{rq.partner_country}）<br />
@@ -1117,10 +1117,10 @@ export default function Admin() {
                                     </div>
                                     <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
                                         {rq.status === 'pending' && (
-                                            <button type="button" onClick={() => confirmPartnerRequest(rq.id)} style={{ padding: '8px 16px', background: '#10b981', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}>确认通过该申请</button>
+                                            <button type="button" onClick={() => confirmPartnerRequest(rq.id)} style={{ padding: '8px 16px', background: 'var(--accent-ink)', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}>确认通过该申请</button>
                                         )}
                                         {rq.status !== 'closed' && (
-                                            <button type="button" onClick={() => closePartnerRequest(rq.id)} style={{ padding: '8px 16px', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}>关闭</button>
+                                            <button type="button" onClick={() => closePartnerRequest(rq.id)} style={{ padding: '8px 16px', background: 'var(--bg-primary)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)', borderRadius: '6px', cursor: 'pointer' }}>关闭</button>
                                         )}
                                     </div>
                                 </div>
@@ -1133,7 +1133,7 @@ export default function Admin() {
             {activeTab === 'regionalPartners' && (
                 <div>
                     <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 18px 0' }}>区域合作伙伴</h2>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', padding: '18px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', marginBottom: '20px', background: 'var(--bg-primary)' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', padding: '18px', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', marginBottom: '20px', background: 'var(--bg-primary)' }}>
                         <input placeholder="名称" value={rpForm.name} onChange={e => setRpForm({ ...rpForm, name: e.target.value })} style={inputStyle} />
                         <input placeholder="头衔" value={rpForm.title} onChange={e => setRpForm({ ...rpForm, title: e.target.value })} style={inputStyle} />
                         <input placeholder="国家代码 (US)" value={rpForm.code} onChange={e => setRpForm({ ...rpForm, code: e.target.value })} style={inputStyle} />
@@ -1147,8 +1147,8 @@ export default function Admin() {
                         <input placeholder="语言(如 Español · English)" value={rpForm.languages} onChange={e => setRpForm({ ...rpForm, languages: e.target.value })} style={inputStyle} />
                         <input placeholder="排序" value={rpForm.sort_order} onChange={e => setRpForm({ ...rpForm, sort_order: e.target.value })} style={inputStyle} />
                         <div style={{ display: 'flex', gap: '8px', gridColumn: '1 / -1' }}>
-                            <button type="button" onClick={() => saveRegionalPartner(rpForm.id ? 'update' : 'create')} style={{ padding: '10px 20px', background: 'var(--accent-color)', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}>{rpForm.id ? '保存修改' : '新增伙伴'}</button>
-                            {rpForm.id && <button type="button" onClick={() => setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true })} style={{ padding: '10px 20px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}>重置</button>}
+                            <button type="button" onClick={() => saveRegionalPartner(rpForm.id ? 'update' : 'create')} style={{ padding: '10px 20px', background: 'var(--text-primary)', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}>{rpForm.id ? '保存修改' : '新增伙伴'}</button>
+                            {rpForm.id && <button type="button" onClick={() => setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true })} style={{ padding: '10px 20px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: '6px', cursor: 'pointer' }}>重置</button>}
                         </div>
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
@@ -1159,14 +1159,14 @@ export default function Admin() {
                         </thead>
                         <tbody>
                             {rpPartners.map(p => (
-                                <tr key={p.id} style={{ borderTop: '1px solid var(--border-color)' }}>
+                                <tr key={p.id} style={{ borderTop: '1px solid var(--border-light)' }}>
                                     <td style={{ padding: '8px', color: 'var(--text-primary)', fontWeight: 600 }}>{p.name}</td>
                                     <td style={{ padding: '8px' }}>{p.country}</td>
                                     <td style={{ padding: '8px' }}>{p.region}</td>
-                                    <td style={{ padding: '8px', color: p.is_active ? '#10b981' : '#ef4444' }}>{p.is_active ? '启用' : '停用'}</td>
+                                    <td style={{ padding: '8px', color: p.is_active ? 'var(--accent-ink)' : '#ef4444' }}>{p.is_active ? '启用' : '停用'}</td>
                                     <td style={{ padding: '8px', display: 'flex', gap: '6px' }}>
-                                        <button type="button" onClick={() => setRpForm({ id: String(p.id), name: p.name || '', title: p.title || '', code: p.code || '', country: p.country || '', region: p.region || '', avatar: p.avatar || '', description: p.description || '', caps: (p.caps || []).join(', '), email: p.email || '', linkedin: p.linkedin || '', phone: p.phone || '', languages: p.languages || '', sort_order: String(p.sort_order || ''), is_active: !!p.is_active })} style={{ padding: '5px 10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '5px', cursor: 'pointer' }}>编辑</button>
-                                        <button type="button" onClick={() => toggleRegionalPartner(p.id)} style={{ padding: '5px 10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '5px', cursor: 'pointer' }}>{p.is_active ? '停用' : '启用'}</button>
+                                        <button type="button" onClick={() => setRpForm({ id: String(p.id), name: p.name || '', title: p.title || '', code: p.code || '', country: p.country || '', region: p.region || '', avatar: p.avatar || '', description: p.description || '', caps: (p.caps || []).join(', '), email: p.email || '', linkedin: p.linkedin || '', phone: p.phone || '', languages: p.languages || '', sort_order: String(p.sort_order || ''), is_active: !!p.is_active })} style={{ padding: '5px 10px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: '5px', cursor: 'pointer' }}>编辑</button>
+                                        <button type="button" onClick={() => toggleRegionalPartner(p.id)} style={{ padding: '5px 10px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: '5px', cursor: 'pointer' }}>{p.is_active ? '停用' : '启用'}</button>
                                         <button type="button" onClick={() => deleteRegionalPartner(p.id)} style={{ padding: '5px 10px', background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '5px', cursor: 'pointer' }}>删除</button>
                                     </td>
                                 </tr>
@@ -1181,9 +1181,9 @@ export default function Admin() {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '25px' }}>
                         
                         {/* Left Input Box */}
-                        <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '25px', boxShadow: 'var(--shadow-sm)' }}>
+                        <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', padding: '25px', boxShadow: 'var(--shadow-sm)' }}>
                             <h3 style={{ color: 'var(--text-primary)', marginTop: 0, fontSize: '1.1rem', fontFamily: 'var(--font-heading)' }}>
-                                📝 简易成本代码录入
+                                简易成本代码录入
                             </h3>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '15px' }}>
                                 请输入每行包含 <strong>数量 简码</strong> 的格式（例如 <code>01 rt40</code> 或 <code>02 cp10</code>）：
@@ -1195,7 +1195,7 @@ export default function Admin() {
                                 onChange={(e) => setCostInputText(e.target.value)}
                                 placeholder="输入示例：&#10;01 rt40&#10;01 cp10&#10;02 sema10"
                                 style={{
-                                    width: '100%', padding: '12px 14px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)',
+                                    width: '100%', padding: '12px 14px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
                                     borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontFamily: 'monospace', fontSize: '0.95rem',
                                     outline: 'none', resize: 'vertical', marginBottom: '15px'
                                 }}
@@ -1210,12 +1210,12 @@ export default function Admin() {
                                     step="0.01"
                                     value={costShippingInput}
                                     onChange={(e) => setCostShippingInput(e.target.value)}
-                                    style={{ width: '100%', padding: '10px 14px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem' }}
+                                    style={{ width: '100%', padding: '10px 14px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-primary)', fontSize: '0.9rem' }}
                                 />
                             </div>
 
                             <div style={{ background: 'var(--bg-tertiary)', padding: '14px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                                📖 <strong>可用简码（来自 product_specs 表）：</strong>
+                                <strong>可用简码（来自 product_specs 表）：</strong>
                                 <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '4px 12px' }}>
                                     {productSpecs.length === 0 ? (
                                         <span>正在加载产品数据...</span>
@@ -1223,7 +1223,7 @@ export default function Admin() {
                                         [...new Set(productSpecs.map(s => s.abbreviation || s.product_id))]
                                             .filter(Boolean)
                                             .map(code => (
-                                                <span key={code} style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--accent-blue)' }}>
+                                                <span key={code} style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--text-primary)' }}>
                                                     {code.toUpperCase()}
                                                 </span>
                                             ))
@@ -1236,7 +1236,7 @@ export default function Admin() {
                         <div>
                             {/* Summary Counter Cards */}
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px', marginBottom: '20px' }}>
-                                <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', padding: '16px', borderRadius: 'var(--border-radius-md)' }}>
+                                <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-light)', padding: '16px', borderRadius: 'var(--border-radius-md)' }}>
                                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>预估总售价 (汇率 {EXCHANGE_RATE})</div>
                                     <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>
                                         ${parsedCostAnalysis.totalSalesUsd.toFixed(2)} <span style={{ fontSize: '0.75rem', fontWeight: 400 }}>USD</span>
@@ -1245,7 +1245,7 @@ export default function Admin() {
                                         ≈ ￥{parsedCostAnalysis.totalSalesRmb.toFixed(0)} RMB
                                     </div>
                                 </div>
-                                <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', padding: '16px', borderRadius: 'var(--border-radius-md)' }}>
+                                <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-light)', padding: '16px', borderRadius: 'var(--border-radius-md)' }}>
                                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>货物成本 + 运费</div>
                                     <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ef4444' }}>
                                         ￥{parsedCostAnalysis.totalExpenseRmb.toFixed(0)} <span style={{ fontSize: '0.75rem', fontWeight: 400 }}>RMB</span>
@@ -1255,21 +1255,21 @@ export default function Admin() {
                                     </div>
                                 </div>
                                 <div style={{ background: 'rgba(13, 148, 136, 0.1)', border: '1px solid rgba(13, 148, 136, 0.3)', padding: '16px', borderRadius: 'var(--border-radius-md)' }}>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--accent-color)', marginBottom: '4px', fontWeight: 700 }}>预估纯利润</div>
-                                    <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)' }}>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-primary)', marginBottom: '4px', fontWeight: 700 }}>预估纯利润</div>
+                                    <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>
                                         +￥{parsedCostAnalysis.netProfitRmb.toFixed(0)} <span style={{ fontSize: '0.75rem', fontWeight: 400 }}>RMB</span>
                                     </div>
-                                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent-blue)', marginTop: '2px' }}>
+                                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '2px' }}>
                                         纯利润率: {parsedCostAnalysis.profitMargin}%
                                     </div>
                                 </div>
                             </div>
 
                             {/* Itemized Calculation Breakdown Table */}
-                            <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
+                            <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
                                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                                     <thead>
-                                        <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)' }}>
+                                        <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-light)' }}>
                                             <th style={{ padding: '12px 14px' }}>数量</th>
                                             <th style={{ padding: '12px 14px' }}>简码</th>
                                             <th style={{ padding: '12px 14px' }}>匹配商品规格</th>
@@ -1281,14 +1281,14 @@ export default function Admin() {
                                     </thead>
                                     <tbody>
                                         {parsedCostAnalysis.items.map((it, idx) => (
-                                            <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                                                <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--accent-color)' }}>{it.qty} 盒</td>
-                                                <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--accent-blue)' }}>{it.code}</td>
-                                                <td style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-primary)' }}>{it.name}{!it.found && <span style={{ color: '#ef4444', fontSize: '0.7rem' }}> ⚠未找到</span>}</td>
-                                                <td style={{ padding: '12px 14px', color: 'var(--accent-color)', fontWeight: 600 }}>${it.unitPriceUsd.toFixed(2)}</td>
+                                            <tr key={idx} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                                                <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-primary)' }}>{it.qty} 盒</td>
+                                                <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--text-primary)' }}>{it.code}</td>
+                                                <td style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-primary)' }}>{it.name}{!it.found && <span style={{ color: '#ef4444', fontSize: '0.7rem' }}>未找到</span>}</td>
+                                                <td style={{ padding: '12px 14px', color: 'var(--text-primary)', fontWeight: 600 }}>${it.unitPriceUsd.toFixed(2)}</td>
                                                 <td style={{ padding: '12px 14px', color: '#ef4444' }}>{it.unitCostRmb > 0 ? `￥${it.unitCostRmb.toFixed(0)}` : <span style={{ color: 'var(--text-muted)' }}>未配置</span>}</td>
                                                 <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-primary)' }}>${it.lineSalesUsd.toFixed(2)}</td>
-                                                <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700, color: 'var(--accent-color)' }}>+￥{(it.lineSalesUsd * EXCHANGE_RATE - it.lineCostRmb).toFixed(0)}</td>
+                                                <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700, color: 'var(--text-primary)' }}>+￥{(it.lineSalesUsd * EXCHANGE_RATE - it.lineCostRmb).toFixed(0)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -1302,12 +1302,12 @@ export default function Admin() {
             {/* MODAL 1: ORDER ITEMS MAGNIFIER MODAL */}
             {selectedOrderForItems && (
                 <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15, 23, 42, 0.75)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-                    <div style={{ width: '100%', maxWidth: '640px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '30px', boxShadow: 'var(--shadow-md)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
+                    <div style={{ width: '100%', maxWidth: '640px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', padding: '30px', boxShadow: 'var(--shadow-md)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-light)', paddingBottom: '12px' }}>
                             <h3 style={{ color: 'var(--text-primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>
-                                🔍 订单商品明细 - {selectedOrderForItems.order_number}
+                                订单商品明细 - {selectedOrderForItems.order_number}
                             </h3>
-                            <button onClick={() => setSelectedOrderForItems(null)} style={{ padding: '4px 10px', background: 'var(--bg-secondary)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '4px', cursor: 'pointer' }}>✕ 关闭</button>
+                            <button onClick={() => setSelectedOrderForItems(null)} style={{ padding: '4px 10px', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: 'pointer' }}>关闭</button>
                         </div>
 
                         <div style={{ marginBottom: '20px', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
@@ -1316,10 +1316,10 @@ export default function Admin() {
                         </div>
 
                         {/* Items Table */}
-                        <div style={{ overflowX: 'auto', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', marginBottom: '20px' }}>
+                        <div style={{ overflowX: 'auto', background: 'var(--bg-primary)', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-light)', marginBottom: '20px' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                                 <thead>
-                                    <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)' }}>
+                                    <tr style={{ background: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderBottom: '1px solid var(--border-light)' }}>
                                         <th style={{ padding: '10px 12px' }}>商品名称</th>
                                         <th style={{ padding: '10px 12px' }}>规格</th>
                                         <th style={{ padding: '10px 12px' }}>单价 ($ USD)</th>
@@ -1329,11 +1329,11 @@ export default function Admin() {
                                 </thead>
                                 <tbody>
                                     {selectedOrderForItems.items && selectedOrderForItems.items.map((it, idx) => (
-                                        <tr key={idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                                        <tr key={idx} style={{ borderBottom: '1px solid var(--border-light)' }}>
                                             <td style={{ padding: '10px 12px', fontWeight: 600, color: 'var(--text-primary)' }}>{it.name}</td>
                                             <td style={{ padding: '10px 12px' }}>{it.specName}</td>
                                             <td style={{ padding: '10px 12px' }}>${parseFloat(it.price).toFixed(2)}</td>
-                                            <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--accent-color)' }}>x{it.quantity}</td>
+                                            <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--text-primary)' }}>x{it.quantity}</td>
                                             <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 700, color: 'var(--text-primary)' }}>
                                                 ${(parseFloat(it.price) * it.quantity).toFixed(2)}
                                             </td>
@@ -1343,9 +1343,9 @@ export default function Admin() {
                             </table>
                         </div>
 
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem', background: 'var(--accent-light)', padding: '12px 16px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', marginBottom: isSuperAdmin ? '12px' : '0' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem', background: 'var(--bg-primary)', padding: '12px 16px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-light)', marginBottom: isSuperAdmin ? '12px' : '0' }}>
                             <span style={{ color: 'var(--text-secondary)' }}>包邮/运费小计: <strong>${selectedOrderForItems.shipping_fee.toFixed(2)} USD</strong></span>
-                            <span style={{ color: 'var(--accent-color)', fontWeight: 800, fontSize: '1rem' }}>实付总额: ${selectedOrderForItems.final_total.toFixed(2)} USD</span>
+                            <span style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: '1rem' }}>实付总额: ${selectedOrderForItems.final_total.toFixed(2)} USD</span>
                         </div>
 
                         {/* SuperAdmin Cost & Profit Breakdown Card */}
@@ -1353,13 +1353,13 @@ export default function Admin() {
                             const c = calculateOrderCostAndProfit(selectedOrderForItems, productSpecsMap);
                             return (
                                 <div style={{ background: 'rgba(14, 165, 233, 0.08)', border: '1px solid rgba(14, 165, 233, 0.25)', padding: '14px 16px', borderRadius: 'var(--border-radius-sm)', fontSize: '0.82rem' }}>
-                                    <div style={{ fontWeight: 700, color: 'var(--accent-blue)', marginBottom: '6px' }}>
-                                        👑 超级管理员本单成本与纯利润拆解：
+                                    <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
+                                        超级管理员本单成本与纯利润拆解：
                                     </div>
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                                         <div>商品成本: <strong style={{ color: '#ef4444' }}>￥{c.itemCostRmb.toFixed(0)}</strong></div>
-                                        <div>营收RMB: <strong style={{ color: 'var(--accent-color)' }}>￥{c.revenueRmb.toFixed(0)}</strong> <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>(汇率 {EXCHANGE_RATE})</span></div>
-                                        <div>纯利润: <strong style={{ color: 'var(--accent-color)', fontSize: '0.95rem' }}>+￥{c.netProfitRmb.toFixed(0)}</strong> <span style={{ fontSize: '0.75rem', color: 'var(--accent-blue)', fontWeight: 700 }}>({c.profitMargin}%)</span></div>
+                                        <div>营收RMB: <strong style={{ color: 'var(--text-primary)' }}>￥{c.revenueRmb.toFixed(0)}</strong> <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>(汇率 {EXCHANGE_RATE})</span></div>
+                                        <div>纯利润: <strong style={{ color: 'var(--text-primary)', fontSize: '0.95rem' }}>+￥{c.netProfitRmb.toFixed(0)}</strong> <span style={{ fontSize: '0.75rem', color: 'var(--text-primary)', fontWeight: 700 }}>({c.profitMargin}%)</span></div>
                                     </div>
                                 </div>
                             );
@@ -1371,9 +1371,9 @@ export default function Admin() {
             {/* MODAL 2: ADMIN NOTES MODAL */}
             {selectedOrderForNotes && (
                 <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15, 23, 42, 0.75)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-                    <div style={{ width: '100%', maxWidth: '460px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '25px', boxShadow: 'var(--shadow-md)' }}>
+                    <div style={{ width: '100%', maxWidth: '460px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', padding: '25px', boxShadow: 'var(--shadow-md)' }}>
                         <h3 style={{ color: 'var(--text-primary)', marginTop: 0, fontFamily: 'var(--font-heading)' }}>
-                            📝 修改内部订单备注 - {selectedOrderForNotes.order_number}
+                            修改内部订单备注 - {selectedOrderForNotes.order_number}
                         </h3>
 
                         <form onSubmit={handleSaveNotesSubmit}>
@@ -1389,8 +1389,8 @@ export default function Admin() {
                             </div>
 
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                                <button type="button" onClick={() => setSelectedOrderForNotes(null)} style={{ padding: '8px 16px', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>取消</button>
-                                <button type="submit" disabled={isSavingNotes} style={{ padding: '8px 20px', background: 'var(--accent-color)', color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer' }}>
+                                <button type="button" onClick={() => setSelectedOrderForNotes(null)} style={{ padding: '8px 16px', background: 'var(--bg-primary)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>取消</button>
+                                <button type="submit" disabled={isSavingNotes} style={{ padding: '8px 20px', background: 'var(--text-primary)', color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer' }}>
                                     {isSavingNotes ? '正在保存...' : '保存备注'}
                                 </button>
                             </div>
@@ -1402,8 +1402,8 @@ export default function Admin() {
             {/* MODAL 3: FULFILLMENT MODAL */}
             {selectedOrderForFulfill && (
                 <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15, 23, 42, 0.75)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-                    <div style={{ width: '100%', maxWidth: '480px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '30px', boxShadow: 'var(--shadow-md)' }}>
-                        <h3 style={{ color: 'var(--text-primary)', marginTop: 0, fontFamily: 'var(--font-heading)' }}>📦 订单发货履约 - {selectedOrderForFulfill.order_number}</h3>
+                    <div style={{ width: '100%', maxWidth: '480px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', padding: '30px', boxShadow: 'var(--shadow-md)' }}>
+                        <h3 style={{ color: 'var(--text-primary)', marginTop: 0, fontFamily: 'var(--font-heading)' }}>订单发货履约 - {selectedOrderForFulfill.order_number}</h3>
                         <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '20px' }}>
                             录入物流单号后，系统将自动把订单状态更新为<strong>“已发货”</strong>，并实时触发发送发货通知邮件给客户 (<strong>{selectedOrderForFulfill.customer_email}</strong>)。
                         </p>
@@ -1435,8 +1435,8 @@ export default function Admin() {
                             </div>
 
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                                <button type="button" onClick={() => setSelectedOrderForFulfill(null)} style={{ padding: '10px 18px', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>取消</button>
-                                <button type="submit" disabled={isFulfilling} style={{ padding: '10px 22px', background: 'var(--accent-color)', color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer', boxShadow: 'var(--shadow-sm)' }}>
+                                <button type="button" onClick={() => setSelectedOrderForFulfill(null)} style={{ padding: '10px 18px', background: 'var(--bg-primary)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>取消</button>
+                                <button type="submit" disabled={isFulfilling} style={{ padding: '10px 22px', background: 'var(--text-primary)', color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer', boxShadow: 'var(--shadow-sm)' }}>
                                     {isFulfilling ? '正在触发发送发货邮件...' : '保存并触发发货通知邮件 →'}
                                 </button>
                             </div>
@@ -1448,8 +1448,8 @@ export default function Admin() {
             {/* MODAL 4: EDIT SHIPPING RATE MODAL */}
             {editingRate && (
                 <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15, 23, 42, 0.75)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-                    <div style={{ width: '100%', maxWidth: '540px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '30px', boxShadow: 'var(--shadow-md)' }}>
-                        <h3 style={{ color: 'var(--text-primary)', marginTop: 0, fontFamily: 'var(--font-heading)' }}>✈️ 配置国家物流运费规则</h3>
+                    <div style={{ width: '100%', maxWidth: '540px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', padding: '30px', boxShadow: 'var(--shadow-md)' }}>
+                        <h3 style={{ color: 'var(--text-primary)', marginTop: 0, fontFamily: 'var(--font-heading)' }}>配置国家物流运费规则</h3>
 
                         <form onSubmit={handleSaveRate}>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
@@ -1487,8 +1487,8 @@ export default function Admin() {
                             </div>
 
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                                <button type="button" onClick={() => setEditingRate(null)} style={{ padding: '10px 18px', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>取消</button>
-                                <button type="submit" style={{ padding: '10px 22px', background: 'var(--accent-color)', color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer', boxShadow: 'var(--shadow-sm)' }}>保存运费规则至 D1 数据库</button>
+                                <button type="button" onClick={() => setEditingRate(null)} style={{ padding: '10px 18px', background: 'var(--bg-primary)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>取消</button>
+                                <button type="submit" style={{ padding: '10px 22px', background: 'var(--text-primary)', color: '#ffffff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer', boxShadow: 'var(--shadow-sm)' }}>保存运费规则至 D1 数据库</button>
                             </div>
                         </form>
                     </div>
@@ -1498,8 +1498,8 @@ export default function Admin() {
             {/* MODAL 5: MANUAL CONFIRM (Approve / Reject with optional notes) */}
             {selectedOrderForConfirm && confirmFeedback !== undefined && (
                 <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15,23,42,0.75)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-                    <div style={{ width: '100%', maxWidth: '460px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', padding: '25px', boxShadow: 'var(--shadow-md)' }}>
-                        <h3 style={{ color: confirmAction === 'approve' ? '#10b981' : '#ef4444', marginTop: 0 }}>
+                    <div style={{ width: '100%', maxWidth: '460px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', padding: '25px', boxShadow: 'var(--shadow-md)' }}>
+                        <h3 style={{ color: confirmAction === 'approve' ? 'var(--accent-ink)' : '#ef4444', marginTop: 0 }}>
                             {confirmAction === 'approve' ? '✓' : '✕'} {confirmAction === 'approve' ? 'Approve' : 'Reject'} Payment — {selectedOrderForConfirm.order_number}
                         </h3>
                         <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '16px' }}>
@@ -1518,9 +1518,9 @@ export default function Admin() {
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
                             <button onClick={() => { setSelectedOrderForConfirm(null); setConfirmFeedback(''); setApproveMessage(''); }}
-                                style={{ padding: '8px 16px', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>Cancel</button>
+                                style={{ padding: '8px 16px', background: 'var(--bg-primary)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', cursor: 'pointer' }}>Cancel</button>
                             <button onClick={() => handleManualConfirm(confirmAction)} disabled={isConfirming}
-                                style={{ padding: '8px 20px', background: confirmAction === 'approve' ? '#10b981' : '#ef4444', color: '#fff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer' }}>
+                                style={{ padding: '8px 20px', background: confirmAction === 'approve' ? 'var(--accent-ink)' : '#ef4444', color: '#fff', border: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, cursor: 'pointer' }}>
                                 {isConfirming ? 'Sending...' : confirmAction === 'approve' ? 'Approve & Notify Customer' : 'Reject & Notify Customer'}
                             </button>
                         </div>
@@ -1531,7 +1531,7 @@ export default function Admin() {
             {/* TOAST NOTIFICATION */}
             {toast && (
                 <div style={{
-                    position: 'fixed', bottom: '25px', right: '25px', background: 'var(--accent-color)', color: '#ffffff',
+                    position: 'fixed', bottom: '25px', right: '25px', background: 'var(--text-primary)', color: '#ffffff',
                     padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', fontWeight: 600, boxShadow: 'var(--shadow-md)', zIndex: 2000
                 }}>
                     {toast}

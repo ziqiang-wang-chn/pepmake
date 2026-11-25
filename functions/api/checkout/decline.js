@@ -7,7 +7,7 @@ export async function onRequestPost({ request, env }) {
         if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
         const body = await request.json();
         const orderNumber = String(body.orderId || body.orderNumber || '').trim();
-        if (!/^PM-[A-F0-9]{8}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
+        if (!/^PM-[A-F0-9]{8,12}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
 
         const access = await getAuthorizedOrder(request, env, orderNumber);
         if (!access.order || !access.authorized) return errorResponse('Order not found.', 404);
@@ -16,6 +16,7 @@ export async function onRequestPost({ request, env }) {
             env.DB.prepare(`
                 UPDATE orders
                 SET order_status = 'Abandoned', payment_status = 'Expired',
+                    payment_access_token_hash = NULL, payment_access_token_expires_at = NULL,
                     abandoned_at = datetime('now'), updated_at = datetime('now')
                 WHERE id = ? AND order_status = 'Pending'
             `).bind(access.order.id),

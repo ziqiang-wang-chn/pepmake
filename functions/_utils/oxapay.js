@@ -13,7 +13,9 @@ export async function createOxaPayment({ request, env, order, accessToken, descr
     returnUrl.searchParams.set('accessToken', accessToken);
 
     const oxaPayUrl = await getConfig(env, 'OXAPAY_API_URL') || 'https://api.oxapay.com/merchants/request';
-    const currency = await getConfig(env, 'DEFAULT_CURRENCY') || 'USD';
+    // Site prices and order totals are USD-denominated; a configurable currency
+    // would break the webhook's amount/currency checks, so it stays fixed.
+    const currency = 'USD';
 
     try {
         const response = await fetch(oxaPayUrl, {
@@ -46,14 +48,16 @@ export async function createOxaPayment({ request, env, order, accessToken, descr
             env.DB.prepare(`
                 INSERT INTO payment_attempts
                     (order_id, provider, track_id, amount_cents, currency, status, pay_link, created_at, updated_at)
-                VALUES (?, 'OxaPay', ?, ?, 'USD', 'Pending', ?, datetime('now'), datetime('now'))
-            `).bind(order.id, String(data.trackId), Math.round(Number(order.final_total) * 100), data.payLink),
+                VALUES (?, 'OxaPay', ?, ?, ?, 'Pending', ?, datetime('now'), datetime('now'))
+            `).bind(order.id, String(data.trackId), Math.round(Number(order.final_total) * 100), currency, data.payLink),
             env.DB.prepare(`
                 UPDATE orders
                 SET pay_link = ?, payment_id = ?, payment_access_token_hash = ?,
+                    payment_access_token_expires_at = ?,
                     payment_status = 'Pending', updated_at = datetime('now')
                 WHERE id = ? AND order_status = 'Pending'
-            `).bind(data.payLink, String(data.trackId), accessTokenHash, order.id),
+            `).bind(data.payLink, String(data.trackId), accessTokenHash,
+                Math.floor(Date.now() / 1000) + 30 * 86400, order.id),
         ]);
 
         return { success: true, payLink: data.payLink, trackId: String(data.trackId) };

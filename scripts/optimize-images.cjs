@@ -5,7 +5,9 @@
  * Usage:
  *   node scripts/optimize-images.cjs
  *
- * Then upload dist/optimized/r2/** to R2 and copy static images over public/.
+ * Then upload dist/optimized/r2/** to R2 (including the -192/-384 product image
+ * variants) and copy static images over public/. If a product image changed,
+ * purge the Cloudflare cache for /r2/product/* (or bump the API ?v= version).
  */
 const sharp = require('sharp');
 const fs = require('fs');
@@ -25,38 +27,56 @@ const targets = {
     ],
 };
 
-async function download(url, dest) {
+async function download(url) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-    const buf = Buffer.from(await res.arrayBuffer());
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(dest, buf);
-    return buf;
+    return Buffer.from(await res.arrayBuffer());
 }
 
 async function main() {
     // Fetch product list to build R2 product image targets
     const products = await (await fetch(`${BASE}/api/products`)).json();
+
+    let before = 0, after = 0, count = 0;
+
+    // Product images: download each original once, emit 192/384/512 WebP variants.
+    // Cards render ~180-220px wide, so the -192/-384 variants feed the card srcset
+    // and the 512 baseline stays for larger displays (product detail pages).
+    const productWidths = [192, 384, 512];
     for (const p of products.products || []) {
-        targets.r2.push([`/r2/product/${p.id}.webp`, path.join(OUT, 'r2', 'product', `${p.id}.webp`), 512, 80]);
+        const remote = `/r2/product/${p.id}.webp`;
+        try {
+            const raw = await download(BASE + remote);
+            before += raw.length;
+            for (const w of productWidths) {
+                const out = path.join(OUT, 'r2', 'product', w === 512 ? `${p.id}.webp` : `${p.id}-${w}.webp`);
+                const info = await sharp(raw)
+                    .resize({ width: w, withoutEnlargement: true })
+                    .webp({ quality: 80 })
+                    .toFile(out);
+                after += info.size;
+                count++;
+            }
+            console.log('[OK]', remote, '-> 3 variants');
+        } catch (e) {
+            console.error('[FAIL]', remote, e.message);
+        }
     }
+
     for (const i of [2, 3, 4]) {
         targets.r2.push([`/r2/chejian/chejian-${i}.webp`, path.join(OUT, 'r2', 'chejian', `chejian-${i}.webp`), 900, 82]);
     }
-
-    let before = 0, after = 0, count = 0;
     for (const t of targets.r2) {
         const [url, out] = t;
         try {
-            const raw = await download(BASE + url, out + '.orig');
+            const raw = await download(BASE + url);
             before += raw.length;
-            const info = await sharp(out + '.orig')
+            const info = await sharp(raw)
                 .resize({ width: t[2], withoutEnlargement: true })
                 .webp({ quality: t[3] })
                 .toFile(out);
             after += info.size;
             count++;
-            fs.unlinkSync(out + '.orig');
         } catch (e) {
             console.error('[FAIL]', url, e.message);
         }
@@ -65,10 +85,9 @@ async function main() {
 
     for (const [url, out, w, q] of targets.static) {
         try {
-            const raw = await download(BASE + url, out + '.orig');
-            const info = await sharp(out + '.orig').resize({ width: w, withoutEnlargement: true }).webp({ quality: q }).toFile(out);
+            const raw = await download(BASE + url);
+            const info = await sharp(raw).resize({ width: w, withoutEnlargement: true }).webp({ quality: q }).toFile(out);
             console.log('static', url, `${(raw.length / 1024).toFixed(0)}KB -> ${(info.size / 1024).toFixed(0)}KB`);
-            fs.unlinkSync(out + '.orig');
         } catch (e) {
             console.error('[FAIL] static', url, e.message);
         }

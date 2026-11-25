@@ -52,6 +52,7 @@ export async function ensurePaymentCartSchema(env) {
     await ensureColumn(env, 'abandoned_checkouts', 'phone', 'TEXT');
     await ensureColumn(env, 'abandoned_checkouts', 'address', 'TEXT');
     await ensureColumn(env, 'abandoned_checkouts', 'postcode', 'TEXT');
+    await ensureColumn(env, 'orders', 'payment_access_token_expires_at', 'INTEGER');
 
     if (applied) return;
 

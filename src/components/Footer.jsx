@@ -14,9 +14,9 @@ export default function Footer() {
                     <div className="footer-col footer-col-brand">
                         <Link to="/" className="logo" style={{ marginBottom: '16px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
                             <svg className="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="6" cy="12" r="4" fill="#0d9488" />
-                                <line x1="9.5" y1="12" x2="14.5" y2="12" stroke="#0d9488" strokeWidth="2" />
-                                <circle cx="18" cy="12" r="3.5" fill="#0ea5e9" />
+                                <circle cx="6" cy="12" r="4" style={{ fill: 'var(--accent-color)' }} />
+                                <line x1="9.5" y1="12" x2="14.5" y2="12" style={{ stroke: 'var(--accent-color)' }} strokeWidth="2" />
+                                <circle cx="18" cy="12" r="3.5" style={{ fill: 'var(--accent-blue)' }} />
                             </svg>
                             <span className="logo-text" style={{ color: '#ffffff', fontSize: '1.3rem', fontWeight: 800 }}>PEPMAKE</span>
                         </Link>
@@ -27,7 +27,7 @@ export default function Footer() {
 
                     {/* Col 2: Products & Custom Synthesis */}
                     <div className="footer-col">
-                        <h4 className="footer-col-title">{t('nav.products')} &amp; {t('nav.customization')}</h4>
+                        <h3 className="footer-col-title">{t('nav.products')} &amp; {t('nav.customization')}</h3>
                         <ul className="footer-nav-list">
                             <li><Link to="/products" className="footer-nav-link">{t('category.breadcrumbProducts')}</Link></li>
                             <li><Link to="/custom" className="footer-nav-link">{t('custom.h1')}</Link></li>
@@ -37,7 +37,7 @@ export default function Footer() {
 
                     {/* Col 3: Research & Partner Portal */}
                     <div className="footer-col">
-                        <h4 className="footer-col-title">{t('footer.explore')}</h4>
+                        <h3 className="footer-col-title">{t('footer.explore')}</h3>
                         <ul className="footer-nav-list">
                             <li><Link to="/blog" className="footer-nav-link">{t('footer.blog')}</Link></li>
                             <li><Link to="/feedback" className="footer-nav-link">{t('nav.blog')}</Link></li>
@@ -51,7 +51,7 @@ export default function Footer() {
 
                     {/* Col 4: Support & Contact */}
                     <div className="footer-col">
-                        <h4 className="footer-col-title">{t('nav.contact')}</h4>
+                        <h3 className="footer-col-title">{t('nav.contact')}</h3>
                         <ul className="footer-nav-list">
                             <li><a href={`mailto:${CONTACT_CONFIG.email.support}`} className="footer-nav-link highlight-link">📧 {CONTACT_CONFIG.email.support}</a></li>
                             <li><a href={CONTACT_CONFIG.whatsapp.getChatUrl()} target="_blank" rel="noopener noreferrer" className="footer-nav-link">💬 WhatsApp ({CONTACT_CONFIG.whatsapp.displayNumber})</a></li>

@@ -11,8 +11,8 @@
  *   PRERENDER_DELAY_MS  - settle time per page (default: 1500)
  *   PRERENDER_CHROME_CHANNEL - playwright channel (default: chrome, uses installed Google Chrome)
  *
- * This gives non-JS crawlers (Bing, Perplexity, social scrapers) fully
- * rendered HTML without changing the canonical URL (no redirects).
+ * Snapshots are served to every client by functions/_middleware.js: browsers
+ * and crawlers alike get fully rendered HTML at the canonical URL (no redirects).
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -61,11 +61,17 @@ async function main() {
             await page.goto(url, { waitUntil: 'load', timeout: 90000 });
             await page.waitForTimeout(delayMs);
             const html = await page.evaluate(() => '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+            // Pre-paint guard for browser visitors: hide #root until the React age
+            // gate decides, so verified users see the snapshot instantly and
+            // unverified users never see content before the gate (even while the
+            // JS bundle is still downloading).
+            const gateGuard = "<script>try{if(localStorage.getItem('pepmake_age_verified')!=='1'){document.documentElement.setAttribute('data-age-gate','')}}catch(e){document.documentElement.setAttribute('data-age-gate','')}</script><style>html[data-age-gate] #root{visibility:hidden}</style>";
+            const finalHtml = html.replace(/<head([^>]*)>/i, '<head$1>' + gateGuard);
             const file = htmlFilePath(route);
             fs.mkdirSync(path.dirname(file), { recursive: true });
-            fs.writeFileSync(file, html);
+            fs.writeFileSync(file, finalHtml);
             done++;
-            console.log(`[${done}/${ROUTES.length}] ${route} (${(html.length / 1024).toFixed(0)} KB)`);
+            console.log(`[${done}/${ROUTES.length}] ${route} (${(finalHtml.length / 1024).toFixed(0)} KB)`);
         } catch (err) {
             console.error(`[FAIL] ${route}: ${err.message}`);
         }

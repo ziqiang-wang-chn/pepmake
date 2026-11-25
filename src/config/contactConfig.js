@@ -1,35 +1,83 @@
 /**
  * Site-wide Centralized Contact & Social Channels Configuration
- * Modify contact numbers, handles, emails, and chat URLs here to automatically reflect across all pages site-wide.
+ *
+ * WhatsApp numbers are deliberately NOT in this file. The real numbers live in
+ * functions/_utils/whatsapp.js (server-only) and every WhatsApp CTA points at
+ * /api/whatsapp?agent=<id>, which resolves the number server-side and 302s to
+ * wa.me. This bundle therefore ships only masked display strings and opaque
+ * agent ids: no E.164 number appears in the DOM, the JS, or any API response.
  */
 
-// ── Single source of truth for contact channels ──
-// Email templates (functions/_utils/email.js) and every page read from here,
-// so changing a number/handle/email updates the whole site at once.
-export const WHATSAPP_NUMBERS = ['447784653904', '8615933534430'];
+// -- Single source of truth for public handles / addresses --
 export const TELEGRAM_HANDLE = '@pepmake';
 export const TELEGRAM_USERNAME = TELEGRAM_HANDLE.replace('@', '');
-export const MESSENGER_USERNAME = 'com.pepmake'; // Facebook Page / Messenger username → https://m.me/com.pepmake
+export const MESSENGER_USERNAME = 'com.pepmake'; // Facebook Page / Messenger username -> https://m.me/com.pepmake
 export const SUPPORT_EMAIL = 'support@pepmake.com';
 
+// Opaque redirect endpoint: the server maps agent id -> real number.
+export const WHATSAPP_REDIRECT_PATH = '/api/whatsapp';
+
 /**
- * Pick one of the WhatsApp numbers at random (used by email templates
- * so different customers land on different support agents).
+ * Public WhatsApp agents.
+ * `id` is the only identifier sent to the server; `displayNumber` is masked on
+ * purpose (last four digits hidden). Adding an agent here requires a matching
+ * id in functions/_utils/whatsapp.js.
  */
-export function getRandomWhatsAppNumber() {
-    return WHATSAPP_NUMBERS[Math.floor(Math.random() * WHATSAPP_NUMBERS.length)];
+export const WHATSAPP_AGENTS = [
+    {
+        id: 'bella',
+        label: 'Bella (Global Support)',
+        displayNumber: '+44 7784 65••••',
+        subtitle: 'Global inquiries · 24h response',
+        greeting: 'Hi PEPMAKE, I have a question.'
+    },
+    {
+        id: 'calar',
+        label: 'Calar (Global Support)',
+        displayNumber: '+86 159 3353 ••••',
+        subtitle: 'Customs & logistics · 24h response',
+        greeting: 'Hi PEPMAKE, customs & logistics inquiry.'
+    },
+    {
+        id: 'noah',
+        label: 'Noah (Global Support)',
+        displayNumber: '+44 7596 32••••',
+        subtitle: 'Global inquiries · 24h response',
+        greeting: 'Hi PEPMAKE, I have a question.'
+    },
+    {
+        id: 'aria',
+        label: 'Aria (EU & UK Support)',
+        displayNumber: '+44 7518 74••••',
+        subtitle: 'EU & UK inquiries · 24h response',
+        greeting: 'Hi PEPMAKE, I have an EU/UK order inquiry.'
+    }
+];
+
+/**
+ * Pick a random agent id (stable per checkout visit when stored in a ref).
+ */
+export function getRandomWhatsAppAgent() {
+    return WHATSAPP_AGENTS[Math.floor(Math.random() * WHATSAPP_AGENTS.length)].id;
+}
+
+/**
+ * Build a WhatsApp CTA link. The URL contains no phone number: the redirect
+ * endpoint resolves the agent to a real number on the server.
+ */
+export function getWhatsAppChatUrl(customText = '', agentId = WHATSAPP_AGENTS[0].id) {
+    const defaultMsg = 'Hi PEPMAKE, I would like to inquire about research peptides & custom synthesis.';
+    const safeAgent = WHATSAPP_AGENTS.some(a => a.id === agentId) ? agentId : WHATSAPP_AGENTS[0].id;
+    const text = encodeURIComponent(customText || defaultMsg);
+    return WHATSAPP_REDIRECT_PATH + '?agent=' + encodeURIComponent(safeAgent) + '&text=' + text;
 }
 
 // Legacy flat config — kept for backward compatibility with existing pages
 export const CONTACT_CONFIG = {
     whatsapp: {
-        number: `+${WHATSAPP_NUMBERS[0]}`,
-        displayNumber: '+44 7784 653904',
-        getChatUrl: (customText = '', number = WHATSAPP_NUMBERS[0]) => {
-            const defaultMsg = 'Hi PEPMAKE, I would like to inquire about research peptides & custom synthesis.';
-            const text = encodeURIComponent(customText || defaultMsg);
-            return `https://wa.me/${number}?text=${text}`;
-        }
+        displayNumber: WHATSAPP_AGENTS[0].displayNumber,
+        agents: WHATSAPP_AGENTS,
+        getChatUrl: (customText = '', agentId = WHATSAPP_AGENTS[0].id) => getWhatsAppChatUrl(customText, agentId)
     },
     telegram: {
         handle: TELEGRAM_HANDLE,
@@ -37,14 +85,14 @@ export const CONTACT_CONFIG = {
         getChatUrl: (customText = '') => {
             const defaultMsg = 'Hi PEPMAKE, I would like to inquire about research peptides & custom synthesis.';
             const text = encodeURIComponent(customText || defaultMsg);
-            return `https://t.me/${TELEGRAM_USERNAME}?text=${text}`;
+            return 'https://t.me/' + TELEGRAM_USERNAME + '?text=' + text;
         },
-        groupUrl: `https://t.me/${TELEGRAM_USERNAME}`
+        groupUrl: 'https://t.me/' + TELEGRAM_USERNAME
     },
     messenger: {
-        handle: `@${MESSENGER_USERNAME}`,
-        displayHandle: `@${MESSENGER_USERNAME}`,
-        getChatUrl: () => `https://m.me/${MESSENGER_USERNAME}`
+        handle: '@' + MESSENGER_USERNAME,
+        displayHandle: '@' + MESSENGER_USERNAME,
+        getChatUrl: () => 'https://m.me/' + MESSENGER_USERNAME
     },
     email: {
         support: SUPPORT_EMAIL,
@@ -58,7 +106,8 @@ export const CONTACT_CONFIG = {
         tiktok: 'https://tiktok.com/@pepmake.com',        // TikTok: @pepmake.com
     },
     phone: {
-        number: '+44 7784 653904',
+        // Masked on purpose; the full number stays server-side.
+        number: WHATSAPP_AGENTS[0].displayNumber,
         hours: 'Mon - Sat: 08:00 - 20:00 (UTC+8)'
     },
     address: {
@@ -80,27 +129,19 @@ export const CONTACT_CONFIG = {
  * Single-contact groups render as direct links (no accordion needed).
  * Multi-contact groups expand to show sub-items on click.
  *
- * To add a new contact: just push an object to the contacts array.
+ * To add a new contact: push an entry to WHATSAPP_AGENTS above.
  */
 export const CONTACT_GROUPS = [
     {
         platform: 'whatsapp',
         label: 'WhatsApp',
         color: '#25D366',
-        contacts: [
-            {
-                label: 'Bella (Global Support)',
-                value: '+44 7784 653904',
-                url: `https://wa.me/${WHATSAPP_NUMBERS[0]}?text=${encodeURIComponent('Hi PEPMAKE, I have a question.')}`,
-                subtitle: 'Global inquiries · 24h response'
-            },
-            {
-                label: 'Calar (Global Support)',
-                value: '+86 159 3353 4430',
-                url: `https://wa.me/${WHATSAPP_NUMBERS[1]}?text=${encodeURIComponent('Hi PEPMAKE, customs & logistics inquiry.')}`,
-                subtitle: 'Global inquiries · 24h response'
-            }
-        ]
+        contacts: WHATSAPP_AGENTS.map(agent => ({
+            label: agent.label,
+            value: agent.displayNumber,
+            url: getWhatsAppChatUrl(agent.greeting, agent.id),
+            subtitle: agent.subtitle
+        }))
     },
     {
         platform: 'telegram',
@@ -110,7 +151,7 @@ export const CONTACT_GROUPS = [
             {
                 label: 'Zane ',
                 value: TELEGRAM_HANDLE,
-                url: `https://t.me/${TELEGRAM_USERNAME}`,
+                url: 'https://t.me/' + TELEGRAM_USERNAME,
                 subtitle: 'Direct chat with PEPMAKE · 24h response'
             }
         ]
@@ -123,7 +164,7 @@ export const CONTACT_GROUPS = [
             {
                 label: 'Support',
                 value: SUPPORT_EMAIL,
-                url: `mailto:${SUPPORT_EMAIL}`,
+                url: 'mailto:' + SUPPORT_EMAIL,
                 subtitle: 'Documentation · 12h response'
             }
         ]

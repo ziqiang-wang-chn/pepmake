@@ -337,7 +337,6 @@ export default function Products({ addToCart, checkoutNow }) {
 
                                 {/* Requirement 3: RUO Compliance Disclaimer Card */}
                                 <div style={{ padding: '10px 14px', backgroundColor: 'rgba(239, 68, 68, 0.06)', borderRadius: 'var(--border-radius-sm)', border: '1px solid rgba(239, 68, 68, 0.2)', marginBottom: '20px', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>⚠️</span>
                                     <span><strong>For laboratory research use only.</strong></span>
                                 </div>
 
@@ -355,7 +354,7 @@ export default function Products({ addToCart, checkoutNow }) {
                                             fontSize: '0.88rem', 
                                             fontWeight: 700, 
                                             borderRadius: 'var(--border-radius-sm)', 
-                                            boxShadow: '0 4px 12px rgba(13, 148, 136, 0.25)',
+                                            boxShadow: 'var(--shadow-sm)',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',
@@ -365,7 +364,7 @@ export default function Products({ addToCart, checkoutNow }) {
                                         }}
                                         onClick={() => addToCart(activeProduct, activeSpec)}
                                     >
-                                        🛒 {t('products.addToCart')}
+                                        {t('products.addToCart')}
                                     </button>
                                     <button 
                                         type="button" 
@@ -388,7 +387,7 @@ export default function Products({ addToCart, checkoutNow }) {
                                         }}
                                         onClick={() => checkoutNow(activeProduct, activeSpec)}
                                     >
-                                        ⚡ {t('products.buyNow')}
+                                        {t('products.buyNow')}
                                     </button>
                                 </div>
                                 )}
@@ -441,14 +440,19 @@ export default function Products({ addToCart, checkoutNow }) {
                     })}
                 </script>
             </Helmet>
-            <section className="products-showcase" style={{ paddingTop: '80px' }}>
+            <section className="page-hero">
+                <div className="section-container">
+                    <span className="page-eyebrow">Catalog</span>
+                    <h1 className="page-title">{t('products.catalogH1')}</h1>
+                    <p className="page-subtitle">{t('products.catalogDesc')}</p>
+                </div>
+            </section>
+
+            <section className="catalog-section section-y">
                 <div className="section-container">
 
-                    <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', fontWeight: 700, color: 'var(--text-primary)', textAlign: 'center', margin: '0 0 6px 0' }}>{t('products.catalogH1')}</h1>
-                    <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: '20px' }}>{t('products.catalogDesc')}</p>
-
                     {/* Browse by research category (internal SEO links) */}
-                    <nav aria-label="Research categories" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', marginBottom: '20px' }}>
+                    <nav aria-label="Research categories" className="catalog-category-nav">
                         {[
                             ['glp-1-research', t('products.catGlp1')],
                             ['tissue-repair-research', t('products.catTissue')],
@@ -463,32 +467,24 @@ export default function Products({ addToCart, checkoutNow }) {
                             ['research-blends', t('products.catBlends')],
                             ['lab-supplies', t('products.catSupplies')],
                         ].map(([slug, label]) => (
-                            <Link key={slug} to={`/category/${slug}`} style={{ fontSize: '0.78rem', fontWeight: 600, padding: '6px 12px', borderRadius: '999px', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', background: 'var(--bg-secondary)' }}>
+                            <Link key={slug} to={`/category/${slug}`} className="pill">
                                 {label}
                             </Link>
                         ))}
                     </nav>
 
                     {/* Vial Cap Color Notice */}
-                    <div style={{
-                        padding: '10px 16px',
-                        marginBottom: '16px',
-                        borderRadius: 'var(--border-radius-sm)',
-                        backgroundColor: 'rgba(245, 158, 11, 0.08)',
-                        border: '1px solid rgba(245, 158, 11, 0.2)',
-                        fontSize: '0.82rem',
-                        color: 'var(--text-secondary)',
-                        textAlign: 'center',
-                        lineHeight: 1.5
-                    }}>
-                        💊 {t('products.vialNote')}{' '}
+                    <div className="catalog-note">
+                        {t('products.vialNote')}{' '}
                         For custom cap color requests, please{' '}
-                        <Link to="/contact" style={{ fontWeight: 700, color: 'var(--accent-color)', textDecoration: 'underline' }}>contact our team</Link>.
+                        <Link to="/contact">contact our team</Link>.
                     </div>
 
                     {/* Catalog Search Toolbar (Unified Search Bar System) */}
                     <div className="unified-search-wrapper">
-                        <span className="unified-search-icon">🔍</span>
+                        <span className="unified-search-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><line x1="16.5" y1="16.5" x2="21" y2="21" /></svg>
+                        </span>
                         <input
                             type="text"
                             className="unified-search-input"
@@ -508,12 +504,12 @@ export default function Products({ addToCart, checkoutNow }) {
                         )}
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
-                        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                    <div className="catalog-toolbar-row">
+                        <span className="catalog-count">
                             {searchTerm ? t('products.found', { count: filteredProducts.length, query: searchTerm }) : t('products.count', { count: filteredProducts.length })}
                         </span>
                         {searchTerm && (
-                            <button type="button" onClick={() => setSearchTerm('')} className="btn btn-sm btn-outline" style={{ fontSize: '0.78rem' }}>
+                            <button type="button" onClick={() => setSearchTerm('')} className="btn btn-sm btn-outline">
                                 ✕ Clear Search
                             </button>
                         )}
@@ -532,6 +528,7 @@ export default function Products({ addToCart, checkoutNow }) {
                                     const activeSpec = prod.specs ? (prod.specs[activeSpecIndex] || prod.specs[0]) : { qty: '', price: 0 };
                                     if (!activeSpec) return null;
                                     const photo = productPhoto(prod, activeSpec);
+                                    const photoBase = photo && photo.includes('/r2/product/') ? photo.replace(/\?.*$/, '').replace(/\.webp$/, '') : '';
 
                                     return (
                                         <div key={prod.id} className="product-card compact-card">
@@ -541,7 +538,7 @@ export default function Products({ addToCart, checkoutNow }) {
                                                 title="Click image to enlarge • Click card to view details"
                                             >
                                                 {photo ? <img
-                                                    src={photo}
+                                                    src={photo} srcSet={photoBase ? `${photoBase}-192.webp 192w, ${photoBase}-384.webp 384w, ${photoBase}-512.webp 512w` : undefined} sizes="240px"
                                                     alt={`${prod.name} ${prod.chemical || ''}`}
                                                     className="product-card-image"
                                                     width="300"
@@ -565,7 +562,8 @@ export default function Products({ addToCart, checkoutNow }) {
                                             {/* Custom Spec Selector Dropdown */}
                                             <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>
                                                  <div className="spec-selector-wrapper" style={{ width: '100%' }}>
-                                                     <select 
+                                                     <select
+                                                         aria-label={`${prod.name} quantity`}
                                                          className="form-input spec-dropdown-select"
                                                          value={activeSpecIndex}
                                                          onChange={(e) => handleSpecChange(prod.id, Number(e.target.value))}
@@ -575,12 +573,11 @@ export default function Products({ addToCart, checkoutNow }) {
                                                              padding: '0 12px', 
                                                              borderRadius: '8px',
                                                              backgroundColor: 'var(--bg-primary)',
-                                                             border: '1px solid var(--accent-color)',
+                                                             border: '1px solid var(--border-light)',
                                                              color: 'var(--text-primary)',
                                                              cursor: 'pointer',
                                                              fontWeight: 700,
                                                              width: '100%',
-                                                             boxShadow: '0 2px 8px rgba(13, 148, 136, 0.08)',
                                                              outline: 'none',
                                                              transition: 'all 0.2s ease'
                                                          }}
@@ -594,10 +591,10 @@ export default function Products({ addToCart, checkoutNow }) {
                                                  </div>
                                              </div>
 
-                                             {/* High-Hierarchy Enlarged Teal Price Display */}
+                                             {/* Enlarged price display */}
                                              <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                                                  <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Price:</span>
-                                                 <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)', fontFamily: 'var(--font-heading)' }}>
+                                                 <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
                                                      ${activeSpec.price}
                                                  </span>
                                                  <small className="price-unit" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
@@ -649,7 +646,7 @@ export default function Products({ addToCart, checkoutNow }) {
                             ) : (
                                 filteredProducts.length > 0 && (
                                     <div style={{ textAlign: 'center', padding: '28px 0', color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 500 }}>
-                                        ✓ All {filteredProducts.length} products loaded
+                                        All {filteredProducts.length} products loaded
                                     </div>
                                 )
                             )}

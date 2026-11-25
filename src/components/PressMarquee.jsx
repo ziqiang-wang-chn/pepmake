@@ -117,7 +117,8 @@ export function PressMarquee() {
     // Keep the outlet whose logo sits closest to the viewport center in sync
     // with the summary panel below the marquee.
     useEffect(() => {
-        let raf;
+        let interval;
+        let visible = true;
         const update = () => {
             const vp = viewportRef.current;
             if (vp) {
@@ -140,10 +141,19 @@ export function PressMarquee() {
                     setActiveId((prev) => (prev === bestId ? prev : bestId));
                 }
             }
-            raf = requestAnimationFrame(update);
         };
-        raf = requestAnimationFrame(update);
-        return () => cancelAnimationFrame(raf);
+        // Poll at 300ms and pause while offscreen instead of a rAF loop that reads
+        // getBoundingClientRect every frame (Lighthouse: forced reflow).
+        interval = setInterval(() => { if (visible) update(); }, 300);
+        const io = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            if (visible) update();
+        });
+        if (viewportRef.current) io.observe(viewportRef.current);
+        return () => {
+            clearInterval(interval);
+            io.disconnect();
+        };
     }, []);
 
     const active = pressMentions.find((m) => m.id === activeId) || pressMentions[0];

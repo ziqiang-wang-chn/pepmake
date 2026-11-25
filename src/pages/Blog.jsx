@@ -229,7 +229,7 @@ function SimpleMarkdownRenderer({ content }) {
             <div key={key} className="markdown-table-wrapper" style={{ overflowX: 'auto', margin: '24px 0' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                     <thead>
-                        <tr style={{ background: 'var(--bg-tertiary)', borderBottom: '2px solid var(--border-color)' }}>
+                        <tr style={{ background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-light)' }}>
                             {headers.map((h, i) => (
                                 <th key={i} style={{ padding: '12px 16px', textAlign: 'left', color: 'var(--text-primary)', fontWeight: 700 }}>
                                     {parseInline(h)}
@@ -241,7 +241,7 @@ function SimpleMarkdownRenderer({ content }) {
                         {bodyRows.map((r, ri) => {
                             const cells = parseCells(r);
                             return (
-                                <tr key={ri} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                                <tr key={ri} style={{ borderBottom: '1px solid var(--border-light)' }}>
                                     {cells.map((c, ci) => (
                                         <td key={ci} style={{ padding: '10px 16px' }}>
                                             {parseInline(c)}
@@ -266,8 +266,8 @@ function SimpleMarkdownRenderer({ content }) {
         if (line.trim().startsWith('```')) {
             if (inCodeBlock) {
                 elements.push(
-                    <div key={`code-${i}`} style={{ background: '#0f172a', color: '#e2e8f0', padding: '18px 20px', borderRadius: '8px', margin: '20px 0', overflowX: 'auto', fontFamily: 'monospace', fontSize: '0.88rem', border: '1px solid #1e293b' }}>
-                        {codeLanguage && <div style={{ fontSize: '0.75rem', color: '#0ea5e9', fontWeight: 700, marginBottom: '8px', textTransform: 'uppercase' }}>{codeLanguage}</div>}
+                    <div key={`code-${i}`} style={{ background: 'var(--text-primary)', color: 'var(--bg-primary)', padding: '18px 20px', borderRadius: '8px', margin: '20px 0', overflowX: 'auto', fontFamily: 'monospace', fontSize: '0.88rem', border: '1px solid rgba(255,255,255,0.14)' }}>
+                        {codeLanguage && <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', fontWeight: 700, marginBottom: '8px', textTransform: 'uppercase' }}>{codeLanguage}</div>}
                         <pre style={{ margin: 0 }}><code>{codeBuffer.join('\n')}</code></pre>
                     </div>
                 );
@@ -301,7 +301,7 @@ function SimpleMarkdownRenderer({ content }) {
         const trimmed = line.trim();
 
         if (trimmed === '---' || trimmed === '***') {
-            elements.push(<hr key={`hr-${i}`} style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '30px 0' }} />);
+            elements.push(<hr key={`hr-${i}`} style={{ border: 'none', borderTop: '1px solid var(--border-light)', margin: '30px 0' }} />);
             continue;
         }
 
@@ -310,24 +310,24 @@ function SimpleMarkdownRenderer({ content }) {
             continue;
         }
         if (trimmed.startsWith('## ')) {
-            elements.push(<h2 key={`h2-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '1.45rem', marginTop: '30px', marginBottom: '14px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>{parseInline(trimmed.substring(3))}</h2>);
+            elements.push(<h2 key={`h2-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '1.45rem', marginTop: '30px', marginBottom: '14px', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px' }}>{parseInline(trimmed.substring(3))}</h2>);
             continue;
         }
         if (trimmed.startsWith('### ')) {
-            elements.push(<h3 key={`h3-${i}`} style={{ color: 'var(--accent-color)', fontFamily: 'var(--font-heading)', fontSize: '1.2rem', marginTop: '24px', marginBottom: '10px' }}>{parseInline(trimmed.substring(4))}</h3>);
+            elements.push(<h3 key={`h3-${i}`} style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-heading)', fontSize: '1.15rem', marginTop: '24px', marginBottom: '10px' }}>{parseInline(trimmed.substring(4))}</h3>);
             continue;
         }
 
         if (trimmed.startsWith('> ')) {
             const quoteContent = trimmed.substring(2);
-            let alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--accent-color)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-secondary)' };
+            let alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--border-color)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-secondary)' };
             
             if (quoteContent.includes('[!IMPORTANT]')) {
-                alertStyle = { background: 'rgba(239, 68, 68, 0.08)', borderLeft: '4px solid #ef4444', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
+                alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--text-primary)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
             } else if (quoteContent.includes('[!TIP]')) {
-                alertStyle = { background: 'rgba(13, 148, 136, 0.08)', borderLeft: '4px solid #0d9488', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
+                alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--border-color)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
             } else if (quoteContent.includes('[!NOTE]')) {
-                alertStyle = { background: 'rgba(14, 165, 233, 0.08)', borderLeft: '4px solid #0ea5e9', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
+                alertStyle = { background: 'var(--bg-tertiary)', borderLeft: '4px solid var(--border-color)', padding: '14px 18px', margin: '20px 0', borderRadius: '0 8px 8px 0', color: 'var(--text-primary)' };
             }
 
             elements.push(
@@ -654,7 +654,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
     const paginatedArticles = filteredArticles.slice((safePage - 1) * ARTICLES_PER_PAGE, safePage * ARTICLES_PER_PAGE);
 
     return (
-        <div style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh', paddingBottom: '80px', position: 'relative', overflowX: 'hidden' }}>
+        <div style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh', position: 'relative', overflowX: 'hidden' }}>
             
             {/* TOAST NOTIFICATION BADGE */}
             {toastMessage && (
@@ -664,8 +664,8 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                         bottom: '24px',
                         right: '24px',
                         zIndex: 9999,
-                        backgroundColor: '#0f172a',
-                        color: '#ffffff',
+                        backgroundColor: 'var(--text-primary)',
+                        color: 'var(--bg-primary)',
                         padding: '12px 20px',
                         borderRadius: 'var(--border-radius-sm)',
                         boxShadow: '0 10px 25px rgba(0, 0, 0, 0.3)',
@@ -674,7 +674,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                         display: 'flex',
                         alignItems: 'center',
                         gap: '10px',
-                        border: '1px solid var(--accent-color)',
+                        border: '1px solid var(--border-color)',
                         animation: 'fadeInUp 0.3s ease'
                     }}
                 >
@@ -684,66 +684,47 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
             {/* VIEW 1: ARTICLE DETAIL VIEW */}
             {activeArticle ? (
-                <div style={{ maxWidth: '900px', margin: '0 auto', padding: '40px 20px' }}>
-                    {/* Navigation Breadcrumb */}
-                    <div style={{ marginBottom: '30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Link
-                            to="/blog"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.9rem' }}
-                        >
-                            ← {t('blog.back')}
-                        </Link>
-                        <span style={{ fontSize: '0.8rem', background: 'var(--bg-tertiary)', padding: '4px 12px', borderRadius: '12px', color: 'var(--text-secondary)' }}>
-                            {activeArticle.category}
-                        </span>
-                    </div>
-
-                    {/* Article Header & Metadata */}
-                    <header style={{ marginBottom: '36px' }}>
-                        <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.4rem', lineHeight: 1.25, color: 'var(--text-primary)', marginBottom: '20px' }}>
-                            {activeArticle.title}
-                        </h1>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', color: 'var(--text-secondary)', fontSize: '0.88rem', flexWrap: 'wrap', borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
-                            <div>
-                                <strong>{activeArticle.author}</strong> <span style={{ color: 'var(--text-muted)' }}>({activeArticle.authorRole})</span>
+                <div>
+                    <section className="page-hero">
+                        <div className="section-container">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' }}>
+                                <Link
+                                    to="/blog"
+                                    className="page-eyebrow"
+                                    style={{ textDecoration: 'none' }}
+                                >
+                                    ← {t('blog.back')}
+                                </Link>
+                                <span className="pill">{activeArticle.category}</span>
                             </div>
-                            <div>•</div>
-                            <time dateTime={activeArticle.publishedAt}>📅 {activeArticle.publishedAt}</time>
-                            <div>•</div>
-                            <span>⏱️ {activeArticle.readTime}</span>
-                        </div>
-                    </header>
 
-                    {/* CRO: Related Products Bar under Header */}
-                    <div style={{ marginBottom: '30px', padding: '16px 20px', borderRadius: 'var(--border-radius-sm)', backgroundColor: 'rgba(13, 148, 136, 0.05)', border: '1px solid rgba(13, 148, 136, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ fontSize: '1.2rem' }}>🧪</span>
-                            <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>Related Products (In Stock):</span>
+                            <h1 className="page-title">{activeArticle.title}</h1>
+
+                            <div className="meta-row" style={{ justifyContent: 'center', borderBottom: 'none', paddingBottom: 0, marginTop: '18px' }}>
+                                <strong>{activeArticle.author}</strong>
+                                <span>({activeArticle.authorRole})</span>
+                                <time dateTime={activeArticle.publishedAt}>{activeArticle.publishedAt}</time>
+                                <span>{activeArticle.readTime}</span>
+                            </div>
                         </div>
+                    </section>
+
+                    <section className="section-y">
+                        <div className="section-container" style={{ maxWidth: '900px' }}>
+
+                    {/* Related Products Bar under Header */}
+                    <div className="card" style={{ marginBottom: '30px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                        <span className="section-tag" style={{ margin: 0 }}>Related Products (In Stock):</span>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                             {getRelatedProducts(activeArticle).map((comp, idx) => (
                                 <Link
                                     key={idx}
                                     to={`/products?detail=${encodeURIComponent(comp.name)}&q=${encodeURIComponent(comp.name)}`}
-                                    style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        padding: '5px 10px',
-                                        borderRadius: 'var(--border-radius-sm)',
-                                        backgroundColor: 'var(--bg-primary)',
-                                        border: '1px solid var(--accent-color)',
-                                        color: 'var(--accent-color)',
-                                        fontWeight: 700,
-                                        fontSize: '0.8rem',
-                                        textDecoration: 'none',
-                                        boxShadow: '0 2px 6px rgba(13, 148, 136, 0.15)'
-                                    }}
+                                    className="pill"
                                     title={`Order in-stock ${comp.name} (CAS ${comp.cas}) sample`}
                                 >
-                                    <span>🧪 {comp.name}</span>
-                                    <span style={{ fontSize: '0.65rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '1px 4px', borderRadius: '2px' }}>In Stock</span>
+                                    <span>{comp.name}</span>
+                                    <span style={{ fontSize: '0.65rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>In Stock</span>
                                 </Link>
                             ))}
                         </div>
@@ -761,7 +742,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                     </div>
 
                     {/* Article Markdown Main Content */}
-                    <article className="markdown-article-body" style={{ background: 'var(--bg-secondary)', padding: '36px', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+                    <article className="markdown-article-body prose" style={{ margin: '0 auto' }}>
                         {activeArticle.content ? (
                             <SimpleMarkdownRenderer content={activeArticle.content} />
                         ) : (
@@ -786,29 +767,37 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
 
                     {/* CTA Box to Products */}
-                    <div style={{ marginTop: '40px', background: 'var(--accent-light)', border: '1px solid var(--border-color)', padding: '30px', borderRadius: 'var(--border-radius-md)', textAlign: 'center' }}>
-                        <h3 style={{ color: 'var(--accent-color)', margin: '0 0 10px 0', fontFamily: 'var(--font-heading)' }}>
+                    <div className="card" style={{ marginTop: '40px', padding: '30px', textAlign: 'center' }}>
+                        <h3 className="section-title">
                             Looking for Certified Research Peptides?
                         </h3>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '20px', maxWidth: '600px', margin: '0 auto 20px auto' }}>
+                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: '0 auto 20px auto', maxWidth: '600px' }}>
                             All PEPMAKE compounds are synthesis-verified by independent third-party HPLC &amp; ESI-MS testing with guaranteed ≥99% purity.
                         </p>
-                        <Link to="/products" style={{ display: 'inline-block', padding: '12px 28px', background: 'var(--accent-color)', color: '#ffffff', textDecoration: 'none', borderRadius: 'var(--border-radius-sm)', fontWeight: 700, fontSize: '0.9rem', boxShadow: 'var(--shadow-sm)' }}>
+                        <Link to="/products" className="btn btn-outline">
                             View Product Catalog &rarr;
                         </Link>
                     </div>
+                        </div>
+                    </section>
                 </div>
             ) : (
 
                 /* VIEW 2: ARTICLES CATALOG LIST VIEW */
                 <div>
-                    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '80px 20px 80px 20px', width: '100%', boxSizing: 'border-box', overflow: 'hidden' }}>
-                        <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.2rem', fontWeight: 700, color: 'var(--text-primary)', textAlign: 'center', marginBottom: '8px' }}>
-                            {t('blog.listTitle')}
-                        </h1>
-                        <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: '24px' }}>
-                            {t('blog.listSubtitle')}
-                        </p>
+                    <section className="page-hero">
+                        <div className="section-container">
+                            <span className="page-eyebrow">
+                                <span className="eyebrow-num">06</span>
+                                Research Library
+                            </span>
+                            <h1 className="page-title">{t('blog.listTitle')}</h1>
+                            <p className="page-subtitle">{t('blog.listSubtitle')}</p>
+                        </div>
+                    </section>
+
+                    <section className="section-y">
+                    <div className="section-container">
                         {/* Search Input Bar (Unified Search Bar System) */}
                         <div className="unified-search-wrapper" style={{ maxWidth: '100%' }}>
                             <span className="unified-search-icon">🔍</span>
@@ -869,86 +858,59 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                 </div>
                             </div>
                         ) : filteredArticles.length === 0 ? (
-                            <div style={{ textAlign: 'center', padding: '60px', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', color: 'var(--text-muted)' }}>
+                            <div className="card blog-empty">
                                 No research articles found matching your criteria.
                             </div>
                         ) : (
-                            <div style={{ overflow: 'hidden', width: '100%' }}>
-                            <style>{`
-                                .blog-article-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
-                                .blog-article-item { display: flex; flex-direction: column; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); overflow: hidden; box-shadow: var(--shadow-sm); width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
-                                .blog-article-body { padding: 24px; flex: 1; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; max-width: 100%; }
-                                @media (max-width: 480px) {
-                                    .blog-article-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
-                                    .blog-article-item { width: 100% !important; max-width: 100vw !important; min-width: 0 !important; box-sizing: border-box !important; }
-                                    .blog-article-body { padding: 14px !important; }
-                                    .blog-article-image { height: 130px !important; }
-                                }
-                            `}</style>
+                            <div>
                             <div className="blog-article-grid">
                                 {paginatedArticles.map(art => (
-                                    <article key={art.id} className="blog-article-item">
-                                        <div className="blog-article-image" style={{ height: '200px', overflow: 'hidden', position: 'relative' }}>
+                                    <article key={art.id} className="card blog-article-card">
+                                        <div className="blog-article-image">
                                             <img
                                                 src={art.image}
                                                 alt={art.title}
-                                                style={{ width: '100%', height: '100%', objectFit: 'cover', cursor: 'zoom-in' }}
+                                                style={{ cursor: 'zoom-in' }}
                                                 onClick={(e) => { e.stopPropagation(); setLightboxImage(art.image); }}
                                             />
-                                            <span style={{ position: 'absolute', top: '12px', left: '12px', background: 'rgba(15, 23, 42, 0.85)', backdropFilter: 'blur(4px)', color: 'var(--accent-color)', fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', borderRadius: '12px' }}>
+                                            <span className="pill blog-article-category">
                                                 {art.category}
                                             </span>
                                         </div>
 
                                         <div className="blog-article-body">
-                                            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                                                {art.publishedAt} • {art.readTime}
+                                            <div className="meta-row">
+                                                <time dateTime={art.publishedAt}>{art.publishedAt}</time>
+                                                <span>{art.readTime}</span>
                                             </div>
-                                            <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: 'var(--text-primary)', margin: '0 0 10px 0', lineHeight: 1.35 }}>
-                                                <Link to={`/blog/${art.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                                            <h2 className="blog-article-title">
+                                                <Link to={`/blog/${art.slug}`}>
                                                     {art.title}
                                                 </Link>
                                             </h2>
-                                            <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.55, margin: '0 0 16px 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                                            <p className="blog-article-excerpt">
                                                 {art.excerpt}
                                             </p>
 
-                                            {/* CRO: Related Products Tag Bar (Flex-Wrap + Compact Product Names) */}
-                                            <div style={{ marginTop: 'auto', marginBottom: '16px', paddingTop: '12px', borderTop: '1px dashed var(--border-color)', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', width: '100%', boxSizing: 'border-box' }}>
-                                                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)' }}>Related Products:</span>
+                                            {/* Related Products Tag Bar */}
+                                            <div className="blog-related-row">
+                                                <span className="blog-related-label">Related Products:</span>
                                                 {getRelatedProducts(art).map((comp, cIdx) => (
                                                     <Link
                                                         key={cIdx}
                                                         to={`/products?detail=${encodeURIComponent(comp.name)}&q=${encodeURIComponent(comp.name)}`}
-                                                        style={{
-                                                            display: 'inline-flex',
-                                                            alignItems: 'center',
-                                                            gap: '4px',
-                                                            fontSize: '0.7rem',
-                                                            fontWeight: 600,
-                                                            padding: '3px 7px',
-                                                            borderRadius: '4px',
-                                                            backgroundColor: 'rgba(13, 148, 136, 0.08)',
-                                                            color: 'var(--accent-color)',
-                                                            border: '1px solid rgba(13, 148, 136, 0.2)',
-                                                            textDecoration: 'none',
-                                                            maxWidth: '100%',
-                                                            boxSizing: 'border-box'
-                                                        }}
+                                                        className="pill"
                                                         title={`Order in-stock ${comp.name} (CAS ${comp.cas}) sample`}
                                                     >
-                                                        <span>🧪 {comp.name}</span>
-                                                        <span style={{ fontSize: '0.62rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '0 3px', borderRadius: '2px', whiteSpace: 'nowrap' }}>In Stock</span>
+                                                        <span>{comp.name}</span>
+                                                        <span className="blog-instock">In Stock</span>
                                                     </Link>
                                                 ))}
                                             </div>
 
                                             {/* Article Action Footer */}
-                                            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-color)', width: '100%', textAlign: 'right' }}>
-                                                <Link
-                                                    to={`/blog/${art.slug}`}
-                                                    style={{ color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', fontSize: '0.82rem' }}
-                                                >
+                                            <div className="blog-article-footer">
+                                                <Link to={`/blog/${art.slug}`}>
                                                     Read Article &rarr;
                                                 </Link>
                                             </div>
@@ -961,14 +923,11 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                 <nav aria-label="Research articles pagination" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', marginTop: '40px', flexWrap: 'wrap' }}>
                                     <button
                                         type="button"
+                                        className="pill"
                                         onClick={() => changePage(safePage - 1)}
                                         disabled={safePage <= 1}
                                         aria-label="Previous page"
-                                        style={{
-                                            padding: '8px 14px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)',
-                                            background: 'var(--bg-secondary)', color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.85rem',
-                                            cursor: safePage <= 1 ? 'not-allowed' : 'pointer', opacity: safePage <= 1 ? 0.4 : 1
-                                        }}
+                                        style={{ cursor: safePage <= 1 ? 'not-allowed' : 'pointer', opacity: safePage <= 1 ? 0.4 : 1 }}
                                     >
                                         &larr; Prev
                                     </button>
@@ -977,16 +936,11 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                         <button
                                             key={p}
                                             type="button"
+                                            className={`pill${p === safePage ? ' is-active' : ''}`}
                                             onClick={() => changePage(p)}
                                             aria-current={p === safePage ? 'page' : undefined}
                                             aria-label={`Page ${p}`}
-                                            style={{
-                                                minWidth: '36px', padding: '8px 0', borderRadius: 'var(--border-radius-sm)',
-                                                border: p === safePage ? '1px solid var(--accent-color)' : '1px solid var(--border-color)',
-                                                background: p === safePage ? 'var(--accent-color)' : 'var(--bg-secondary)',
-                                                color: p === safePage ? '#ffffff' : 'var(--text-primary)',
-                                                fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer'
-                                            }}
+                                            style={{ minWidth: '36px', justifyContent: 'center', cursor: 'pointer' }}
                                         >
                                             {p}
                                         </button>
@@ -994,14 +948,11 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
                                     <button
                                         type="button"
+                                        className="pill"
                                         onClick={() => changePage(safePage + 1)}
                                         disabled={safePage >= totalPages}
                                         aria-label="Next page"
-                                        style={{
-                                            padding: '8px 14px', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)',
-                                            background: 'var(--bg-secondary)', color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.85rem',
-                                            cursor: safePage >= totalPages ? 'not-allowed' : 'pointer', opacity: safePage >= totalPages ? 0.4 : 1
-                                        }}
+                                        style={{ cursor: safePage >= totalPages ? 'not-allowed' : 'pointer', opacity: safePage >= totalPages ? 0.4 : 1 }}
                                     >
                                         Next &rarr;
                                     </button>
@@ -1010,6 +961,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             </div>
                         )}
                     </div>
+                    </section>
                 </div>
             )}
 

@@ -194,7 +194,9 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         const country = validateCountryCode(body.shippingCountry || '');
         const address = validateAddress(body.shippingAddress || '');
         const postal = validatePostalCode(body.postalCode || '');
-        const paymentMethod = ['OxaPay','Wise','PayPal'].includes(body.paymentMethod) ? body.paymentMethod : 'OxaPay';
+        // Crypto only: Wise/PayPal manual payments were retired (frontend no longer offers them).
+        // Legacy manual-proof uploads are still handled by /api/checkout/upload-proof.
+        const paymentMethod = 'OxaPay';
         for (const result of [name, email, phone, country, address, postal]) {
             if (!result.valid) return appendCartCookie(errorResponse(result.error, 400), session.setCookie);
         }
@@ -225,7 +227,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             if (!creditPartnerId) return appendCartCookie(errorResponse('Partner authentication is required to use credit.', 401), session.setCookie);
         }
 
-        const orderNumber = activeOrder?.order_number || `PM-${generateUUID().slice(0, 8).toUpperCase()}`;
+        const orderNumber = activeOrder?.order_number || `PM-${generateUUID().slice(0, 12).toUpperCase()}`;
         if (!activeOrder) {
             await env.DB.prepare(`
                 INSERT OR IGNORE INTO orders (
@@ -291,10 +293,6 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         const appliedCreditCents = await applyPartnerCredit(env, order, creditPartnerId, requestedCreditCents);
         let finalCents = Math.max(0, beforeCreditCents - appliedCreditCents);
 
-        // PayPal: add 5% platform fee
-        if (paymentMethod === 'PayPal' && finalCents > 0) {
-            finalCents = Math.round(finalCents * 1.05);
-        }
         await env.DB.prepare(`
             UPDATE orders SET credit_offset = ?, final_total = ?, updated_at = datetime('now') WHERE id = ?
         `).bind(dollars(appliedCreditCents), dollars(finalCents), order.id).run();
@@ -302,16 +300,16 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
 
         const accessToken = generateSalt(32);
         let payment = { success: true, payLink: null };
-        const isManual = paymentMethod === 'Wise' || paymentMethod === 'PayPal';
 
         if (finalCents === 0) {
             const accessTokenHash = await sha256Hex(accessToken);
             await env.DB.batch([
                 env.DB.prepare(`
                     UPDATE orders SET payment_status = 'Paid', order_status = 'Confirmed',
-                        payment_access_token_hash = ?, confirmed_at = datetime('now'), updated_at = datetime('now')
+                        payment_access_token_hash = ?, payment_access_token_expires_at = ?,
+                        confirmed_at = datetime('now'), updated_at = datetime('now')
                     WHERE id = ?
-                `).bind(accessTokenHash, order.id),
+                `).bind(accessTokenHash, Math.floor(Date.now() / 1000) + 30 * 86400, order.id),
                 env.DB.prepare(`
                     INSERT INTO payment_attempts
                         (order_id, provider, amount_cents, currency, status, created_at, updated_at)
@@ -321,15 +319,6 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             // Order is fully covered (store credit) — clear the cart now, it's already Paid.
             const settledCart = await loadCart(env, session.sessionId);
             await replaceCartItems(env, session.sessionId, [], settledCart.version);
-        } else if (isManual) {
-            // Manual payment: store accessToken hash, return raw token to frontend
-            const accessTokenHash = await sha256Hex(accessToken);
-            await env.DB.prepare(`
-                UPDATE orders SET payment_status = 'Pending',
-                    payment_access_token_hash = ?, updated_at = datetime('now')
-                WHERE id = ?
-            `).bind(accessTokenHash, order.id).run();
-            payment.manualAccessToken = accessToken;
         } else {
             payment = await createOxaPayment({
                 request, env, order, accessToken,
@@ -353,17 +342,14 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         order = await env.DB.prepare(`SELECT * FROM orders WHERE id = ?`).bind(order.id).first();
 
         const origin = new URL(request.url).origin;
-        const actionUrl = isManual
-            ? `${origin}/checkout?orderId=${encodeURIComponent(order.order_number)}&action=manual&accessToken=${encodeURIComponent(accessToken)}`
-            : finalCents === 0
-                ? `${origin}/checkout?status=return&orderId=${encodeURIComponent(order.order_number)}&accessToken=${encodeURIComponent(accessToken)}`
-                : `${origin}/checkout?orderId=${encodeURIComponent(order.order_number)}&action=pay&accessToken=${encodeURIComponent(accessToken)}`;
+        const actionUrl = finalCents === 0
+            ? `${origin}/checkout?status=return&orderId=${encodeURIComponent(order.order_number)}&accessToken=${encodeURIComponent(accessToken)}`
+            : `${origin}/checkout?orderId=${encodeURIComponent(order.order_number)}&action=pay&accessToken=${encodeURIComponent(accessToken)}`;
         queueOrderEmail(context, env, order, cartItems, appliedCreditCents, actionUrl, payment.payLink || null);
 
         return appendCartCookie(jsonResponse(orderResponse(order, {
             payLink: payment.payLink,
             paymentMethod,
-            manualAccessToken: payment.manualAccessToken || null,
             discountApplied: promo.discountRate > 0,
             isSelfReferral: promo.isSelfReferral,
         })), session.setCookie);

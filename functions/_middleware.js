@@ -6,8 +6,6 @@
 import { getConfig } from './_utils/site-config.js';
 import { PRERENDER_ROUTES } from './_utils/prerender-routes.js';
 
-// Search engines / social scrapers / AI crawlers that don't execute JS.
-const CRAWLER_UA = /(googlebot|bingbot|duckduckbot|baiduspider|yandex|petalbot|ia_archiver|applebot|facebookexternalhit|twitterbot|linkedinbot|slackbot|discordbot|whatsapp|telegrambot|perplexitybot|claudebot|anthropic|gptbot|chatgpt|oai|openai|bytespider|ccbot|amazonbot|semrushbot|ahrefsbot|dotbot|archive\.org_bot|sogou|exabot|mj12bot|seznamBot|microsoft preview|bingpreview)/i;
 
 let _origin = null;
 
@@ -75,10 +73,11 @@ export async function onRequest(context) {
     }
 
     const routeKey = url.pathname === '/' ? '/' : url.pathname.replace(/^\//, '').replace(/\/$/, '');
-    const userAgent = context.request.headers.get('User-Agent') || '';
-    // Serve prerendered snapshots only to non-JS crawlers. Browsers keep the
-    // regular SPA so React mounts cleanly (no double-render flash / CLS).
-    if (PRERENDER_ROUTES.has(routeKey) && CRAWLER_UA.test(userAgent) && context.env.ASSETS) {
+    // Serve prerendered snapshots to every client: browsers get instant first
+    // paint from the static HTML, then React mounts over it. The snapshot embeds
+    // a guard that hides #root until the age-gate decision renders, preventing
+    // flash / CLS.
+    if (PRERENDER_ROUTES.has(routeKey) && context.env.ASSETS) {
         try {
             const assetPath = routeKey === '/' ? '/prerender/index.html' : `/prerender/${routeKey}.html`;
             const asset = await context.env.ASSETS.fetch(new Request(`https://${url.host}${assetPath}`));

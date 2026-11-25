@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env }) {
         if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
         const { orderId } = await request.json();
         const orderNumber = String(orderId || '').trim();
-        if (!/^PM-[A-F0-9]{8}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
+        if (!/^PM-[A-F0-9]{8,12}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
 
         const session = await getCartSession(request, env);
         const order = await env.DB.prepare(`

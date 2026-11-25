@@ -222,15 +222,15 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             backgroundColor: 'var(--bg-primary)',
                             borderRadius: 'var(--border-radius-md)',
                             boxShadow: '0 20px 50px rgba(0, 0, 0, 0.3)',
-                            border: '1px solid var(--accent-color)',
+                            border: '1px solid var(--border-light)',
                             overflow: 'hidden',
                             animation: 'fadeInDown 0.25s ease'
                         }}
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Search Input Bar */}
-                        <div style={{ padding: '18px 20px', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <span style={{ fontSize: '1.2rem', color: 'var(--accent-color)' }}>🔍</span>
+                        <div style={{ padding: '18px 20px', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>🔍</span>
                             <input 
                                 type="text"
                                 autoFocus
@@ -259,7 +259,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             <button 
                                 type="button" 
                                 onClick={handleCloseSearchModal}
-                                style={{ padding: '4px 10px', fontSize: '0.8rem', borderRadius: '4px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 600 }}
+                                style={{ padding: '4px 10px', fontSize: '0.8rem', borderRadius: '4px', border: '1px solid var(--border-light)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 600 }}
                             >
                                 ESC
                             </button>
@@ -268,7 +268,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                         {/* Search Results List */}
                         <div style={{ maxHeight: '420px', overflowY: 'auto', padding: '12px 16px' }}>
                             {isSearching ? (
-                                <div style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--accent-color)', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                <div style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
                                     <span>⏳ Querying D1 Database...</span>
                                 </div>
                             ) : searchResults.length === 0 ? (
@@ -293,21 +293,21 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                                     gap: '14px',
                                                     padding: '12px 14px',
                                                     borderRadius: 'var(--border-radius-sm)',
-                                                    border: '1px solid var(--border-color)',
+                                                    border: '1px solid var(--border-light)',
                                                     backgroundColor: 'var(--bg-secondary)',
                                                     cursor: 'pointer',
                                                     transition: 'all 0.2s ease'
                                                 }}
                                                 onMouseEnter={(e) => {
-                                                    e.currentTarget.style.borderColor = 'var(--accent-color)';
-                                                    e.currentTarget.style.backgroundColor = 'rgba(13, 148, 136, 0.05)';
+                                                    e.currentTarget.style.borderColor = 'var(--border-color)';
+                                                    e.currentTarget.style.backgroundColor = 'var(--bg-primary)';
                                                 }}
                                                 onMouseLeave={(e) => {
-                                                    e.currentTarget.style.borderColor = 'var(--border-color)';
+                                                    e.currentTarget.style.borderColor = 'var(--border-light)';
                                                     e.currentTarget.style.backgroundColor = 'var(--bg-secondary)';
                                                 }}
                                             >
-                                                <div style={{ width: '48px', height: '48px', borderRadius: '6px', overflow: 'hidden', flexShrink: 0, backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}>
+                                                <div style={{ width: '48px', height: '48px', borderRadius: '6px', overflow: 'hidden', flexShrink: 0, backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)' }}>
                                                     <img src={item.image || `/r2/product/${item.id}.webp?v=2`} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                                 </div>
 
@@ -315,11 +315,11 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px', flexWrap: 'wrap' }}>
                                                         <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{item.name}</h4>
                                                         {item.abbreviation && (
-                                                            <span style={{ fontSize: '0.72rem', backgroundColor: 'rgba(13, 148, 136, 0.15)', color: 'var(--accent-color)', padding: '1px 6px', borderRadius: '4px', fontWeight: 700 }}>
+                                                            <span style={{ fontSize: '0.72rem', backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', padding: '1px 6px', borderRadius: '4px', fontWeight: 700 }}>
                                                                 {item.abbreviation}
                                                             </span>
                                                         )}
-                                                        <span style={{ fontSize: '0.7rem', backgroundColor: 'var(--accent-color)', color: '#fff', padding: '1px 6px', borderRadius: '10px', fontWeight: 600 }}>{item.badge || 'In Stock'}</span>
+                                                        <span style={{ fontSize: '0.7rem', backgroundColor: 'var(--text-primary)', color: '#fff', padding: '1px 6px', borderRadius: '10px', fontWeight: 600 }}>{item.badge || 'In Stock'}</span>
                                                     </div>
                                                     <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', gap: '10px' }}>
                                                         <span>Category: {item.category || 'Peptide'}</span>
@@ -328,7 +328,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                                 </div>
 
                                                 <div style={{ textAlign: 'right' }}>
-                                                    <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-color)', display: 'block' }}>{displayPrice}</span>
+                                                    <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-primary)', display: 'block' }}>{displayPrice}</span>
                                                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>View Details &rarr;</span>
                                                 </div>
                                             </div>
@@ -339,7 +339,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                         </div>
 
                         {/* Search Footer */}
-                        <div style={{ padding: '10px 20px', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-color)', fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ padding: '10px 20px', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-light)', fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span>Showing {searchResults.length} live database compounds</span>
                             <button 
                                 type="button"
@@ -347,7 +347,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                     handleCloseSearchModal();
                                     navigate('/products');
                                 }} 
-                                style={{ background: 'none', border: 'none', color: 'var(--accent-color)', fontWeight: 700, textDecoration: 'none', cursor: 'pointer', padding: 0, fontSize: '0.78rem' }}
+                                style={{ background: 'none', border: 'none', color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none', cursor: 'pointer', padding: 0, fontSize: '0.78rem' }}
                             >
                                 View Full Product Catalog &rarr;
                             </button>

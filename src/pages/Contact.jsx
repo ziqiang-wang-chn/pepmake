@@ -21,14 +21,16 @@ const TelegramIcon = () => (
 );
 
 const ChannelIcon = ({ platform, color }) => {
-    const style = {
-        width: 44, height: 44, borderRadius: '50%',
-        backgroundColor: color === 'var(--accent-color)' ? 'rgba(13,148,136,0.12)' : `${color}1f`,
-        color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
-    };
-    if (platform === 'whatsapp') return <div style={style}><WhatsAppIcon /></div>;
-    if (platform === 'telegram') return <div style={style}><TelegramIcon /></div>;
-    return <div style={{ ...style, fontSize: '1.2rem' }}>📧</div>;
+    const glyphColor = platform === 'email' ? 'var(--text-primary)' : color;
+    return (
+        <span className="contact-channel-icon" style={{ color: glyphColor }} aria-hidden="true">
+            {platform === 'whatsapp'
+                ? <WhatsAppIcon />
+                : platform === 'telegram'
+                    ? <TelegramIcon />
+                    : <span className="contact-channel-icon-text">@</span>}
+        </span>
+    );
 };
 
 // ── Component ──────────────────────────────────────
@@ -134,16 +136,6 @@ export default function Contact() {
         return 'e.g. name@institution.com';
     };
 
-    // Shared card styles
-    const cardBase = {
-        display: 'flex', alignItems: 'center', gap: 16,
-        padding: '18px 20px', borderRadius: 'var(--border-radius-md)',
-        backgroundColor: 'var(--bg-secondary)',
-        border: '1px solid var(--border-color)',
-        textDecoration: 'none', transition: 'all 0.2s ease',
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)', cursor: 'pointer'
-    };
-
     return (
         <>
             <Helmet>
@@ -151,59 +143,53 @@ export default function Contact() {
                 <meta name="description" content={t('contact.desc')} />
             </Helmet>
 
-            <section className="page-hero" style={{ padding: '80px 0 40px 0', backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-light)' }}>
-                <div className="section-container" style={{ textAlign: 'center', maxWidth: '760px' }}>
-                    <span className="badge" style={{ color: 'var(--accent-color)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.8rem' }}>SUPPORT</span>
-                    <h1 className="page-title" style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--text-primary)', margin: '10px 0 12px 0' }}>{t('contact.h1')}</h1>
-                    <p className="page-subtitle" style={{ fontSize: '1rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+            <section className="page-hero">
+                <div className="section-container">
+                    <span className="page-eyebrow"><span className="eyebrow-num">01</span>Support</span>
+                    <h1 className="page-title">{t('contact.h1')}</h1>
+                    <p className="page-subtitle">
                         Reach out to our scientific representatives or join our community channels for batch updates and volume inquiries.
                     </p>
                 </div>
             </section>
 
-            <section className="contact-details-section" style={{ padding: '60px 0 80px 0', backgroundColor: 'var(--bg-primary)' }}>
+            <section className="section-y contact-details-section">
                 <div className="section-container">
-                                        <div style={{ display: 'flex', gap: '10px', marginBottom: '28px', flexWrap: 'wrap' }}>
-                        <button type="button" onClick={() => setActiveTab('company')} style={{ padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer', background: activeTab === 'company' ? 'var(--accent-color)' : 'var(--bg-secondary)', borderColor: activeTab === 'company' ? 'var(--accent-color)' : 'var(--border-color)', color: activeTab === 'company' ? '#ffffff' : 'var(--text-secondary)', transition: 'all 0.2s' }}>
+                    <div className="contact-tabs">
+                        <button type="button" className={activeTab === 'company' ? 'pill is-active' : 'pill'} aria-pressed={activeTab === 'company'} onClick={() => setActiveTab('company')}>
                             {t('contact.tabCompany')}
                         </button>
-                        <button type="button" onClick={() => setActiveTab('partner')} style={{ padding: '12px 22px', borderRadius: 'var(--border-radius-sm)', border: '1px solid', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer', background: activeTab === 'partner' ? 'var(--accent-color)' : 'var(--bg-secondary)', borderColor: activeTab === 'partner' ? 'var(--accent-color)' : 'var(--border-color)', color: activeTab === 'partner' ? '#ffffff' : 'var(--text-secondary)', transition: 'all 0.2s' }}>
+                        <button type="button" className={activeTab === 'partner' ? 'pill is-active' : 'pill'} aria-pressed={activeTab === 'partner'} onClick={() => setActiveTab('partner')}>
                             {t('contact.tabPartner')}
                         </button>
                     </div>
 
-<div className="contact-layout-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '40px', alignItems: 'start' }}>
+                    <div className="contact-layout-grid">
 
                         {/* Left Side: Contact Groups Accordion */}
                         <div className="contact-channels-info">
-                            <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>Direct Messaging Channels</h2>
-                            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '24px' }}>
+                            <h2 className="contact-sub-title">Direct Messaging Channels</h2>
+                            <p className="contact-intro-text">
                                 Connect with our local representatives for fast responses regarding custom synthesis, shipping, or COA verification.
                             </p>
 
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <div className="channel-cards-list">
                                 {CONTACT_GROUPS.map((group, gi) => {
                                     const hasMultiple = group.contacts.length > 1;
                                     const isOpen = expanded === gi;
-                                    const hoverColor = group.color === 'var(--accent-color)' ? 'var(--accent-color)' : group.color;
-                                    const expandColor = group.color === 'var(--accent-color)' ? '#0d9488' : group.color;
 
                                     // Single contact → direct link, no accordion
                                     if (!hasMultiple) {
                                         const c = group.contacts[0];
                                         return (
-                                            <a key={gi} href={c.url} target="_blank" rel="noopener noreferrer"
-                                                className="contact-channel-card"
-                                                style={cardBase}
-                                                onMouseEnter={e => { e.currentTarget.style.borderColor = hoverColor; e.currentTarget.style.boxShadow = `0 6px 18px ${hoverColor}26`; }}
-                                                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-color)'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(15, 23, 42, 0.03)'; }}>
+                                            <a key={gi} href={c.url} target="_blank" rel="noopener noreferrer" className="contact-channel-card">
                                                 <ChannelIcon platform={group.platform} color={group.color} />
-                                                <div style={{ flex: 1 }}>
-                                                    <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>{c.label}</h4>
-                                                    <span style={{ fontSize: '0.78rem', color: group.color, fontWeight: 600, display: 'block', marginBottom: '2px' }}>{c.value}</span>
-                                                    {c.subtitle && <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>{c.subtitle}</p>}
+                                                <div className="contact-channel-main">
+                                                    <h4 className="contact-channel-name">{c.label}</h4>
+                                                    <span className="contact-channel-value">{c.value}</span>
+                                                    {c.subtitle && <p className="contact-channel-sub">{c.subtitle}</p>}
                                                 </div>
-                                                <span style={{ fontSize: '1.1rem', color: group.color, fontWeight: 700, marginLeft: 8 }}>↗</span>
+                                                <span className="contact-channel-arrow" aria-hidden="true">↗</span>
                                             </a>
                                         );
                                     }
@@ -211,43 +197,36 @@ export default function Contact() {
                                     // Multiple contacts → accordion
                                     return (
                                         <div key={gi}>
-                                            <div className="contact-channel-card"
+                                            <div
+                                                className={isOpen ? 'contact-channel-card is-open' : 'contact-channel-card'}
                                                 onClick={() => setExpanded(isOpen ? null : gi)}
-                                                style={{
-                                                    ...cardBase,
-                                                    borderColor: isOpen ? expandColor : 'var(--border-color)',
-                                                    boxShadow: isOpen ? `0 6px 18px ${expandColor}26` : '0 2px 8px rgba(15, 23, 42, 0.03)'
-                                                }}
-                                                onMouseEnter={e => { if (!isOpen) { e.currentTarget.style.borderColor = hoverColor; e.currentTarget.style.boxShadow = `0 6px 18px ${hoverColor}26`; } }}
-                                                onMouseLeave={e => { if (!isOpen) { e.currentTarget.style.borderColor = 'var(--border-color)'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(15, 23, 42, 0.03)'; } }}>
+                                                role="button"
+                                                tabIndex={0}
+                                                aria-expanded={isOpen}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === ' ') {
+                                                        e.preventDefault();
+                                                        setExpanded(isOpen ? null : gi);
+                                                    }
+                                                }}>
                                                 <ChannelIcon platform={group.platform} color={group.color} />
-                                                <div style={{ flex: 1 }}>
-                                                    <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-                                                        {group.label}
-                                                    </h4>
-                                                    <span style={{ fontSize: '0.78rem', color: group.color, fontWeight: 600 }}>
-                                                        {group.contacts.length} contacts
-                                                    </span>
+                                                <div className="contact-channel-main">
+                                                    <h4 className="contact-channel-name">{group.label}</h4>
+                                                    <span className="contact-channel-value">{group.contacts.length} contacts</span>
                                                 </div>
-                                                <span style={{ fontSize: '1.1rem', color: group.color, fontWeight: 700, marginLeft: 8, transition: 'transform 0.2s ease', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
+                                                <span className="contact-channel-caret" aria-hidden="true">▼</span>
                                             </div>
 
                                             {isOpen && (
-                                                <div style={{ marginLeft: 12, borderLeft: `2px solid ${expandColor}33`, paddingLeft: 12, marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                                <div className="contact-channel-list">
                                                     {group.contacts.map((c, ci) => (
-                                                        <a key={ci} href={c.url} target="_blank" rel="noopener noreferrer"
-                                                            className="contact-channel-card"
-                                                            style={{
-                                                                ...cardBase, padding: '14px 16px'
-                                                            }}
-                                                            onMouseEnter={e => { e.currentTarget.style.borderColor = hoverColor; }}
-                                                            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-color)'; }}>
-                                                            <div style={{ flex: 1 }}>
-                                                                <h4 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>{c.label}</h4>
-                                                                <span style={{ fontSize: '0.76rem', color: group.color, fontWeight: 600, display: 'block' }}>{c.value}</span>
-                                                                {c.subtitle && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>{c.subtitle}</p>}
+                                                        <a key={ci} href={c.url} target="_blank" rel="noopener noreferrer" className="contact-channel-card is-sub">
+                                                            <div className="contact-channel-main">
+                                                                <h4 className="contact-channel-name">{c.label}</h4>
+                                                                <span className="contact-channel-value">{c.value}</span>
+                                                                {c.subtitle && <p className="contact-channel-sub">{c.subtitle}</p>}
                                                             </div>
-                                                            <span style={{ fontSize: '0.9rem', color: group.color, fontWeight: 700 }}>↗</span>
+                                                            <span className="contact-channel-arrow" aria-hidden="true">↗</span>
                                                         </a>
                                                     ))}
                                                 </div>
@@ -258,65 +237,60 @@ export default function Contact() {
                             </div>
                         </div>
 
-                        {/* Right Side: Message Form (unchanged) */}
-                        <div className="contact-form-panel" style={{ display: activeTab === 'company' ? 'block' : 'none', padding: '32px', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', boxShadow: '0 12px 32px rgba(15, 23, 42, 0.04)' }}>
+                        {/* Right Side: Message Form */}
+                        <div className="card is-static contact-form-panel" style={{ display: activeTab === 'company' ? 'block' : 'none' }}>
                             {!submitted ? (
                                 <>
-                                    <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px' }}>Send a Quick Message</h3>
-                                    <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.5 }}>
+                                    <h3 className="contact-form-title">Send a Quick Message</h3>
+                                    <p className="contact-form-desc">
                                         Leave your message below and a local representative will contact you via your preferred platform.
                                     </p>
 
-                                    <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                                        <div>
-                                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>Your Full Name *</label>
-                                            <input type="text" placeholder="e.g. Dr. Jane Doe" value={name}
-                                                onChange={e => { setName(e.target.value); setFieldErrors(prev => ({ ...prev, name: '' })); }}
-                                                style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
-                                            {fieldErrors.name && <div style={{ color: '#ef4444', fontSize: '0.78rem', marginTop: 4 }}>{fieldErrors.name}</div>}
+                                    <form onSubmit={handleSubmit} noValidate className="contact-form">
+                                        <div className="contact-field">
+                                            <label className="contact-label">Your Full Name *</label>
+                                            <input type="text" className="contact-input" placeholder="e.g. Dr. Jane Doe" value={name}
+                                                onChange={e => { setName(e.target.value); setFieldErrors(prev => ({ ...prev, name: '' })); }} />
+                                            {fieldErrors.name && <div className="contact-field-error">{fieldErrors.name}</div>}
                                         </div>
-                                        <div>
-                                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>Email Address *</label>
-                                            <input type="email" placeholder="e.g. name@institution.edu" value={email}
-                                                onChange={e => { setEmail(e.target.value); setFieldErrors(prev => ({ ...prev, email: '' })); }}
-                                                style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
-                                            {fieldErrors.email && <div style={{ color: '#ef4444', fontSize: '0.78rem', marginTop: 4 }}>{fieldErrors.email}</div>}
+                                        <div className="contact-field">
+                                            <label className="contact-label">Email Address *</label>
+                                            <input type="email" className="contact-input" placeholder="e.g. name@institution.edu" value={email}
+                                                onChange={e => { setEmail(e.target.value); setFieldErrors(prev => ({ ...prev, email: '' })); }} />
+                                            {fieldErrors.email && <div className="contact-field-error">{fieldErrors.email}</div>}
                                         </div>
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', alignItems: 'end' }}>
-                                            <div>
-                                                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>Prefer Contact via</label>
-                                                <select value={socialType} onChange={e => setSocialType(e.target.value)}
-                                                    style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', fontWeight: 600, borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box', cursor: 'pointer' }}>
+                                        <div className="contact-field-row">
+                                            <div className="contact-field">
+                                                <label className="contact-label">Prefer Contact via</label>
+                                                <select className="contact-select" value={socialType} onChange={e => setSocialType(e.target.value)}>
                                                     <option value="WhatsApp">WhatsApp</option>
                                                     <option value="Telegram">Telegram</option>
                                                     <option value="Email">Email Only</option>
                                                 </select>
                                             </div>
-                                            <div>
-                                                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>Username / Handle / Number</label>
-                                                <input type="text" placeholder={getHandlePlaceholder()} value={handle}
-                                                    onChange={e => setHandle(e.target.value)}
-                                                    style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
+                                            <div className="contact-field">
+                                                <label className="contact-label">Username / Handle / Number</label>
+                                                <input type="text" className="contact-input" placeholder={getHandlePlaceholder()} value={handle}
+                                                    onChange={e => setHandle(e.target.value)} />
                                             </div>
                                         </div>
-                                        <div>
-                                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>Message details *</label>
-                                            <textarea rows="5" placeholder="Inquire about batch COAs, sample requests, or bulk order pricing..." value={message}
-                                                onChange={e => { setMessage(e.target.value); setFieldErrors(prev => ({ ...prev, message: '' })); }}
-                                                style={{ width: '100%', padding: '12px 14px', fontSize: '0.88rem', lineHeight: 1.5, borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
-                                            {fieldErrors.message && <div style={{ color: '#ef4444', fontSize: '0.78rem', marginTop: 4 }}>{fieldErrors.message}</div>}
+                                        <div className="contact-field">
+                                            <label className="contact-label">Message details *</label>
+                                            <textarea rows="5" className="contact-textarea" placeholder="Inquire about batch COAs, sample requests, or bulk order pricing..." value={message}
+                                                onChange={e => { setMessage(e.target.value); setFieldErrors(prev => ({ ...prev, message: '' })); }} />
+                                            {fieldErrors.message && <div className="contact-field-error">{fieldErrors.message}</div>}
                                         </div>
-                                        <button type="submit" className="btn btn-primary" style={{ width: '100%', height: 46, fontSize: '0.95rem', fontWeight: 700, borderRadius: 'var(--border-radius-sm)', marginTop: 4 }}>
-                                            🚀 Submit Message Request
+                                        <button type="submit" className="btn btn-primary contact-submit">
+                                            Submit Message Request
                                         </button>
                                     </form>
                                 </>
                             ) : (
-                                <div style={{ textAlign: 'center', padding: '40px 10px' }}>
-                                    <div style={{ fontSize: '3rem', color: 'var(--accent-color)', marginBottom: 12 }}>✓</div>
-                                    <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>Message Sent</h3>
-                                    <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: 24, lineHeight: 1.6 }}>
-                                        Thank you, <strong style={{ color: 'var(--text-primary)' }}>{name}</strong>. A representative will contact you on <strong>{socialType}</strong> shortly.
+                                <div className="contact-success">
+                                    <div className="contact-success-mark">✓</div>
+                                    <h3 className="contact-success-title">Message Sent</h3>
+                                    <p className="contact-success-text">
+                                        Thank you, <strong>{name}</strong>. A representative will contact you on <strong>{socialType}</strong> shortly.
                                     </p>
                                     <button type="button" className="btn btn-secondary" onClick={() => {
                                         setName(''); setEmail(''); setHandle(''); setMessage(''); setSubmitted(false);
@@ -325,13 +299,13 @@ export default function Contact() {
                             )}
                         </div>
 
-                        <div style={{ display: activeTab === 'partner' ? 'block' : 'none', padding: '32px', borderRadius: 'var(--border-radius-md)', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', boxShadow: '0 12px 32px rgba(15, 23, 42, 0.04)' }}>
+                        <div className="card is-static contact-form-panel" style={{ display: activeTab === 'partner' ? 'block' : 'none' }}>
                             {pSubmitted ? (
-                                <div style={{ textAlign: 'center', padding: '40px 10px' }}>
-                                    <div style={{ fontSize: '3rem', color: 'var(--accent-color)', marginBottom: 12 }}>?</div>
-                                    <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>{t('contact.tabPartner')}</h3>
-                                    <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.6 }}>{t('contact.partnerSuccess')}</p>
-                                    <button type="button" className="btn btn-secondary" style={{ marginTop: 18 }} onClick={() => { setPSubmitted(false); setPRequirement(''); }}>{t('contact.partnerSubmit')}</button>
+                                <div className="contact-success">
+                                    <div className="contact-success-mark">✓</div>
+                                    <h3 className="contact-success-title">{t('contact.tabPartner')}</h3>
+                                    <p className="contact-success-text">{t('contact.partnerSuccess')}</p>
+                                    <button type="button" className="btn btn-secondary contact-success-action" onClick={() => { setPSubmitted(false); setPRequirement(''); }}>{t('contact.partnerSubmit')}</button>
                                 </div>
                             ) : (
                                 <form onSubmit={async (e) => {
@@ -360,13 +334,13 @@ export default function Contact() {
                                     } finally {
                                         setPSubmitting(false);
                                     }
-                                }} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                                    <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px' }}>{t('contact.partnerFormTitle')}</h3>
-                                    <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.5 }}>{t('contact.partnerFormDesc')}</p>
+                                }} noValidate className="contact-form">
+                                    <h3 className="contact-form-title">{t('contact.partnerFormTitle')}</h3>
+                                    <p className="contact-form-desc">{t('contact.partnerFormDesc')}</p>
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
-                                        <div>
-                                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>{t('contact.partnerCountry')} *</label>
+                                    <div className="contact-field-row">
+                                        <div className="contact-field">
+                                            <label className="contact-label">{t('contact.partnerCountry')} *</label>
                                             <CountryFlagSelect
                                                 countries={partnerCountries}
                                                 codeByCountry={codeByCountry}
@@ -375,9 +349,9 @@ export default function Contact() {
                                                 placeholder={t('contact.partnerCountryPlaceholder')}
                                             />
                                         </div>
-                                        <div>
-                                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>{t('contact.partnerSelect')} *</label>
-                                            <select value={partnerId} onChange={(e) => setPartnerId(e.target.value)} disabled={!partnerCountry} style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box', cursor: partnerCountry ? 'pointer' : 'not-allowed' }}>
+                                        <div className="contact-field">
+                                            <label className="contact-label">{t('contact.partnerSelect')} *</label>
+                                            <select className="contact-select" value={partnerId} onChange={(e) => setPartnerId(e.target.value)} disabled={!partnerCountry}>
                                                 <option value="">{t('contact.partnerSelectPlaceholder')}</option>
                                                 {partners.filter(p => p.country === partnerCountry).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                                             </select>
@@ -388,54 +362,54 @@ export default function Contact() {
                                         const p = partners.find(x => String(x.id) === String(partnerId));
                                         if (!p) return null;
                                         return (
-                                            <div style={{ padding: '14px 16px', background: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                                                <strong style={{ color: 'var(--text-primary)' }}>{p.name}</strong>
-                                                <span style={{ color: 'var(--text-muted)' }}> ? {p.region}</span>
+                                            <div className="contact-partner-note">
+                                                <strong>{p.name}</strong>
+                                                <span className="contact-partner-region">{p.region}</span>
                                                 {(p.caps || []).length > 0 && (
-                                                    <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                                        {p.caps.map((c, i) => <span key={i} className="cap-badge">{c}</span>)}
+                                                    <div className="contact-partner-caps">
+                                                        {p.caps.map((c, i) => <span key={i} className="badge">{c}</span>)}
                                                     </div>
                                                 )}
                                             </div>
                                         );
                                     })()}
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
-                                        <div>
-                                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>{t('contact.name')} *</label>
-                                            <input type="text" value={pName} onChange={(e) => setPName(e.target.value)} style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
+                                    <div className="contact-field-row">
+                                        <div className="contact-field">
+                                            <label className="contact-label">{t('contact.name')} *</label>
+                                            <input type="text" className="contact-input" value={pName} onChange={(e) => setPName(e.target.value)} />
                                         </div>
-                                        <div>
-                                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>{t('contact.email')} *</label>
-                                            <input type="email" value={pEmail} onChange={(e) => setPEmail(e.target.value)} style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
+                                        <div className="contact-field">
+                                            <label className="contact-label">{t('contact.email')} *</label>
+                                            <input type="email" className="contact-input" value={pEmail} onChange={(e) => setPEmail(e.target.value)} />
                                         </div>
                                     </div>
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
-                                        <div>
-                                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>{t('contact.whatsapp')} *</label>
-                                            <input type="tel" value={pWhatsapp} onChange={(e) => setPWhatsapp(e.target.value)} placeholder="+1 234 567 890" style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--accent-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
+                                    <div className="contact-field-row">
+                                        <div className="contact-field">
+                                            <label className="contact-label">{t('contact.whatsapp')} *</label>
+                                            <input type="tel" className="contact-input" value={pWhatsapp} onChange={(e) => setPWhatsapp(e.target.value)} placeholder="+1 234 567 890" />
                                         </div>
-                                        <div>
-                                            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>{t('contact.telegram')}</label>
-                                            <input type="text" value={pTelegram} onChange={(e) => setPTelegram(e.target.value)} placeholder="@username" style={{ width: '100%', height: 44, padding: '0 14px', fontSize: '0.9rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
+                                        <div className="contact-field">
+                                            <label className="contact-label">{t('contact.telegram')}</label>
+                                            <input type="text" className="contact-input" value={pTelegram} onChange={(e) => setPTelegram(e.target.value)} placeholder="@username" />
                                         </div>
                                     </div>
-                                    <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '-10px' }}>{t('contact.contactTypeHint')}</p>
+                                    <p className="contact-form-note">{t('contact.contactTypeHint')}</p>
 
-                                    <div>
-                                        <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '6px', color: 'var(--text-primary)' }}>{t('contact.requirement')} *</label>
-                                        <textarea rows="5" value={pRequirement} onChange={(e) => setPRequirement(e.target.value)} placeholder={t('contact.requirementPlaceholder')} style={{ width: '100%', padding: '12px 14px', fontSize: '0.88rem', lineHeight: 1.5, borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' }} />
+                                    <div className="contact-field">
+                                        <label className="contact-label">{t('contact.requirement')} *</label>
+                                        <textarea rows="5" className="contact-textarea" value={pRequirement} onChange={(e) => setPRequirement(e.target.value)} placeholder={t('contact.requirementPlaceholder')} />
                                     </div>
 
                                     {/* Honeypot (hidden from humans) */}
-                                    <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }} aria-hidden="true">
+                                    <div className="contact-honeypot" aria-hidden="true">
                                         <input type="text" value={pWebsite} onChange={(e) => setPWebsite(e.target.value)} tabIndex={-1} autoComplete="off" />
                                     </div>
 
-                                    {pError && <div style={{ color: '#ef4444', fontSize: '0.82rem' }}>{pError}</div>}
+                                    {pError && <div className="contact-form-error">{pError}</div>}
 
-                                    <button type="submit" disabled={pSubmitting} className="btn btn-primary" style={{ width: '100%', height: 46, fontSize: '0.95rem', fontWeight: 700, borderRadius: 'var(--border-radius-sm)', marginTop: 4 }}>
+                                    <button type="submit" disabled={pSubmitting} className="btn btn-primary contact-submit">
                                         {pSubmitting ? t('common.loading') : t('contact.partnerSubmit')}
                                     </button>
                                 </form>

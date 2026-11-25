@@ -1,4 +1,31 @@
 /* PEPMAKE Partner Portal Page Specific Styles */
 
-/* Partner page uses shared components and cards.
-   Placeholder for future partner-specific overrides. */
+/* Partner page uses shared page primitives (.page-hero, .section-y, .card, .pill).
+
+   Table density for the affiliate dashboard: hairlines only, no gray bands. */
+.partner-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.partner-table thead th {
+    text-align: left;
+    padding: 10px 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.partner-table tbody td {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-secondary);
+}
+
+.partner-table tbody tr:last-child td {
+    border-bottom: none;
+}

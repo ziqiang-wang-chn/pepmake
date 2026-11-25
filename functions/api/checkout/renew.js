@@ -9,6 +9,6 @@ export async function onRequestPost(context) {
         return errorResponse('Invalid request body.', 400);
     }
     const orderNumber = String(body.orderId || '').trim();
-    if (!/^PM-[A-F0-9]{8}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
+    if (!/^PM-[A-F0-9]{8,12}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
     return processCheckout(context, { requestedOrderNumber: orderNumber });
 }

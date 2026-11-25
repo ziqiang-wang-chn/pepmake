@@ -73,73 +73,77 @@ export default function Feedback() {
                 <meta property="og:url" content={canonical} />
             </Helmet>
 
-            <section className="fb-page">
-                <div className="fb-inner">
-                    <header className="fb-header">
-                        <span className="fb-kicker">{t('feedback.kicker')}</span>
-                        <h1>{t('feedback.h1')}</h1>
-                        <p>{t('feedback.intro')}</p>
-                    </header>
+            <section className="page-hero">
+                <div className="section-container">
+                    <span className="page-eyebrow">{t('feedback.kicker')}</span>
+                    <h1 className="page-title">{t('feedback.h1')}</h1>
+                    <p className="page-subtitle">{t('feedback.intro')}</p>
+                </div>
+            </section>
 
-                    {records.length === 0 ? (
-                        <div className="fb-empty">
-                            <h2>{t('feedback.emptyTitle')}</h2>
-                            <p>{t('feedback.emptyBody')}</p>
-                            <div className="fb-empty-links">
-                                <Link to="/quality" className="fb-btn fb-btn-primary">{t('feedback.emptyCta1')}</Link>
-                                <Link to="/shipping" className="fb-btn">{t('feedback.emptyCta2')}</Link>
+            <section className="section-y fb-content">
+                <div className="section-container">
+                    <div className="fb-inner">
+                        {records.length === 0 ? (
+                            <div className="card is-static fb-empty">
+                                <h2>{t('feedback.emptyTitle')}</h2>
+                                <p>{t('feedback.emptyBody')}</p>
+                                <div className="fb-empty-links">
+                                    <Link to="/quality" className="fb-btn fb-btn-primary">{t('feedback.emptyCta1')}</Link>
+                                    <Link to="/shipping" className="fb-btn">{t('feedback.emptyCta2')}</Link>
+                                </div>
                             </div>
-                        </div>
-                    ) : (
-                        <>
-                            <p className="fb-count">
-                                {records.length === 1 ? t('feedback.countOne') : t('feedback.count', { n: records.length })}
-                            </p>
-                            <div className="fb-list">
-                                {records.map((e) => (
-                                    <article className="fb-entry" key={e.id || e.base}>
-                                        <button
-                                            type="button"
-                                            className="fb-shot"
-                                            onClick={() => setOpenEntry(e)}
-                                            aria-label={t('feedback.viewScreenshot')}
-                                        >
-                                            <img
-                                                src={`/images/feedback/${e.base}-960.webp`}
-                                                srcSet={srcSet(e.base)}
-                                                sizes="(max-width: 900px) 92vw, 300px"
-                                                width={e.w || 960}
-                                                height={e.h || 1440}
-                                                alt={altOf(e)}
-                                                loading="lazy"
-                                                decoding="async"
-                                            />
-                                        </button>
+                        ) : (
+                            <>
+                                <p className="fb-count">
+                                    {records.length === 1 ? t('feedback.countOne') : t('feedback.count', { n: records.length })}
+                                </p>
+                                <div className="fb-list">
+                                    {records.map((e) => (
+                                        <article className="card fb-entry" key={e.id || e.base}>
+                                            <button
+                                                type="button"
+                                                className="fb-shot"
+                                                onClick={() => setOpenEntry(e)}
+                                                aria-label={t('feedback.viewScreenshot')}
+                                            >
+                                                <img
+                                                    src={`/images/feedback/${e.base}-960.webp`}
+                                                    srcSet={srcSet(e.base)}
+                                                    sizes="(max-width: 900px) 92vw, 300px"
+                                                    width={e.w || 960}
+                                                    height={e.h || 1440}
+                                                    alt={altOf(e)}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                />
+                                            </button>
 
-                                        <div className="fb-body">
-                                            {pick(e.heading, lang) && <h2 className="fb-heading">{pick(e.heading, lang)}</h2>}
+                                            <div className="fb-body">
+                                                {pick(e.heading, lang) && <h2 className="fb-heading">{pick(e.heading, lang)}</h2>}
 
-                                            {e.quote && (
-                                                <blockquote className="fb-quote">&ldquo;{pick(e.quote, lang)}&rdquo;</blockquote>
-                                            )}
+                                                {e.quote && (
+                                                    <blockquote className="fb-quote">&ldquo;{pick(e.quote, lang)}&rdquo;</blockquote>
+                                                )}
 
-                                            {paragraphs(e.body, lang).map((p, i) => (
-                                                <p className="fb-paragraph" key={i}>{p}</p>
-                                            ))}
+                                                {paragraphs(e.body, lang).map((p, i) => (
+                                                    <p className="fb-paragraph" key={i}>{p}</p>
+                                                ))}
 
-                                            <div className="fb-meta">
-                                                {e.product && <span className="fb-meta-item">{e.product}</span>}
-                                                {e.country && <span className="fb-meta-item">{regionName(e.country, lang)}</span>}
-                                                {e.date && <time className="fb-meta-item" dateTime={e.date}>{e.date}</time>}
-                                                {e.verified && <span className="fb-badge">{t('feedback.badgeVerified')}</span>}
-                                                {e.source && <span className="fb-meta-item fb-source">{SOURCE_LABEL[e.source] || SOURCE_LABEL.other}</span>}
+                                                <div className="fb-meta">
+                                                    {e.product && <span className="fb-meta-item">{e.product}</span>}
+                                                    {e.country && <span className="fb-meta-item">{regionName(e.country, lang)}</span>}
+                                                    {e.date && <time className="fb-meta-item" dateTime={e.date}>{e.date}</time>}
+                                                    {e.verified && <span className="fb-badge">{t('feedback.badgeVerified')}</span>}
+                                                    {e.source && <span className="fb-meta-item fb-source">{SOURCE_LABEL[e.source] || SOURCE_LABEL.other}</span>}
+                                                </div>
                                             </div>
-                                        </div>
-                                    </article>
-                                ))}
-                            </div>
-                        </>
-                    )}
+                                        </article>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                    </div>
                 </div>
             </section>
 

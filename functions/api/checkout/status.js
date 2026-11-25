@@ -4,7 +4,7 @@ import { getAuthorizedOrder } from '../../_utils/order-access.js';
 export async function onRequestGet({ request, env }) {
     try {
         const orderNumber = (new URL(request.url).searchParams.get('orderId') || '').trim();
-        if (!/^PM-[A-F0-9]{8}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
+        if (!/^PM-[A-F0-9]{8,12}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
 
         const access = await getAuthorizedOrder(request, env, orderNumber);
         if (!access.order || !access.authorized) return errorResponse('Order not found.', 404);

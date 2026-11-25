@@ -13,9 +13,14 @@ export async function getAuthorizedOrder(request, env, orderNumber) {
 
     const accessToken = new URL(request.url).searchParams.get('accessToken') || '';
     if (accessToken && order.payment_access_token_hash) {
-        const providedHash = await sha256Hex(accessToken);
-        if (await timingSafeEqualHex(providedHash, order.payment_access_token_hash)) {
-            return { order, authorized: true, session };
+        // Tokens expire 30 days after issue. NULL expiry means a legacy row without TTL (not enforced).
+        const expiresAt = Number(order.payment_access_token_expires_at || 0);
+        const expired = expiresAt > 0 && expiresAt <= Math.floor(Date.now() / 1000);
+        if (!expired) {
+            const providedHash = await sha256Hex(accessToken);
+            if (await timingSafeEqualHex(providedHash, order.payment_access_token_hash)) {
+                return { order, authorized: true, session };
+            }
         }
     }
 

@@ -97,7 +97,7 @@ export default function CookieConsent() {
                     <span style={{ fontSize: '1.4rem' }}>&#x1F6E1;&#xFE0F;</span>
                     <div>
                         <strong style={{ fontSize: '0.95rem' }}>Cookie Consent</strong>
-                        <span style={{ color: 'var(--text-muted, #94a3b8)', fontSize: '0.78rem', marginLeft: '8px' }}>
+                        <span style={{ color: '#94a3b8', fontSize: '0.78rem', marginLeft: '8px' }}>
                             GDPR / CCPA
                         </span>
                     </div>
@@ -106,7 +106,7 @@ export default function CookieConsent() {
                 <p style={{ color: 'var(--text-secondary, #cbd5e1)', margin: '0 0 14px 0', fontSize: '0.84rem' }}>
                     {t('cookie.text')}
                     all cookies. Read our{' '}
-                    <Link to="/privacy" style={{ color: 'var(--accent-color, #0d9488)', fontWeight: 600, textDecoration: 'underline' }}>
+                    <Link to="/privacy" style={{ color: '#94a3b8', fontWeight: 600, textDecoration: 'underline' }}>
                         Privacy Policy
                     </Link>{' '}
                     for details.
@@ -124,10 +124,10 @@ export default function CookieConsent() {
                         gap: '12px',
                     }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', opacity: 0.6 }}>
-                            <input type="checkbox" checked disabled style={{ accentColor: '#0d9488', width: '16px', height: '16px' }} />
+                            <input type="checkbox" checked disabled style={{ accentColor: '#0f172a', width: '16px', height: '16px' }} />
                             <div>
                                 <strong style={{ fontSize: '0.82rem' }}>Strictly Necessary</strong>
-                                <span style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                <span style={{ display: 'block', color: '#94a3b8', fontSize: '0.74rem' }}>
                                     Required for the website to function (session, cart, auth). Cannot be disabled.
                                 </span>
                             </div>
@@ -138,11 +138,11 @@ export default function CookieConsent() {
                                 type="checkbox"
                                 checked={preferences.analytics}
                                 onChange={(e) => setPreferences(p => ({ ...p, analytics: e.target.checked }))}
-                                style={{ accentColor: '#0d9488', width: '16px', height: '16px' }}
+                                style={{ accentColor: '#0f172a', width: '16px', height: '16px' }}
                             />
                             <div>
                                 <strong style={{ fontSize: '0.82rem' }}>Analytics & Performance</strong>
-                                <span style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                <span style={{ display: 'block', color: '#94a3b8', fontSize: '0.74rem' }}>
                                     Helps us understand how visitors interact with our site (Cloudflare Web Analytics).
                                 </span>
                             </div>
@@ -153,11 +153,11 @@ export default function CookieConsent() {
                                 type="checkbox"
                                 checked={preferences.marketing}
                                 onChange={(e) => setPreferences(p => ({ ...p, marketing: e.target.checked }))}
-                                style={{ accentColor: '#0d9488', width: '16px', height: '16px' }}
+                                style={{ accentColor: '#0f172a', width: '16px', height: '16px' }}
                             />
                             <div>
                                 <strong style={{ fontSize: '0.82rem' }}>Referral & Marketing</strong>
-                                <span style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                <span style={{ display: 'block', color: '#94a3b8', fontSize: '0.74rem' }}>
                                     Used to track referral codes and partner attribution links.
                                 </span>
                             </div>
@@ -177,7 +177,7 @@ export default function CookieConsent() {
                         style={{
                             background: 'transparent',
                             border: 'none',
-                            color: 'var(--text-muted, #94a3b8)',
+                            color: '#94a3b8',
                             cursor: 'pointer',
                             fontSize: '0.8rem',
                             textDecoration: 'underline',
@@ -196,7 +196,7 @@ export default function CookieConsent() {
                                 minHeight: '40px',
                                 background: 'var(--bg-tertiary, #1e293b)',
                                 color: 'var(--text-secondary, #cbd5e1)',
-                                border: '1px solid var(--border-color, #334155)',
+                                border: '1px solid var(--border-light)',
                                 borderRadius: '8px',
                                 fontWeight: 600,
                                 fontSize: '0.82rem',
@@ -213,7 +213,7 @@ export default function CookieConsent() {
                                 style={{
                                     padding: '9px 18px',
                                 minHeight: '40px',
-                                    background: 'var(--accent-color, #0d9488)',
+                                    background: 'var(--text-primary)',
                                     color: '#fff',
                                     border: 'none',
                                     borderRadius: '8px',
@@ -231,7 +231,7 @@ export default function CookieConsent() {
                                 style={{
                                     padding: '9px 18px',
                                 minHeight: '40px',
-                                    background: 'var(--accent-color, #0d9488)',
+                                    background: 'var(--text-primary)',
                                     color: '#fff',
                                     border: 'none',
                                     borderRadius: '8px',

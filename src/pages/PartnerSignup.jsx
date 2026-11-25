@@ -49,21 +49,20 @@ export default function PartnerSignup({ showToast }) {
                 <title>Become a Partner | PEPMAKE — Register Your Partner Account</title>
                 <meta name="description" content="Register as a PEPMAKE partner. Earn up to 20% commission promoting research peptides. Free registration, custom referral codes, real-time dashboard." />
             </Helmet>
-            <section className="page-hero" style={{ minHeight: '80vh' }}>
-            <div className="section-container" style={{ maxWidth: '500px', margin: '0 auto' }}>
-                <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-                    <span className="badge">PARTNER PROGRAM</span>
-                    <h1 className="page-title" style={{ fontSize: '1.8rem' }}>Become a Partner</h1>
-                    <p className="page-subtitle" style={{ fontSize: '0.9rem' }}>
+            <section className="page-hero">
+                <div className="section-container">
+                    <p className="page-eyebrow">PARTNER PROGRAM</p>
+                    <h1 className="page-title">Become a Partner</h1>
+                    <p className="page-subtitle">
                         Earn 5% commission on every order from customers you refer.
                         Your referrals get 5% off — win-win.
                     </p>
                 </div>
+            </section>
 
-                <div style={{
-                    padding: '32px', backgroundColor: 'var(--bg-secondary)',
-                    borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)'
-                }}>
+            <section className="section-y">
+                <div className="section-container" style={{ maxWidth: '520px' }}>
+                <div className="card" style={{ padding: '32px' }}>
                     <form onSubmit={handleSignup} className="inquiry-form">
                         <div className="form-group">
                             <label className="form-label">Full Name</label>
@@ -73,7 +72,7 @@ export default function PartnerSignup({ showToast }) {
                             />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Email Address * <span style={{ fontSize: '0.72rem', color: '#f59e0b', fontWeight: 400 }}>(Your referral code, commission updates, and important notices will be sent here)</span></label>
+                            <label className="form-label">Email Address * <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 400 }}>(Your referral code, commission updates, and important notices will be sent here)</span></label>
                             <input
                                 type="email" className="form-input" placeholder="you@email.com"
                                 value={email} onChange={(e) => setEmail(e.target.value)} required
@@ -118,12 +117,12 @@ export default function PartnerSignup({ showToast }) {
                         </button>
 
                         <p style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '16px' }}>
-                            Already a partner? <Link to="/partner" style={{ color: 'var(--accent-color)', fontWeight: 600 }}>Sign In</Link>
+                            Already a partner? <Link to="/partner" style={{ color: 'var(--text-primary)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: '2px' }}>Sign In</Link>
                         </p>
                     </form>
                 </div>
-            </div>
-        </section>
+                </div>
+            </section>
         </>
     );
 }

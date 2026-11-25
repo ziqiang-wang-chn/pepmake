@@ -80,7 +80,7 @@ export default function RecentDispatches({ dispatches = DISPATCHES }) {
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: '1.7', marginBottom: '10px' }}>
                 {t('shipping.dispatchIntro')}
             </p>
-            <p style={{ color: 'var(--accent-color)', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '20px' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '20px' }}>
                 {t('shipping.dispatchStat', { photos: sorted.length, countries: countries.size })}
             </p>
 
@@ -107,10 +107,10 @@ export default function RecentDispatches({ dispatches = DISPATCHES }) {
                             key={d.id || d.base}
                             style={{
                                 margin: 0,
-                                border: '1px solid var(--border-color)',
+                                border: '1px solid var(--border-light)',
                                 borderRadius: 'var(--border-radius-md)',
                                 overflow: 'hidden',
-                                background: 'var(--bg-secondary)',
+                                background: 'var(--bg-primary)',
                             }}
                         >
                             <div style={{ aspectRatio: `${d.w || 4} / ${d.h || 3}`, overflow: 'hidden', background: 'var(--bg-primary)' }}>
@@ -157,8 +157,8 @@ export default function RecentDispatches({ dispatches = DISPATCHES }) {
                                             fontWeight: 700,
                                             textTransform: 'uppercase',
                                             letterSpacing: '0.06em',
-                                            color: 'var(--accent-color)',
-                                            border: '1px solid var(--border-color)',
+                                            color: 'var(--text-primary)',
+                                            border: '1px solid var(--border-light)',
                                             borderRadius: '999px',
                                         }}
                                     >

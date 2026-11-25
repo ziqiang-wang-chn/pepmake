@@ -5,11 +5,15 @@
  */
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { getAuthorizedOrder } from '../../_utils/order-access.js';
+import { isSameOriginRequest } from '../../_utils/cart-session.js';
+import { checkRateLimit } from '../../_utils/rate-limit.js';
 import { sendEmail, proofSubmittedEmail, staffProofNotifyHtml, sendStaffNotification } from '../../_utils/email.js';
 
 export async function onRequestPost({ request, env, waitUntil }) {
     const ctx = { waitUntil };
     try {
+        if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
+
         const formData = await request.formData();
         const orderNumber = (formData.get('orderNumber') || '').toString().trim();
         const note = (formData.get('note') || '').toString().trim();
@@ -17,6 +21,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
         const transactionRef = (formData.get('transactionRef') || '').toString().trim() || null;
 
         if (!orderNumber) return errorResponse('Order number is required.', 400);
+
+        // D1-backed rate limit: at most 5 proof uploads per order per hour.
+        if (!(await checkRateLimit(env, 'upload-proof', orderNumber, 5, 3600))) {
+            return errorResponse('Too many proof uploads. Please try again later.', 429);
+        }
 
         // Authorize via accessToken in URL (same model as pay-link)
         const url = new URL(request.url);

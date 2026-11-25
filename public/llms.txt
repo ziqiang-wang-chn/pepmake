@@ -4,72 +4,72 @@
 
 ## Key Pages
 
-- Home: https://pepmake.com/ — Peptide sales, custom synthesis workflow overview, quality assurance and batch verification capabilities.
-- Products: https://pepmake.com/products — Catalog of 60 research peptides with pricing, specifications, purity data, and HPLC verification.
-- Custom Synthesis: https://pepmake.com/custom — Custom peptide manufacturing service. Configure sequence, quantity, purity grade, and receive a tailored quotation.
-- Quality / COA: https://pepmake.com/quality — Batch verification portal. Look up Certificate of Analysis (COA) by batch number to view HPLC chromatograms and Mass Spectrometry reports.
-- Blog: https://pepmake.com/blog — Scientific research articles covering peptide chemistry, synthesis protocols, and biochemical mechanisms.
-- FAQ: https://pepmake.com/faq — Common questions about peptide ordering, shipping, storage, reconstitution, and laboratory handling.
-- About: https://pepmake.com/about — Company credentials, manufacturing facility standards, quality control processes, and scientific team background.
-- Contact: https://pepmake.com/contact — Contact form, support email, and business inquiry channels.
-- Partner Program: https://pepmake.com/partner — Partner referral program details and commission structure.
+- [Home](https://pepmake.com/) — Peptide sales, custom synthesis workflow overview, quality assurance and batch verification capabilities.
+- [Products](https://pepmake.com/products) — Catalog of 60 research peptides with pricing, specifications, purity data, and HPLC verification.
+- [Custom Synthesis](https://pepmake.com/custom) — Custom peptide manufacturing service. Configure sequence, quantity, purity grade, and receive a tailored quotation.
+- [Quality / COA](https://pepmake.com/quality) — Batch verification portal. Look up Certificate of Analysis (COA) by batch number to view HPLC chromatograms and Mass Spectrometry reports.
+- [Blog](https://pepmake.com/blog) — Scientific research articles covering peptide chemistry, synthesis protocols, and biochemical mechanisms.
+- [FAQ](https://pepmake.com/faq) — Common questions about peptide ordering, shipping, storage, reconstitution, and laboratory handling.
+- [About](https://pepmake.com/about) — Company credentials, manufacturing facility standards, quality control processes, and scientific team background.
+- [Contact](https://pepmake.com/contact) — Contact form, support email, and business inquiry channels.
+- [Partner Program](https://pepmake.com/partner) — Partner referral program details and commission structure.
 
 ## Blog Articles
 
-- Peptide Reconstitution & Laboratory Handling Protocol: https://pepmake.com/blog/peptide-reconstitution-handling-protocol — Step-by-step laboratory protocol for reconstituting, aliquoting, storing, and QC-sampling lyophilized research peptides. By PEPMAKE Laboratory Quality & Analytical Development.
-- What Is BPC-157? A Simple Guide for Research Scientists: https://pepmake.com/blog/what-is-bpc-157 — Plain-language explanation of BPC-157, its research background, and buying criteria for research-grade material.
-- How to Store Peptides: https://pepmake.com/blog/how-to-store-peptides — Practical storage guidance covering temperature, shelf life, freeze-thaw handling and common lab mistakes.
-- Peptide COA Guide: How to Read a Certificate of Analysis: https://pepmake.com/blog/peptide-coa-guide — How to interpret HPLC purity, mass spectrometry identity and other key sections of a peptide COA.
-- BPC-157 vs TB-500: https://pepmake.com/blog/bpc-157-vs-tb-500 — Side-by-side research comparison of the two peptides, their mechanisms and how labs choose between them.
-- Custom Peptide Synthesis Guide: https://pepmake.com/blog/custom-peptide-synthesis-guide — How solid-phase synthesis works, purity grades, timelines and questions to ask a supplier.
-- GLP-1 Research Peptides Buyer's Guide: https://pepmake.com/blog/glp-1-research-peptides-buyers-guide — Guide to mono, dual and triple GLP-1 receptor agonists and what labs should verify before ordering.
-- What Are Peptides? A Beginner's Guide: https://pepmake.com/blog/what-are-peptides — Simple introduction to peptide chemistry, natural vs synthetic peptides and why researchers study them.
-- GHK-Cu Copper Peptide: https://pepmake.com/blog/ghk-cu-copper-peptide-skin-research — What skin and dermal research shows about the copper-binding tripeptide GHK-Cu.
-- NAD+ Research and Longevity: https://pepmake.com/blog/nad-plus-longevity-research — Plain-language overview of NAD+, why its levels decline with age, and current research directions.
-- How to Choose a Research Peptide Supplier: https://pepmake.com/blog/how-to-choose-research-peptide-supplier — Supplier due-diligence checklist covering COA, HPLC/MS data, RUO labeling and batch traceability.
-- MOTS-c Research Peptide: https://pepmake.com/blog/mots-c-research-peptide — Research profile of the 16-amino-acid mitochondrial-derived peptide MOTS-c.
-- Epitalon Research Profile: https://pepmake.com/blog/epitalon-research-peptide — Research profile of the tetrapeptide Epitalon (Ala-Glu-Asp-Gly).
-- Semaglutide Research Peptide: https://pepmake.com/blog/semaglutide-research-peptide — Research profile of the long-acting GLP-1 receptor agonist semaglutide.
-- TB-500 Research Profile: https://pepmake.com/blog/tb-500-research-peptide — Research profile of the thymosin beta-4 fragment TB-500 and actin-binding research.
-- Tirzepatide Research Peptide: https://pepmake.com/blog/tirzepatide-research-peptide — Research profile of the dual GIP/GLP-1 receptor agonist tirzepatide.
-- Retatrutide Research Peptide: https://pepmake.com/blog/retatrutide-research-peptide — Research profile of the triple GIP/GLP-1/glucagon receptor agonist retatrutide.
-- HPLC vs Mass Spectrometry: https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity — How HPLC purity and mass spectrometry identity are used together to verify peptides.
-- White-Label Peptide Guide: https://pepmake.com/blog/white-label-peptide-guide — What a private-label peptide business needs to verify before choosing a manufacturing partner.
-- Peptide Supplier Red Flags: https://pepmake.com/blog/peptide-supplier-red-flags — Warning signs to avoid when buying research peptides, from missing COAs to medical claims.
-- Peptides in Skincare: https://pepmake.com/blog/peptide-skincare-ingredients-guide — How to read peptide skincare ingredient labels with research in mind.
-- Lab Beginner Peptide Mistakes: https://pepmake.com/blog/lab-beginner-peptide-mistakes — Common handling mistakes new peptide researchers make and how to avoid them.
-- CJC-1295 Research Peptide: https://pepmake.com/blog/cjc-1295-research-peptide — GHRH analog based on a modified GRF(1-29) backbone, with and without the albumin-binding Drug Affinity Complex, in growth hormone research.
-- Ipamorelin Research Peptide: https://pepmake.com/blog/ipamorelin-research-peptide — Selective pentapeptide ghrelin receptor (GHS-R1a) agonist, described as the first selective growth hormone secretagogue.
-- Sermorelin Research Peptide: https://pepmake.com/blog/sermorelin-research-peptide — GHRH(1-29) active fragment (GRF 1-29 amide) and reference GHRH receptor agonist in endocrine research.
-- AOD-9604 Research Peptide: https://pepmake.com/blog/aod-9604-research-peptide — C-terminal fragment of human growth hormone (hGH 177-191) studied in lipid-metabolism and metabolic research.
-- Selank Research Peptide: https://pepmake.com/blog/selank-research-peptide — Synthetic tuftsin analog heptapeptide studied in neuropeptide and anxiolytic research models.
-- Semax Research Peptide: https://pepmake.com/blog/semax-research-peptide — ACTH(4-10) analog heptapeptide studied in cognitive and nootropic research models.
-- Glutathione Research Peptide: https://pepmake.com/blog/glutathione-research-peptide — The endogenous antioxidant tripeptide GSH (gamma-Glu-Cys-Gly) studied in oxidative stress and redox research.
-- Oxytocin Research Peptide: https://pepmake.com/blog/oxytocin-research-peptide — The nine-amino-acid neuropeptide hormone studied in neuroscience and social-behavior research.
-- Melanotan II Research Peptide: https://pepmake.com/blog/melanotan-ii-research-peptide — Cyclic heptapeptide melanocortin receptor agonist studied in MC-receptor research.
-- PT-141 (Bremelanotide) Research Peptide: https://pepmake.com/blog/pt-141-research-peptide — Cyclic heptapeptide MC3R/MC4R agonist studied in melanocortin receptor research.
-- Thymosin Alpha-1 Research Peptide: https://pepmake.com/blog/thymosin-alpha-1-research-peptide — 28-amino-acid thymus-derived immunomodulatory peptide studied in immunology research.
-- Kisspeptin-10 Research Peptide: https://pepmake.com/blog/kisspeptin-10-research-peptide — Decapeptide KISS1R (GPR54) agonist central to reproductive-axis research.
-- DSIP Research Peptide: https://pepmake.com/blog/dsip-research-peptide — Delta sleep-inducing nonapeptide studied in sleep and neuropeptide research.
+- [Peptide Reconstitution & Laboratory Handling Protocol](https://pepmake.com/blog/peptide-reconstitution-handling-protocol) — Step-by-step laboratory protocol for reconstituting, aliquoting, storing, and QC-sampling lyophilized research peptides. By PEPMAKE Laboratory Quality & Analytical Development.
+- [What Is BPC-157? A Simple Guide for Research Scientists](https://pepmake.com/blog/what-is-bpc-157) — Plain-language explanation of BPC-157, its research background, and buying criteria for research-grade material.
+- [How to Store Peptides](https://pepmake.com/blog/how-to-store-peptides) — Practical storage guidance covering temperature, shelf life, freeze-thaw handling and common lab mistakes.
+- [Peptide COA Guide: How to Read a Certificate of Analysis](https://pepmake.com/blog/peptide-coa-guide) — How to interpret HPLC purity, mass spectrometry identity and other key sections of a peptide COA.
+- [BPC-157 vs TB-500](https://pepmake.com/blog/bpc-157-vs-tb-500) — Side-by-side research comparison of the two peptides, their mechanisms and how labs choose between them.
+- [Custom Peptide Synthesis Guide](https://pepmake.com/blog/custom-peptide-synthesis-guide) — How solid-phase synthesis works, purity grades, timelines and questions to ask a supplier.
+- [GLP-1 Research Peptides Buyer's Guide](https://pepmake.com/blog/glp-1-research-peptides-buyers-guide) — Guide to mono, dual and triple GLP-1 receptor agonists and what labs should verify before ordering.
+- [What Are Peptides? A Beginner's Guide](https://pepmake.com/blog/what-are-peptides) — Simple introduction to peptide chemistry, natural vs synthetic peptides and why researchers study them.
+- [GHK-Cu Copper Peptide](https://pepmake.com/blog/ghk-cu-copper-peptide-skin-research) — What skin and dermal research shows about the copper-binding tripeptide GHK-Cu.
+- [NAD+ Research and Longevity](https://pepmake.com/blog/nad-plus-longevity-research) — Plain-language overview of NAD+, why its levels decline with age, and current research directions.
+- [How to Choose a Research Peptide Supplier](https://pepmake.com/blog/how-to-choose-research-peptide-supplier) — Supplier due-diligence checklist covering COA, HPLC/MS data, RUO labeling and batch traceability.
+- [MOTS-c Research Peptide](https://pepmake.com/blog/mots-c-research-peptide) — Research profile of the 16-amino-acid mitochondrial-derived peptide MOTS-c.
+- [Epitalon Research Profile](https://pepmake.com/blog/epitalon-research-peptide) — Research profile of the tetrapeptide Epitalon (Ala-Glu-Asp-Gly).
+- [Semaglutide Research Peptide](https://pepmake.com/blog/semaglutide-research-peptide) — Research profile of the long-acting GLP-1 receptor agonist semaglutide.
+- [TB-500 Research Profile](https://pepmake.com/blog/tb-500-research-peptide) — Research profile of the thymosin beta-4 fragment TB-500 and actin-binding research.
+- [Tirzepatide Research Peptide](https://pepmake.com/blog/tirzepatide-research-peptide) — Research profile of the dual GIP/GLP-1 receptor agonist tirzepatide.
+- [Retatrutide Research Peptide](https://pepmake.com/blog/retatrutide-research-peptide) — Research profile of the triple GIP/GLP-1/glucagon receptor agonist retatrutide.
+- [HPLC vs Mass Spectrometry](https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity) — How HPLC purity and mass spectrometry identity are used together to verify peptides.
+- [White-Label Peptide Guide](https://pepmake.com/blog/white-label-peptide-guide) — What a private-label peptide business needs to verify before choosing a manufacturing partner.
+- [Peptide Supplier Red Flags](https://pepmake.com/blog/peptide-supplier-red-flags) — Warning signs to avoid when buying research peptides, from missing COAs to medical claims.
+- [Peptides in Skincare](https://pepmake.com/blog/peptide-skincare-ingredients-guide) — How to read peptide skincare ingredient labels with research in mind.
+- [Lab Beginner Peptide Mistakes](https://pepmake.com/blog/lab-beginner-peptide-mistakes) — Common handling mistakes new peptide researchers make and how to avoid them.
+- [CJC-1295 Research Peptide](https://pepmake.com/blog/cjc-1295-research-peptide) — GHRH analog based on a modified GRF(1-29) backbone, with and without the albumin-binding Drug Affinity Complex, in growth hormone research.
+- [Ipamorelin Research Peptide](https://pepmake.com/blog/ipamorelin-research-peptide) — Selective pentapeptide ghrelin receptor (GHS-R1a) agonist, described as the first selective growth hormone secretagogue.
+- [Sermorelin Research Peptide](https://pepmake.com/blog/sermorelin-research-peptide) — GHRH(1-29) active fragment (GRF 1-29 amide) and reference GHRH receptor agonist in endocrine research.
+- [AOD-9604 Research Peptide](https://pepmake.com/blog/aod-9604-research-peptide) — C-terminal fragment of human growth hormone (hGH 177-191) studied in lipid-metabolism and metabolic research.
+- [Selank Research Peptide](https://pepmake.com/blog/selank-research-peptide) — Synthetic tuftsin analog heptapeptide studied in neuropeptide and anxiolytic research models.
+- [Semax Research Peptide](https://pepmake.com/blog/semax-research-peptide) — ACTH(4-10) analog heptapeptide studied in cognitive and nootropic research models.
+- [Glutathione Research Peptide](https://pepmake.com/blog/glutathione-research-peptide) — The endogenous antioxidant tripeptide GSH (gamma-Glu-Cys-Gly) studied in oxidative stress and redox research.
+- [Oxytocin Research Peptide](https://pepmake.com/blog/oxytocin-research-peptide) — The nine-amino-acid neuropeptide hormone studied in neuroscience and social-behavior research.
+- [Melanotan II Research Peptide](https://pepmake.com/blog/melanotan-ii-research-peptide) — Cyclic heptapeptide melanocortin receptor agonist studied in MC-receptor research.
+- [PT-141 (Bremelanotide) Research Peptide](https://pepmake.com/blog/pt-141-research-peptide) — Cyclic heptapeptide MC3R/MC4R agonist studied in melanocortin receptor research.
+- [Thymosin Alpha-1 Research Peptide](https://pepmake.com/blog/thymosin-alpha-1-research-peptide) — 28-amino-acid thymus-derived immunomodulatory peptide studied in immunology research.
+- [Kisspeptin-10 Research Peptide](https://pepmake.com/blog/kisspeptin-10-research-peptide) — Decapeptide KISS1R (GPR54) agonist central to reproductive-axis research.
+- [DSIP Research Peptide](https://pepmake.com/blog/dsip-research-peptide) — Delta sleep-inducing nonapeptide studied in sleep and neuropeptide research.
 
 ## Product Categories
 
-- GLP-1 & Metabolic Research: https://pepmake.com/category/glp-1-research — GLP-1 receptor agonists, GIP/GLP-1 dual agonists, and triple-receptor peptides for metabolic pathway studies.
-- Tissue Repair Research: https://pepmake.com/category/tissue-repair-research — Peptides studied in tissue remodeling and regenerative models.
-- Longevity Research: https://pepmake.com/category/longevity-research — Telomerase activation, pineal regulation, and cellular senescence research peptides.
-- Mitochondrial Research: https://pepmake.com/category/mitochondrial-research — MOTS-c, SS-31, Humanin, and other mitochondria-targeted peptides.
-- Nootropic Research: https://pepmake.com/category/nootropic-research — Semax, Selank, and related neuropeptides studied in cognitive research models.
-- Growth Hormone Research: https://pepmake.com/category/growth-hormone-research — GHRH analogs and growth hormone secretagogues for endocrine research.
-- Metabolic Research: https://pepmake.com/category/metabolic-research — Peptides studied in energy metabolism and metabolic pathway research.
-- Neuropeptide Research: https://pepmake.com/category/neuropeptide-research — Oxytocin, VIP, DSIP, and other neuroactive peptides.
-- Antimicrobial Research: https://pepmake.com/category/antimicrobial-research — Host-defense and antimicrobial peptides including LL-37.
-- Antioxidant Research: https://pepmake.com/category/antioxidant-research — Glutathione and related redox-active peptides.
-- Copper Peptide Research: https://pepmake.com/category/copper-peptide-research — GHK-Cu, AHK-Cu, and related copper-binding tripeptides.
-- Dermal Research: https://pepmake.com/category/dermal-research — Peptides studied in skin and dermal research models.
-- Hormone Research: https://pepmake.com/category/hormone-research — HCG and related glycoprotein hormones.
-- Melanocortin Research: https://pepmake.com/category/melanocortin-research — Melanotan analogs and melanocortin receptor research compounds.
-- Research Blends: https://pepmake.com/category/research-blends — Pre-measured multi-peptide blends for combined pathway studies.
-- Lab Supplies: https://pepmake.com/category/lab-supplies — Bacteriostatic water and related laboratory reagents.
+- [GLP-1 & Metabolic Research](https://pepmake.com/category/glp-1-research) — GLP-1 receptor agonists, GIP/GLP-1 dual agonists, and triple-receptor peptides for metabolic pathway studies.
+- [Tissue Repair Research](https://pepmake.com/category/tissue-repair-research) — Peptides studied in tissue remodeling and regenerative models.
+- [Longevity Research](https://pepmake.com/category/longevity-research) — Telomerase activation, pineal regulation, and cellular senescence research peptides.
+- [Mitochondrial Research](https://pepmake.com/category/mitochondrial-research) — MOTS-c, SS-31, Humanin, and other mitochondria-targeted peptides.
+- [Nootropic Research](https://pepmake.com/category/nootropic-research) — Semax, Selank, and related neuropeptides studied in cognitive research models.
+- [Growth Hormone Research](https://pepmake.com/category/growth-hormone-research) — GHRH analogs and growth hormone secretagogues for endocrine research.
+- [Metabolic Research](https://pepmake.com/category/metabolic-research) — Peptides studied in energy metabolism and metabolic pathway research.
+- [Neuropeptide Research](https://pepmake.com/category/neuropeptide-research) — Oxytocin, VIP, DSIP, and other neuroactive peptides.
+- [Antimicrobial Research](https://pepmake.com/category/antimicrobial-research) — Host-defense and antimicrobial peptides including LL-37.
+- [Antioxidant Research](https://pepmake.com/category/antioxidant-research) — Glutathione and related redox-active peptides.
+- [Copper Peptide Research](https://pepmake.com/category/copper-peptide-research) — GHK-Cu, AHK-Cu, and related copper-binding tripeptides.
+- [Dermal Research](https://pepmake.com/category/dermal-research) — Peptides studied in skin and dermal research models.
+- [Hormone Research](https://pepmake.com/category/hormone-research) — HCG and related glycoprotein hormones.
+- [Melanocortin Research](https://pepmake.com/category/melanocortin-research) — Melanotan analogs and melanocortin receptor research compounds.
+- [Research Blends](https://pepmake.com/category/research-blends) — Pre-measured multi-peptide blends for combined pathway studies.
+- [Lab Supplies](https://pepmake.com/category/lab-supplies) — Bacteriostatic water and related laboratory reagents.
 
 ## Quality Standards
 

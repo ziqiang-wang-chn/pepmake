@@ -1,13 +1,16 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import { isSameOriginRequest } from '../../_utils/cart-session.js';
 import { generateSalt } from '../../_utils/crypto.js';
 import { getAuthorizedOrder } from '../../_utils/order-access.js';
 import { createOxaPayment } from '../../_utils/oxapay.js';
 
 export async function onRequestGet({ request, env }) {
     try {
+        if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
+
         const url = new URL(request.url);
         const orderNumber = (url.searchParams.get('orderId') || '').trim();
-        if (!/^PM-[A-F0-9]{8}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
+        if (!/^PM-[A-F0-9]{8,12}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
 
         const access = await getAuthorizedOrder(request, env, orderNumber);
         if (!access.order || !access.authorized) return errorResponse('Order not found.', 404);

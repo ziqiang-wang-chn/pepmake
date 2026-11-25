@@ -148,7 +148,7 @@ export default function CategoryPage() {
                 <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
                 <h1>{t('category.notFound')}</h1>
                 <p style={{ color: 'var(--text-muted)' }}>{t('category.notFoundDesc')}</p>
-                <Link to="/products" style={{ color: 'var(--accent-color)', fontWeight: 700 }}>{t('category.browseAll')}</Link>
+                <Link to="/products" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{t('category.browseAll')}</Link>
             </div>
         );
     }
@@ -175,40 +175,42 @@ export default function CategoryPage() {
                     })}
                 </script>
             </Helmet>
-            <section style={{ padding: '95px 16px 60px', backgroundColor: 'var(--bg-primary)' }}>
-                <div className="section-container" style={{ maxWidth: '1200px' }}>
-                    <nav aria-label="Breadcrumb" style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '14px' }}>
-                        <Link to="/" style={{ color: 'var(--accent-color)' }}>{t('category.breadcrumbHome')}</Link>
+            <section className="page-hero">
+                <div className="section-container">
+                    <nav aria-label="Breadcrumb" className="catalog-breadcrumb">
+                        <Link to="/">{t('category.breadcrumbHome')}</Link>
                         {' / '}
-                        <Link to="/products" style={{ color: 'var(--accent-color)' }}>{t('category.breadcrumbProducts')}</Link>
+                        <Link to="/products">{t('category.breadcrumbProducts')}</Link>
                         {' / '}
                         <span>{meta.name}</span>
                     </nav>
-                    <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.2rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 10px 0' }}>
-                        {meta.name}
-                    </h1>
-                    <p style={{ color: 'var(--text-muted)', maxWidth: '780px', lineHeight: 1.7, margin: '0 0 30px 0' }}>
-                        {meta.intro}
-                    </p>
+                    <span className="page-eyebrow">Category</span>
+                    <h1 className="page-title">{meta.name}</h1>
+                    <p className="page-subtitle">{meta.intro}</p>
+                </div>
+            </section>
+
+            <section className="section-y">
+                <div className="section-container">
 
                     {loading ? (
                         <p style={{ color: 'var(--text-muted)' }}>{t('category.loading')}</p>
                     ) : products.length === 0 ? (
                         <p style={{ color: 'var(--text-muted)' }}>{t('category.empty')}</p>
                     ) : (
-                        <div className="products-grid compact-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
+                        <div className="products-grid compact-grid category-grid">
                             {products.map(prod => (
                                 <Link key={prod.id} to={`/products/${prod.slug || prod.id}`} style={{ textDecoration: 'none' }}>
                                     <div className="product-card compact-card" style={{ height: '100%' }}>
-                                        <div className="product-image-wrapper compact-image-wrapper" style={{ height: '160px' }}>
-                                            <img src={prod.image} alt={`${prod.name} research peptide`} loading="lazy" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                                        <div className="product-image-wrapper compact-image-wrapper">
+                                            <img src={prod.image} srcSet={`${String(prod.image).replace(/\?.*$/, '').replace(/\.webp$/, '')}-192.webp 192w, ${String(prod.image).replace(/\?.*$/, '').replace(/\.webp$/, '')}-384.webp 384w, ${String(prod.image).replace(/\?.*$/, '').replace(/\.webp$/, '')}-512.webp 512w`} sizes="240px" alt={`${prod.name} research peptide`} loading="lazy" decoding="async" width="300" height="300" />
                                         </div>
                                         <div className="compact-card-body">
                                             <div className="product-header" style={{ marginBottom: '8px' }}>
                                                 <span className="product-purity">{prod.purity || '>99%'}</span>
                                             </div>
-                                            <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>{prod.name}</h2>
-                                            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>{prod.chemical}</p>
+                                            <h2 className="category-card-title">{prod.name}</h2>
+                                            <p className="category-card-chemical">{prod.chemical}</p>
                                         </div>
                                     </div>
                                 </Link>
@@ -216,8 +218,8 @@ export default function CategoryPage() {
                         </div>
                     )}
 
-                    <div style={{ marginTop: '40px', padding: '16px', background: 'var(--bg-secondary)', borderRadius: '12px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                        ⚠️ {t('common.ruo')} Every batch is HPLC & mass spectrometry verified with a COA.
+                    <div className="catalog-note is-bottom">
+                        {t('common.ruo')} Every batch is HPLC & mass spectrometry verified with a COA.
                     </div>
                 </div>
             </section>

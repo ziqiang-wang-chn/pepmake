@@ -11,6 +11,9 @@ export default defineConfig({
     // Keep dist/prerender across builds: vite's emptyOutDir would wipe the crawler
     // snapshots on every build, which breaks prerendered content (and our deploy).
     emptyOutDir: false,
+    // Modern-only build target: drops legacy transform / codegen bytes from the
+    // bundle. Every browser in pepmake.com's traffic profile supports ES2022.
+    target: 'es2022',
     cssMinify: true,
     cssCodeSplit: true,
     rollupOptions: {

@@ -11,7 +11,8 @@
  */
 
 import { getConfig } from './site-config.js';
-import { getRandomWhatsAppNumber, TELEGRAM_USERNAME, SUPPORT_EMAIL, MESSENGER_USERNAME } from '../../src/config/contactConfig.js';
+import { TELEGRAM_USERNAME, SUPPORT_EMAIL, MESSENGER_USERNAME } from '../../src/config/contactConfig.js';
+import { getRandomWhatsAppNumber } from './whatsapp.js';
 
 // ── Utils ────────────────────────────────────────────
 

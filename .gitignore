@@ -50,3 +50,14 @@ scratch/
 
 # Backup static files (pre-React migration)
 backup_static/
+
+# Local machine state / browser profiles / scratch captures (never committed)
+.edge-prof/
+.playwright-mcp/
+pw-tmp/
+shots/
+test-shots/
+seo-data/
+
+# Credentials and local-only data
+gsc.json

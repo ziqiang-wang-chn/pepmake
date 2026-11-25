@@ -93,7 +93,7 @@ export function LanguageSwitcher({ style }) {
             <button
                 type="button"
                 className="lang-switcher-btn"
-                aria-label="Change language"
+                aria-label={`Change language (current: ${lang.toUpperCase()})`}
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 onClick={() => setOpen(o => !o)}

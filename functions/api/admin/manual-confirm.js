@@ -9,6 +9,7 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { authenticateAdmin } from '../../_utils/admin-auth.js';
 import { sendEmail, manualApprovedEmail, manualRejectedEmail } from '../../_utils/email.js';
+import { loadCart, replaceCartItems } from '../../_utils/cart.js';
 
 export async function onRequestPost({ request, env, waitUntil }) {
     try {
@@ -35,11 +36,25 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
             const customerMsg = (message || '').trim();
 
-            await env.DB.prepare(`
+            const result = await env.DB.prepare(`
                 UPDATE orders SET payment_status = 'Paid', order_status = 'Confirmed',
                     confirmed_at = datetime('now'), updated_at = datetime('now')
-                WHERE order_number = ?
+                WHERE order_number = ? AND order_status = 'Pending'
+                  AND payment_status NOT IN ('Paid', 'Completed')
             `).bind(orderNumber).run();
+            if ((result.meta?.changes || 0) === 0) {
+                return errorResponse('Order is not in a state that can be approved.', 409);
+            }
+
+            // Order is settled — clear the customer's cart so it cannot be checked out again.
+            if (order.session_id) {
+                try {
+                    const cart = await loadCart(env, order.session_id);
+                    await replaceCartItems(env, order.session_id, [], cart.version);
+                } catch (err) {
+                    console.error('[MANUAL-CONFIRM] Cart clear failed:', err.message);
+                }
+            }
 
             const approvePromise = sendEmail({
                 env, to: order.customer_email,
@@ -57,7 +72,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
         await env.DB.prepare(`
             UPDATE orders SET payment_status = 'ProofRejected', staff_feedback = ?, updated_at = datetime('now')
-            WHERE order_number = ?
+            WHERE order_number = ? AND order_status = 'Pending'
         `).bind(reason, orderNumber).run();
 
         const rejectPromise = sendEmail({

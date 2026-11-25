@@ -52,7 +52,7 @@ curl -s -X POST http://localhost:8788/api/checkout/submit \
 |---|--------|---------|
 | 1 | HTTP 状态码 | 200 |
 | 2 | `success` | `true` |
-| 3 | `orderNumber` | 匹配 `/^PM-[A-F0-9]{8}$/` |
+| 3 | `orderNumber` | 匹配 `/^PM-[A-F0-9]{12}$/`（新格式 12 位十六进制；旧 8 位订单仍兼容） |
 | 4 | `finalTotal` | = `(230×2 + 340×1) - 0% = 800.00` + 运费 - 免邮？|
 | 5 | `discountApplied` | `false` |
 | 6 | `payLink` | 非空 URL（OxaPay 返回） |
@@ -169,9 +169,10 @@ curl -s -X POST http://localhost:8788/api/checkout/submit \
 
 ```bash
 # 模拟 OxaPay 支付成功回调（需要先有一个 Pending 订单）
-ORDER_NUM="PM-XXXXXXXX"  # 替换为实际订单号
+ORDER_NUM="PM-XXXXXXXXXXXX"  # 替换为实际订单号（新格式 12 位十六进制）
+TRACK_ID="OXA-TEST-12345"
 
-# 无 HMAC 签名 — 应拒绝或处理（取决于 OXAPAY_API_KEY 是否配置）
+# 无 HMAC 签名 — 应 503（未配置 OXAPAY_WEBHOOK_SECRET）或 401（已配置）
 curl -s -X POST http://localhost:8788/api/checkout/webhook \
   -H "Content-Type: application/json" \
   -d "{
@@ -179,16 +180,20 @@ curl -s -X POST http://localhost:8788/api/checkout/webhook \
     \"status\": \"paid\",
     \"amount\": 800.00,
     \"currency\": \"USD\",
-    \"trackId\": \"OXA-TEST-12345\"
+    \"trackId\": \"$TRACK_ID\"
   }"
 ```
 
 | # | 检查项 | 预期结果 |
 |---|--------|---------|
-| 1 | 无 HMAC 签名时 | 如果 OXAPAY_API_KEY 已配置：401 Invalid signature |
+| 1 | 无 HMAC 签名时 | 未配置 OXAPAY_WEBHOOK_SECRET：503；已配置：401 Invalid signature |
 | 2 | 有有效 HMAC 时 | 订单状态更新为 Paid |
-| 3 | **重放攻击**：再次发送相同回调 | "Already processed" 或 "Order already processed" |
+| 3 | **重放攻击**：再次发送相同回调 | "Already processed"（去重键 = trackId + status + amount） |
 | 4 | DB 状态 | payment_status 保持 'Paid'（未被覆盖） |
+| 5 | **币种校验**：currency 传 "EUR" | 400 拒绝（订单币种为 USD，回调币种必须一致） |
+| 6 | **欠付**：amount 传 1.00 | 订单置 Underpaid，不发货 |
+| 7 | **欠付后补款**：同一 trackId 再发 amount=800.00 | 订单恢复为 Paid（去重键含金额，补款回调不被吞） |
+| 8 | **旧会话守卫**：为同一订单重新生成支付会话（新 trackId）后，用旧 trackId 回调 | 不覆盖新会话状态（UPDATE 带最新 attempt 守卫） |
 
 ---
 
@@ -278,6 +283,41 @@ TOKEN=$(获取 admin token)
 curl -s -H "Authorization: Bearer $TOKEN" http://localhost:8788/api/admin/partners | grep email
 # 预期: 掩码格式如 "sa***h@pepmake.com"
 ```
+
+---
+
+## 场景 8: 安全加固回归（本次审查修复项）
+
+```bash
+# A. Origin 校验: 跨域生成支付链接 — 应 403
+curl -s -X POST http://localhost:8788/api/checkout/pay-link \
+  -H "Content-Type: application/json" \
+  -H "Origin: https://evil.example.com" \
+  -d "{\"orderId\": \"PM-XXXXXXXXXXXX\"}"
+# 预期: 403 Invalid request origin.（无 Origin 头，如邮件链接直接导航，仍放行）
+
+# B. 凭证上传限流: 同一订单 1 小时内第 6 次上传 — 应 429
+curl -s -X POST "http://localhost:8788/api/checkout/upload-proof?orderId=PM-XXXXXXXXXXXX&accessToken=xxx" \
+  -F "proof=@receipt.png"
+# 预期: 第 6 次返回 429 Too many proof uploads.
+
+# C. Admin 手动确认状态守卫: 对已 Abandoned 订单 approve — 应 409
+curl -s -X POST http://localhost:8788/api/admin/manual-confirm \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d "{\"orderNumber\": \"PM-XXXXXXXXXXXX\", \"action\": \"approve\"}"
+# 预期: 409 Order is not in a state that can be approved.
+
+# D. 访问令牌过期: 订单 payment_access_token_expires_at 改为过去后
+#    用 accessToken 查询状态 — 应拒绝
+# 预期: 过期令牌不再返回订单详情（30 天 TTL；历史订单无 expires 值按旧逻辑兼容）
+```
+
+| # | 检查项 | 预期结果 |
+|---|--------|---------|
+| 1 | 跨域 pay-link | 403；同源/无 Origin 正常 |
+| 2 | upload-proof 限流 | 每订单每小时 5 次，超出 429 |
+| 3 | manual-confirm 守卫 | 非 Pending 订单 approve/reject 均拒绝 |
+| 4 | accessToken TTL | 过期令牌失效；legacy 无 expires 记录不受影响 |
 
 ---
 

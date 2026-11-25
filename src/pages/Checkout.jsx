@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
-import { CONTACT_CONFIG, MESSENGER_USERNAME, getRandomWhatsAppNumber } from '../config/contactConfig';
+import { CONTACT_CONFIG, MESSENGER_USERNAME, getRandomWhatsAppAgent } from '../config/contactConfig';
 import '../styles/pages/checkout.css';
 
 // List of supported countries with shipping risk zones
@@ -695,8 +695,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
         // Submit order to backend
         try {
-            // Sync cart before checkout (non-blocking — continue even on conflict)
-            fetch('/api/cart/sync', {
+            // Sync cart before checkout — wait for it so the order reads the synced
+            // cart, but never block checkout on a sync failure.
+            await fetch('/api/cart/sync', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -705,7 +706,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         qty: item.qty,
                     })),
                 }),
-            }).catch(() => {}); // fire-and-forget
+            }).catch(() => {});
 
             const payload = {
                 customerName: name,
@@ -814,8 +815,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
     // Step 2: ask whether the customer accepts crypto; if not, contact us to arrange payment.
     if (showCryptoPrompt) {
-        // WhatsApp: randomly route to one of the two support agents (stable per visit).
-        if (randomWhatsAppRef.current == null) randomWhatsAppRef.current = getRandomWhatsAppNumber();
+        // WhatsApp: randomly route to one of the four support agents (stable per visit).
+        // Only an opaque agent id leaves the browser; the number is resolved server-side.
+        if (randomWhatsAppRef.current == null) randomWhatsAppRef.current = getRandomWhatsAppAgent();
         const orderText = buildOrderText();
         const contactChannels = [
             { label: t('checkout.chWhatsApp'), desc: t('checkout.chWhatsAppDesc'), icon: <WhatsAppIcon />, url: CONTACT_CONFIG.whatsapp.getChatUrl(orderText, randomWhatsAppRef.current) },
@@ -832,26 +834,26 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             }
         };
         return (
-            <section className="page-hero" style={{ padding: '80px 16px 60px 16px', minHeight: '60vh' }}>
-                <div style={{ maxWidth: '520px', margin: '0 auto', textAlign: 'center' }}>
+            <section className="page-hero">
+                <div className="section-container" style={{ maxWidth: '520px' }}>
                     <div style={{ fontSize: '3rem', marginBottom: '12px' }}>₿</div>
-                    <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                    <h2 className="page-title">
                         {t('checkout.cryptoTitle')}
                     </h2>
-                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.7, marginBottom: '20px' }}>
+                    <p className="page-subtitle">
                         {t('checkout.cryptoDesc')}
                     </p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '14px', backgroundColor: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.28)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.88rem', color: 'var(--text-primary)', textAlign: 'left', marginBottom: '18px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '14px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', fontSize: '0.88rem', color: 'var(--text-primary)', textAlign: 'left', marginBottom: '18px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 600 }}>
-                            <span style={{ fontSize: '1.2rem' }}>⚡</span>
+                            
                             <span dangerouslySetInnerHTML={{ __html: t('checkout.cryptoFaster') }} />
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 600 }}>
-                            <span style={{ fontSize: '1.2rem' }}>🎁</span>
+                            
                             <span dangerouslySetInnerHTML={{ __html: t('checkout.cryptoGift') }} />
                         </div>
                     </div>
-                    <div style={{ padding: '14px 20px', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                    <div style={{ padding: '14px 20px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
                         <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>{t('checkout.orderTotal')}</span>
                         <span style={{ fontSize: '1.25rem', fontWeight: 800 }}>${(Number(finalTotal) || 0).toFixed(2)} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>USD</span></span>
                     </div>
@@ -864,13 +866,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     >
                         {isLoadingPayment ? t('checkout.processing') : t('checkout.yesPayCrypto')}
                     </button>
-                    <div style={{ marginTop: '28px', paddingTop: '24px', borderTop: '1px solid var(--border-color)' }}>
+                    <div style={{ marginTop: '28px', paddingTop: '24px', borderTop: '1px solid var(--border-light)' }}>
                         <button
                             type="button"
                             onClick={copyOrder}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 22px', fontWeight: 700, fontSize: '0.9rem', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)', cursor: 'pointer', marginBottom: '16px' }}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 22px', fontWeight: 700, fontSize: '0.9rem', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', cursor: 'pointer', marginBottom: '16px' }}
                         >
-                            {orderCopied ? `✓ ${t('checkout.copied')}` : `📋 ${t('checkout.copyOrder')}`}
+                            {orderCopied ? `✓ ${t('checkout.copied')}` : `${t('checkout.copyOrder')}`}
                         </button>
                         <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.7, marginBottom: '16px' }}>
                             {t('checkout.contactHint')}
@@ -882,7 +884,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     href={c.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', textDecoration: 'none', color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.9rem' }}
+                                    style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', textDecoration: 'none', color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.9rem' }}
                                 >
                                     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '34px', height: '34px', borderRadius: '8px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}>{c.icon}</span>
                                     <span style={{ textAlign: 'left' }}>
@@ -911,11 +913,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         // Manual (Wise/PayPal) payments are no longer supported — crypto only.
         if (isManual) {
             return (
-                <section className="page-hero" style={{ padding: '80px 16px 60px 16px', minHeight: '60vh' }}>
-                    <div style={{ maxWidth: '520px', margin: '0 auto', textAlign: 'center', color: 'var(--text-primary)' }}>
-                        <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📤</div>
-                        <h2 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '8px' }}>{t('checkout.manualUnsupported')}</h2>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6 }}>{t('checkout.manualUnsupportedBody')}</p>
+                <section className="page-hero">
+                    <div className="section-container" style={{ maxWidth: '520px' }}>
+                        <h2 className="page-title">{t('checkout.manualUnsupported')}</h2>
+                        <p className="page-subtitle">{t('checkout.manualUnsupportedBody')}</p>
                     </div>
                 </section>
             );
@@ -935,25 +936,25 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             return (
                 <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
                     <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
-                        <div className="success-card-panel" style={{ padding: '40px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
-                            <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: 'rgba(16, 185, 129, 0.12)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.8rem', margin: '0 auto 20px auto', boxShadow: '0 0 30px rgba(16, 185, 129, 0.2)' }}>
+                        <div className="card is-static success-card-panel" style={{ padding: '40px' }}>
+                            <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: 'rgba(15, 118, 110, 0.12)', color: 'var(--accent-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.8rem', margin: '0 auto 20px auto', boxShadow: '0 0 30px rgba(15, 118, 110, 0.2)' }}>
                                 ✓
                             </div>
                             <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                Payment Successful! 🎉
+                                Payment Successful!
                             </h2>
                             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
                                 Your payment has been confirmed. We're now processing your order.
                             </p>
 
                             {/* Order Summary Card */}
-                            <div style={{ textAlign: 'left', padding: '20px 24px', backgroundColor: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)', marginBottom: '24px' }}>
-                                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-color)' }}>
-                                    📋 Order Summary
+                            <div className="card is-static" style={{ textAlign: 'left', padding: '20px 24px', marginBottom: '24px' }}>
+                                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-light)' }}>
+                                    Order Summary
                                 </div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.85rem' }}>
                                     <span style={{ color: 'var(--text-muted)' }}>Order Number:</span>
-                                    <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontFamily: 'monospace' }}>{orderNum}</span>
+                                    <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>{orderNum}</span>
                                 </div>
                                 {orderInfo?.finalTotal && (
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.85rem' }}>
@@ -963,9 +964,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 )}
                                 {orderInfo?.shippingCountry && (
                                     <>
-                                        <div style={{ borderTop: '1px dashed var(--border-color)', margin: '12px 0', paddingTop: '12px' }}>
+                                        <div style={{ borderTop: '1px dashed var(--border-light)', margin: '12px 0', paddingTop: '12px' }}>
                                             <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '10px' }}>
-                                                🚚 Shipping Information
+                                                Shipping Information
                                             </div>
                                             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                                                 {orderInfo.shippingAddress && <div>{orderInfo.shippingAddress}</div>}
@@ -975,8 +976,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 </div>
                                             </div>
                                         </div>
-                                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '12px', padding: '10px 14px', backgroundColor: 'rgba(13, 148, 136, 0.04)', borderRadius: 'var(--border-radius-sm)', border: '1px solid rgba(13, 148, 136, 0.1)' }}>
-                                            📬 Your order is being prepared for shipment. You will receive a tracking number via email once dispatched.
+                                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '12px', padding: '10px 14px', backgroundColor: 'var(--bg-primary)', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-light)' }}>
+                                            Your order is being prepared for shipment. You will receive a tracking number via email once dispatched.
                                         </div>
                                     </>
                                 )}
@@ -1010,7 +1011,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             return (
                 <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
                     <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
-                        <div className="success-card-panel" style={{ padding: '40px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
+                        <div className="card is-static success-card-panel" style={{ padding: '40px' }}>
                             <div style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', margin: '0 auto 24px auto' }}>{sm.icon}</div>
                             <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>{sm.title}</h2>
                             <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '24px' }}>{sm.desc}</p>
@@ -1028,8 +1029,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         return (
             <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
                 <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
-                    <div className="success-card-panel" style={{ padding: '40px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-md)' }}>
-                        <div className="success-icon" style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', margin: '0 auto 24px auto' }}>✓</div>
+                    <div className="card is-static success-card-panel" style={{ padding: '40px' }}>
+                        <div className="success-icon" style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: 'rgba(15, 118, 110, 0.1)', color: 'var(--accent-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', margin: '0 auto 24px auto' }}>✓</div>
                         <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
                             {returnOrderId ? 'Waiting for Payment Confirmation' : 'Order Submitted Successfully'}
                         </h2>
@@ -1041,12 +1042,12 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                         {/* Referral sharing section */}
                         {customerRef && (
-                            <div style={{ margin: '0 0 28px 0', padding: '24px', backgroundColor: 'rgba(16, 185, 129, 0.04)', borderRadius: 'var(--border-radius-md)', border: '1px dashed rgba(16, 185, 129, 0.3)' }}>
-                                <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#10b981', marginBottom: '8px' }}>
-                                    🎁 Share & Earn
+                            <div style={{ margin: '0 0 28px 0', padding: '24px', backgroundColor: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px dashed var(--border-light)' }}>
+                                <h4 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                                    Share & Earn
                                 </h4>
                                 <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px', lineHeight: '1.5' }}>
-                                    Your referral code <strong style={{ fontFamily: 'monospace', color: '#10b981' }}>{customerRef}</strong> is active.
+                                    Your referral code <strong style={{ fontFamily: 'monospace', color: 'var(--text-primary)' }}>{customerRef}</strong> is active.
                                     Share it with colleagues — they get a discount, and you earn rewards on future orders.
                                 </p>
                                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -1058,7 +1059,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             showToast('Referral link copied!');
                                         }}
                                     >
-                                        📋 Copy Referral Link
+                                        Copy Referral Link
                                     </button>
                                     {whatsappMsg && (
                                         <a
@@ -1068,7 +1069,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             className="btn btn-secondary btn-sm"
                                             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                                         >
-                                            💬 Share via WhatsApp
+                                            Share via WhatsApp
                                         </a>
                                     )}
                                 </div>
@@ -1077,9 +1078,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                         {/* Become a partner nudge (if not already partner and no ref) */}
                         {!customerRef && !isPartnerLogged && (
-                            <div style={{ margin: '0 0 28px 0', padding: '20px', backgroundColor: 'rgba(14, 165, 233, 0.04)', borderRadius: 'var(--border-radius-md)', border: '1px dashed rgba(14, 165, 233, 0.2)' }}>
+                            <div style={{ margin: '0 0 28px 0', padding: '20px', backgroundColor: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px dashed var(--border-light)' }}>
                                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
-                                    💡 Love our products? <strong>Become a partner</strong> — refer friends and earn commission on every order.
+                                    Love our products? <strong>Become a partner</strong> — refer friends and earn commission on every order.
                                 </p>
                                 <Link to="/signup" className="btn btn-primary btn-sm">Join Partner Program</Link>
                             </div>
@@ -1099,13 +1100,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const CartEmptyOrRecovery = () => {
         if (pendingRecovery) {
             return (
-                <div style={{ padding: '60px 20px', textAlign: 'center', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)' }}>
+                <div className="card is-static" style={{ padding: '60px 20px', textAlign: 'center' }}>
                     <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📋</div>
                     <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>
                         You have an unpaid order
                     </h3>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '6px' }}>
-                        Order <strong style={{ color: 'var(--accent-color)' }}>{pendingRecovery.orderId}</strong>
+                        Order <strong style={{ color: 'var(--text-primary)' }}>{pendingRecovery.orderId}</strong>
                     </p>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '24px' }}>
                         ${parseFloat(pendingRecovery.finalTotal || 0).toFixed(2)} USD via {pendingRecovery.paymentMethod}
@@ -1113,17 +1114,17 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     </p>
                     <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
                         <button onClick={handleResumeRecovery} className="btn btn-primary">
-                            {pendingRecovery.paymentStatus === 'ProofSubmitted' ? '📤 View Progress' : '💳 Complete Payment'}
+                            {pendingRecovery.paymentStatus === 'ProofSubmitted' ? 'View Progress' : 'Complete Payment'}
                         </button>
                         <button onClick={handleDismissRecovery} className="btn btn-secondary">
-                            🛒 Start New Order
+                            Start New Order
                         </button>
                     </div>
                 </div>
             );
         }
         return (
-            <div style={{ padding: '60px 20px', textAlign: 'center', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)' }}>
+            <div className="card is-static" style={{ padding: '60px 20px', textAlign: 'center' }}>
                 <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🛒</div>
                 <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>Your quote list is empty</h3>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>Choose peptide specifications from our catalogue to calculate your shipping quote.</p>
@@ -1139,7 +1140,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 <meta name="description" content="Complete your peptide order securely. Review your cart, enter shipping details, apply promo codes, and pay via encrypted OxaPay gateway." />
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
-            <section className="checkout-page-section" style={{ padding: '100px 0 60px 0' }}>
+            <section className="page-hero">
+                <div className="section-container">
+                    <h1 className="page-title">Checkout & Customs Quota</h1>
+                </div>
+            </section>
+
+            <section className="checkout-page-section">
             {/* GAP #35: Embedded OxaPay Payment Iframe Modal */}
             {redirectingModal && (
                 <div style={{
@@ -1156,14 +1163,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         maxHeight: paymentIframeUrl ? '90vh' : 'auto',
                         boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
                         overflow: 'hidden',
-                        border: '1px solid var(--border-color)',
+                        border: '1px solid var(--border-light)',
                         display: 'flex', flexDirection: 'column'
                     }}>
                         {/* Header bar */}
                         <div style={{
-                            padding: '14px 20px', borderBottom: '1px solid var(--border-color)',
+                            padding: '14px 20px', borderBottom: '1px solid var(--border-light)',
                             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                            backgroundColor: 'var(--bg-secondary)'
+                            backgroundColor: 'var(--bg-primary)'
                         }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <span style={{ fontSize: '1.1rem' }}>🔒</span>
@@ -1202,7 +1209,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 <div style={{
                                     width: '48px', height: '48px', borderRadius: '50%',
                                     backgroundColor: 'rgba(13, 148, 136, 0.1)',
-                                    color: 'var(--accent-color)', fontSize: '1.5rem',
+                                    color: 'var(--text-muted)', fontSize: '1.5rem',
                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                                     margin: '0 auto 20px auto'
                                 }}>
@@ -1220,7 +1227,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     fontSize: '0.85rem', border: '1px solid var(--border-color)'
                                 }}>
                                     <div style={{ color: 'var(--text-muted)', marginBottom: '4px' }}>Order Reference:</div>
-                                    <div style={{ color: '#10b981', fontWeight: 700, fontSize: '1.1rem', fontFamily: 'monospace' }}>
+                                    <div style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.1rem', fontFamily: 'monospace' }}>
                                         {redirectingModal.orderNumber}
                                     </div>
                                     {redirectingModal.finalTotal && (
@@ -1271,7 +1278,6 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             `}</style>
 
             <div className="section-container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 16px' }}>
-                <h1 className="page-title" style={{ marginBottom: '24px', fontSize: isMobile ? '1.5rem' : '2rem' }}>Checkout & Customs Quota</h1>
 
                 {cart.length === 0 ? (
                     <CartEmptyOrRecovery />
@@ -1280,11 +1286,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         
                         {/* LEFT COLUMN: Shipping Form */}
                         <div className="checkout-left-form">
-                            <div className="checkout-form-panel" style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', padding: isMobile ? '20px' : '32px', boxShadow: 'var(--shadow-sm)' }}>
+                            <div className="card checkout-form-panel" style={{ padding: isMobile ? '20px' : '32px' }}>
 
                                 {isRenew && renewOrderId && (
-                                    <div style={{ marginBottom: '20px', padding: '14px 18px', backgroundColor: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: 'var(--border-radius-sm)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                                        <span style={{ fontSize: '1.2rem' }}>🔄</span>
+                                    <div style={{ marginBottom: '20px', padding: '14px 18px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                                        
                                         <span>
                                             <strong style={{ color: 'var(--text-primary)' }}>Resuming unpaid order {renewOrderId}.</strong>
                                             {' '}You can modify the form below before submitting.
@@ -1297,8 +1303,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     <div style={{
                                         marginBottom: '20px',
                                         padding: '14px 18px',
-                                        backgroundColor: 'rgba(13, 148, 136, 0.06)',
-                                        border: '1px solid rgba(13, 148, 136, 0.2)',
+                                        backgroundColor: 'var(--bg-primary)',
+                                        border: '1px solid var(--border-light)',
                                         borderRadius: 'var(--border-radius-sm)',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -1309,8 +1315,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         flexWrap: 'wrap'
                                     }}>
                                         <span>
-                                            📋 You have an unpaid order{' '}
-                                            <strong style={{ color: 'var(--accent-color)' }}>{pendingRecovery.orderId}</strong>
+                                            You have an unpaid order{' '}
+                                            <strong style={{ color: 'var(--text-primary)' }}>{pendingRecovery.orderId}</strong>
                                             {' '}({pendingRecovery.paymentMethod}, ${parseFloat(pendingRecovery.finalTotal || 0).toFixed(2)}
                                             {pendingRecovery.paymentStatus === 'ProofSubmitted' ? ', awaiting review' : ''})
                                         </span>
@@ -1324,8 +1330,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                     fontWeight: 700,
                                                     borderRadius: 'var(--border-radius-sm)',
                                                     border: 'none',
-                                                    backgroundColor: 'var(--accent-color)',
-                                                    color: '#fff',
+                                                    backgroundColor: 'var(--text-primary)',
+                                                    color: 'var(--bg-primary)',
                                                     cursor: 'pointer',
                                                     whiteSpace: 'nowrap'
                                                 }}
@@ -1353,8 +1359,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     </div>
                                 )}
 
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px' }}>
-                                    <span style={{ width: '4px', height: '18px', backgroundColor: 'var(--primary-color)', borderRadius: '2px', display: 'inline-block' }}></span>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px', borderBottom: '1px solid var(--border-light)', paddingBottom: '16px' }}>
+                                    <span style={{ width: '4px', height: '18px', backgroundColor: 'var(--text-primary)', borderRadius: '2px', display: 'inline-block' }}></span>
                                     <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>{t('checkout.formHeading')}</h3>
                                 </div>
 
@@ -1417,7 +1423,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                                         {/* Searchable Country Selector Dropdown */}
                                         <div className="form-group" style={{ position: 'relative' }} ref={dropdownRef}>
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.9rem', fontWeight: 700, color: 'var(--accent-color)' }}>📍 Please Select Your Country *</label>
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}> Please Select Your Country *</label>
                                             <div
                                                 className="search-country-input-wrap"
                                                 style={{ position: 'relative', display: 'flex', alignItems: 'center' }}
@@ -1462,8 +1468,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                         left: 0,
                                                         right: 0,
                                                         zIndex: 100,
-                                                        backgroundColor: 'var(--bg-secondary)',
-                                                        border: '1px solid var(--border-color)',
+                                                        backgroundColor: 'var(--bg-primary)',
+                                                        border: '1px solid var(--border-light)',
                                                         borderRadius: 'var(--border-radius-md)',
                                                         boxShadow: 'var(--shadow-md)',
                                                         maxHeight: '220px',
@@ -1487,8 +1493,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                                     padding: '10px 14px',
                                                                     fontSize: '0.9rem',
                                                                     cursor: 'pointer',
-                                                                    borderBottom: '1px solid var(--border-color)',
-                                                                    backgroundColor: selectedCountry?.code === c.code ? 'rgba(16, 185, 129, 0.08)' : 'transparent',
+                                                                    borderBottom: '1px solid var(--border-light)',
+                                                                    backgroundColor: selectedCountry?.code === c.code ? 'rgba(15, 118, 110, 0.08)' : 'transparent',
                                                                     transition: 'background-color 0.2s'
                                                                 }}
                                                                 className="country-option"
@@ -1552,7 +1558,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                     }}
                                                 />
                                                 {isRefPreFilled && (
-                                                    <span style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#10b981', fontSize: '1rem' }} title="Referred by partner (Locked)">
+                                                    <span style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--accent-ink)', fontSize: '1rem' }} title="Referred by partner (Locked)">
                                                         🔒
                                                     </span>
                                                 )}
@@ -1562,7 +1568,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             {isValidatingPromo ? (
                                                 <span style={{ color: 'var(--text-secondary)' }}>Validating...</span>
                                             ) : appliedPromo ? (
-                                                <span style={{ color: '#10b981', fontWeight: 600 }}>
+                                                <span style={{ color: 'var(--accent-ink)', fontWeight: 600 }}>
                                                     ✓ Verified: {Math.round(appliedPromo.discountRate * 100)}% Off ({appliedPromo.partnerName})
                                                 </span>
                                             ) : promoError ? (
@@ -1615,10 +1621,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         gap: '6px',
                                         fontSize: '0.82rem',
                                         fontWeight: 700,
-                                        color: 'var(--accent-color)',
+                                        color: 'var(--accent-ink)',
                                         textAlign: 'center'
                                     }}>
-                                        🛡️ Not 99%+ Pure? Full Refund. Instantly.
+                                        Not 99%+ Pure? Full Refund. Instantly.
                                     </div>
 
                                     {/* Centered Submit Button */}
@@ -1653,7 +1659,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                         {/* RIGHT COLUMN: Sticky Order Summary & Price Breakdown */}
                         <div className="checkout-right-summary">
-                            <div className="checkout-table-panel" style={{ backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-lg)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
+                            <div className="card is-static checkout-table-panel" style={{ padding: '24px' }}>
                                 <div 
                                     className="summary-header"
                                     onClick={() => isMobile && setIsSummaryExpanded(!isSummaryExpanded)}
@@ -1661,20 +1667,20 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         display: 'flex', 
                                         justifyContent: 'space-between', 
                                         alignItems: 'center', 
-                                        borderBottom: '1px solid var(--border-color)', 
+                                        borderBottom: '1px solid var(--border-light)', 
                                         paddingBottom: '16px', 
                                         marginBottom: '16px',
                                         cursor: isMobile ? 'pointer' : 'default' 
                                     }}
                                 >
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                        <span style={{ width: '4px', height: '18px', backgroundColor: '#10b981', borderRadius: '2px', display: 'inline-block' }}></span>
+                                        <span style={{ width: '4px', height: '18px', backgroundColor: 'var(--text-primary)', borderRadius: '2px', display: 'inline-block' }}></span>
                                         <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>
                                             {isMobile ? t('checkout.showSummary') : t('checkout.quoteDetails')}
                                         </h3>
                                     </div>
                                     {isMobile && (
-                                        <span style={{ fontSize: '0.85rem', color: '#10b981', fontWeight: 600 }}>
+                                        <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 600 }}>
                                             ${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })} {isSummaryExpanded ? '▴' : '▾'}
                                         </span>
                                     )}
@@ -1684,11 +1690,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 {(!isMobile || isSummaryExpanded) && (
                                     <div className="summary-items-list" style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '20px' }}>
                                         {cart.map((item, index) => (
-                                            <div key={index} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', borderBottom: '1px solid var(--border-color-light, rgba(255,255,255,0.05))' }}>
+                                            <div key={index} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', borderBottom: '1px solid var(--border-light)' }}>
                                                 <div style={{ paddingRight: '12px' }}>
                                                     <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{item.name}</div>
                                                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                                                        <span style={{ fontFamily: 'monospace', fontWeight: 600, backgroundColor: 'rgba(16, 185, 129, 0.08)', color: '#10b981', padding: '1px 5px', borderRadius: '3px' }}>
+                                                        <span style={{ fontFamily: 'monospace', fontWeight: 600, backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-muted)', padding: '1px 5px', borderRadius: '3px' }}>
                                                             {getCatNo(item)}
                                                         </span>
                                                         <span>{item.spec}</span>
@@ -1696,7 +1702,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                     </div>
                                                 </div>
                                                 <div style={{ textAlign: 'right', minWidth: '80px' }}>
-                                                    <div style={{ fontWeight: 700, color: '#10b981', fontSize: '0.9rem' }}>
+                                                    <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.9rem' }}>
                                                         ${(item.price * item.qty).toFixed(2)}
                                                     </div>
                                                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -1715,7 +1721,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>${cartTotalPrice.toFixed(2)}</span>
                                     </div>
                                     {appliedPromo && discountAmount > 0 && (
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#10b981' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-primary)' }}>
                                             <span>Promo Discount ({Math.round(appliedPromo.discountRate * 100)}%):</span>
                                             <span style={{ fontWeight: 600 }}>-${discountAmount.toFixed(2)}</span>
                                         </div>
@@ -1728,7 +1734,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         <span>Estimated Shipping:</span>
                                         {shippingFee !== null ? (
                                             <div style={{ textAlign: 'right' }}>
-                                                <span style={{ color: shippingInfo?.isFreeShipping ? '#10b981' : 'var(--text-primary)', fontWeight: 600 }}>
+                                                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
                                                     {shippingInfo?.isFreeShipping ? 'FREE' : `$${shippingFee.toFixed(2)}`}
                                                 </span>
                                                 {shippingInfo?.rule && (
@@ -1749,13 +1755,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         <div style={{
                                             margin: '6px 0',
                                             padding: '12px',
-                                            backgroundColor: 'rgba(16, 185, 129, 0.05)',
-                                            border: '1px dashed rgba(16, 185, 129, 0.3)',
+                                            backgroundColor: 'rgba(15, 118, 110, 0.05)',
+                                            border: '1px dashed rgba(15, 118, 110, 0.3)',
                                             borderRadius: 'var(--border-radius-md)'
                                         }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                <label htmlFor="apply-credit-cb" style={{ fontSize: '0.85rem', color: '#10b981', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                    🎁 Offset with Store Credit
+                                                <label htmlFor="apply-credit-cb" style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                    Offset with Store Credit
                                                     {partnerBalanceLoaded ? (
                                                         <span>({partnerBalance > 0 ? `$${partnerBalance.toFixed(2)}` : 'No balance'})</span>
                                                     ) : (
@@ -1780,15 +1786,15 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     )}
 
                                     {useCredit && creditOffset > 0 && (
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#10b981', fontWeight: 600 }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 600 }}>
                                             <span>Store Credit Applied:</span>
                                             <span>-${creditOffset.toFixed(2)}</span>
                                         </div>
                                     )}
 
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px', borderTop: '1px dashed var(--border-color)', paddingTop: '16px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px', borderTop: '1px dashed var(--border-light)', paddingTop: '16px' }}>
                                         <span>Total Price:</span>
-                                        <span style={{ color: '#10b981' }}>${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                        <span style={{ color: 'var(--text-primary)' }}>${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1810,7 +1816,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 <div style={{
                     background: 'var(--bg-primary)', borderRadius: 'var(--border-radius-lg)',
                     padding: '32px', maxWidth: '480px', width: '100%',
-                    boxShadow: '0 20px 50px rgba(0,0,0,0.3)', border: '1px solid var(--border-color)'
+                    boxShadow: 'var(--shadow-md)', border: '1px solid var(--border-light)'
                 }}>
                     <h3 style={{ margin: '0 0 8px 0', fontFamily: 'var(--font-heading)', fontSize: '1.3rem' }}>
                         Merge Shopping Carts?
@@ -1890,19 +1896,19 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
             <div style={{ padding: '36px 24px', textAlign: 'center' }}>
                 <div style={{
                     width: '80px', height: '80px', borderRadius: '50%',
-                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                    color: '#10b981', fontSize: '2.8rem',
+                    backgroundColor: 'rgba(15, 118, 110, 0.12)',
+                    color: 'var(--accent-ink)', fontSize: '2.8rem',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     margin: '0 auto 20px auto',
-                    boxShadow: '0 0 30px rgba(16, 185, 129, 0.2)'
+                    boxShadow: '0 0 30px rgba(15, 118, 110, 0.2)'
                 }}>
                     ✓
                 </div>
                 <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '10px' }}>
-                    🎉 Payment Successful!
+                    Payment Successful!
                 </h3>
                 <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '20px' }}>
-                    Thank you! Your payment for order <strong style={{ color: 'var(--accent-color)' }}>{orderNumber}</strong> has been confirmed.
+                    Thank you! Your payment for order <strong style={{ color: 'var(--text-primary)' }}>{orderNumber}</strong> has been confirmed.
                 </p>
                 <div style={{
                     backgroundColor: 'var(--bg-tertiary)', padding: '16px 20px',
@@ -1912,7 +1918,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                         <span style={{ color: 'var(--text-muted)' }}>Order:</span>
-                        <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontFamily: 'monospace' }}>{orderNumber}</span>
+                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>{orderNumber}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span style={{ color: 'var(--text-muted)' }}>Amount Paid:</span>
@@ -1920,19 +1926,19 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     </div>
                 </div>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.5, maxWidth: '400px', margin: '0 auto 24px auto' }}>
-                    📬 Your order is being prepared for shipment. You will receive a tracking number via email once dispatched.
+                    Your order is being prepared for shipment. You will receive a tracking number via email once dispatched.
                 </p>
-                <div style={{ marginBottom: '16px', padding: '16px 18px', backgroundColor: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 'var(--border-radius-md)', textAlign: 'left', maxWidth: '400px', margin: '0 auto 16px auto' }}>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px' }}>🙌 Share &amp; earn</div>
+                <div style={{ marginBottom: '16px', padding: '16px 18px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', textAlign: 'left', maxWidth: '400px', margin: '0 auto 16px auto' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px' }}>Share &amp; earn</div>
                     <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 10px 0' }}>
                         Refer a friend and you <strong>both</strong> get a discount. Peptide stock moves fast — earn on your network:
                     </p>
-                    <a href="/partner" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', padding: '9px 18px', fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', backgroundColor: '#f59e0b', borderRadius: 'var(--border-radius-sm)', textDecoration: 'none' }}>
+                    <a href="/partner" target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
                         Become a Partner &amp; Start Saving →
                     </a>
                 </div>
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.6 }}>
-                    Reorder anytime from our <a href="/products" style={{ color: 'var(--accent-color)', fontWeight: 600, textDecoration: 'none' }}>catalogue</a>. Questions? Reply to your order email or reach support.
+                    Reorder anytime from our <a href="/products" style={{ color: 'var(--text-primary)', fontWeight: 600, textDecoration: 'underline' }}>catalogue</a>. Questions? Reply to your order email or reach support.
                 </p>
                 <button
                     type="button"
@@ -2023,10 +2029,10 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
             <div style={{
                 width: '64px', height: '64px', borderRadius: '50%',
                 backgroundColor: 'rgba(13, 148, 136, 0.1)',
-                color: 'var(--accent-color)', fontSize: '1.2rem',
+                color: 'var(--text-muted)', fontSize: '1.2rem',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 margin: '0 auto 20px auto',
-                border: '2px solid var(--accent-color)'
+                border: '2px solid var(--border-color)'
             }}>
                 <span className="spinner-border" style={{ display: 'inline-block', width: '20px', height: '20px', border: '2px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
             </div>
@@ -2034,7 +2040,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                 Payment Required
             </h3>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.5 }}>
-                Your order <strong style={{ color: 'var(--accent-color)' }}>{orderNumber}</strong> is ready for payment.
+                Your order <strong style={{ color: 'var(--text-primary)' }}>{orderNumber}</strong> is ready for payment.
             </p>
             <div style={{
                 backgroundColor: 'var(--bg-tertiary)', padding: '16px 20px',
@@ -2044,7 +2050,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                     <span style={{ color: 'var(--text-muted)' }}>Order:</span>
-                    <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontFamily: 'monospace' }}>{orderNumber}</span>
+                    <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>{orderNumber}</span>
                 </div>
                 {finalTotal && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -2067,11 +2073,11 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     marginBottom: '16px'
                 }}
             >
-                🔗 Pay Now via OxaPay
+                Pay Now via OxaPay
             </a>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.5, maxWidth: '400px', margin: '0 auto' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '4px' }}>
-                    <span className="spinner-border" style={{ display: 'inline-block', width: '10px', height: '10px', border: '2px solid var(--accent-color)', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
+                    <span className="spinner-border" style={{ display: 'inline-block', width: '10px', height: '10px', border: '2px solid var(--border-color)', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
                     <span>Waiting for payment confirmation...</span>
                 </div>
                 <p style={{ margin: '0' }}>Auto-detects payment every 5 seconds. The page will update automatically once confirmed.</p>

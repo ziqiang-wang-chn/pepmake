@@ -1,7 +1,7 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { sha256Hex, timingSafeEqualHex } from '../../_utils/crypto.js';
 import { sendEmail, paymentReceivedEmail, staffNotifyPaymentHtml, sendStaffNotification } from '../../_utils/email.js';
-import { getSiteUrl } from '../../_utils/site-config.js';
+import { getConfig, getSiteUrl } from '../../_utils/site-config.js';
 import { ensurePaymentCartSchema } from '../../_utils/schema.js';
 import { getNumber } from '../../_utils/site-config.js';
 import { loadCart, replaceCartItems } from '../../_utils/cart.js';
@@ -60,7 +60,7 @@ export async function onRequestPost(context) {
         const orderNumber = String(payload.orderId || payload.order_id || '').trim();
         const trackId = String(payload.trackId || payload.track_id || payload.payment_id || '').trim();
         const status = String(payload.status || payload.payment_status || '').trim().toLowerCase();
-        if (!/^PM-[A-F0-9]{8}$/.test(orderNumber) || !trackId || !status) {
+        if (!/^PM-[A-F0-9]{8,12}$/.test(orderNumber) || !trackId || !status) {
             return errorResponse('Invalid webhook payload.', 400);
         }
 
@@ -83,14 +83,17 @@ export async function onRequestPost(context) {
         let amountCents = null;
         if (paidStatuses.has(status)) {
             const amount = Number(payload.amount);
-            if (!Number.isFinite(amount) || amount <= 0 || currency !== 'USD') {
+            const expectedCurrency = String(attempt.currency || 'USD').toUpperCase();
+            if (!Number.isFinite(amount) || amount <= 0 || currency !== expectedCurrency) {
                 return errorResponse('Invalid payment amount or currency.', 400);
             }
             amountCents = Math.round(amount * 100);
         }
 
         const provider = await getConfig(env, 'PAYMENT_PROVIDER') || 'OxaPay';
-        const eventKey = `${trackId}:${status}`;
+        // Include the amount so an Underpaid event for the same trackId does not
+        // swallow the later Paid callback when the customer tops up the difference.
+        const eventKey = `${trackId}:${status}:${amountCents}`;
         const payloadHash = await sha256Hex(rawBody);
         const eventStatement = env.DB.prepare(`
             INSERT OR IGNORE INTO payment_webhook_events
@@ -116,7 +119,9 @@ export async function onRequestPost(context) {
                     env.DB.prepare(`
                         UPDATE orders SET payment_status = 'Underpaid', updated_at = datetime('now')
                         WHERE id = ? AND order_status = 'Pending'
-                    `).bind(order.id),
+                          AND NOT EXISTS (SELECT 1 FROM payment_attempts pa
+                                          WHERE pa.order_id = orders.id AND pa.id > ?)
+                    `).bind(order.id, attempt.id),
                 ]);
                 if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
                 return jsonResponse({ success: true, message: 'Payment recorded as underpaid.' });
@@ -175,7 +180,9 @@ export async function onRequestPost(context) {
                 UPDATE orders
                 SET payment_status = ?, pay_link = NULL, payment_id = NULL, updated_at = datetime('now')
                 WHERE id = ? AND order_status = 'Pending'
-            `).bind(nextStatus, order.id),
+                  AND NOT EXISTS (SELECT 1 FROM payment_attempts pa
+                                  WHERE pa.order_id = orders.id AND pa.id > ?)
+            `).bind(nextStatus, order.id, attempt.id),
         ]);
         if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
         return jsonResponse({ success: true, message: `Payment marked ${nextStatus}.` });

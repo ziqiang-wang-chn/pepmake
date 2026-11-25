@@ -40,12 +40,12 @@ const processSteps = [
 ];
 
 const standardCards = [
-    { image: "/chejian/chejian-2.webp?v=3" },
-    { image: "/chejian/chejian-9.webp?v=3" },
-    { image: "/chejian/chejian-6.webp?v=3" },
-    { image: "/chejian/chejian-7.webp?v=3" },
-    { image: "/chejian/chejian-8.webp?v=3" },
-    { image: "/chejian/chejian-3.webp?v=3" }
+    { image: '/chejian/chejian-2', capKey: 'home.cleanroomCap1' },
+    { image: '/chejian/chejian-9', capKey: 'home.cleanroomCap2' },
+    { image: '/chejian/chejian-8', capKey: 'home.cleanroomCap3' },
+    { image: '/chejian/chejian-3', capKey: 'home.cleanroomCap4' },
+    { image: '/chejian/chejian-6', capKey: 'home.cleanroomCap5' },
+    { image: '/chejian/chejian-7', capKey: 'home.cleanroomCap6' }
 ];
 
 const hotProductsData = [
@@ -120,6 +120,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [viewportWidth, partners.length]);
     const heroCardRef = useRef(null);
+    const heroRectRef = useRef(null);
     const [lightboxImage, setLightboxImage] = useState(null);
 
     // Callback ref: fires when the chart element mounts.
@@ -195,7 +196,13 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
     const handleHeroMouseMove = (e) => {
         if (!heroCardRef.current) return;
-        const rect = heroCardRef.current.getBoundingClientRect();
+        // Cache the rect on mouse-enter (set in the JSX onMouseEnter below) instead of
+        // forcing a synchronous layout read on every mousemove (Lighthouse: forced reflow).
+        let rect = heroRectRef.current;
+        if (!rect) {
+            rect = heroCardRef.current.getBoundingClientRect();
+            heroRectRef.current = rect;
+        }
         const x = e.clientX - rect.left - rect.width / 2;
         const y = e.clientY - rect.top - rect.height / 2;
         const rotateX = (-y / rect.height) * 12;
@@ -206,6 +213,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
     const handleHeroMouseLeave = () => {
         if (!heroCardRef.current) return;
+        heroRectRef.current = null;
         heroCardRef.current.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
         heroCardRef.current.style.transition = 'transform 0.5s ease-out';
     };
@@ -256,14 +264,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
         }, 6000);
         return () => clearInterval(interval);
     }, []);
-
-    useEffect(() => {
-        const slideInterval = setInterval(() => {
-            setActiveSlide((prev) => (prev + 1) % standardCards.length);
-        }, 4000);
-        return () => clearInterval(slideInterval);
-    }, []);
-
 
     useEffect(() => {
         if (window.location.hash.includes('assurance')) {
@@ -423,10 +423,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                     <span className="feature-label">{t('home.heroFeat1')}</span>
                                 </div>
                                 <div className="hero-feature-item">
-                                    <span className="feature-num">HPLC</span>
-                                    <span className="feature-label">{t('home.heroFeat2')}</span>
-                                </div>
-                                <div className="hero-feature-item">
                                     <span className="feature-num">24h</span>
                                     <span className="feature-label">{t('home.heroFeat3')}</span>
                                 </div>
@@ -437,11 +433,12 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             </div>
                         </div>
 
-                        {/* Right Column: Realistic PEPMAKE Research Kit Photo & Floating Tech Badges with 3D Tilt Effect */}
+                        {/* Right Column: Research Kit Photo + Static Spec Plate with 3D Tilt Effect */}
                         <div className="hero-visual">
                             <div 
                                 ref={heroCardRef}
                                 className="hero-3d-card"
+                                onMouseEnter={() => { if (heroCardRef.current) heroRectRef.current = heroCardRef.current.getBoundingClientRect(); }}
                                 onMouseMove={handleHeroMouseMove}
                                 onMouseLeave={handleHeroMouseLeave}
                                 style={{
@@ -450,7 +447,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                     transition: 'transform 0.5s ease-out'
                                 }}
                             >
-                                <div className="hero-3d-glow-ring"></div>
                                 <picture>
                                     <source srcSet="/images/hero_pepmake_lab_kit.webp" type="image/webp" />
                                     <img
@@ -464,41 +460,14 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         decoding="async"
                                     />
                                 </picture>
-                                
-                                {/* Floating High-Tech Badges with Cyan Glow Borders */}
-                                <div 
-                                    className="hero-badge badge-top-left"
-                                    style={{
-                                        border: '1px solid var(--accent-color)',
-                                        boxShadow: '0 4px 16px rgba(13, 148, 136, 0.35)',
-                                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                                        backdropFilter: 'blur(6px)'
-                                    }}
-                                >
-                                    <span className="badge-pulse"></span>
-                                    <span style={{ color: '#ffffff', fontWeight: 700 }}>🔬 PEPMAKE® Certified 99.82%</span>
-                                </div>
-                                <div 
-                                    className="hero-badge badge-center-right"
-                                    style={{
-                                        border: '1px solid var(--accent-color)',
-                                        boxShadow: '0 4px 16px rgba(13, 148, 136, 0.35)',
-                                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                                        backdropFilter: 'blur(6px)'
-                                    }}
-                                >
-                                    <span style={{ color: '#ffffff', fontWeight: 700 }}>🧪 10 Vials / Kit Pack</span>
-                                </div>
-                                <div 
-                                    className="hero-badge badge-bottom-left"
-                                    style={{
-                                        border: '1px solid var(--accent-color)',
-                                        boxShadow: '0 4px 16px rgba(13, 148, 136, 0.35)',
-                                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                                        backdropFilter: 'blur(6px)'
-                                    }}
-                                >
-                                    <span style={{ color: '#ffffff', fontWeight: 700 }}>⚡ Endotoxin Free &lt;0.05 EU/mg</span>
+
+                                {/* Static spec plate — one line, replaces the three floating badges */}
+                                <div className="hero-spec-bar">
+                                    <span>99.82% HPLC</span>
+                                    <span className="spec-dot" aria-hidden="true"></span>
+                                    <span>10 vials / kit</span>
+                                    <span className="spec-dot" aria-hidden="true"></span>
+                                    <span>&lt;0.05 EU/mg</span>
                                 </div>
                             </div>
                         </div>
@@ -509,36 +478,37 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             {/* Global press coverage marquee — grayscale logos, centered outlet summary */}
             <PressMarquee />
 
-            {/* Sterile Cleanroom & Quality Standards Grid - Display ONLY images */}
+            {/* Sterile Cleanroom & Quality Standards Photo Strip */}
             <section className="cleanroom-standards-section">
                 <div className="section-container">
                     <div className="section-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
+                        <span className="section-eyebrow"><span className="eyebrow-num">01</span>Standards</span>
                         <h2 className="section-title">{t('home.cleanroomTitle')}</h2>
                     </div>
 
-                    {/* Auto-scrolling marquee — two identical sets loop seam-free, hover pauses */}
+                    {/* Auto-scrolling strip: six stages, captioned, pauses on hover */}
                     <div className="standards-marquee">
                         <div className="standards-marquee-viewport">
                             <div className="standards-marquee-track">
                                 {[0, 1].map((setIndex) => (
-                                    <div
-                                        className="standards-marquee-set"
-                                        key={setIndex}
-                                        aria-hidden={setIndex === 1 ? 'true' : undefined}
-                                    >
+                                    <div className="standards-marquee-set" key={setIndex} aria-hidden={setIndex === 1}>
                                         {standardCards.map((card, idx) => (
-                                            <div className="standard-card" key={idx}>
-                                                <div className="standard-card-image-wrapper">
-                                                    <img
-                                                        src={card.image}
-                                                        alt={setIndex === 1 ? '' : 'Cleanroom Facility'}
-                                                        className="standard-card-image"
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                        draggable="false"
-                                                    />
-                                                </div>
-                                            </div>
+                                            <figure className="cleanroom-tile" key={`${setIndex}-${idx}`}>
+                                                <img
+                                                    src={`${card.image}.webp?v=3`}
+                                                    srcSet={`${card.image}-288.webp 288w, ${card.image}-640.webp 640w`}
+                                                    sizes="(max-width: 768px) 258px, clamp(248px, calc(22vw - 2px), 318px)"
+                                                    alt={t(card.capKey)}
+                                                    className="cleanroom-tile-img"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    draggable={false}
+                                                />
+                                                <figcaption>
+                                                    <span className="cleanroom-num">{String(idx + 1).padStart(2, '0')}</span>
+                                                    <span className="cleanroom-cap">{t(card.capKey)}</span>
+                                                </figcaption>
+                                            </figure>
                                         ))}
                                     </div>
                                 ))}
@@ -552,6 +522,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             <section id="hot-peptides" className="hot-peptides-section">
                 <div className="section-container">
                     <div className="hot-peptides-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
+                        <span className="section-eyebrow"><span className="eyebrow-num">02</span>Catalog</span>
                         <h2 className="section-title">{t('home.hotTitle')}</h2>
                         <p className="section-desc">{t('home.hotDesc')}</p>
                     </div>
@@ -561,6 +532,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         {realProducts.map((prod) => {
                             const activeSpecIndex = hotSelectedSpecs[prod.id] || 0;
                             const activeSpec = (prod.specs && prod.specs[activeSpecIndex]) ? prod.specs[activeSpecIndex] : (prod.specs ? prod.specs[0] : { qty: '10vials', price: 0 });
+                            const imageBase = String(prod.image || '').replace(/\?.*$/, '').replace(/\.webp$/, '');
 
                             return (
                                 <div key={prod.id} className="product-card compact-card">
@@ -571,7 +543,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         title="Click to view details"
                                     >
                                         <img 
-                                            src={prod.image} 
+                                            src={prod.image} srcSet={imageBase ? `${imageBase}-192.webp 192w, ${imageBase}-384.webp 384w, ${imageBase}-512.webp 512w` : undefined} sizes="240px" 
                                             alt={`${prod.name} ${prod.chemical}`} 
                                             className="product-card-image" 
                                             width="300" 
@@ -596,7 +568,8 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         {/* Custom Spec Selector Dropdown */}
                                         <div className="product-actions-block compact-actions" style={{ marginTop: '10px' }}>
                                             <div className="spec-selector-wrapper" style={{ width: '100%' }}>
-                                                <select 
+                                                <select
+                                                    aria-label={`${prod.name} quantity`}
                                                     className="form-input spec-dropdown-select"
                                                     value={activeSpecIndex}
                                                     onChange={(e) => handleHotSpecChange(prod.id, Number(e.target.value))}
@@ -606,7 +579,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                                         padding: '0 12px', 
                                                         borderRadius: '8px',
                                                         backgroundColor: 'var(--bg-primary)',
-                                                        border: '1px solid var(--accent-color)',
+                                                        border: '1px solid var(--border-color)',
                                                         color: 'var(--text-primary)',
                                                         cursor: 'pointer',
                                                         fontWeight: 700,
@@ -628,7 +601,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         {/* High-Hierarchy Enlarged Teal Price Display */}
                                         <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                                             <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Price:</span>
-                                            <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)', fontFamily: 'var(--font-heading)' }}>
+                                            <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
                                                 ${typeof activeSpec.price === 'number' ? activeSpec.price.toFixed(2) : activeSpec.price}
                                             </span>
                                             <small className="price-unit" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
@@ -674,19 +647,13 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                 </div>
             </section>
 
-            {/* Organic Fluid SVG Wave Section Divider between Hot Peptides and Quality Assurance */}
-            <div className="smooth-wave-divider">
-                <svg viewBox="0 0 1440 100" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M0,32L60,42.7C120,53,240,75,360,80C480,85,600,75,720,64C840,53,960,43,1080,48C1200,53,1320,75,1380,80L1440,85L1440,100L1380,100C1320,100,1200,100,1080,100C960,100,840,100,720,100C600,100,480,100,360,100C240,100,120,100,60,100L0,100Z" fill="#0b1329" />
-                </svg>
-            </div>
 
             {/* Quality Assurance Section */}
             <section id="assurance" className="assurance-section">
                 <div className="section-container">
                     <div className="assurance-grid">
                         <div className="assurance-content">
-                            <span className="section-tag">QUALITY</span>
+                            <span className="section-eyebrow"><span className="eyebrow-num">03</span>Quality</span>
                             <h2 className="section-title">{t('home.assuranceTitle')}</h2>
                             <p className="assurance-text">
                                 Every batch is verified by analytical HPLC and MS, ensuring qualified release with a dedicated purity certificate.
@@ -748,12 +715,12 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
                                     <defs>
                                         <linearGradient id="accent-gradient" x1="0" y1="0" x2="1" y2="0">
-                                            <stop offset="0%" stopColor="#0ea5e9" />
-                                            <stop offset="50%" stopColor="#0d9488" />
-                                            <stop offset="100%" stopColor="#0ea5e9" />
+                                            <stop offset="0%" stopColor="#0d9488" />
+                                            <stop offset="50%" stopColor="#14b8a6" />
+                                            <stop offset="100%" stopColor="#0d9488" />
                                         </linearGradient>
                                         <linearGradient id="fill-gradient" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stopColor="#0d9488" stopOpacity="0.18" />
+                                            <stop offset="0%" stopColor="#0d9488" stopOpacity="0.16" />
                                             <stop offset="100%" stopColor="#0d9488" stopOpacity="0.0" />
                                         </linearGradient>
                                     </defs>
@@ -783,6 +750,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             <section className="synthesis-process-section">
                 <div className="section-container">
                     <div className="section-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto' }}>
+                        <span className="section-eyebrow"><span className="eyebrow-num">04</span>Process</span>
                         <h2 className="section-title">{t('home.processTitle')}</h2>
                         <p className="section-desc">
                             {t('home.processDesc')}
@@ -817,7 +785,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             <div className="process-info-card">
                                 <span className="process-card-step">PHASE 0{activeStep + 1}</span>
                                 <h3 className="process-card-title">{processSteps[activeStep].title}</h3>
-                                <h5 className="process-card-subtitle">{processSteps[activeStep].subtitle}</h5>
+                                <h4 className="process-card-subtitle">{processSteps[activeStep].subtitle}</h4>
                                 <p className="process-card-desc">{processSteps[activeStep].desc}</p>
 
                                 <div className="process-card-features">
@@ -841,6 +809,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             <section className="agents-section">
                 <div className="section-container">
                     <div className="section-header-partner-row" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                        <span className="section-eyebrow"><span className="eyebrow-num">05</span>Network</span>
                         <h2 className="section-title">{t('home.agentsTitle')}</h2>
                         <p className="section-desc">
                             {t('home.agentsDesc')}
@@ -968,10 +937,10 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         <div className="agent-card" onClick={() => { if (!partnerIsDragging) navigate(`/contact?tab=partner&country=${encodeURIComponent(partner.country)}&partner=${partner.id}`); }} style={{ cursor: 'pointer' }}>
                                             <div className="agent-header">
                                                 <div className="agent-meta">
-                                                    <h4 className="agent-name">
+                                                    <h3 className="agent-name">
                                                         {partner.name}
                                                         <span className="verified-badge-icon" title="PEPMAKE Official Partner">✓</span>
-                                                    </h4>
+                                                    </h3>
                                                     {partner.phone && (
                                                         <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600, marginTop: '5px', letterSpacing: '0.05em' }}>
                                                             📞 {partner.phone}
@@ -999,7 +968,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
                                             {/* Credibility line: response time + languages */}
                                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '12px' }}>
-                                                <span style={{ fontSize: '0.72rem', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.25)', color: 'var(--accent-color)', fontWeight: 600, padding: '4px 9px', borderRadius: '6px' }}>
+                                                <span style={{ fontSize: '0.72rem', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.25)', color: 'var(--accent-ink)', fontWeight: 600, padding: '4px 9px', borderRadius: '6px' }}>
                                                     ⚡ Responds within 24h
                                                 </span>
                                                 {partner.languages && (
@@ -1045,7 +1014,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             <section className="customer-proof-section" style={{ padding: '100px 0', backgroundColor: 'var(--bg-primary)', borderTop: '1px solid var(--border-light)' }}>
                 <div className="section-container">
                     <div className="section-header">
-                        <span className="section-tag">TRUST</span>
+                        <span className="section-eyebrow"><span className="eyebrow-num">06</span>Trust</span>
                         <h2 className="section-title">{t('home.proofTitle')}</h2>
                         <p className="section-desc">
                             Real shipments. Real feedback. Researchers worldwide trust PEPMAKE for quality-assured peptide delivery.
@@ -1073,9 +1042,10 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         minWidth: '300px',
                                         maxWidth: '300px',
                                         scrollSnapAlign: 'start',
-                                        backgroundColor: 'var(--bg-secondary)',
-                                        border: '1px solid var(--border-color)',
+                                        backgroundColor: 'var(--bg-primary)',
+                                        border: '1px solid var(--border-light)',
                                         borderRadius: 'var(--border-radius-md)',
+                                        boxShadow: 'var(--shadow-sm)',
                                         overflow: 'hidden',
                                         flexShrink: 0,
                                         WebkitScrollSnapAlign: 'start',

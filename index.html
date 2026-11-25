@@ -33,8 +33,8 @@
     <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Outfit.woff2" as="font" type="font/woff2" crossorigin />
 
-        <!-- Cloudflare Web Analytics -->
-    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "54f104ff23e34415bca443549987cf1a"}'></script>
+    <!-- Cloudflare Web Analytics should not hold up the app entry module. -->
+    <script type='module' async src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "54f104ff23e34415bca443549987cf1a"}'></script>
     <!-- End Cloudflare Web Analytics -->
   </head>
   <body>

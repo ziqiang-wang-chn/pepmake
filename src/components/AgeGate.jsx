@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 
 const AGE_KEY = 'pepmake_age_verified';
@@ -18,6 +18,13 @@ export default function AgeGate() {
     });
     const [under21, setUnder21] = useState(false);
 
+    // Prerendered snapshots ship with a guard attribute that hides #root until the
+    // age-gate decision renders. Clear it once we mount so verified users see the
+    // page immediately (unverified users are covered by this overlay anyway).
+    useEffect(() => {
+        document.documentElement.removeAttribute('data-age-gate');
+    }, []);
+
     if (status === 'dismissed') return null;
 
     const confirm = () => {
@@ -36,7 +43,7 @@ export default function AgeGate() {
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
         }}>
             <div style={{
-                background: 'var(--bg-primary)', border: '1px solid var(--border-color)',
+                background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
                 borderRadius: 'var(--border-radius-lg)', maxWidth: '440px', width: '100%',
                 padding: '32px 28px', boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
                 textAlign: 'center', color: 'var(--text-primary)',
@@ -47,7 +54,7 @@ export default function AgeGate() {
                 </h1>
                 <p style={{ fontSize: '0.9rem', lineHeight: 1.7, color: 'var(--text-secondary)', margin: '0 0 20px 0' }}
                    dangerouslySetInnerHTML={{ __html: t('agegate.ageBody') }} />
-                <div style={{ padding: '14px 16px', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-md)', fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-secondary)', textAlign: 'left', marginBottom: '22px' }}
+                <div style={{ padding: '14px 16px', backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-secondary)', textAlign: 'left', marginBottom: '22px' }}
                      dangerouslySetInnerHTML={{ __html: t('agegate.researchBody') }} />
 
                 {under21 ? (
@@ -69,7 +76,7 @@ export default function AgeGate() {
                         <button
                             type="button"
                             onClick={block}
-                            style={{ width: '100%', padding: '11px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', background: 'none', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-secondary)' }}
+                            style={{ width: '100%', padding: '11px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', background: 'none', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-secondary)' }}
                         >
                             {t('agegate.under21')}
                         </button>
