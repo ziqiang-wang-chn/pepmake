@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useI18n, LanguageSwitcher } from '../i18n';
 
@@ -10,6 +10,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
     const [searchResults, setSearchResults] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
     const navigate = useNavigate();
+    const resourcesRef = useRef(null);
 
     // Nav highlighting works on both the English and the /es site.
     const navPath = currentPath.replace(/^\/(?:es|fr|de)(?=\/|$)/, '') || '/';
@@ -53,6 +54,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
     }, [searchQuery, isSearchModalOpen]);
 
     const handleLinkClick = () => {
+        resourcesRef.current?.removeAttribute("open");
         setIsMobileOpen(false);
     };
 
@@ -77,6 +79,58 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isSearchModalOpen]);
 
+    useEffect(() => {
+        const closeOutside = (event) => {
+            const resources = resourcesRef.current;
+            if (resources?.open && !resources.contains(event.target)) resources.open = false;
+        };
+        const closeOnEscape = (event) => {
+            const resources = resourcesRef.current;
+            if (event.key === 'Escape' && resources?.open) {
+                resources.open = false;
+                resources.querySelector('summary').focus();
+            }
+        };
+        document.addEventListener('pointerdown', closeOutside);
+        document.addEventListener('keydown', closeOnEscape);
+        return () => {
+            document.removeEventListener('pointerdown', closeOutside);
+            document.removeEventListener('keydown', closeOnEscape);
+        };
+    }, []);
+
+    const resourceLinks = (
+        <>
+            <Link to="/blog" className={`nav-link ${isBlog ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.research')}</Link>
+            <Link to="/feedback" className={`nav-link ${isFeedback ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.blog')}</Link>
+            <Link to="/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.faq')}</Link>
+        </>
+    );
+    const contactLink = (
+        <Link to="/contact" className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.contact')}</Link>
+    );
+    const themeButton = (
+        <button type="button" className="btn-theme-toggle" onClick={onThemeToggle} aria-label={t('common.theme')} style={{ minWidth: '44px', minHeight: '44px' }}>
+            {theme === 'dark' ? (
+                <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+            ) : (
+                <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+            )}
+        </button>
+    );
+
     return (
         <>
             <header className="header">
@@ -99,7 +153,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                     </Link>
 
                     {/* Drawer Navigation Menu sliding from right */}
-                    <nav className={`nav-menu ${isMobileOpen ? 'active' : ''}`}>
+                    <nav id="primary-navigation" className={`nav-menu ${isMobileOpen ? 'active' : ''}`}>
                         {/* Close button inside mobile drawer */}
                         <div className="drawer-close-row" style={{ display: 'none', justifyContent: 'flex-end', width: '100%', marginBottom: '20px' }}>
                             <button
@@ -115,14 +169,25 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                         <Link to="/products" className={`nav-link ${isProducts ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.products')}</Link>
                         <Link to="/custom" className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.customization')}</Link>
                         <Link to="/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.coas')}</Link>
-                        <Link to="/blog" className={`nav-link ${isBlog ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.research')}</Link>
-                        <Link to="/feedback" className={`nav-link ${isFeedback ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.blog')}</Link>
-                        <Link to="/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.faq')}</Link>
-                        <Link to="/contact" className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.contact')}</Link>
+                        <details className="header-resources" ref={resourcesRef}>
+                            <summary className={`nav-link ${isBlog || isFeedback || isFaq ? 'active' : ''}`}>
+                                {t('nav.resources')} <span aria-hidden="true">▾</span>
+                            </summary>
+                            <div className="header-resources-links">{resourceLinks}</div>
+                        </details>
+                        <div className="header-desktop-tools">{contactLink}</div>
+                        <div className="header-drawer-tools">
+                            {resourceLinks}
+                            {contactLink}
+                            <div className="header-drawer-settings">
+                                {!hasArticleLanguages && <LanguageSwitcher />}
+                                {themeButton}
+                            </div>
+                        </div>
                     </nav>
 
                     <div className="header-actions">
-                        {!hasArticleLanguages && <LanguageSwitcher />}
+                        <div className="header-desktop-tools">{!hasArticleLanguages && <LanguageSwitcher />}</div>
                         {/* Quick Instant Search Button */}
                         <button 
                             type="button" 
@@ -138,26 +203,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             </svg>
                         </button>
 
-                        {/* Theme Switcher Button */}
-                        <button type="button" className="btn-theme-toggle" onClick={onThemeToggle} aria-label="Toggle Theme" style={{ minWidth: '44px', minHeight: '44px' }}>
-                            {theme === 'dark' ? (
-                                <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <circle cx="12" cy="12" r="5" />
-                                    <line x1="12" y1="1" x2="12" y2="3" />
-                                    <line x1="12" y1="21" x2="12" y2="23" />
-                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                                    <line x1="1" y1="12" x2="3" y2="12" />
-                                    <line x1="21" y1="12" x2="23" y2="12" />
-                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                                </svg>
-                            ) : (
-                                <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                                </svg>
-                            )}
-                        </button>
+                        <div className="header-desktop-tools">{themeButton}</div>
 
                         {/* Cart Trigger Button */}
                         <button type="button" className="btn-cart-nav" onClick={onCartClick} aria-label="Open Cart" style={{ minWidth: '44px', minHeight: '44px' }}>
@@ -175,6 +221,8 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             className="btn-menu-toggle-mobile"
                             onClick={() => setIsMobileOpen(!isMobileOpen)}
                             aria-label="Toggle Navigation Menu"
+                            aria-expanded={isMobileOpen}
+                            aria-controls="primary-navigation"
                             style={{ minWidth: '44px', minHeight: '44px' }}
                         >
                             {isMobileOpen ? (

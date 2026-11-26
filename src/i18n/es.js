@@ -15,6 +15,7 @@ export default {
 
     // ---------- Header / Footer ----------
     'nav.products': 'Productos',
+    'nav.resources': 'Recursos',
     'nav.customization': 'Personalización',
     'nav.coas': 'COA',
     'nav.research': 'Biblioteca de investigación',

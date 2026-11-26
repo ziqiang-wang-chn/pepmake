@@ -2749,6 +2749,9 @@ body.is-mobile-device .btn-cart-nav {
         display: block !important;
     }
 
+}
+
+@media (max-width: 960px) {
     .btn-menu-toggle-mobile {
         display: flex !important;
         background: none;
@@ -2860,6 +2863,9 @@ body.is-mobile-device .btn-cart-nav {
         border-bottom: none !important;
     }
 
+}
+
+@media (max-width: 768px) {
     .hero-features {
         display: grid !important;
         grid-template-columns: 1fr 1fr !important;
@@ -4332,4 +4338,108 @@ body:has(.nav-menu.active) .cookie-consent-backdrop {
         font-size: 0.78rem;
         padding: 7px 12px;
     }
+}
+
+/* Header navigation */
+.header-drawer-tools {
+    display: none;
+}
+
+.header .nav-menu {
+    gap: clamp(12px, 2vw, 28px);
+}
+
+.header .nav-link {
+    white-space: nowrap;
+}
+
+.header-resources {
+    position: relative;
+}
+
+.header-resources summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.header-resources summary::-webkit-details-marker {
+    display: none;
+}
+
+.header-resources-links {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    display: grid;
+    min-width: max-content;
+    padding: 6px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-sm);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.header-resources-links > a {
+    padding: 9px 12px;
+}
+
+.header .header-actions .btn-cart-nav {
+    display: inline-flex !important;
+}
+
+.floating-cart-fab {
+    display: none !important;
+}
+
+@media (max-width: 960px) {
+    .header .nav-menu:not(.active) {
+        visibility: hidden;
+    }
+
+    .header .header-resources,
+    .header .header-desktop-tools {
+        display: none;
+    }
+
+    .header-drawer-tools {
+        display: grid;
+        width: 100%;
+    }
+
+    .header-drawer-settings {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .header-drawer-settings .lang-dropdown {
+        left: 0;
+        right: auto;
+    }
+}
+
+body.is-mobile-device .header .nav-menu:not(.active) {
+    visibility: hidden;
+}
+
+body.is-mobile-device .header :is(.header-resources, .header-desktop-tools) {
+    display: none;
+}
+
+body.is-mobile-device .header-drawer-tools {
+    display: grid;
+    width: 100%;
+}
+
+body.is-mobile-device .header-drawer-settings {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+body.is-mobile-device .header-drawer-settings .lang-dropdown {
+    left: 0;
+    right: auto;
 }
