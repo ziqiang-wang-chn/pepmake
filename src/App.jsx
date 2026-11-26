@@ -6,7 +6,11 @@ import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
 import AgeGate from './components/AgeGate';
 import { SUPPORT_EMAIL } from './config/contactConfig';
+import { LOCALES, localeFromPath, localePath, stripLocale } from './config/locales';
+import { useI18n } from './i18n';
 import Home from './pages/Home';
+
+const SITE_URL = 'https://pepmake.com';
 
 // Lazy-loaded page components (code-split per route)
 // Note: Home is intentionally eager (landing page) to avoid a Suspense fallback
@@ -72,6 +76,7 @@ function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, sh
 function App({ initialPage, initialProducts }) {
     const location = useLocation();
     const navigate = useNavigate();
+    const { lang, t } = useI18n();
 
     // Parse referral code if present in URL search params
     useEffect(() => {
@@ -215,8 +220,6 @@ function App({ initialPage, initialProducts }) {
 
     // UI States
     const [isCartOpen, setIsCartOpen] = useState(false);
-    const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-    const [isOrderSubmitted, setIsOrderSubmitted] = useState(false);
     const [isCartBouncing, setIsCartBouncing] = useState(false);
 
     // Toast Notification State
@@ -225,13 +228,6 @@ function App({ initialPage, initialProducts }) {
     // Undo Remove State
     const [undoData, setUndoData] = useState(null);
     const undoTimerRef = useRef(null);
-
-    // Checkout Form State
-    const [checkoutName, setCheckoutName] = useState('');
-    const [checkoutEmail, setCheckoutEmail] = useState('');
-    const [checkoutPhone, setCheckoutPhone] = useState('');
-    const [checkoutPostcode, setCheckoutPostcode] = useState('');
-    const [checkoutAddress, setCheckoutAddress] = useState('');
 
     // Mobile mode detection (not purely px based)
     const [isMobile, setIsMobile] = useState(false);
@@ -388,15 +384,15 @@ function App({ initialPage, initialProducts }) {
             });
             const data = await response.json();
             if (!response.ok || !data.success) {
-                showToast(data.error || 'Unable to resume this order.');
+                showToast(data.error || t('order.resumeFailed'));
                 return;
             }
             setCart(data.cart.items || []);
             setCartVersion(Number(data.cart.version || 0));
             setPendingOrderModal(null);
-            navigate(`/checkout?renew=${data.order.orderNumber}`, { state: { pendingOrder: data.order } });
+            navigate(localePath(lang, '/checkout') + `?renew=${data.order.orderNumber}`, { state: { pendingOrder: data.order } });
         } catch {
-            showToast('Unable to resume this order.');
+            showToast(t('order.resumeFailed'));
         }
     };
 
@@ -442,7 +438,7 @@ function App({ initialPage, initialProducts }) {
         setIsCartBouncing(true);
         setTimeout(() => setIsCartBouncing(false), 500);
 
-        showToast(`Added ${product.name} (${selectedSpec.qty}) to cart.`);
+                showToast(t('cart.added', { name: product.name, spec: selectedSpec.qty }));
     };
 
     const removeFromCart = (index) => {
@@ -451,7 +447,7 @@ function App({ initialPage, initialProducts }) {
         setUndoData({ item: removedItem, index });
 
         setCart(prev => prev.filter((_, idx) => idx !== index));
-        showToast(`Removed ${removedItem.name}`);
+        showToast(t('cart.removed', { name: removedItem.name }));
 
         // Auto-dismiss undo after 5 seconds
         if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
@@ -468,7 +464,7 @@ function App({ initialPage, initialProducts }) {
             updated.splice(undoData.index, 0, undoData.item);
             return updated;
         });
-        showToast(`Restored ${undoData.item.name} to cart.`);
+        showToast(t('cart.restored', { name: undoData.item.name }));
         setUndoData(null);
         if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
     };
@@ -486,25 +482,6 @@ function App({ initialPage, initialProducts }) {
         });
     };
 
-    const handleCheckoutSubmit = (e) => {
-        e.preventDefault();
-        setUndoData(null);
-        setIsOrderSubmitted(true);
-        setCart([]);
-        showToast("Order request placed successfully.");
-    };
-
-    const closeCheckoutFlow = () => {
-        setUndoData(null);
-        setIsCheckoutOpen(false);
-        setIsOrderSubmitted(false);
-        setCheckoutName('');
-        setCheckoutEmail('');
-        setCheckoutPhone('');
-        setCheckoutPostcode('');
-        setCheckoutAddress('');
-    };
-
     const checkoutNow = (product, selectedSpec) => {
         setCart([{
             id: product.id,
@@ -516,7 +493,7 @@ function App({ initialPage, initialProducts }) {
             image: product.image,
             abbreviation: selectedSpec.abbreviation || product.abbreviation || 'PEPM'
         }]);
-        navigate('/checkout');
+        navigate(localePath(lang, '/checkout'));
     };
 
     const totalCartItems = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -524,29 +501,33 @@ function App({ initialPage, initialProducts }) {
 
     // Detect active route for Header active state
     const currentPath = location.pathname;
-    // Locale-aware canonical & hreflang URLs
-    const isEs = /^\/es(?:\/|$)/.test(currentPath);
-    const enPath = currentPath.replace(/^\/(?:es|fr|de)(?=\/|$)/, '').replace(/\/+$/, '') || '/';
-    const enUrl = `https://pepmake.com${enPath}`;
-    const esUrl = `https://pepmake.com/es${enPath === '/' ? '' : enPath}`;
-    const untranslatedDetail = /^\/(?:products|blog)\/.+/.test(enPath);
-    const localized = !untranslatedDetail;
-    const articleDetail = /^\/blog\/[^/]+$/.test(enPath);
-    const articleCatalog = enPath === '/blog';
-    const canonicalUrl = articleDetail || articleCatalog ? `https://pepmake.com${currentPath.replace(/\/+$/, '')}` : isEs && localized ? esUrl : enUrl;
-    const pageSetsShareTitle = ['/','/faq','/feedback','/blog'].includes(enPath) || untranslatedDetail;
+
+    // Locale-aware canonical & hreflang URLs. Every locale shares the same path
+    // set, so alternates are only emitted for pages whose copy really is
+    // localized — product detail pages fall back to English editorial text and
+    // stay canonicalised to English until their content is translated.
+    const basePath = stripLocale(currentPath).replace(/\/+$/, '') || '/';
+    const articleDetail = /^\/blog\/[^/]+$/.test(basePath);
+    const productDetail = /^\/products\/[^/]+$/.test(basePath);
+    const localized = !productDetail;
+    const selfUrl = SITE_URL + localePath(lang, basePath);
+    const englishUrl = SITE_URL + localePath('en', basePath);
+    const canonicalUrl = articleDetail ? SITE_URL + currentPath.replace(/\/+$/, '')
+        : !localized && lang !== 'en' ? englishUrl
+            : selfUrl;
+    const pageSetsShareTitle = ['/','/faq','/feedback','/blog'].includes(basePath) || productDetail;
 
     return (
         <>
             <AgeGate />
-            <Helmet>
+            <Helmet htmlAttributes={{ lang: lang === 'pt' ? 'pt-BR' : lang }}>
                 <link rel="canonical" href={canonicalUrl} />
-                {localized && <link rel="alternate" hreflang="en" href={enUrl} />}
-                {localized && <link rel="alternate" hreflang="es" href={esUrl} />}
-                {articleCatalog && ['fr', 'de'].map(code => <link key={code} rel="alternate" hreflang={code} href={`https://pepmake.com/${code}/blog`} />)}
-                {localized && <link rel="alternate" hreflang="x-default" href={enUrl} />}
-                {isEs && !localized && !articleDetail && <meta name="robots" content="noindex, follow" />}
-                {enPath === '/' && <link rel="preload" as="image" type="image/webp" href="/images/hero_pepmake_lab_kit.webp" fetchPriority="high" />}
+                {localized && !articleDetail && LOCALES.map(({ code }) => (
+                    <link key={code} rel="alternate" hreflang={code} href={SITE_URL + localePath(code, basePath)} />
+                ))}
+                {localized && !articleDetail && <link rel="alternate" hreflang="x-default" href={englishUrl} />}
+                {!localized && lang !== 'en' && <meta name="robots" content="noindex, follow" />}
+                {basePath === '/' && <link rel="preload" as="image" type="image/webp" href="/images/hero_pepmake_lab_kit.webp" fetchPriority="high" />}
 
                 {/* Open Graph — shared default (per-page og:image/title are set by the page, e.g. Products.jsx) */}
                 <meta property="og:type" content="website" />
@@ -613,9 +594,9 @@ function App({ initialPage, initialProducts }) {
             <main style={{ minHeight: '80vh' }}>
                 <div key={location.pathname} className="page-transition-wrapper">
                     <Routes>
-                        <Route path="/es/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                        <Route path="/fr/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                        <Route path="/de/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                        {['es', 'pt', 'fr', 'de'].map(code => (
+                            <Route key={code} path={`/${code}/*`} element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                        ))}
                         <Route path="/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
                     </Routes>
                 </div>
@@ -646,10 +627,10 @@ function App({ initialPage, initialProducts }) {
                                 ⏳
                             </div>
                             <h3 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                You Have an Unpaid Order
+                                {t('order.pendingTitle')}
                             </h3>
                             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.5 }}>
-                                We found an order that hasn't been paid yet. Would you like to complete payment or cancel it?
+                                {t('order.pendingDesc')}
                             </p>
 
                             <div style={{ textAlign: 'left', padding: '16px 18px', backgroundColor: 'var(--bg-secondary)',
@@ -657,14 +638,14 @@ function App({ initialPage, initialProducts }) {
                                 marginBottom: '20px', fontSize: '0.85rem' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px',
                                     paddingBottom: '10px', borderBottom: '1px solid var(--border-color)' }}>
-                                    <span style={{ color: 'var(--text-muted)' }}>Order Number</span>
+                                    <span style={{ color: 'var(--text-muted)' }}>{t('order.number')}</span>
                                     <span style={{ fontWeight: 700, color: 'var(--accent-color)', fontFamily: 'monospace' }}>
                                         {pendingOrderModal.orderNumber}
                                     </span>
                                 </div>
                                 {pendingOrderModal.items && pendingOrderModal.items.length > 0 && (
                                     <div style={{ marginBottom: '10px', paddingBottom: '10px', borderBottom: '1px solid var(--border-color)' }}>
-                                        <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>Products:</div>
+                                        <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>{t('order.products')}</div>
                                         {pendingOrderModal.items.map((item, idx) => (
                                             <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '4px' }}>
                                                 <span style={{ color: 'var(--text-secondary)' }}>
@@ -680,7 +661,7 @@ function App({ initialPage, initialProducts }) {
                                 )}
                                 {pendingOrderModal.finalTotal && (
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
-                                        <span style={{ color: 'var(--text-primary)' }}>Total Due</span>
+                                        <span style={{ color: 'var(--text-primary)' }}>{t('order.totalDue')}</span>
                                         <span style={{ color: 'var(--accent-color)', fontSize: '1.1rem' }}>
                                             ${parseFloat(pendingOrderModal.finalTotal).toFixed(2)} USD
                                         </span>
@@ -695,7 +676,7 @@ function App({ initialPage, initialProducts }) {
                                 style={{ flex: 1, padding: '12px', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}
                                 onClick={handleContinueOrder}
                             >
-                                🔗 Continue to Pay
+                                {t('order.continuePay')}
                             </button>
                             <button
                                 type="button"
@@ -704,7 +685,7 @@ function App({ initialPage, initialProducts }) {
                                 onClick={handleDeclineOrder}
                                 disabled={isDeclining}
                             >
-                                {isDeclining ? '⏳ Cancelling...' : '✕ Cancel Order'}
+                                {isDeclining ? t('order.cancelling') : t('order.cancel')}
                             </button>
                         </div>
                     </div>
@@ -720,16 +701,16 @@ function App({ initialPage, initialProducts }) {
             <div className={`cart-drawer-overlay ${isCartOpen ? 'active' : ''}`} onClick={() => setIsCartOpen(false)}>
                 <div className="cart-drawer" onClick={(e) => e.stopPropagation()}>
                     <div className="cart-drawer-header">
-                        <h3 className="cart-drawer-title">Shopping Cart ({totalCartItems})</h3>
-                        <button className="cart-drawer-close" onClick={() => setIsCartOpen(false)} aria-label="Close shopping cart">&times;</button>
+                        <h3 className="cart-drawer-title">{t('cart.title', { count: totalCartItems })}</h3>
+                        <button className="cart-drawer-close" onClick={() => setIsCartOpen(false)} aria-label={t('cart.close')}>&times;</button>
                     </div>
 
                     <div className="cart-drawer-body">
                         {cart.length === 0 ? (
                             <div className="cart-empty-state">
                                 <span className="cart-empty-icon">🛒</span>
-                                <p>Your cart is empty.</p>
-                                <a href="/products" className="btn btn-secondary btn-sm" onClick={(e) => { e.preventDefault(); setIsCartOpen(false); navigate('/products'); }}>Browse Catalog</a>
+                                <p>{t('cart.empty')}</p>
+                                <a href={localePath(lang, '/products')} className="btn btn-secondary btn-sm" onClick={(e) => { e.preventDefault(); setIsCartOpen(false); navigate(localePath(lang, '/products')); }}>{t('cart.browse')}</a>
                             </div>
                         ) : (
                             <div className="cart-items-list">
@@ -790,7 +771,7 @@ function App({ initialPage, initialProducts }) {
                                                     }}
                                                 />
                                                 <button type="button" className="qty-btn" onClick={() => updateCartQty(idx, 1)}>+</button>
-                                                <button type="button" className="cart-remove-btn" onClick={() => removeFromCart(idx)}>Remove</button>
+                                                <button type="button" className="cart-remove-btn" onClick={() => removeFromCart(idx)}>{t('cart.remove')}</button>
                                             </div>
                                         </div>
                                     </div>
@@ -802,7 +783,7 @@ function App({ initialPage, initialProducts }) {
                     {cart.length > 0 && (
                         <div className="cart-drawer-footer">
                             <div className="cart-total-row">
-                                <span className="total-lbl">Total Amount:</span>
+                                <span className="total-lbl">{t('cart.total')}</span>
                                 <span className="total-val">${cartTotalPrice.toLocaleString()}</span>
                             </div>
                             <div className="checkout-btn-wrap" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginTop: '8px' }}>
@@ -812,7 +793,7 @@ function App({ initialPage, initialProducts }) {
                                     style={{ width: '100%', maxWidth: '320px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
                                     onClick={() => {
                                         setIsCartOpen(false);
-                                        navigate('/checkout');
+                                        navigate(localePath(lang, '/checkout'));
                                     }}
                                 >
                                     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%' }}>
@@ -821,7 +802,7 @@ function App({ initialPage, initialProducts }) {
                                             <circle cx="20" cy="21" r="1" />
                                             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
                                         </svg>
-                                        Proceed to Checkout
+                                        {t('cart.proceed')}
                                     </span>
                                 </button>
                             </div>
@@ -829,119 +810,6 @@ function App({ initialPage, initialProducts }) {
                     )}
                 </div>
             </div>
-
-            {/* Checkout Modal Dialog */}
-            {isCheckoutOpen && (
-                <div className="modal active" onClick={(e) => e.target.classList.contains('modal') && closeCheckoutFlow()}>
-                    <div className="modal-content checkout-modal-content">
-                        <button className="modal-close" onClick={closeCheckoutFlow} aria-label="Close checkout">&times;</button>
-
-                        {!isOrderSubmitted ? (
-                            <>
-                                <div className="inquiry-header">
-                                    <span className="section-tag">CHECKOUT</span>
-                                    <h2 className="inquiry-title">Complete Your Order</h2>
-                                    <p className="inquiry-desc">
-                                        Total payment of <strong className="text-accent">￥{cartTotalPrice.toLocaleString()}</strong>. Provide details below to generate your invoice.
-                                    </p>
-                                </div>
-
-                                {/* Order Summary Box */}
-                                <div className="checkout-summary-box" style={{ marginBottom: '20px', padding: '12px 16px', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)' }}>
-                                    <h4 style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Order Summary:</h4>
-                                    <div className="checkout-summary-list" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                                        {cart.map((item, index) => (
-                                            <div key={index} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                                                <span>{item.name} ({item.spec}) <span style={{ color: 'var(--text-muted)' }}>x {item.qty}</span></span>
-                                                <span className="text-semibold" style={{ color: 'var(--text-primary)' }}>￥{(item.price * item.qty).toLocaleString()}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <form className="inquiry-form" onSubmit={handleCheckoutSubmit}>
-                                    <div className="form-row">
-                                        <div className="form-group">
-                                            <label className="form-label">Full Name</label>
-                                            <input
-                                                type="text"
-                                                className="form-input"
-                                                placeholder="Recipient Name"
-                                                value={checkoutName}
-                                                onChange={(e) => setCheckoutName(e.target.value)}
-                                                required
-                                            />
-                                        </div>
-                                        <div className="form-group">
-                                            <label className="form-label">Email</label>
-                                            <input
-                                                type="email"
-                                                className="form-input"
-                                                placeholder="name@domain.com"
-                                                value={checkoutEmail}
-                                                onChange={(e) => setCheckoutEmail(e.target.value)}
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="form-row">
-                                        <div className="form-group">
-                                            <label className="form-label">Phone Number</label>
-                                            <input
-                                                type="tel"
-                                                className="form-input"
-                                                placeholder="e.g., +1 (555) 0199"
-                                                value={checkoutPhone}
-                                                onChange={(e) => setCheckoutPhone(e.target.value)}
-                                                required
-                                            />
-                                        </div>
-                                        <div className="form-group">
-                                            <label className="form-label">Postal / Zip Code</label>
-                                            <input
-                                                type="text"
-                                                className="form-input"
-                                                placeholder="e.g., 90210"
-                                                value={checkoutPostcode}
-                                                onChange={(e) => setCheckoutPostcode(e.target.value)}
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="form-group">
-                                        <label className="form-label">Delivery Address</label>
-                                        <input
-                                            type="text"
-                                            className="form-input"
-                                            placeholder="Shipping details (Street, City, State, Country)"
-                                            value={checkoutAddress}
-                                            onChange={(e) => setCheckoutAddress(e.target.value)}
-                                            required
-                                        />
-                                    </div>
-
-                                    <div className="form-footer" style={{ marginTop: '24px' }}>
-                                        <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                                            <span>Place Order & Request Invoice</span>
-                                        </button>
-                                    </div>
-                                </form>
-                            </>
-                        ) : (
-                            <div className="submit-success-message">
-                                <div className="success-icon">✓</div>
-                                <h3 className="success-title">Order Placed Successfully</h3>
-                                <p className="success-desc">
-                                    Your order request has been received. The proforma invoice and bank wire settlement instructions have been sent to <span className="text-semibold">{checkoutEmail}</span>.
-                                </p>
-                                <button type="button" className="btn btn-secondary modal-success-close" onClick={closeCheckoutFlow}>Close</button>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
 
             {/* Floating Toast Notification */}
             {toastMessage && (
@@ -965,7 +833,7 @@ function App({ initialPage, initialProducts }) {
                                 marginLeft: '4px'
                             }}
                         >
-                            Undo
+                            {t('common.undo')}
                         </button>
                     )}
                 </div>
@@ -992,7 +860,7 @@ function App({ initialPage, initialProducts }) {
                         transition: isDragging ? 'none' : 'left 0.3s cubic-bezier(0.16, 1, 0.3, 1), top 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, transform 0.3s ease',
                         touchAction: 'none'
                     }}
-                    aria-label="Floating Cart Button"
+                    aria-label={t('cart.open')}
                 >
                     <svg className="cart-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="9" cy="21" r="1" />

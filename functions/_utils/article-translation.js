@@ -1,13 +1,37 @@
 import { articleMarkdownStructure } from './article-markdown.js';
+import glossary from '../../content/translation-glossary.json' with { type: 'json' };
 
 export const translationLocales = {
     es: 'international Spanish',
+    pt: 'Brazilian Portuguese',
     fr: 'French for France',
     de: 'German for Germany',
 };
 
-export const articleTranslationPromptVersion = '1';
+export const articleTranslationPromptVersion = '2';
 export const articleTranslationModel = env => env.DEEPSEEK_ARTICLE_MODEL || 'deepseek-flash';
+
+// Short, editable terminology reference (content/translation-glossary.json).
+export const translationGlossary = glossary;
+
+const glossaryPrompt = locale => {
+    const preferred = glossary.preferredTerms?.[locale] || {};
+    const terms = Object.entries(preferred).map(([source, target]) => `- "${source}" → "${target}"`).join('\n');
+    return `Terminology reference (mandatory):
+${glossary.rules.map(rule => `- ${rule}`).join('\n')}
+- Always keep these acronyms verbatim: ${glossary.mustKeep.join(', ')}.
+${terms ? `Preferred translations for ${locale}:\n${terms}` : ''}`;
+};
+
+/** Acronyms the target text must contain because the English source contains them. */
+export function glossaryViolations(sourceText, translatedText) {
+    const missing = [];
+    for (const term of glossary.mustKeep) {
+        const occurrences = String(sourceText).split(term).length - 1;
+        if (occurrences > 0 && !String(translatedText).includes(term)) missing.push(term);
+    }
+    return missing;
+}
 
 const requiredFields = ['title', 'excerpt', 'content', 'seo_title', 'search_description'];
 const preservedTokens = /\b\d+(?:[.,]\d+)*\b/g;
@@ -43,7 +67,9 @@ relevant search terms without asserting search volumes. Avoid keyword stuffing a
 Return a JSON object matching this example:
 {"title":"Title","excerpt":"Summary","content":"Markdown","cover_alt":"","seo_title":"SEO title","search_description":"SEO description","seo_keywords":"Primary term, related term","faq_json":[],"review_notes":[]}
 Translate FAQ text while keeping the original question/answer keys. Flag uncertain
-terminology in review_notes. Use an empty array when no notes apply.`,
+terminology in review_notes. Use an empty array when no notes apply.
+
+${glossaryPrompt(locale)}`,
             }, {
                 role: 'user',
                 content: JSON.stringify(Object.fromEntries([
@@ -88,6 +114,15 @@ terminology in review_notes. Use an empty array when no notes apply.`,
     const units = value => (value.match(measurements) || []).map(item => item.replace(/\s/g, '')).sort();
     if (JSON.stringify(units(source.content)) !== JSON.stringify(units(result.content))) {
         throw new Error('正文计量单位与英文原稿不一致');
+    }
+    // Terminology check: an acronym the English source relies on (COA, HPLC, CAS…)
+    // must survive the translation, otherwise the locale would read as a different claim.
+    const missingAcronyms = glossaryViolations(
+        [source.title, source.excerpt, source.content, source.seo_title, source.search_description].join('\n'),
+        [result.title, result.excerpt, result.content, result.seo_title, result.search_description].join('\n'),
+    );
+    if (missingAcronyms.length) {
+        throw new Error('译文丢失专业缩写：' + missingAcronyms.join(', '));
     }
     const fields = Object.fromEntries([...requiredFields, 'cover_alt', 'seo_keywords', 'faq_json', 'review_notes']
         .map(field => [field, result[field]]));

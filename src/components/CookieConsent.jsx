@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useI18n } from '../i18n';
 import { Link } from 'react-router-dom';
+import { localePath } from '../config/locales';
 import { loadGoogleTag, readConsent } from '../lib/analytics';
 
 /**
@@ -12,7 +13,7 @@ import { loadGoogleTag, readConsent } from '../lib/analytics';
  * the Google Ads tag is only injected once marketing consent is granted.
  */
 export default function CookieConsent() {
-    const { t } = useI18n();
+    const { t, lang } = useI18n();
     const [visible, setVisible] = useState(false);
     const [preferences, setPreferences] = useState({ necessary: true, analytics: false, marketing: false });
     const [showDetails, setShowDetails] = useState(false);
@@ -75,7 +76,7 @@ export default function CookieConsent() {
             <div className="cookie-bar-main">
                 <p className="cookie-bar-text">
                     {t('cookie.text')}{' '}
-                    <Link to="/privacy">{t('cookie.privacy')}</Link>
+                    <Link to={localePath(lang, '/privacy')}>{t('cookie.privacy')}</Link>
                 </p>
                 <div className="cookie-bar-actions">
                     <button
@@ -84,7 +85,7 @@ export default function CookieConsent() {
                         onClick={() => setShowDetails(v => !v)}
                         aria-expanded={showDetails}
                     >
-                        {showDetails ? 'Hide details' : 'Preferences'}
+                        {showDetails ? t('cookie.hideDetails') : t('cookie.preferences')}
                     </button>
                     <button type="button" className="cookie-bar-secondary" onClick={handleAcceptNecessary}>
                         Necessary only
@@ -137,3 +138,5 @@ export default function CookieConsent() {
         </div>
     );
 }
+
+

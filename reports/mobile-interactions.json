@@ -1,0 +1,302 @@
+{
+ "ageGate": {
+  "gate": [
+   {
+    "el": "div",
+    "z": "100000",
+    "l": 0,
+    "t": 0,
+    "w": 390,
+    "h": 844,
+    "bottom": 844,
+    "right": 390,
+    "text": "🔬Age & Research-Use VerificationYou mus"
+   },
+   {
+    "el": "nav.nav-menu",
+    "z": "9999",
+    "l": 390,
+    "t": 0,
+    "w": 285,
+    "h": 844,
+    "bottom": 844,
+    "right": 675,
+    "text": "×ProductsCustomizationCOAsResearchBlogFA"
+   },
+   {
+    "el": "div",
+    "z": "9998",
+    "l": 0,
+    "t": 0,
+    "w": 390,
+    "h": 844,
+    "bottom": 844,
+    "right": 390,
+    "text": ""
+   },
+   {
+    "el": "div",
+    "z": "9999",
+    "l": 15,
+    "t": 540,
+    "w": 351,
+    "h": 280,
+    "bottom": 820,
+    "right": 366,
+    "text": "🛡️Cookie ConsentGDPR / CCPAWe use cooki"
+   }
+  ],
+  "gateButtons": [
+   {
+    "el": "button.btn.btn-primary",
+    "w": 292,
+    "h": 49,
+    "text": "I am 21 or older — Enter",
+    "visible": true
+   },
+   {
+    "el": "button",
+    "w": 292,
+    "h": 39,
+    "text": "I am under 21",
+    "visible": true
+   }
+  ],
+  "clicked": true
+ },
+ "cookieBanner": {
+  "fixed": [
+   {
+    "el": "header.header",
+    "z": "100",
+    "l": 0,
+    "t": 0,
+    "w": 390,
+    "h": 72,
+    "bottom": 72,
+    "right": 390,
+    "text": "PEPMAKE×ProductsCustomizationCOAsResearc"
+   },
+   {
+    "el": "nav.nav-menu",
+    "z": "9999",
+    "l": 390,
+    "t": 0,
+    "w": 285,
+    "h": 844,
+    "bottom": 844,
+    "right": 675,
+    "text": "×ProductsCustomizationCOAsResearchBlogFA"
+   },
+   {
+    "el": "div",
+    "z": "9998",
+    "l": 0,
+    "t": 0,
+    "w": 390,
+    "h": 844,
+    "bottom": 844,
+    "right": 390,
+    "text": ""
+   },
+   {
+    "el": "div",
+    "z": "9999",
+    "l": 15,
+    "t": 540,
+    "w": 351,
+    "h": 280,
+    "bottom": 820,
+    "right": 366,
+    "text": "🛡️Cookie ConsentGDPR / CCPAWe use cooki"
+   }
+  ],
+  "buttons": [
+   {
+    "el": "a.nav-link",
+    "w": 234,
+    "h": 56,
+    "text": "Customization",
+    "visible": true
+   },
+   {
+    "el": "a.btn.btn-secondary",
+    "w": 320,
+    "h": 50,
+    "text": "Custom Synthesis",
+    "visible": true
+   },
+   {
+    "el": "a.footer-nav-link",
+    "w": 166,
+    "h": 22,
+    "text": "Custom Peptide Synthesis",
+    "visible": true
+   },
+   {
+    "el": "button",
+    "w": 144,
+    "h": 36,
+    "text": "Customize preferences",
+    "visible": true
+   },
+   {
+    "el": "button",
+    "w": 136,
+    "h": 40,
+    "text": "Necessary Only",
+    "visible": true
+   },
+   {
+    "el": "button",
+    "w": 80,
+    "h": 40,
+    "text": "Accept",
+    "visible": true
+   }
+  ]
+ },
+ "menu": {
+  "found": true,
+  "scrollLocked": true,
+  "rect": {
+   "l": 105,
+   "t": 0,
+   "w": 285,
+   "h": 844
+  },
+  "overflowY": "visible",
+  "maxH": "none",
+  "links": [
+   {
+    "t": "Products",
+    "w": 234,
+    "h": 56
+   },
+   {
+    "t": "Customization",
+    "w": 234,
+    "h": 56
+   },
+   {
+    "t": "COAs",
+    "w": 234,
+    "h": 56
+   },
+   {
+    "t": "Research",
+    "w": 234,
+    "h": 56
+   },
+   {
+    "t": "Blog",
+    "w": 234,
+    "h": 56
+   },
+   {
+    "t": "FAQ",
+    "w": 234,
+    "h": 56
+   },
+   {
+    "t": "Contact",
+    "w": 234,
+    "h": 55
+   }
+  ],
+  "close": {
+   "w": 44,
+   "h": 44
+  },
+  "vw": 390,
+  "vh": 844,
+  "navigated": true,
+  "urlAfter": "/products"
+ },
+ "search": {
+  "found": true,
+  "vw": 390,
+  "vh": 844,
+  "scrollLocked": true,
+  "box": {
+   "l": 0,
+   "t": 0,
+   "w": 390,
+   "h": 844
+  },
+  "input": {
+   "w": 217,
+   "h": 18
+  },
+  "rows": []
+ },
+ "checkout": {
+  "addedToCart": true,
+  "docW": 390,
+  "vw": 390,
+  "scrollLocked": true,
+  "fields": [
+   {
+    "name": "text",
+    "w": 316,
+    "h": 42,
+    "font": "16px"
+   },
+   {
+    "name": "email",
+    "w": 316,
+    "h": 42,
+    "font": "16px"
+   },
+   {
+    "name": "tel",
+    "w": 316,
+    "h": 42,
+    "font": "16px"
+   },
+   {
+    "name": "text",
+    "w": 316,
+    "h": 42,
+    "font": "16px"
+   },
+   {
+    "name": "text",
+    "w": 316,
+    "h": 42,
+    "font": "16px"
+   },
+   {
+    "name": "text",
+    "w": 316,
+    "h": 42,
+    "font": "16px"
+   },
+   {
+    "name": "text",
+    "w": 316,
+    "h": 42,
+    "font": "16px"
+   },
+   {
+    "name": "textarea",
+    "w": 316,
+    "h": 42,
+    "font": "16px"
+   },
+   {
+    "name": "ruo-checkbox",
+    "w": 4,
+    "h": 16,
+    "font": "16px"
+   },
+   {
+    "name": "number",
+    "w": 52,
+    "h": 32,
+    "font": "16px"
+   }
+  ],
+  "btns": []
+ }
+}

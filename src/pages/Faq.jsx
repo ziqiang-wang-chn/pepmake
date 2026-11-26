@@ -151,18 +151,18 @@ export default function Faq() {
 
                     {(searchTerm || activeCategory !== 'All') && (
                         <p className="faq-count">
-                            Showing {filteredFaqs.length} answer{filteredFaqs.length !== 1 ? 's' : ''}
-                            {activeCategory !== 'All' ? ' in "' + (categories.find(c => c.id === activeCategory)?.label || '').replace(/^[^\s]+\s/, '') + '"' : ''}
-                            {searchTerm ? ' for "' + searchTerm + '"' : ''}
+                            {t('faq.count', { count: filteredFaqs.length })}
+                            {activeCategory !== 'All' ? t('faq.countCategory', { category: (categories.find(c => c.id === activeCategory)?.label || '').replace(/^[^\s]+\s/, '') }) : ''}
+                            {searchTerm ? t('faq.countSearch', { query: searchTerm }) : ''}
                         </p>
                     )}
 
                     {filteredFaqs.length === 0 ? (
                         <div className="card is-static faq-empty">
-                            <p>No FAQ found matching your filter criteria.</p>
+                            <p>{t('faq.noMatch')}</p>
                             <button type="button" className="btn btn-secondary"
                                 onClick={() => { setSearchTerm(''); setActiveCategory('All'); }}>
-                                Reset Filters
+                                {t('faq.reset')}
                             </button>
                         </div>
                     ) : (

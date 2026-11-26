@@ -1,0 +1,576 @@
+{
+ "blogPost": {
+  "metrics": {
+   "vw": 506,
+   "docW": 506,
+   "docH": 1096,
+   "bodyOverflowX": "visible",
+   "vpMeta": "width=device-width,initial-scale=1",
+   "scrollLocked": false,
+   "overflow": [],
+   "overflowCount": 0,
+   "taps": {
+    "total": 1,
+    "under24": [
+     {
+      "el": "button#cf-footer-ip-reveal.cf-footer-ip-reveal-btn",
+      "w": 80,
+      "h": 20,
+      "text": "Click to reveal"
+     }
+    ],
+    "under24Count": 1,
+    "under44": [],
+    "under44Count": 0
+   }
+  },
+  "typography": {
+   "found": false,
+   "width": 0
+  },
+  "errors": [
+   "console: Failed to load resource: net::ERR_FAILED",
+   "console: Failed to load resource: net::ERR_FAILED",
+   "console: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "notFound": {
+  "metrics": {
+   "vw": 980,
+   "docW": 980,
+   "docH": 2121,
+   "bodyOverflowX": "visible",
+   "vpMeta": null,
+   "scrollLocked": false,
+   "overflow": [],
+   "overflowCount": 0,
+   "taps": {
+    "total": 0,
+    "under24": [],
+    "under24Count": 0,
+    "under44": [],
+    "under44Count": 0
+   }
+  },
+  "body": {
+   "title": "",
+   "text": "Not Found",
+   "hasApp": false
+  }
+ },
+ "headerControls": [
+  {
+   "sel": ".btn-menu-toggle-mobile",
+   "w": 38,
+   "h": 38,
+   "minW": "38px",
+   "minH": "38px",
+   "width": "38px",
+   "height": "38px",
+   "padding": "6px",
+   "display": "flex"
+  },
+  {
+   "sel": ".btn-search-nav",
+   "w": 38,
+   "h": 38,
+   "minW": "38px",
+   "minH": "38px",
+   "width": "38px",
+   "height": "38px",
+   "padding": "6px",
+   "display": "flex"
+  },
+  {
+   "sel": ".btn-theme-toggle",
+   "w": 38,
+   "h": 38,
+   "minW": "38px",
+   "minH": "38px",
+   "width": "38px",
+   "height": "38px",
+   "padding": "6px",
+   "display": "flex"
+  },
+  {
+   "sel": ".btn-cart-nav",
+   "w": 0,
+   "h": 0,
+   "minW": "38px",
+   "minH": "38px",
+   "width": "auto",
+   "height": "auto",
+   "padding": "6px",
+   "display": "none"
+  },
+  {
+   "sel": ".lang-switcher-btn",
+   "w": 40,
+   "h": 40,
+   "minW": "36px",
+   "minH": "40px",
+   "width": "39.9688px",
+   "height": "40px",
+   "padding": "8px 6px",
+   "display": "flex"
+  },
+  {
+   "sel": ".logo",
+   "w": 103,
+   "h": 24,
+   "minW": "0px",
+   "minH": "auto",
+   "width": "103.344px",
+   "height": "24.3125px",
+   "padding": "0px",
+   "display": "flex"
+  }
+ ],
+ "mobileMenu": {
+  "metrics": {
+   "vw": 390,
+   "docW": 390,
+   "docH": 5481,
+   "bodyOverflowX": "hidden",
+   "vpMeta": "width=device-width, initial-scale=1.0",
+   "scrollLocked": true,
+   "overflow": [],
+   "overflowCount": 0,
+   "taps": {
+    "total": 61,
+    "under24": [
+     {
+      "el": "a.footer-nav-link",
+      "w": 118,
+      "h": 22,
+      "text": "Research Peptides"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 166,
+      "h": 22,
+      "text": "Custom Peptide Synthesis"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 195,
+      "h": 22,
+      "text": "Bulk & Wholesale Procurement"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 107,
+      "h": 22,
+      "text": "Research Library"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 28,
+      "h": 22,
+      "text": "Blog"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 104,
+      "h": 22,
+      "text": "Partner Program"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 59,
+      "h": 22,
+      "text": "About Us"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 26,
+      "h": 22,
+      "text": "FAQ"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 97,
+      "h": 22,
+      "text": "Shipping Policy"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 126,
+      "h": 22,
+      "text": "After-sales & claims"
+     }
+    ],
+    "under24Count": 16,
+    "under44": [
+     {
+      "el": "a.logo",
+      "w": 103,
+      "h": 24,
+      "text": "PEPMAKE"
+     },
+     {
+      "el": "button.lang-switcher-btn",
+      "w": 40,
+      "h": 40,
+      "text": "EN▾"
+     },
+     {
+      "el": "button.btn-search-nav",
+      "w": 38,
+      "h": 38,
+      "text": ""
+     },
+     {
+      "el": "button.btn-theme-toggle",
+      "w": 38,
+      "h": 38,
+      "text": ""
+     },
+     {
+      "el": "button.btn-menu-toggle-mobile",
+      "w": 38,
+      "h": 38,
+      "text": ""
+     },
+     {
+      "el": "a",
+      "w": 316,
+      "h": 26,
+      "text": "Open certificate (PDF)"
+     },
+     {
+      "el": "a",
+      "w": 204,
+      "h": 26,
+      "text": "See the production process"
+     },
+     {
+      "el": "a.coa-passed-badge",
+      "w": 73,
+      "h": 24,
+      "text": "View COAs"
+     },
+     {
+      "el": "a",
+      "w": 332,
+      "h": 27,
+      "text": "Retatrutide"
+     },
+     {
+      "el": "select.form-input.spec-dropdown-select",
+      "w": 332,
+      "h": 38,
+      "text": "5mg/vial x 10 vials — $39.0010mg/vial x 10 vials — $56.0015m"
+     }
+    ],
+    "under44Count": 25
+   }
+  },
+  "container": {
+   "found": false,
+   "classes": [
+    "mobile-menu-backdrop",
+    "nav-menu active",
+    "drawer-close-row",
+    "btn-drawer-close",
+    "btn-menu-toggle-mobile"
+   ]
+  }
+ },
+ "searchModal": {
+  "metrics": {
+   "vw": 390,
+   "docW": 390,
+   "docH": 5481,
+   "bodyOverflowX": "hidden",
+   "vpMeta": "width=device-width, initial-scale=1.0",
+   "scrollLocked": true,
+   "overflow": [],
+   "overflowCount": 0,
+   "taps": {
+    "total": 64,
+    "under24": [
+     {
+      "el": "input",
+      "w": 217,
+      "h": 18,
+      "text": ""
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 118,
+      "h": 22,
+      "text": "Research Peptides"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 166,
+      "h": 22,
+      "text": "Custom Peptide Synthesis"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 195,
+      "h": 22,
+      "text": "Bulk & Wholesale Procurement"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 107,
+      "h": 22,
+      "text": "Research Library"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 28,
+      "h": 22,
+      "text": "Blog"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 104,
+      "h": 22,
+      "text": "Partner Program"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 59,
+      "h": 22,
+      "text": "About Us"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 26,
+      "h": 22,
+      "text": "FAQ"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 97,
+      "h": 22,
+      "text": "Shipping Policy"
+     }
+    ],
+    "under24Count": 17,
+    "under44": [
+     {
+      "el": "a.logo",
+      "w": 103,
+      "h": 24,
+      "text": "PEPMAKE"
+     },
+     {
+      "el": "button.lang-switcher-btn",
+      "w": 40,
+      "h": 40,
+      "text": "EN▾"
+     },
+     {
+      "el": "button.btn-search-nav",
+      "w": 38,
+      "h": 38,
+      "text": ""
+     },
+     {
+      "el": "button.btn-theme-toggle",
+      "w": 38,
+      "h": 38,
+      "text": ""
+     },
+     {
+      "el": "button.btn-menu-toggle-mobile",
+      "w": 38,
+      "h": 38,
+      "text": ""
+     },
+     {
+      "el": "button",
+      "w": 48,
+      "h": 25,
+      "text": "ESC"
+     },
+     {
+      "el": "button",
+      "w": 138,
+      "h": 28,
+      "text": "View Full Product Catalog →"
+     },
+     {
+      "el": "a",
+      "w": 316,
+      "h": 26,
+      "text": "Open certificate (PDF)"
+     },
+     {
+      "el": "a",
+      "w": 204,
+      "h": 26,
+      "text": "See the production process"
+     },
+     {
+      "el": "a.coa-passed-badge",
+      "w": 73,
+      "h": 24,
+      "text": "View COAs"
+     }
+    ],
+    "under44Count": 27
+   }
+  },
+  "box": {
+   "found": false
+  }
+ },
+ "firstVisit": {
+  "ageGate": {
+   "found": true,
+   "w": 390,
+   "h": 844,
+   "z": "100000",
+   "btns": [
+    {
+     "text": "I am 21 or older — Enter",
+     "w": 292,
+     "h": 49
+    },
+    {
+     "text": "I am under 21",
+     "w": 292,
+     "h": 39
+    }
+   ],
+   "innerH": 666
+  },
+  "gateAfter": {
+   "gateGone": false,
+   "consentBanner": false
+  },
+  "cookieBanner": {
+   "found": false
+  }
+ },
+ "checkout": {
+  "metrics": {
+   "vw": 390,
+   "docW": 390,
+   "docH": 1728,
+   "bodyOverflowX": "hidden",
+   "vpMeta": "width=device-width, initial-scale=1.0",
+   "scrollLocked": true,
+   "overflow": [],
+   "overflowCount": 0,
+   "taps": {
+    "total": 37,
+    "under24": [
+     {
+      "el": "a.footer-nav-link",
+      "w": 118,
+      "h": 22,
+      "text": "Research Peptides"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 166,
+      "h": 22,
+      "text": "Custom Peptide Synthesis"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 195,
+      "h": 22,
+      "text": "Bulk & Wholesale Procurement"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 107,
+      "h": 22,
+      "text": "Research Library"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 28,
+      "h": 22,
+      "text": "Blog"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 104,
+      "h": 22,
+      "text": "Partner Program"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 59,
+      "h": 22,
+      "text": "About Us"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 26,
+      "h": 22,
+      "text": "FAQ"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 97,
+      "h": 22,
+      "text": "Shipping Policy"
+     },
+     {
+      "el": "a.footer-nav-link",
+      "w": 126,
+      "h": 22,
+      "text": "After-sales & claims"
+     }
+    ],
+    "under24Count": 16,
+    "under44": [
+     {
+      "el": "a.logo",
+      "w": 103,
+      "h": 24,
+      "text": "PEPMAKE"
+     },
+     {
+      "el": "button.lang-switcher-btn",
+      "w": 40,
+      "h": 40,
+      "text": "EN▾"
+     },
+     {
+      "el": "button.btn-search-nav",
+      "w": 38,
+      "h": 38,
+      "text": ""
+     },
+     {
+      "el": "button.btn-theme-toggle",
+      "w": 38,
+      "h": 38,
+      "text": ""
+     },
+     {
+      "el": "button.btn-menu-toggle-mobile",
+      "w": 38,
+      "h": 38,
+      "text": ""
+     },
+     {
+      "el": "a.logo",
+      "w": 105,
+      "h": 24,
+      "text": "PEPMAKE"
+     },
+     {
+      "el": "a.btn.btn-secondary",
+      "w": 127,
+      "h": 40,
+      "text": "Browse Catalog"
+     }
+    ],
+    "under44Count": 7
+   }
+  },
+  "fields": []
+ }
+}

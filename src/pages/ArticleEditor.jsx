@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import SimpleMarkdownRenderer from '../components/SimpleMarkdownRenderer';
 import { articleImageUrl, isArticleR2Image } from '../data/articleImages';
 import { downloadArticleImportTemplate, downloadArticleVersions, readArticleBatch } from '../data/articleImport.js';
+import { LOCALE_CODES, TRANSLATED_LOCALES, localizedArticlePath } from '../config/locales';
 import '../styles/pages/blog.css';
 import '../styles/pages/article-editor.css';
 
@@ -392,7 +393,11 @@ function ArticleWorkspace({ onLogout }) {
                     {publicationId && <div aria-live="polite">
                         <p>{({ queued: publication?.active ? '正在翻译并校验' : '等待后台处理', ready: '正在提交', published: '已发布', failed: '本批未发布，线上保留原版本' })[publication?.status] || '正在读取发布任务'}</p>
                         {publication?.error && <p role="alert">{publication.error}</p>}
-                        {publication && <p>译文 {publication.items.filter(item => item.locale !== 'en' && item.complete).length} / {publication.items.filter(item => item.locale !== 'en').length}</p>}
+                        {publication && <p>译文 {publication.items.filter(item => item.locale !== 'en' && item.complete).length} / {publication.items.filter(item => item.locale !== 'en').length}
+                            {' · '}{TRANSLATED_LOCALES.map(code => {
+                                const items = publication.items.filter(item => item.locale === code);
+                                return `${code.toUpperCase()} ${items.filter(item => item.complete).length}/${items.length}`;
+                            }).join(' · ')}</p>}
                         <details><summary>逐篇查看</summary><ul>{publication?.items.map(item => <li key={item.slug + item.locale}>
                             {item.slug} · {item.locale.toUpperCase()} · {item.error || (item.complete ? (publication.status === 'published' ? '已发布' : '已暂存') : item.processing ? '正在翻译' : '待处理')}
                             {item.reviewNotes.length > 0 && <ul>{item.reviewNotes.map((note, index) => <li key={index}>{note}</li>)}</ul>}
@@ -402,7 +407,15 @@ function ArticleWorkspace({ onLogout }) {
                                 const { versions } = await requestArticle('?export=' + encodeURIComponent(publicationId));
                                 downloadArticleVersions(versions);
                             } catch (problem) { setError(problem.message); }
-                        }}>下载四语 Markdown</button>}
+                        }}>下载五语 Markdown</button>}
+                        {publication?.status === 'published' && <div className="article-editor-version-links">
+                            <p>已发布的五个版本：</p>
+                            {Array.from(new Set(publication.items.map(item => item.slug))).map(slug => (
+                                <p key={slug}>{LOCALE_CODES.map(code => (
+                                    <a key={code} href={localizedArticlePath(code, slug)} target="_blank" rel="noreferrer">{code.toUpperCase()}</a>
+                                ))}<span> /blog/{slug}</span></p>
+                            ))}
+                        </div>}
                         {publication?.status === 'failed' && <button type="button" onClick={async () => {
                             try {
                                 const { publicationId: id } = await requestArticle('', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -501,7 +514,7 @@ function ArticleWorkspace({ onLogout }) {
                         {draft.published_at && <p>发布时间 <time dateTime={draft.published_at}>{draft.published_at}</time></p>}
                         <div className="article-editor-actions">
                             {!draft.is_published && <button className="btn btn-outline" type="submit" value="save">保存草稿</button>}
-                            <button className="btn btn-primary" type="submit" value="publish">提交四语发布</button>
+                            <button className="btn btn-primary" type="submit" value="publish">提交五语发布（生成 ES / PT / FR / DE 译文）</button>
                             {!!draft.is_published && <a href={'/blog/' + encodeURIComponent(draft.slug)} className="btn btn-primary">查看文章</a>}
                             {!!draft.id && <button className="btn btn-outline article-editor-delete" type="button" onClick={remove}>删除文章</button>}
                         </div>

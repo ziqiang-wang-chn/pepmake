@@ -1,91 +1,113 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {
+    DEFAULT_LOCALE,
+    LOCALES,
+    htmlLang as htmlLangFor,
+    isLocaleCode,
+    localeEntry,
+    localeFromPath,
+    localeLabel,
+    localePath,
+    localizedArticlePath,
+    matchBrowserLocale,
+    stripLocale,
+} from '../config/locales';
 import en from './en.js';
 import es from './es.js';
+import pt from './pt.js';
+import fr from './fr.js';
+import de from './de.js';
 
-const DICTIONARIES = { en, es,
-    fr: {
-        'blog.listTitle': 'Articles scientifiques et bibliothèque de recherche',
-        'blog.listSubtitle': 'Études, protocoles de laboratoire et méthodes analytiques.',
-        'blog.listDesc': 'Consultez les articles scientifiques et les ressources de recherche de PEPMAKE.',
-        'blog.searchPlaceholder': 'Rechercher un sujet, un auteur ou un mot-clé…',
-        'blog.loading': 'Chargement de l’article…',
-        'blog.retry': 'Réessayer',
-        'blog.back': 'Retour à la bibliothèque',
-        'blog.readTime': 'de lecture',
-        'blog.byAuthor': 'Par',
-        'blog.versionUnavailable': 'Cette version de l’article est indisponible.',
-    },
-    de: {
-        'blog.listTitle': 'Wissenschaftliche Artikel und Forschungsbibliothek',
-        'blog.listSubtitle': 'Studien, Laborprotokolle und analytische Methoden.',
-        'blog.listDesc': 'Entdecken Sie wissenschaftliche Artikel und Forschungsressourcen von PEPMAKE.',
-        'blog.searchPlaceholder': 'Nach Thema, Autor oder Stichwort suchen…',
-        'blog.loading': 'Artikel wird geladen…',
-        'blog.retry': 'Erneut versuchen',
-        'blog.back': 'Zurück zur Forschungsbibliothek',
-        'blog.readTime': 'Lesezeit',
-        'blog.byAuthor': 'Von',
-        'blog.versionUnavailable': 'Diese Artikelversion ist nicht verfügbar.',
-    },
-};
+const DICTIONARIES = { en, es, pt, fr, de };
+
+/** Only an explicit language choice is stored, so a first visit is never poisoned. */
 const STORAGE_KEY = 'pepmake_lang';
 
-const LanguageContext = createContext({ lang: 'en', setLang: () => {}, t: (k) => k });
+const LanguageContext = createContext({
+    lang: DEFAULT_LOCALE,
+    htmlLang: 'en',
+    setLang: () => {},
+    t: key => key,
+    articleVersions: null,
+    setArticleVersions: () => {},
+});
+
+const warnedKeys = new Set();
 
 export function LanguageProvider({ children }) {
     const location = useLocation();
     const navigate = useNavigate();
-    const pathLang = location.pathname.match(/^\/(es|fr|de)(?:\/|$)/)?.[1] || 'en';
+    const pathLang = localeFromPath(location.pathname);
     const [lang, setLangState] = useState(pathLang);
+    // Article translations available for the article currently open (if any).
+    const [articleVersions, setArticleVersions] = useState(null);
 
-    // Language follows the URL (/es prefix → Spanish, otherwise English).
+    // The URL is authoritative: /pt/… renders Portuguese regardless of any preference.
     useEffect(() => {
         setLangState(pathLang);
     }, [pathLang]);
 
     useEffect(() => {
-        document.documentElement.setAttribute('lang', lang);
+        document.documentElement.setAttribute('lang', htmlLangFor(lang));
     }, [lang]);
 
-    // One-time auto-detect: if the visitor hasn't explicitly chosen a language
-    // and their browser locale is Spanish, route them to the /es site.
-    // Default stays English. localStorage is only written on an explicit switch,
-    // so a first visit is never poisoned into an 'en' default.
+    // Auto-detect runs once, on the unprefixed root entry only. Priority:
+    // saved preference → navigator.languages (order kept) → navigator.language → English.
+    // `replace` keeps the back button from bouncing between locales, and the query
+    // string / hash survive the hop.
     useEffect(() => {
-        if (pathLang !== 'en' || /^\/blog\//.test(location.pathname)) return;
+        if (location.pathname !== '/' || typeof window === 'undefined') return;
+        // Crawler snapshots must always be rendered in the default language.
+        if (window.__PEPMAKE_PRERENDER__) return;
         let stored = null;
-        try { stored = localStorage.getItem(STORAGE_KEY); } catch {}
-        if (stored === 'en') return;              // explicitly chose English
-        const basePath = location.pathname.replace(/^\/(?:es|fr|de)(?=\/|$)/, '') || '/';
-        const esUrl = (basePath === '/' ? '/es' : '/es' + basePath) + location.search + location.hash;
-        if (stored === 'es') { navigate(esUrl); return; } // previously chose Spanish
-        const nav = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
-        if (nav.startsWith('es')) navigate(esUrl);
+        try { stored = localStorage.getItem(STORAGE_KEY); } catch { /* storage blocked */ }
+        const target = isLocaleCode(stored)
+            ? stored
+            : matchBrowserLocale(navigator.languages, navigator.language);
+        if (target === DEFAULT_LOCALE) return;
+        navigate(localePath(target, '/') + location.search + location.hash, { replace: true });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const setLang = useCallback((next) => {
-        if (next === pathLang) return;
-        const basePath = location.pathname.replace(/^\/(?:es|fr|de)(?=\/|$)/, '') || '/';
-        navigate((next === 'es' ? '/es' : '') + basePath + location.search + location.hash);
-        try { localStorage.setItem(STORAGE_KEY, next); } catch { /* ignore */ }
-        setLangState(next);
+        const code = isLocaleCode(next) ? next : DEFAULT_LOCALE;
+        // An explicit pick is always remembered — including the language already shown.
+        try { localStorage.setItem(STORAGE_KEY, code); } catch { /* storage blocked */ }
+        if (code !== pathLang) {
+            const base = stripLocale(location.pathname);
+            navigate(localePath(code, base) + location.search + location.hash);
+        }
+        setLangState(code);
     }, [location.pathname, location.search, location.hash, navigate, pathLang]);
 
     const t = useCallback((key, vars) => {
         const dict = DICTIONARIES[lang] || en;
-        let text = dict[key] !== undefined ? dict[key] : (en[key] !== undefined ? en[key] : key);
+        let text = dict[key] !== undefined ? dict[key] : en[key];
+        if (text === undefined) {
+            if (import.meta.env?.DEV && !warnedKeys.has(key)) {
+                warnedKeys.add(key);
+                console.warn('[i18n] missing key:', key);
+            }
+            text = key;
+        }
         if (vars) {
-            for (const [k, v] of Object.entries(vars)) {
-                text = String(text).replace(`{${k}}`, String(v));
+            for (const [name, value] of Object.entries(vars)) {
+                text = String(text).split(`{${name}}`).join(String(value));
             }
         }
         return text;
     }, [lang]);
 
     return (
-        <LanguageContext.Provider value={{ lang, setLang, t }}>
+        <LanguageContext.Provider value={{
+            lang,
+            htmlLang: htmlLangFor(lang),
+            setLang,
+            t,
+            articleVersions,
+            setArticleVersions,
+        }}>
             {children}
         </LanguageContext.Provider>
     );
@@ -95,52 +117,88 @@ export function useI18n() {
     return useContext(LanguageContext);
 }
 
+/** Locale-aware number formatting (prices stay USD; grouping follows the locale). */
+export function useNumberFormat() {
+    const { htmlLang } = useI18n();
+    return useCallback((value, options = {}) => {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return String(value ?? '');
+        try {
+            return new Intl.NumberFormat(htmlLang, options).format(number);
+        } catch {
+            return number.toLocaleString('en-US');
+        }
+    }, [htmlLang]);
+}
+
 export function LanguageSwitcher({ style }) {
-    const { lang, setLang } = useI18n();
+    const { lang, setLang, t, articleVersions } = useI18n();
     const [open, setOpen] = useState(false);
+    const [notice, setNotice] = useState(null);
     const ref = useRef(null);
 
     useEffect(() => {
-        const onDocClick = (e) => {
-            if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+        const onDocClick = (event) => {
+            if (ref.current && !ref.current.contains(event.target)) {
+                setOpen(false);
+                setNotice(null);
+            }
         };
         document.addEventListener('mousedown', onDocClick);
         return () => document.removeEventListener('mousedown', onDocClick);
     }, []);
 
-    const options = [
-        { code: 'en', label: 'English' },
-        { code: 'es', label: 'Español' },
-    ];
+    const options = LOCALES.map(({ code, label }) => ({ code, label }));
+
+    const choose = (code) => {
+        // On an article page, a missing translation is explained instead of 404'ing.
+        if (articleVersions?.slug && code !== lang && !articleVersions.versions?.includes(code)) {
+            setNotice({
+                language: localeLabel(code),
+                href: localizedArticlePath(DEFAULT_LOCALE, articleVersions.slug),
+            });
+            return;
+        }
+        setNotice(null);
+        setLang(code);
+        setOpen(false);
+    };
 
     return (
         <div className="lang-switcher" ref={ref} style={style}>
             <button
                 type="button"
                 className="lang-switcher-btn"
-                aria-label={`Change language (current: ${lang.toUpperCase()})`}
+                aria-label={t('lang.switcherLabel') + ' (' + localeLabel(lang) + ')'}
                 aria-haspopup="listbox"
                 aria-expanded={open}
-                onClick={() => setOpen(o => !o)}
+                onClick={() => { setOpen(value => !value); setNotice(null); }}
             >
-                <span>{lang.toUpperCase()}</span>
+                <span>{localeEntry(lang).htmlLang.split('-')[0].toUpperCase()}</span>
                 <span className="lang-chevron">▾</span>
             </button>
             {open && (
-                <div className="lang-dropdown" role="listbox">
-                    {options.map(opt => (
+                <div className="lang-dropdown" role="listbox" aria-label={t('lang.switcherLabel')}>
+                    {options.map(option => (
                         <button
-                            key={opt.code}
+                            key={option.code}
                             type="button"
                             role="option"
-                            aria-selected={lang === opt.code}
-                            className={`lang-option ${lang === opt.code ? 'active' : ''}`}
-                            onClick={() => { setLang(opt.code); setOpen(false); }}
+                            aria-selected={lang === option.code}
+                            lang={htmlLangFor(option.code)}
+                            className={`lang-option ${lang === option.code ? 'active' : ''}`}
+                            onClick={() => choose(option.code)}
                         >
-                            <span>{opt.label}</span>
-                            {lang === opt.code && <span>✓</span>}
+                            <span>{option.label}</span>
+                            {lang === option.code && <span aria-hidden="true">✓</span>}
                         </button>
                     ))}
+                    {notice && (
+                        <p className="lang-notice" role="status">
+                            {t('lang.articleMissing', { language: notice.language })}{' '}
+                            <a href={notice.href} lang="en">{t('lang.articleMissingLink')}</a>
+                        </p>
+                    )}
                 </div>
             )}
         </div>

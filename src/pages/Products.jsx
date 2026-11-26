@@ -7,11 +7,13 @@ import ProductResearchDetails from '../components/ProductResearchDetails';
 import { SUPPORT_EMAIL } from '../config/contactConfig';
 import '../styles/pages/products.css';
 import { useI18n } from '../i18n';
+import { localePath } from '../config/locales';
+import { CATEGORY_SLUGS, categoryName } from '../data/categoryMeta';
 import { getProductDetails, coaForPack, parseSpec, formatMoney, productPhoto, productPackFaqs, specSheetFaqs, specSheetProperties } from '../data/productDetails';
 
 export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const { t, lang } = useI18n();
-    const catalogPath = lang === 'es' ? '/es/products' : '/products';
+    const catalogPath = localePath(lang, '/products');
     const [searchParams] = useSearchParams();
     const { hash } = useLocation();
     const { productId: productIdParam } = useParams();
@@ -20,7 +22,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const [selectedSpecs, setSelectedSpecs] = useState({});
 
     useEffect(() => {
-        fetch('/api/products')
+        fetch(`/api/products?locale=${lang}`)
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
@@ -34,7 +36,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                 console.error("Failed to load products data:", err);
                 setLoading(false);
             });
-    }, []);
+    }, [lang]);
 
     const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || searchParams.get('search') || '');
     const [lightboxImage, setLightboxImage] = useState(null);
@@ -229,7 +231,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         const activePack = parseSpec(activeSpec);
         const faqs = [...productPackFaqs(activeProduct, activeSpec), ...specSheetFaqs(activeProduct)];
         const pdfLinkLabel = 'Archived sample report (PDF)';
-        const imageCaption = productDetails?.photoPack ? 'Photo shows ' + productDetails.photoPack + '.' : 'Representative photo of ' + activeProduct.name + ' packaging.';
+        const imageCaption = productDetails?.photoPack ? t('products.photoShows', { pack: productDetails.photoPack }) : t('products.representativePhoto', { name: activeProduct.name });
         const prices = activeProduct.specs.map((spec) => parseSpec(spec).price).filter((price) => Number.isFinite(price) && price > 0);
         const imageUrl = detailImage && new URL(detailImage, pageUrl).href;
         const specCoa = coaForPack(productDetails, activeSpec?.qty);
@@ -239,7 +241,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         return (
             <>
                 <Helmet>
-                    <title>{activeProduct.name} | {activeProduct.category === 'lab-supplies' ? 'Laboratory Supply' : 'Research Catalog'} | PEPMAKE</title>
+                    <title>{activeProduct.name} | {activeProduct.category === 'lab-supplies' ? t('products.labSupply') : t('products.researchCatalog')} | PEPMAKE</title>
                     <meta name="description" content={description} />
                     <meta property="og:title" content={activeProduct.name + ' | PEPMAKE'} />
                     <meta property="og:description" content={description} />
@@ -276,8 +278,8 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                             '@context': 'https://schema.org',
                             '@type': 'BreadcrumbList',
                             itemListElement: [
-                                { '@type': 'ListItem', position: 1, name: 'Home', item: new URL(lang === 'es' ? '/es' : '/', pageUrl).href },
-                                { '@type': 'ListItem', position: 2, name: 'Catalog', item: new URL(catalogPath, pageUrl).href },
+                                { '@type': 'ListItem', position: 1, name: t('category.breadcrumbHome'), item: new URL(localePath(lang, '/'), pageUrl).href },
+                                { '@type': 'ListItem', position: 2, name: t('category.breadcrumbProducts'), item: new URL(catalogPath, pageUrl).href },
                                 { '@type': 'ListItem', position: 3, name: activeProduct.name, item: pageUrl },
                             ],
                         })}
@@ -299,15 +301,15 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                         <div className="detail-layout">
                             <div className="detail-content-box">
                                 {activeProduct.purity && activeProduct.category !== 'lab-supplies' && (
-                                    <div className="detail-header-meta"><span className="product-purity">Catalog purity {activeProduct.purity}</span></div>
+                                    <div className="detail-header-meta"><span className="product-purity">{t('products.catalogPurity', { purity: activeProduct.purity })}</span></div>
                                 )}
                                 <h1 className="detail-product-title">{activeProduct.name}</h1>
                                 {activeSpec && (
                                     <fieldset className="detail-pack-picker">
-                                        <legend>{lang === 'es' ? 'Elige una presentación' : 'Select a pack'}</legend>
+                                        <legend>{t('products.selectPack')}</legend>
                                         {activeProduct.specs.length > 1 && (
                                             <select className="detail-pack-select" value={activeSpecIndex}
-                                                aria-label={lang === 'es' ? 'Elige una presentación' : 'Select a pack'}
+                                                aria-label={t('products.selectPack')}
                                                 onChange={event => handleSpecChange(activeProduct.id, Number(event.target.value))}>
                                                 {activeProduct.specs.map((spec, index) => {
                                                     const { price } = parseSpec(spec);
@@ -322,8 +324,8 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                                 <>
                                                     <span>{spec.qty}</span>
                                                     <strong className="detail-pack-price">
-                                                        {hasPrice ? formatMoney(pack.price) : (lang === 'es' ? 'Consultar precio' : 'Request pricing')}
-                                                        {hasPrice && <small>{lang === 'es' ? ' / caja' : ' / box'}</small>}
+                                                        {hasPrice ? formatMoney(pack.price) : t('products.requestPricing')}
+                                                        {hasPrice && <small>{t('products.perBox')}</small>}
                                                     </strong>
                                                 </>
                                             );
@@ -419,7 +421,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                     {specCoa && (
                                         <p>
                                             <a href={specCoa.url} target="_blank" rel="noopener noreferrer">{pdfLinkLabel}</a>
-                                            {specCoa.lot ? ' · Tested lot ' + specCoa.lot : ' · Lot number unavailable in report'}
+                                            {specCoa.lot ? ' · ' + t('products.testedLot', { lot: specCoa.lot }) : ' · ' + t('products.lotUnavailable')}
                                         </p>
                                     )}
                                     <p>Ask QA for documentation for your exact pack and lot.</p>
@@ -502,7 +504,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                 type="button"
                                 className="unified-search-clear"
                                 onClick={() => setSearchTerm('')}
-                                aria-label="Clear search"
+                                aria-label={t('products.clearSearch')}
                             >
                                 ✕
                             </button>
@@ -510,27 +512,10 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                     </div>
 
                     {/* Browse by research category (internal SEO links) */}
-                    <nav aria-label="Research categories" className="catalog-category-nav">
-                        {[
-                            ['glp-1-research', t('products.catGlp1')],
-                            ['tissue-repair-research', t('products.catTissue')],
-                            ['longevity-research', t('products.catLongevity')],
-                            ['metabolic-research', t('products.catMetabolic')],
-                            ['neuropeptide-research', t('products.catNeuropeptide')],
-                            ['nootropic-research', t('products.catNootropic')],
-                            ['growth-hormone-research', t('products.catGrowth')],
-                            ['copper-peptide-research', t('products.catCopper')],
-                            ['mitochondrial-research', t('products.catMitochondrial')],
-                            ['antioxidant-research', t('products.catAntioxidant')],
-                            ['antimicrobial-research', lang === 'es' ? 'Investigación antimicrobiana' : 'Antimicrobial research'],
-                            ['dermal-research', lang === 'es' ? 'Investigación dérmica' : 'Dermal research'],
-                            ['melanocortin-research', lang === 'es' ? 'Melanocortinas' : 'Melanocortins'],
-                            ['hormone-research', lang === 'es' ? 'Investigación hormonal' : 'Hormone research'],
-                            ['research-blends', t('products.catBlends')],
-                            ['lab-supplies', t('products.catSupplies')],
-                        ].map(([slug, label]) => (
-                            <Link key={slug} to={`${lang === 'es' ? '/es' : ''}/category/${slug}`} className="pill">
-                                {label}
+                    <nav aria-label={t('products.categoryNavLabel')} className="catalog-category-nav">
+                        {CATEGORY_SLUGS.map(slug => (
+                            <Link key={slug} to={localePath(lang, '/category/' + slug)} className="pill">
+                                {categoryName(lang, slug)}
                             </Link>
                         ))}
                     </nav>
@@ -541,15 +526,15 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                         </span>
                         {searchTerm && (
                             <button type="button" onClick={() => setSearchTerm('')} className="btn btn-sm btn-outline">
-                                ✕ Clear Search
+                                ✕ {t('products.clearSearch')}
                             </button>
                         )}
                     </div>
 
                     {filteredProducts.length === 0 ? (
                         <div className="catalog-empty-search">
-                            <p>No products match your search details.</p>
-                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSearchTerm('')}>Clear Filter</button>
+                            <p>{t('products.emptySearch')}</p>
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSearchTerm('')}>{t('products.clearFilter')}</button>
                         </div>
                     ) : (
                         <>
@@ -577,10 +562,10 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                                     loading="lazy"
                                                     decoding="async"
                                                     onClick={(e) => { e.stopPropagation(); setLightboxImage(photo); }}
-                                                /> : <span className="muted">No photo for this pack</span>}
+                                                /> : <span className="muted">{t('products.noPhoto')}</span>}
                                             </div>
                                             <div className="product-header">
-                                                {prod.purity && prod.category !== 'lab-supplies' && <span className="product-purity">Catalog purity {prod.purity}</span>}
+                                                {prod.purity && prod.category !== 'lab-supplies' && <span className="product-purity">{t('products.catalogPurity', { purity: prod.purity })}</span>}
                                             </div>
                                             <Link
                                                 to={`${catalogPath}/${prod.slug || prod.id}`}

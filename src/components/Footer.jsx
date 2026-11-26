@@ -2,9 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import CONTACT_CONFIG from '../config/contactConfig';
 import { useI18n } from '../i18n';
+import { localePath } from '../config/locales';
 
 export default function Footer() {
-    const { t } = useI18n();
+    const { t, lang } = useI18n();
+    const p = (path) => localePath(lang, path);
     return (
         <footer className="footer">
             <div className="footer-container">
@@ -12,7 +14,7 @@ export default function Footer() {
                 <div className="footer-grid">
                     {/* Col 1: Brand & Enterprise Quality Credentials */}
                     <div className="footer-col footer-col-brand">
-                        <Link to="/" className="logo" style={{ marginBottom: '16px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                        <Link to={p('/')} className="logo" style={{ marginBottom: '16px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
                             <svg className="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="6" cy="12" r="4" style={{ fill: 'var(--accent-color)' }} />
                                 <line x1="9.5" y1="12" x2="14.5" y2="12" style={{ stroke: 'var(--accent-color)' }} strokeWidth="2" />
@@ -21,7 +23,7 @@ export default function Footer() {
                             <span className="logo-text" style={{ color: '#ffffff', fontSize: '1.3rem', fontWeight: 800 }}>PEPMAKE</span>
                         </Link>
                         <p className="footer-brand-desc">
-                            Custom peptide synthesis &amp; research peptides, batch-verified analytical release. Serving bio-pharmaceutical institutions &amp; researchers worldwide.
+                            {t('footer.brandDesc')}
                         </p>
                     </div>
 
@@ -29,9 +31,9 @@ export default function Footer() {
                     <div className="footer-col">
                         <h3 className="footer-col-title">{t('nav.products')} &amp; {t('nav.customization')}</h3>
                         <ul className="footer-nav-list">
-                            <li><Link to="/products" className="footer-nav-link">{t('category.breadcrumbProducts')}</Link></li>
-                            <li><Link to="/custom" className="footer-nav-link">{t('custom.h1')}</Link></li>
-                            <li><Link to="/custom" className="footer-nav-link">{t('footer.bulk')}</Link></li>
+                            <li><Link to={p('/products')} className="footer-nav-link">{t('category.breadcrumbProducts')}</Link></li>
+                            <li><Link to={p('/custom')} className="footer-nav-link">{t('custom.h1')}</Link></li>
+                            <li><Link to={p('/custom')} className="footer-nav-link">{t('footer.bulk')}</Link></li>
                         </ul>
                     </div>
 
@@ -39,13 +41,13 @@ export default function Footer() {
                     <div className="footer-col">
                         <h3 className="footer-col-title">{t('footer.explore')}</h3>
                         <ul className="footer-nav-list">
-                            <li><Link to="/blog" className="footer-nav-link">{t('footer.blog')}</Link></li>
-                            <li><Link to="/feedback" className="footer-nav-link">{t('nav.blog')}</Link></li>
-                            <li><Link to="/partner" className="footer-nav-link">{t('footer.partner')}</Link></li>
-                            <li><Link to="/about" className="footer-nav-link">{t('footer.about')}</Link></li>
-                            <li><Link to="/faq" className="footer-nav-link">{t('nav.faq')}</Link></li>
-                            <li><Link to="/shipping" className="footer-nav-link">Shipping Policy</Link></li>
-                            <li><Link to="/after-sales" className="footer-nav-link">{t('aftersales.h1')}</Link></li>
+                            <li><Link to={p('/blog')} className="footer-nav-link">{t('footer.blog')}</Link></li>
+                            <li><Link to={p('/feedback')} className="footer-nav-link">{t('nav.blog')}</Link></li>
+                            <li><Link to={p('/partner')} className="footer-nav-link">{t('footer.partner')}</Link></li>
+                            <li><Link to={p('/about')} className="footer-nav-link">{t('footer.about')}</Link></li>
+                            <li><Link to={p('/faq')} className="footer-nav-link">{t('nav.faq')}</Link></li>
+                            <li><Link to={p('/shipping')} className="footer-nav-link">{t('footer.shipping')}</Link></li>
+                            <li><Link to={p('/after-sales')} className="footer-nav-link">{t('aftersales.h1')}</Link></li>
                         </ul>
                     </div>
 
@@ -55,7 +57,7 @@ export default function Footer() {
                         <ul className="footer-nav-list">
                             <li><a href={`mailto:${CONTACT_CONFIG.email.support}`} className="footer-nav-link highlight-link">📧 {CONTACT_CONFIG.email.support}</a></li>
                             <li><a href={CONTACT_CONFIG.whatsapp.getChatUrl()} target="_blank" rel="noopener noreferrer" className="footer-nav-link">💬 WhatsApp ({CONTACT_CONFIG.whatsapp.displayNumber})</a></li>
-                            <li><Link to="/contact" className="footer-nav-link">{t('common.contactUs')}</Link></li>
+                            <li><Link to={p('/contact')} className="footer-nav-link">{t('common.contactUs')}</Link></li>
                         </ul>
                     </div>
                 </div>
@@ -67,9 +69,9 @@ export default function Footer() {
                     <p className="copyright">&copy; 2026 PEPMAKE Bio-Chemicals Inc. {t('footer.ruo')}</p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                         <div className="footer-legal">
-                            <Link to="/privacy" className="legal-link">{t('footer.privacy')}</Link>
-                            <Link to="/terms" className="legal-link">{t('footer.terms')}</Link>
-                            <Link to="/terms" className="legal-link ruo-flag">RUO Disclaimer</Link>
+                            <Link to={p('/privacy')} className="legal-link">{t('footer.privacy')}</Link>
+                            <Link to={p('/terms')} className="legal-link">{t('footer.terms')}</Link>
+                            <Link to={p('/terms')} className="legal-link ruo-flag">{t('footer.ruoLink')}</Link>
                         </div>
                         <div className="footer-social" aria-label="Social media">
                             {[

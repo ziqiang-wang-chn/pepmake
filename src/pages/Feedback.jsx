@@ -71,7 +71,7 @@ export default function Feedback() {
     }, [records]);
 
     const altOf = (e) => pick(e.alt, lang) || t('feedback.screenshotAlt');
-    const canonical = lang === 'es' ? 'https://pepmake.com/es/feedback' : 'https://pepmake.com/feedback';
+    const canonical = 'https://pepmake.com' + localePath(lang, '/feedback');
 
     return (
         <>
@@ -155,7 +155,7 @@ export default function Feedback() {
                                                 )}
                                                 {RELATED_PAGES[e.id] && (
                                                     <p className="fb-paragraph">
-                                                        <Link to={(lang === 'es' ? '/es' : '') + RELATED_PAGES[e.id].path}>
+                                                        <Link to={localePath(lang, RELATED_PAGES[e.id].path)}>
                                                             {RELATED_PAGES[e.id][lang]}
                                                         </Link>
                                                     </p>

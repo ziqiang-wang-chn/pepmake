@@ -7,6 +7,24 @@
  */
 import { getSiteUrl } from '../_utils/site-config.js';
 import descriptions from '../../content/product-descriptions.json' with { type: 'json' };
+import descriptionsEs from '../../content/product-descriptions.es.json' with { type: 'json' };
+import descriptionsPt from '../../content/product-descriptions.pt.json' with { type: 'json' };
+import descriptionsFr from '../../content/product-descriptions.fr.json' with { type: 'json' };
+import descriptionsDe from '../../content/product-descriptions.de.json' with { type: 'json' };
+
+const CHEMICAL_LABELS = {
+    en: { supply: 'Laboratory Consumable', blend: 'Pre-measured Research Blend', compound: 'Research Compound' },
+    es: { supply: 'Consumible de laboratorio', blend: 'Mezcla de investigación pre-medida', compound: 'Compuesto de investigación' },
+    pt: { supply: 'Consumível de laboratório', blend: 'Mistura de pesquisa pré-medida', compound: 'Composto de pesquisa' },
+    fr: { supply: 'Consommable de laboratoire', blend: 'Mélange de recherche pré-dosé', compound: 'Composé de recherche' },
+    de: { supply: 'Laborverbrauchsmaterial', blend: 'Vordosierte Forschungsmischung', compound: 'Forschungsverbindung' },
+};
+
+/** "pt-BR" / "es-MX" / "de-CH" -> "pt" / "es" / "de"; unknown -> "en". */
+function normalizeLocale(raw) {
+    const code = String(raw || '').trim().toLowerCase().split(/[-_]/)[0];
+    return LOCALIZED_DESCRIPTIONS[code] ? code : 'en';
+}
 
 /**
  * Generates a clean URL slug from a product display name, e.g.
@@ -30,6 +48,8 @@ export async function onRequestGet(context) {
         const siteUrl = await getSiteUrl(env);
         const url = new URL(request.url);
         const queryParam = (url.searchParams.get('q') || url.searchParams.get('search') || '').trim().toLowerCase();
+        const locale = normalizeLocale(url.searchParams.get('locale'));
+        const descriptionSet = LOCALIZED_DESCRIPTIONS[locale] || descriptions;
 
         let productsStmt;
         if (queryParam) {
@@ -87,13 +107,13 @@ export async function onRequestGet(context) {
                 isPowder: p.is_powder === 1,
                 image: imageUrl,
                 chemical: isSupply
-                    ? 'Laboratory Consumable'
+                    ? CHEMICAL_LABELS[locale].supply
                     : isBlend
-                        ? 'Pre-measured Research Blend'
-                        : `Research Compound (${cleanAbbr || p.id})`,
+                        ? CHEMICAL_LABELS[locale].blend
+                        : `${CHEMICAL_LABELS[locale].compound} (${cleanAbbr || p.id})`,
                 purity: isSupply ? null : p.purity || null,
                 tag: p.tag || '',
-                desc: descriptions[p.id] || (p.description || '').replace(/[一-龥]/g, '').trim(),
+                desc: descriptionSet[p.id] || descriptions[p.id] || (p.description || '').replace(/[一-龥]/g, '').trim(),
                 tags: isSupply
                     ? ['Laboratory', 'RUO']
                     : isBlend

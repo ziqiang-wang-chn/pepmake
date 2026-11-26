@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useI18n, LanguageSwitcher } from '../i18n';
+import { stripLocale, localePath } from '../config/locales';
+import { categoryName } from '../data/categoryMeta';
 
 export default function Header({ currentPath, cartCount = 0, onCartClick, theme, onThemeToggle }) {
-    const { t } = useI18n();
+    const { t, lang } = useI18n();
+    const p = (path) => localePath(lang, path);
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -12,8 +15,8 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
     const navigate = useNavigate();
     const resourcesRef = useRef(null);
 
-    // Nav highlighting works on both the English and the /es site.
-    const navPath = currentPath.replace(/^\/(?:es|fr|de)(?=\/|$)/, '') || '/';
+    // Nav highlighting works on the English site and on every localized prefix.
+    const navPath = stripLocale(currentPath);
     const hasArticleLanguages = /^\/blog(?:\/|$)/.test(navPath);
     const isProducts = navPath.startsWith('/products');
     const isCustom = navPath.startsWith('/custom');
@@ -30,9 +33,9 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
         setIsSearching(true);
         const timer = setTimeout(() => {
             const query = searchQuery.trim();
-            const url = query 
-                ? `/api/products?q=${encodeURIComponent(query)}`
-                : '/api/products';
+            const url = query
+                ? `/api/products?q=${encodeURIComponent(query)}&locale=${lang}`
+                : `/api/products?locale=${lang}`;
 
             fetch(url)
                 .then(res => res.json())
@@ -101,13 +104,13 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
 
     const resourceLinks = (
         <>
-            <Link to="/blog" className={`nav-link ${isBlog ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.research')}</Link>
-            <Link to="/feedback" className={`nav-link ${isFeedback ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.blog')}</Link>
-            <Link to="/faq" className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.faq')}</Link>
+            <Link to={p('/blog')} className={`nav-link ${isBlog ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.research')}</Link>
+            <Link to={p('/feedback')} className={`nav-link ${isFeedback ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.blog')}</Link>
+            <Link to={p('/faq')} className={`nav-link ${isFaq ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.faq')}</Link>
         </>
     );
     const contactLink = (
-        <Link to="/contact" className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.contact')}</Link>
+        <Link to={p('/contact')} className={`nav-link ${isContact ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.contact')}</Link>
     );
     const themeButton = (
         <button type="button" className="btn-theme-toggle" onClick={onThemeToggle} aria-label={t('common.theme')} style={{ minWidth: '44px', minHeight: '44px' }}>
@@ -142,7 +145,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                     />
                 )}
                 <div className="header-container">
-                    <Link to="/" className="logo" onClick={handleLinkClick}>
+                    <Link to={p('/')} className="logo" onClick={handleLinkClick}>
                         <svg className="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="6" cy="12" r="4" className="logo-node" />
                             <line x1="9.5" y1="12" x2="14.5" y2="12" className="logo-bond" />
@@ -160,15 +163,15 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                 type="button"
                                 className="btn-drawer-close"
                                 onClick={() => setIsMobileOpen(false)}
-                                aria-label="Close navigation menu"
+                                aria-label={t('common.close')}
                                 style={{ background: 'none', border: 'none', fontSize: '2rem', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0, minWidth: '44px', minHeight: '44px' }}
                             >
                                 &times;
                             </button>
                         </div>
-                        <Link to="/products" className={`nav-link ${isProducts ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.products')}</Link>
-                        <Link to="/custom" className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.customization')}</Link>
-                        <Link to="/quality" className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.coas')}</Link>
+                        <Link to={p('/products')} className={`nav-link ${isProducts ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.products')}</Link>
+                        <Link to={p('/custom')} className={`nav-link ${isCustom ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.customization')}</Link>
+                        <Link to={p('/quality')} className={`nav-link ${isQuality ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.coas')}</Link>
                         <details className="header-resources" ref={resourcesRef}>
                             <summary className={`nav-link ${isBlog || isFeedback || isFaq ? 'active' : ''}`}>
                                 {t('nav.resources')} <span aria-hidden="true">▾</span>
@@ -193,8 +196,8 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             type="button" 
                             className="btn-search-nav" 
                             onClick={handleOpenSearchModal} 
-                            aria-label="Search Peptides Instant Modal"
-                            title="Instant Search Peptides (CAS / Name)"
+                            aria-label={t('search.open')}
+                            title={t('search.openTitle')}
                             style={{ minWidth: '40px', minHeight: '40px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', borderRadius: 'var(--border-radius-sm)', padding: '6px' }}
                         >
                             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -206,7 +209,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                         <div className="header-desktop-tools">{themeButton}</div>
 
                         {/* Cart Trigger Button */}
-                        <button type="button" className="btn-cart-nav" onClick={onCartClick} aria-label="Open Cart" style={{ minWidth: '44px', minHeight: '44px' }}>
+                        <button type="button" className="btn-cart-nav" onClick={onCartClick} aria-label={t('cart.open')} style={{ minWidth: '44px', minHeight: '44px' }}>
                             <svg className="cart-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <circle cx="9" cy="21" r="1" />
                                 <circle cx="20" cy="21" r="1" />
@@ -220,7 +223,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             type="button"
                             className="btn-menu-toggle-mobile"
                             onClick={() => setIsMobileOpen(!isMobileOpen)}
-                            aria-label="Toggle Navigation Menu"
+                            aria-label={t('common.menu')}
                             aria-expanded={isMobileOpen}
                             aria-controls="primary-navigation"
                             style={{ minWidth: '44px', minHeight: '44px' }}
@@ -285,7 +288,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                 autoFocus
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Search by CAS #, peptide name or sequence (e.g. 137525-51-0, BPC-157)..."
+                                placeholder={t('search.placeholder')}
                                 style={{
                                     flex: 1,
                                     border: 'none',
@@ -318,11 +321,11 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                         <div style={{ maxHeight: '420px', overflowY: 'auto', padding: '12px 16px' }}>
                             {isSearching ? (
                                 <div style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
-                                    <span>⏳ Querying D1 Database...</span>
+                                    <span>⏳ {t('search.searching')}</span>
                                 </div>
                             ) : searchResults.length === 0 ? (
                                 <div style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                                    No peptides matching "{searchQuery}" found in database.
+                                    {t('search.noResults', { query: searchQuery })}
                                 </div>
                             ) : (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -334,7 +337,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                                 key={item.id}
                                                 onClick={() => {
                                                     handleCloseSearchModal();
-                                                    navigate(`/products/${item.slug || item.id}`);
+                                                    navigate(p(`/products/${item.slug || item.id}`));
                                                 }}
                                                 style={{
                                                     display: 'flex',
@@ -368,17 +371,17 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                                                                 {item.abbreviation}
                                                             </span>
                                                         )}
-                                                        <span style={{ fontSize: '0.7rem', backgroundColor: 'var(--text-primary)', color: '#fff', padding: '1px 6px', borderRadius: '10px', fontWeight: 600 }}>{item.badge || 'In Stock'}</span>
+                                                        <span style={{ fontSize: '0.7rem', backgroundColor: 'var(--text-primary)', color: '#fff', padding: '1px 6px', borderRadius: '10px', fontWeight: 600 }}>{t('common.inStock')}</span>
                                                     </div>
                                                     <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', gap: '10px' }}>
-                                                        <span>Category: {item.category || 'Peptide'}</span>
-                                                        <span>Purity: {item.purity || '>99.0%'}</span>
+                                                        <span>{t('products.categoryLabel')}: {categoryName(lang, item.category)}</span>
+                                                        <span>{t('products.purity')}: {item.purity || '>99.0%'}</span>
                                                     </div>
                                                 </div>
 
                                                 <div style={{ textAlign: 'right' }}>
                                                     <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-primary)', display: 'block' }}>{displayPrice}</span>
-                                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>View Details &rarr;</span>
+                                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>{t('search.viewDetails')} &rarr;</span>
                                                 </div>
                                             </div>
                                         );
@@ -389,17 +392,17 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
 
                         {/* Search Footer */}
                         <div style={{ padding: '10px 20px', backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-light)', fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span>Showing {searchResults.length} live database compounds</span>
+                            <span>{t('search.showing', { count: searchResults.length })}</span>
                             <button 
                                 type="button"
                                 className="header-search-catalog"
                                 onClick={() => {
                                     handleCloseSearchModal();
-                                    navigate('/products');
+                                    navigate(p('/products'));
                                 }} 
                                 style={{ background: 'none', border: 'none', color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none', cursor: 'pointer', padding: 0, fontSize: '0.78rem' }}
                             >
-                                View Full Product Catalog &rarr;
+                                {t('search.viewCatalog')} &rarr;
                             </button>
                         </div>
                     </div>

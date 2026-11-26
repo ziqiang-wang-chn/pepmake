@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import feedback from '../data/feedback';
 import { mapLocations } from '../data/mapLocations';
 import CountryFlagSVG from './CountryFlagSVG';
+import { useI18n } from '../i18n';
+import { localePath } from '../config/locales';
 import world from '../data/worldDots.json';
 
 const feedbackById = new Map(feedback.map(entry => [entry.id, entry]));
@@ -28,9 +30,9 @@ function placeMarkers(records) {
 }
 
 export default function CustomerMap({ lang }) {
+    const { t } = useI18n();
     const [records, setRecords] = useState([]);
     const [activeId, setActiveId] = useState(null);
-    const es = lang === 'es';
     const names = new Intl.DisplayNames([lang], { type: 'region' });
     const markers = placeMarkers(records);
     const active = markers.find(marker => marker.person.id === activeId);
@@ -50,7 +52,7 @@ export default function CustomerMap({ lang }) {
     return (
         <section className="home-customer-map section-container" aria-labelledby="customer-map-title">
             <h2 className="section-title" id="customer-map-title">
-                {es ? 'Clientes y socios regionales' : 'Customers and regional partners'}
+                {t('home.mapTitle')}
             </h2>
             <div className="home-map-canvas" onKeyDown={event => {
                 if (event.key === 'Escape' && active) {
@@ -81,7 +83,7 @@ export default function CustomerMap({ lang }) {
                     <div className="home-map-info-header">
                         <CountryFlagSVG code={active.person.code} width={30} height={21} />
                         <strong>{names.of(active.person.code)}</strong>
-                        <button className="home-map-close" type="button" aria-label={es ? 'Cerrar' : 'Close'} onClick={() => {
+                        <button className="home-map-close" type="button" aria-label={t('common.close')} onClick={() => {
                             document.getElementById('home-map-marker-' + activeId)?.focus();
                             setActiveId(null);
                         }}>×</button>
@@ -92,13 +94,13 @@ export default function CustomerMap({ lang }) {
                         {(active.person.description || entry) && <p>{active.person.description || entry.body?.[lang]?.[0]}</p>}
                         {active.person.phone && (
                             <p className="home-map-phone">
-                                <span>{es ? 'Teléfono' : 'Phone'}</span>
+                                <span>{t('common.phone')}</span>
                                 <bdi>{active.person.phone}</bdi>
                             </p>
                         )}
                         {active.person.languages && <small>{active.person.languages}</small>}
-                        {entry && <p><Link to={(es ? '/es' : '') + '/feedback#' + entry.id}>
-                            {es ? 'Leer el caso' : 'Read the case study'}
+                        {entry && <p><Link to={localePath(lang, '/feedback') + '#' + entry.id}>
+                            {t('feedback.readCase')}
                         </Link></p>}
                     </div>
                 </div>}
@@ -113,3 +115,4 @@ export default function CustomerMap({ lang }) {
         </section>
     );
 }
+

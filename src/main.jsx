@@ -5,11 +5,12 @@ import { HelmetProvider } from 'react-helmet-async'
 import './index.css'
 import App from './App.jsx'
 import { LanguageProvider } from './i18n'
+import { stripLocale } from './config/locales'
 
 // Build anchor: exposes the release tag on <html> and changes the bundle hash on rebuilds
 document.documentElement.dataset.build = 'pepmake-2026-08-11-v4'
 const appRoot = document.getElementById('root')
-const path = location.pathname.replace(/^\/es(?=\/|$)/, '')
+const path = stripLocale(location.pathname)
 let initialPage
 let initialProducts
 

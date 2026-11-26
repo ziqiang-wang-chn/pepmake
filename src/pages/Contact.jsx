@@ -104,9 +104,9 @@ export default function Contact() {
     const validate = () => {
         const errors = {};
         if (!name.trim()) errors.name = 'Please enter your full name.';
-        if (!email.trim()) errors.email = 'Please enter your email address.';
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Please enter a valid email address.';
-        if (!message.trim()) errors.message = 'Please enter your message.';
+        if (!email.trim()) errors.email = t('contact.emailRequired');
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = t('contact.emailInvalid');
+        if (!message.trim()) errors.message = t('contact.messageRequired');
         setFieldErrors(errors);
         return Object.keys(errors).length === 0;
     };
@@ -123,7 +123,7 @@ export default function Contact() {
             });
             const data = await res.json();
             if (data.success) { setSubmitted(true); }
-            else { setSubmitError(data.error || 'Failed to save message.'); }
+            else { setSubmitError(data.error || t('contact.submitFailed')); }
         } catch (err) {
             console.error('Contact submission error:', err);
             setSubmitError('Network error. Please try again or contact us directly.');
@@ -148,7 +148,7 @@ export default function Contact() {
                     <span className="page-eyebrow"><span className="eyebrow-num">01</span>Support</span>
                     <h1 className="page-title">{t('contact.h1')}</h1>
                     <p className="page-subtitle">
-                        Reach out to our scientific representatives or join our community channels for batch updates and volume inquiries.
+                        {t('contact.heroDesc')}
                     </p>
                 </div>
             </section>
@@ -168,9 +168,9 @@ export default function Contact() {
 
                         {/* Left Side: Contact Groups Accordion */}
                         <div className="contact-channels-info">
-                            <h2 className="contact-sub-title">Direct Messaging Channels</h2>
+                            <h2 className="contact-sub-title">{t('contact.channelsTitle')}</h2>
                             <p className="contact-intro-text">
-                                Connect with our local representatives for fast responses regarding custom synthesis, shipping, or COA verification.
+                                {t('contact.channelsDesc')}
                             </p>
 
                             <div className="channel-cards-list">
@@ -241,9 +241,9 @@ export default function Contact() {
                         <div className="card is-static contact-form-panel" style={{ display: activeTab === 'company' ? 'block' : 'none' }}>
                             {!submitted ? (
                                 <>
-                                    <h3 className="contact-form-title">Send a Quick Message</h3>
+                                    <h3 className="contact-form-title">{t('contact.formTitle')}</h3>
                                     <p className="contact-form-desc">
-                                        Leave your message below and a local representative will contact you via your preferred platform.
+                                        {t('contact.formDesc')}
                                     </p>
 
                                     <form onSubmit={handleSubmit} noValidate className="contact-form">
@@ -254,7 +254,7 @@ export default function Contact() {
                                             {fieldErrors.name && <div className="contact-field-error">{fieldErrors.name}</div>}
                                         </div>
                                         <div className="contact-field">
-                                            <label className="contact-label">Email Address *</label>
+                                            <label className="contact-label">{t('contact.emailLabel')}</label>
                                             <input type="email" className="contact-input" placeholder="e.g. name@institution.edu" value={email}
                                                 onChange={e => { setEmail(e.target.value); setFieldErrors(prev => ({ ...prev, email: '' })); }} />
                                             {fieldErrors.email && <div className="contact-field-error">{fieldErrors.email}</div>}
@@ -275,26 +275,26 @@ export default function Contact() {
                                             </div>
                                         </div>
                                         <div className="contact-field">
-                                            <label className="contact-label">Message details *</label>
-                                            <textarea rows="5" className="contact-textarea" placeholder="Inquire about batch COAs, sample requests, or bulk order pricing..." value={message}
+                                            <label className="contact-label">{t('contact.messageLabel')}</label>
+                                            <textarea rows="5" className="contact-textarea" placeholder={t('contact.messagePlaceholder')} value={message}
                                                 onChange={e => { setMessage(e.target.value); setFieldErrors(prev => ({ ...prev, message: '' })); }} />
                                             {fieldErrors.message && <div className="contact-field-error">{fieldErrors.message}</div>}
                                         </div>
                                         <button type="submit" className="btn btn-primary contact-submit">
-                                            Submit Message Request
+                                            {t('contact.submit')}
                                         </button>
                                     </form>
                                 </>
                             ) : (
                                 <div className="contact-success">
                                     <div className="contact-success-mark">✓</div>
-                                    <h3 className="contact-success-title">Message Sent</h3>
+                                    <h3 className="contact-success-title">{t('contact.successTitle')}</h3>
                                     <p className="contact-success-text">
-                                        Thank you, <strong>{name}</strong>. A representative will contact you on <strong>{socialType}</strong> shortly.
+                                        {t('contact.successText', { name, channel: socialType })}
                                     </p>
                                     <button type="button" className="btn btn-secondary" onClick={() => {
                                         setName(''); setEmail(''); setHandle(''); setMessage(''); setSubmitted(false);
-                                    }}>Send Another Message</button>
+                                    }}>{t('contact.sendAnother')}</button>
                                 </div>
                             )}
                         </div>

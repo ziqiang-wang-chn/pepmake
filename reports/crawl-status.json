@@ -1,0 +1,1588 @@
+{
+ "summary": {
+  "ok": 123,
+  "error-1101-worker": 35
+ },
+ "results": [
+  {
+   "url": "https://pepmake.com/",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/",
+   "len": 35254,
+   "kind": "ok",
+   "title": "PEPMAKE | Premium Peptides &amp; Custom Synthesis — Research-Grade Quality",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/about",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/about",
+   "len": 25362,
+   "kind": "ok",
+   "title": "About Us | PEPMAKE — Premium Peptide Quality &amp; Research Standards",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/after-sales",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/after-sales",
+   "len": 25466,
+   "kind": "ok",
+   "title": "After-Sales &amp; Claims | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/blog",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog",
+   "len": 32025,
+   "kind": "ok",
+   "title": "Scientific Articles &amp; Peptide Research Library | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/blog/888",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/888",
+   "len": 4482,
+   "kind": "ok",
+   "title": "wangzz-5 | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/blog/aod-9604-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/aod-9604-research-peptide",
+   "len": 7934,
+   "kind": "error-1101-worker",
+   "title": "AOD-9604 Research Peptide: The hGH Fragment in Metabolic Research | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/bpc-157-vs-tb-500",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/bpc-157-vs-tb-500",
+   "len": 7860,
+   "kind": "error-1101-worker",
+   "title": "BPC-157 vs TB-500: What&#39;s the Difference for Research? | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/cjc-1295-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/cjc-1295-research-peptide",
+   "len": 7928,
+   "kind": "error-1101-worker",
+   "title": "CJC-1295 Research Peptide: GHRH Analog With and Without DAC | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/custom-peptide-synthesis-guide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/custom-peptide-synthesis-guide",
+   "len": 7906,
+   "kind": "error-1101-worker",
+   "title": "Custom Peptide Synthesis: How It Works and What to Ask | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/dsip-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/dsip-research-peptide",
+   "len": 7879,
+   "kind": "error-1101-worker",
+   "title": "DSIP Research Peptide: Delta Sleep-Inducing Peptide Neuropeptide | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/epitalon-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/epitalon-research-peptide",
+   "len": 7877,
+   "kind": "error-1101-worker",
+   "title": "Epitalon (Epithalon): Research Profile of the Tetrapeptide | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/ghk-cu-copper-peptide-skin-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/ghk-cu-copper-peptide-skin-research",
+   "len": 7902,
+   "kind": "error-1101-worker",
+   "title": "GHK-Cu Copper Peptide: What Skin Research Shows | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/glp-1-research-peptides-buyers-guide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/glp-1-research-peptides-buyers-guide",
+   "len": 7978,
+   "kind": "error-1101-worker",
+   "title": "GLP-1 Research Peptides: A Buyer&#39;s Guide for Laboratories | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/glutathione-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/glutathione-research-peptide",
+   "len": 7988,
+   "kind": "error-1101-worker",
+   "title": "Glutathione Research Peptide: GSH Antioxidant Tripeptide in Oxidative Stress Research | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/how-to-choose-research-peptide-supplier",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/how-to-choose-research-peptide-supplier",
+   "len": 7855,
+   "kind": "error-1101-worker",
+   "title": "How to Choose a Research Peptide Supplier | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/how-to-store-peptides",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/how-to-store-peptides",
+   "len": 7864,
+   "kind": "error-1101-worker",
+   "title": "How to Store Peptides: Temperature, Shelf Life and Mistakes | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/hplc-vs-mass-spectrometry-peptide-purity",
+   "len": 7898,
+   "kind": "error-1101-worker",
+   "title": "HPLC vs Mass Spectrometry: How Peptide Purity Is Verified | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/ipamorelin-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/ipamorelin-research-peptide",
+   "len": 8038,
+   "kind": "error-1101-worker",
+   "title": "Ipamorelin Research Peptide: Selective Ghrelin Receptor Agonist (GHS-R1a) | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/kisspeptin-10-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/kisspeptin-10-research-peptide",
+   "len": 7993,
+   "kind": "error-1101-worker",
+   "title": "Kisspeptin-10 Research Peptide: KISS1R Agonist and the Decapeptide Reproductive Axis | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/lab-beginner-peptide-mistakes",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/lab-beginner-peptide-mistakes",
+   "len": 7866,
+   "kind": "error-1101-worker",
+   "title": "Lab Beginner&#39;s Guide: Common Peptide Mistakes to Avoid | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/melanotan-ii-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/melanotan-ii-research-peptide",
+   "len": 7950,
+   "kind": "error-1101-worker",
+   "title": "Melanotan II Research Peptide: Cyclic Lactam Melanocortin Agonist Overview | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/mots-c-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/mots-c-research-peptide",
+   "len": 7884,
+   "kind": "error-1101-worker",
+   "title": "MOTS-c Research Peptide: A Mitochondrial Peptide Explained | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/nad-plus-longevity-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/nad-plus-longevity-research",
+   "len": 7840,
+   "kind": "error-1101-worker",
+   "title": "NAD+ Research and Longevity: What the Science Says | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/oxytocin-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/oxytocin-research-peptide",
+   "len": 7925,
+   "kind": "error-1101-worker",
+   "title": "Oxytocin Research Peptide: Nonapeptide Neuropeptide and OXTR Signaling | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/peptide-coa-guide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/peptide-coa-guide",
+   "len": 7839,
+   "kind": "error-1101-worker",
+   "title": "Peptide COA Guide: How to Read a Certificate of Analysis | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/peptide-reconstitution-handling-protocol",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/peptide-reconstitution-handling-protocol",
+   "len": 8198,
+   "kind": "error-1101-worker",
+   "title": "Peptide Reconstitution &amp; Laboratory Handling Protocol | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/peptide-skincare-ingredients-guide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/peptide-skincare-ingredients-guide",
+   "len": 7898,
+   "kind": "error-1101-worker",
+   "title": "Peptides in Skincare: How to Read Ingredient Labels | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/peptide-supplier-red-flags",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/peptide-supplier-red-flags",
+   "len": 7842,
+   "kind": "error-1101-worker",
+   "title": "Peptide Supplier Red Flags: What to Avoid | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/pt-141-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/pt-141-research-peptide",
+   "len": 7917,
+   "kind": "error-1101-worker",
+   "title": "PT-141 (Bremelanotide) Research Peptide: MC3R/MC4R Cyclic Agonist Overview | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/retatrutide-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/retatrutide-research-peptide",
+   "len": 7907,
+   "kind": "error-1101-worker",
+   "title": "Retatrutide Research Peptide: A Triple Agonist Explained | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/selank-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/selank-research-peptide",
+   "len": 7890,
+   "kind": "error-1101-worker",
+   "title": "Selank Research Peptide: Tuftsin Analog in Neuropeptide Research | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/semaglutide-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/semaglutide-research-peptide",
+   "len": 7862,
+   "kind": "error-1101-worker",
+   "title": "Semaglutide Research Peptide: GLP-1 Receptor Agonist | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/semax-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/semax-research-peptide",
+   "len": 7838,
+   "kind": "error-1101-worker",
+   "title": "Semax Research Peptide: ACTH(4-10) Analog in Cognitive Research | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/sermorelin-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/sermorelin-research-peptide",
+   "len": 8023,
+   "kind": "error-1101-worker",
+   "title": "Sermorelin Research Peptide: GHRH 1-29 (GRF 1-29) in Endocrine Research | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/tb-500-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/tb-500-research-peptide",
+   "len": 7830,
+   "kind": "error-1101-worker",
+   "title": "TB-500 (Thymosin Beta-4): Research Profile | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/thymosin-alpha-1-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/thymosin-alpha-1-research-peptide",
+   "len": 7966,
+   "kind": "error-1101-worker",
+   "title": "Thymosin Alpha-1 Research Peptide: Thymus-Derived Immunomodulatory Peptide | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/tirzepatide-research-peptide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/tirzepatide-research-peptide",
+   "len": 7889,
+   "kind": "error-1101-worker",
+   "title": "Tirzepatide Research Peptide: GIP/GLP-1 Dual Agonist | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/what-are-peptides",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/what-are-peptides",
+   "len": 7845,
+   "kind": "error-1101-worker",
+   "title": "What Are Peptides? A Beginner&#39;s Guide to Peptide Research | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/what-is-bpc-157",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/what-is-bpc-157",
+   "len": 7804,
+   "kind": "error-1101-worker",
+   "title": "What Is BPC-157? A Simple Guide for Research Scientists | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/blog/white-label-peptide-guide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/blog/white-label-peptide-guide",
+   "len": 7886,
+   "kind": "error-1101-worker",
+   "title": "White-Label Peptides: What Your Business Needs to Know | PEPMAKE",
+   "viewport": "width=device-width,initial-scale=1",
+   "hasRoot": false
+  },
+  {
+   "url": "https://pepmake.com/category/antimicrobial-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/antimicrobial-research",
+   "len": 23128,
+   "kind": "ok",
+   "title": "Antimicrobial Research Peptides — LL-37 | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/antioxidant-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/antioxidant-research",
+   "len": 23143,
+   "kind": "ok",
+   "title": "Antioxidant Research Peptides — Glutathione | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/copper-peptide-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/copper-peptide-research",
+   "len": 23949,
+   "kind": "ok",
+   "title": "Copper Peptide Research Compounds — GHK-Cu, AHK-Cu | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/dermal-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/dermal-research",
+   "len": 23022,
+   "kind": "ok",
+   "title": "Dermal Research Peptides | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/glp-1-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/glp-1-research",
+   "len": 27239,
+   "kind": "ok",
+   "title": "GLP-1 Research Peptides — GIP/GLP-1 Analogs | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/growth-hormone-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/growth-hormone-research",
+   "len": 28915,
+   "kind": "ok",
+   "title": "Growth Hormone Research Peptides — GHRP, GHRH Analogs | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/hormone-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/hormone-research",
+   "len": 23030,
+   "kind": "ok",
+   "title": "Hormone Research Peptides — HCG, HMG Analogs | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/lab-supplies",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/lab-supplies",
+   "len": 23988,
+   "kind": "ok",
+   "title": "Laboratory Supplies &amp; Solvents — Bacteriostatic Water | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/longevity-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/longevity-research",
+   "len": 29555,
+   "kind": "ok",
+   "title": "Longevity &amp; Cellular Research Peptides | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/melanocortin-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/melanocortin-research",
+   "len": 24686,
+   "kind": "ok",
+   "title": "Melanocortin Research Peptides | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/metabolic-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/metabolic-research",
+   "len": 25548,
+   "kind": "ok",
+   "title": "Metabolic Research Peptides — AOD-9604, MOTS-C | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/mitochondrial-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/mitochondrial-research",
+   "len": 24704,
+   "kind": "ok",
+   "title": "Mitochondrial Research Peptides — SS-31, MOTS-C | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/neuropeptide-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/neuropeptide-research",
+   "len": 27862,
+   "kind": "ok",
+   "title": "Neuropeptide Research Peptides — Selank, Semax | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/nootropic-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/nootropic-research",
+   "len": 23137,
+   "kind": "ok",
+   "title": "Nootropic Research Peptides — Semax, Noopept Class | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/research-blends",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/research-blends",
+   "len": 29344,
+   "kind": "ok",
+   "title": "Research Peptide Blends — BPC-157 + TB-500, GLOW | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/category/tissue-repair-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/category/tissue-repair-research",
+   "len": 24783,
+   "kind": "ok",
+   "title": "Tissue Repair Research Peptides — BPC-157, TB-500 | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/contact",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/contact",
+   "len": 28962,
+   "kind": "ok",
+   "title": "Contact PEPMAKE Support | Global Peptide Synthesis &amp; Research Assistance",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/custom",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/custom",
+   "len": 31993,
+   "kind": "ok",
+   "title": "Custom Peptide Synthesis Service | PEPMAKE — GMP-Grade, HPLC Verified",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es",
+   "len": 34379,
+   "kind": "ok",
+   "title": "PEPMAKE | Premium Peptides &amp; Custom Synthesis — Research-Grade Quality",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/about",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/about",
+   "len": 25502,
+   "kind": "ok",
+   "title": "Sobre nosotros | PEPMAKE — Estándares de calidad premium en péptidos",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/after-sales",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/after-sales",
+   "len": 25594,
+   "kind": "ok",
+   "title": "After-Sales &amp; Claims | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/blog",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/blog",
+   "len": 32251,
+   "kind": "ok",
+   "title": "Biblioteca de artículos científicos e investigación de péptidos | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/antimicrobial-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/antimicrobial-research",
+   "len": 23260,
+   "kind": "ok",
+   "title": "Péptidos antimicrobianos de investigación — LL-37 | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/antioxidant-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/antioxidant-research",
+   "len": 23308,
+   "kind": "ok",
+   "title": "Péptidos antioxidantes de investigación — Glutatión | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/copper-peptide-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/copper-peptide-research",
+   "len": 24052,
+   "kind": "ok",
+   "title": "Compuestos de péptidos de cobre — GHK-Cu, AHK-Cu | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/dermal-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/dermal-research",
+   "len": 23159,
+   "kind": "ok",
+   "title": "Péptidos de investigación dérmica | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/glp-1-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/glp-1-research",
+   "len": 27359,
+   "kind": "ok",
+   "title": "Péptidos de investigación GLP-1 — análogos GIP/GLP-1 | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/growth-hormone-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/growth-hormone-research",
+   "len": 29055,
+   "kind": "ok",
+   "title": "Péptidos de investigación de hormona de crecimiento — GHRP, análogos GHRH | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/hormone-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/hormone-research",
+   "len": 23200,
+   "kind": "ok",
+   "title": "Péptidos de investigación hormonal — HCG, análogos HMG | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/lab-supplies",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/lab-supplies",
+   "len": 24070,
+   "kind": "ok",
+   "title": "Suministros de laboratorio — Agua bacteriostática | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/longevity-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/longevity-research",
+   "len": 29667,
+   "kind": "ok",
+   "title": "Péptidos de investigación de longevidad y celular | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/melanocortin-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/melanocortin-research",
+   "len": 24887,
+   "kind": "ok",
+   "title": "Péptidos de investigación de melanocortina | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/metabolic-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/metabolic-research",
+   "len": 25674,
+   "kind": "ok",
+   "title": "Péptidos de investigación metabólica — AOD-9604, MOTS-C | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/mitochondrial-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/mitochondrial-research",
+   "len": 24837,
+   "kind": "ok",
+   "title": "Péptidos de investigación mitocondrial — SS-31, MOTS-C | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/neuropeptide-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/neuropeptide-research",
+   "len": 28011,
+   "kind": "ok",
+   "title": "Neuropeptidos de investigación — Selank, Semax | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/nootropic-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/nootropic-research",
+   "len": 23212,
+   "kind": "ok",
+   "title": "Péptidos nootrópicos de investigación | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/research-blends",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/research-blends",
+   "len": 29498,
+   "kind": "ok",
+   "title": "Mezclas de péptidos de investigación — BPC-157 + TB-500, GLOW | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/category/tissue-repair-research",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/category/tissue-repair-research",
+   "len": 24985,
+   "kind": "ok",
+   "title": "Péptidos de investigación de reparación tisular — BPC-157, TB-500 | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/contact",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/contact",
+   "len": 29147,
+   "kind": "ok",
+   "title": "Contacto con soporte PEPMAKE | Síntesis de péptidos y asistencia para investigación",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/custom",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/custom",
+   "len": 31017,
+   "kind": "ok",
+   "title": "Servicio de síntesis personalizada de péptidos | PEPMAKE — Grado GMP, verificado por HPLC",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/faq",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/faq",
+   "len": 50251,
+   "kind": "ok",
+   "title": "FAQ — Research Peptides, Shipping, Quality &amp; Ordering | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/feedback",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/feedback",
+   "len": 23717,
+   "kind": "ok",
+   "title": "Opiniones de clientes | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/partner",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/partner",
+   "len": 22489,
+   "kind": "ok",
+   "title": "Partner Portal | PEPMAKE — Commission Tracking &amp; Referral Dashboard",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/privacy",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/privacy",
+   "len": 29861,
+   "kind": "ok",
+   "title": "Política de privacidad | PEPMAKE — GDPR &amp; CCPA Compliant Data Protection",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/products",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/products",
+   "len": 59162,
+   "kind": "ok",
+   "title": "Péptidos de investigación y suministros de laboratorio | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/quality",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/quality",
+   "len": 35462,
+   "kind": "ok",
+   "title": "Portal de Certificados de Análisis (COA) | PEPMAKE — Pureza verificada por lote",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/shipping",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/shipping",
+   "len": 38630,
+   "kind": "ok",
+   "title": "Política de envío y logística | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/signup",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/signup",
+   "len": 23547,
+   "kind": "ok",
+   "title": "Become a Partner | PEPMAKE — Register Your Partner Account",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/es/terms",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/es/terms",
+   "len": 22960,
+   "kind": "ok",
+   "title": "Políticas legales y regulatorias | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/faq",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/faq",
+   "len": 50402,
+   "kind": "ok",
+   "title": "FAQ — Research Peptides, Shipping, Quality &amp; Ordering | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/feedback",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/feedback",
+   "len": 23469,
+   "kind": "ok",
+   "title": "Customer Feedback | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/partner",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/partner",
+   "len": 22377,
+   "kind": "ok",
+   "title": "Partner Portal | PEPMAKE — Commission Tracking &amp; Referral Dashboard",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/privacy",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/privacy",
+   "len": 28900,
+   "kind": "ok",
+   "title": "Privacy Policy | PEPMAKE — GDPR &amp; CCPA Compliant Data Protection",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products",
+   "len": 60028,
+   "kind": "ok",
+   "title": "Research Peptides and Laboratory Supplies | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/5-amino-1-mq",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/5-amino-1-mq",
+   "len": 30700,
+   "kind": "ok",
+   "title": "5-Amino-1MQ | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/adamax",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/adamax",
+   "len": 29804,
+   "kind": "ok",
+   "title": "Adamax | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/adipotide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/adipotide",
+   "len": 30030,
+   "kind": "ok",
+   "title": "Adipotide | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/ahk-cu",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/ahk-cu",
+   "len": 29661,
+   "kind": "ok",
+   "title": "AHK-CU | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/aod-9604",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/aod-9604",
+   "len": 30362,
+   "kind": "ok",
+   "title": "AOD-9604 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/ara-290",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/ara-290",
+   "len": 30077,
+   "kind": "ok",
+   "title": "ARA-290 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/bacteriostatic-water",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/bacteriostatic-water",
+   "len": 30004,
+   "kind": "ok",
+   "title": "Bacteriostatic Water | Laboratory Supply | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/bpc-157",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/bpc-157",
+   "len": 30638,
+   "kind": "ok",
+   "title": "BPC-157 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/bpc-157-plus-tb-500-blend",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/bpc-157-plus-tb-500-blend",
+   "len": 30928,
+   "kind": "ok",
+   "title": "BPC-157 + TB-500 Blend | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/cagrilintide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/cagrilintide",
+   "len": 30881,
+   "kind": "ok",
+   "title": "Cagrilintide | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/cagrilintide-plus-semaglutide-blend",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/cagrilintide-plus-semaglutide-blend",
+   "len": 31217,
+   "kind": "ok",
+   "title": "Cagrilintide + Semaglutide Blend | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/cartalax",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/cartalax",
+   "len": 29790,
+   "kind": "ok",
+   "title": "Cartalax | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/cjc-1295-no-dac",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/cjc-1295-no-dac",
+   "len": 30986,
+   "kind": "ok",
+   "title": "CJC-1295 no DAC | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/cjc-1295-plus-ipamorelin-blend",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/cjc-1295-plus-ipamorelin-blend",
+   "len": 31350,
+   "kind": "ok",
+   "title": "CJC-1295 + Ipamorelin Blend | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/cjc-1295-with-dac",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/cjc-1295-with-dac",
+   "len": 30810,
+   "kind": "ok",
+   "title": "CJC-1295 with DAC | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/cortagen",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/cortagen",
+   "len": 29771,
+   "kind": "ok",
+   "title": "Cortagen | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/dsip",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/dsip",
+   "len": 30520,
+   "kind": "ok",
+   "title": "DSIP | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/epitalon",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/epitalon",
+   "len": 30646,
+   "kind": "ok",
+   "title": "Epitalon | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/foxo-4-dri",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/foxo-4-dri",
+   "len": 30020,
+   "kind": "ok",
+   "title": "FOXO4-DRI | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/ghk-cu",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/ghk-cu",
+   "len": 30141,
+   "kind": "ok",
+   "title": "GHK-CU | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/ghrp-2",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/ghrp-2",
+   "len": 30226,
+   "kind": "ok",
+   "title": "GHRP-2 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/ghrp-6",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/ghrp-6",
+   "len": 30109,
+   "kind": "ok",
+   "title": "GHRP-6 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/glow-blend",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/glow-blend",
+   "len": 30472,
+   "kind": "ok",
+   "title": "GLOW Blend | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/glutathione",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/glutathione",
+   "len": 29581,
+   "kind": "ok",
+   "title": "Glutathione | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/hcg",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/hcg",
+   "len": 29789,
+   "kind": "ok",
+   "title": "HCG | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/humanin",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/humanin",
+   "len": 29343,
+   "kind": "ok",
+   "title": "Humanin | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/igf-1-lr-3",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/igf-1-lr-3",
+   "len": 30471,
+   "kind": "ok",
+   "title": "IGF-1 LR3 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/ipamorelin",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/ipamorelin",
+   "len": 30471,
+   "kind": "ok",
+   "title": "Ipamorelin | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/kisspeptin-10",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/kisspeptin-10",
+   "len": 30239,
+   "kind": "ok",
+   "title": "Kisspeptin-10 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/klow-blend",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/klow-blend",
+   "len": 30500,
+   "kind": "ok",
+   "title": "KLOW Blend | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/kpv",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/kpv",
+   "len": 30368,
+   "kind": "ok",
+   "title": "KPV | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/ll-37",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/ll-37",
+   "len": 29233,
+   "kind": "ok",
+   "title": "LL-37 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/mazdutide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/mazdutide",
+   "len": 29987,
+   "kind": "ok",
+   "title": "Mazdutide | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/melanotan-i",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/melanotan-i",
+   "len": 29633,
+   "kind": "ok",
+   "title": "Melanotan I | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/melanotan-ii",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/melanotan-ii",
+   "len": 29561,
+   "kind": "ok",
+   "title": "Melanotan II | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/mots-c",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/mots-c",
+   "len": 30599,
+   "kind": "ok",
+   "title": "MOTS-C | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/nad-plus",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/nad-plus",
+   "len": 30224,
+   "kind": "ok",
+   "title": "NAD+ | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/oxytocin",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/oxytocin",
+   "len": 30045,
+   "kind": "ok",
+   "title": "Oxytocin | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/pe-22-28",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/pe-22-28",
+   "len": 29757,
+   "kind": "ok",
+   "title": "PE-22-28 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/pinealon",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/pinealon",
+   "len": 30134,
+   "kind": "ok",
+   "title": "Pinealon | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/pt-141",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/pt-141",
+   "len": 29871,
+   "kind": "ok",
+   "title": "PT-141 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/retatrutide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/retatrutide",
+   "len": 33303,
+   "kind": "ok",
+   "title": "Retatrutide | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/retatrutide-plus-cagrilintide-blend",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/retatrutide-plus-cagrilintide-blend",
+   "len": 30789,
+   "kind": "ok",
+   "title": "Retatrutide + Cagrilintide Blend | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/selank",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/selank",
+   "len": 30401,
+   "kind": "ok",
+   "title": "Selank | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/semaglutide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/semaglutide",
+   "len": 31450,
+   "kind": "ok",
+   "title": "Semaglutide | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/semax",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/semax",
+   "len": 30555,
+   "kind": "ok",
+   "title": "Semax | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/semax-plus-selank-blend",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/semax-plus-selank-blend",
+   "len": 30298,
+   "kind": "ok",
+   "title": "Semax + Selank Blend | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/sermorelin",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/sermorelin",
+   "len": 30445,
+   "kind": "ok",
+   "title": "Sermorelin | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/snap-8",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/snap-8",
+   "len": 29541,
+   "kind": "ok",
+   "title": "SNAP-8 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/ss-31",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/ss-31",
+   "len": 30011,
+   "kind": "ok",
+   "title": "SS-31 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/survodutide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/survodutide",
+   "len": 30062,
+   "kind": "ok",
+   "title": "Survodutide | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/tb-500",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/tb-500",
+   "len": 31063,
+   "kind": "ok",
+   "title": "TB-500 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/tesamorelin",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/tesamorelin",
+   "len": 31437,
+   "kind": "ok",
+   "title": "Tesamorelin | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/tesamorelin-plus-ipamorelin-blend",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/tesamorelin-plus-ipamorelin-blend",
+   "len": 31089,
+   "kind": "ok",
+   "title": "Tesamorelin + Ipamorelin Blend | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/thymalin",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/thymalin",
+   "len": 30017,
+   "kind": "ok",
+   "title": "Thymalin | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/thymosin-alpha-1",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/thymosin-alpha-1",
+   "len": 30226,
+   "kind": "ok",
+   "title": "Thymosin Alpha-1 | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/tirzepatide",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/tirzepatide",
+   "len": 33884,
+   "kind": "ok",
+   "title": "Tirzepatide | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/vesugen",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/vesugen",
+   "len": 30109,
+   "kind": "ok",
+   "title": "Vesugen | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/vip",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/vip",
+   "len": 29981,
+   "kind": "ok",
+   "title": "VIP | Research Catalog | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/products/vitamin-b-12",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/products/vitamin-b-12",
+   "len": 29655,
+   "kind": "ok",
+   "title": "Vitamin B-12 | Laboratory Supply | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/quality",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/quality",
+   "len": 36601,
+   "kind": "ok",
+   "title": "Certificate of Analysis (COA) Portal | PEPMAKE — Batch-Verified Purity",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/shipping",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/shipping",
+   "len": 38179,
+   "kind": "ok",
+   "title": "Shipping &amp; Logistics Policy | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/signup",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/signup",
+   "len": 23405,
+   "kind": "ok",
+   "title": "Become a Partner | PEPMAKE — Register Your Partner Account",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  },
+  {
+   "url": "https://pepmake.com/terms",
+   "status": 200,
+   "finalUrl": "https://pepmake.com/terms",
+   "len": 22712,
+   "kind": "ok",
+   "title": "Legal &amp; Regulatory Policies | PEPMAKE",
+   "viewport": "width=device-width, initial-scale=1.0",
+   "hasRoot": true
+  }
+ ]
+}

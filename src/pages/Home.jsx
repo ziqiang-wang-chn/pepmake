@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
+import { localePath } from '../config/locales';
 import feedback from '../data/feedback';
 import CustomerMap from '../components/CustomerMap';
 import '../styles/pages/home.css';
@@ -63,8 +64,10 @@ const hotProductsData = [
 
 export default function Home({ addToCart, showToast, checkoutNow }) {
     const { t, lang } = useI18n();
-    const es = lang === 'es';
-    const localized = (path) => es ? '/es' + path : path;
+    const localized = (path) => localePath(lang, path);
+    // Editorial feedback copy is stored per language; a locale without its own
+    // text falls back to English instead of rendering an empty card.
+    const pick = (field) => field?.[lang] ?? field?.en;
     const [batchIndex, setBatchIndex] = useState(0);
     const [certificate, setCertificate] = useState(null);
 
@@ -86,7 +89,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     const [hotSelectedSpecs, setHotSelectedSpecs] = useState({});
 
     useEffect(() => {
-        fetch('/api/products')
+        fetch(`/api/products?locale=${lang}`)
             .then(res => res.json())
             .then(data => {
                 if (data && data.success && Array.isArray(data.products) && data.products.length > 0) {
@@ -99,7 +102,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             .catch(err => {
                 console.warn("Failed to fetch real DB products for Home, using fallback:", err);
             });
-    }, []);
+    }, [lang]);
 
     const handleHeroMouseMove = (e) => {
         if (!heroCardRef.current) return;
@@ -231,34 +234,34 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
             <section id="assurance" className="home-evidence">
                 <div className="section-container home-evidence-grid">
                     <div>
-                        <h2 className="section-title">{es ? 'Certificados de análisis por lote' : 'Batch certificates of analysis'}</h2>
-                        <p>{es ? 'Consulte los resultados de pureza por HPLC y verificación de identidad por espectrometría de masas en el certificado correspondiente.' : 'Check the relevant certificate for HPLC purity and mass spectrometry identity results.'}</p>
+                        <h2 className="section-title">{t('home.evidenceTitle')}</h2>
+                        <p>{t('home.evidenceDesc')}</p>
                         {certificate && (
                             <div className="home-certificate">
-                                <span>{es ? 'Certificado disponible' : 'Available certificate'}</span>
+                                <span>{t('home.certAvailable')}</span>
                                 <strong>{certificate.name}</strong>
-                                <a href={certificate.url}>{es ? 'Abrir certificado (PDF)' : 'Open certificate (PDF)'}</a>
+                                <a href={certificate.url}>{t('home.certOpen')}</a>
                             </div>
                         )}
                         <div className="home-section-links">
                             <Link className="btn btn-primary" to={localized('/quality#batch-certificates')}>
-                                {es ? 'Consultar certificados' : 'Browse batch certificates'}
+                                {t('home.certBrowse')}
                             </Link>
                             <Link to={localized('/quality#production-process')}>
-                                {es ? 'Ver el proceso de producción' : 'See the production process'}
+                                {t('home.certProcess')}
                             </Link>
                         </div>
                     </div>
                     <figure className="home-batch-preview">
                         <a href={batchImages[batchIndex]} target="_blank" rel="noreferrer">
                             <img src={batchImages[batchIndex]} loading="lazy" decoding="async"
-                                alt={es ? 'Informe de análisis por lote' : 'Batch testing report'} />
+                                alt={t('home.batchAlt')} />
                         </a>
                         <figcaption>
-                            <button type="button" aria-label={es ? 'Informe anterior' : 'Previous report'}
+                            <button type="button" aria-label={t('home.prevReport')}
                                 onClick={() => setBatchIndex(index => (index + batchImages.length - 1) % batchImages.length)}>←</button>
                             <span aria-live="polite">{batchIndex + 1} / {batchImages.length}</span>
-                            <button type="button" aria-label={es ? 'Informe siguiente' : 'Next report'}
+                            <button type="button" aria-label={t('home.nextReport')}
                                 onClick={() => setBatchIndex(index => (index + 1) % batchImages.length)}>→</button>
                         </figcaption>
                     </figure>
@@ -296,7 +299,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                     <div className="compact-card-body">
                                         <div className="product-header">
                                             <span className="product-purity">{prod.purity}</span>
-                                            <Link to={localized("/quality#batch-certificates")} className="coa-passed-badge">{es ? 'Ver certificados' : 'View COAs'}</Link>
+                                            <Link to={localized("/quality#batch-certificates")} className="coa-passed-badge">{t('home.viewCoas')}</Link>
                                         </div>
                                         <h3 className="product-name compact-title">
                                             <Link to={detailUrl}>{prod.name.replace(/[\u4e00-\u9fa5]/g, '').trim()}</Link>
@@ -337,7 +340,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
                                         {/* High-Hierarchy Enlarged Teal Price Display */}
                                         <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                                            <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Price:</span>
+                                            <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('hot.price')}:</span>
                                             <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
                                                 ${typeof activeSpec.price === 'number' ? activeSpec.price.toFixed(2) : activeSpec.price}
                                             </span>
@@ -354,7 +357,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                                 onClick={(e) => {
                                                     e.preventDefault();
                                                     if (addToCart && activeSpec) addToCart(prod, activeSpec);
-                                                    navigate('/products');
+                                                    navigate(localized('/products'));
                                                 }}
 > {t('home.hotOrder')}</button>
                                             <Link to={detailUrl} className="btn btn-secondary"
@@ -381,11 +384,11 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                 <div className="section-container home-inquiry-row">
                     <div>
                         <h2>{t('home.heroCta2')}</h2>
-                        <p>{es ? 'Envíenos su solicitud de síntesis o consulte con nuestro equipo sobre opciones de entrega en su región.' : 'Send us your synthesis requirements or ask our team about delivery options in your region.'}</p>
+                        <p>{t('home.inquiryDesc')}</p>
                     </div>
                     <div className="home-section-links">
-                        <Link className="btn btn-primary" to={localized('/custom')}>{es ? 'Solicitar cotización' : 'Request a quote'}</Link>
-                        <Link to={localized('/contact?tab=partner')}>{es ? 'Contactar con el equipo regional' : 'Contact regional support'}</Link>
+                        <Link className="btn btn-primary" to={localized('/custom')}>{t('home.inquiryQuote')}</Link>
+                        <Link to={localized('/contact?tab=partner')}>{t('home.inquiryPartner')}</Link>
                     </div>
                 </div>
             </section>
@@ -399,18 +402,18 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         {featuredFeedback.map((entry) => (
                             <article className="home-feedback-card" key={entry.id}>
                                 <div>
-                                    <h3>{entry.heading[lang]}</h3>
-                                    {entry.quote?.[lang] && <blockquote>{entry.quote[lang]}</blockquote>}
-                                    <p>{entry.body[lang][0]}</p>
+                                    <h3>{pick(entry.heading)}</h3>
+                                    {pick(entry.quote) && <blockquote>{pick(entry.quote)}</blockquote>}
+                                    <p>{pick(entry.body)?.[0]}</p>
                                     {entry.gallery && (
                                         <Link to={localized('/feedback#' + entry.id)}>
-                                            {es ? 'Leer el caso completo' : 'Read the full case study'}
+                                            {t('feedback.readCase')}
                                         </Link>
                                     )}
                                 </div>
                                 <img
                                     src={'/images/feedback/' + entry.base + '-480.webp'}
-                                    alt={entry.alt[lang]}
+                                    alt={pick(entry.alt)}
                                     width={entry.w}
                                     height={entry.h}
                                     loading="lazy"
@@ -420,7 +423,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         ))}
                     </div>
                     <Link className="home-feedback-more" to={localized('/feedback')}>
-                        {es ? 'Ver todas las opiniones' : 'View all customer feedback'} <span aria-hidden="true">→</span>
+                        {t('feedback.viewAll')} <span aria-hidden="true">→</span>
                     </Link>
                 </div>
             </section>

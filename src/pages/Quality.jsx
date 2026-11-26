@@ -157,7 +157,7 @@ export default function Quality() {
                                 <p className="coa-sidebar-note">Loading certificates...</p>
                             ) : filteredCoas.length === 0 ? (
                                 <p className="coa-sidebar-note">
-                                    {coaList.length === 0 ? 'No certificates are currently published. Contact QA for your lot report.' : 'No matching certificates. Contact QA if you need a specific lot report.'}
+                                    {coaList.length === 0 ? t('quality.noCerts') : t('quality.noFiltered')}
                                 </p>
                             ) : (
                                 <div className="coa-menu-links">
@@ -209,10 +209,10 @@ export default function Quality() {
                                 <div className="coa-empty">
                                     <div>
                                         <h4 className="coa-empty-title">
-                                            {loadingCoas ? 'Loading COA library...' : 'No COA certificates yet'}
+                                            {loadingCoas ? t('quality.loadingTitle') : t('quality.emptyTitle')}
                                         </h4>
                                         <p className="coa-empty-text">
-                                            {loadingCoas ? 'Fetching batch certificates…' : 'Contact QA for documentation for your exact lot.'}
+                                            {loadingCoas ? t('quality.loadingDesc') : t('quality.emptyDesc')}
                                         </p>
                                     </div>
                                 </div>

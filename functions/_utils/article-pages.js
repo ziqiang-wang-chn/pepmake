@@ -1,13 +1,16 @@
 import { notFoundPage } from './not-found.js';
 import { articleImageUrl } from '../../src/data/articleImages.js';
 import { articleVersions, localizedArticlePath } from './article-locales.js';
+import { DEFAULT_LOCALE, LOCALE_PREFIXES, htmlLang } from '../../src/config/locales.js';
 const site = 'https://pepmake.com';
+// `/es|pt|fr|de` without the leading slash.
+const LOCALE_ALT = LOCALE_PREFIXES.map(prefix => prefix.slice(1)).join('|');
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 
 export async function articlePage(context, url, servePage) {
-    const match = url.pathname.match(/^\/(?:(es|fr|de)\/)?blog(?:\/([^/]+)\/?)?$/);
+    const match = url.pathname.match(new RegExp(`^\\/(?:(${LOCALE_ALT})\\/)?blog(?:\\/([^/]+)\\/?)?$`));
     if (!match || !['GET', 'HEAD'].includes(context.request.method)) return;
     let slug;
     try {
@@ -25,10 +28,10 @@ export async function articlePage(context, url, servePage) {
     if (!article && url.pathname === '/blog/peptide-injection-safety-manual') return;
     if (!article) return notFoundPage(context.request, true);
 
-    const locale = match[1] || 'en';
+    const locale = match[1] || DEFAULT_LOCALE;
     const versions = await articleVersions(context.env.DB, article.id);
     if (!versions.includes(locale)) return notFoundPage(context.request, true);
-    if (locale !== 'en') {
+    if (locale !== DEFAULT_LOCALE) {
         const translation = await context.env.DB.prepare('SELECT content_json FROM article_translations WHERE article_id = ? AND locale = ?')
             .bind(article.id, locale).first();
         const fields = JSON.parse(translation.content_json);
@@ -67,7 +70,7 @@ export async function articlePage(context, url, servePage) {
     ];
     const rewriter = new HTMLRewriter()
         .on('head title', { element(node) { node.remove(); } })
-        .on('html', { element(node) { node.setAttribute('lang', locale); } })
+        .on('html', { element(node) { node.setAttribute('lang', htmlLang(locale)); } })
         .on('head link[rel="canonical"], head link[hreflang]', { element(node) { node.remove(); } });
     for (const [attr, key] of tags) {
         rewriter.on(`meta[${attr}="${key}"]`, { element(node) { node.remove(); } });
@@ -77,7 +80,7 @@ export async function articlePage(context, url, servePage) {
             node.append(`<title data-pepmake-snapshot>${escape(title)}</title><link data-pepmake-snapshot rel="canonical" href="${escape(canonical)}">`, { html: true });
             if (article.indexable) {
                 for (const version of [...versions, 'x-default']) {
-                    const path = localizedArticlePath(version === 'x-default' ? 'en' : version, article.slug);
+                    const path = localizedArticlePath(version === 'x-default' ? DEFAULT_LOCALE : version, article.slug);
                     node.append(`<link data-pepmake-snapshot rel="alternate" hreflang="${version}" href="${escape(site + path)}">`, { html: true });
                 }
             }
@@ -98,7 +101,7 @@ export async function articleSitemap(context, base) {
     ).all();
     const entries = results.map(({ slug, locale }) => `  <url><loc>${site}${localizedArticlePath(locale, slug)}</loc></url>`).join('\n');
     const xml = (await base.text())
-        .replace(/<url>\s*<loc>https:\/\/pepmake\.com\/(?:(?:es|fr|de)\/)?blog\/[^<]+<\/loc>[\s\S]*?<\/url>/g, '')
+        .replace(new RegExp(`<url>\\s*<loc>https:\\/\\/pepmake\\.com\\/(?:(?:${LOCALE_ALT})\\/)?blog\\/[^<]+<\\/loc>[\\s\\S]*?<\\/url>`, 'g'), '')
         .replace('</urlset>', entries + '\n</urlset>');
     return new Response(xml, {
         headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate' },

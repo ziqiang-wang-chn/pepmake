@@ -1,0 +1,7771 @@
+{
+ "base": "https://pepmake.com",
+ "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+ "generatedAt": "2026-11-25T10:39:37.250Z",
+ "results": [
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "home",
+   "path": "/",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 5481,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 61,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a",
+       "w": 316,
+       "h": 26,
+       "text": "Open certificate (PDF)"
+      },
+      {
+       "el": "a",
+       "w": 204,
+       "h": 26,
+       "text": "See the production process"
+      },
+      {
+       "el": "a.coa-passed-badge",
+       "w": 73,
+       "h": 24,
+       "text": "View COAs"
+      },
+      {
+       "el": "a",
+       "w": 332,
+       "h": 27,
+       "text": "Retatrutide"
+      },
+      {
+       "el": "select.form-input.spec-dropdown-select",
+       "w": 332,
+       "h": 38,
+       "text": "5mg/vial x 10 vials — $39.0010mg/vial x 10 vials — $56.0015mg/vial x 1"
+      },
+      {
+       "el": "button.btn.btn-primary",
+       "w": 162,
+       "h": 34,
+       "text": "Order"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 162,
+       "h": 34,
+       "text": "Details"
+      }
+     ],
+     "under44Count": 25
+    },
+    "smallFonts": [
+     {
+      "el": "span.badge",
+      "px": 11.5,
+      "text": "RESEARCH-GRADE PEPTIDE SYNTHESIS"
+     },
+     {
+      "el": "a.coa-passed-badge",
+      "px": 11.2,
+      "text": "View COAs"
+     },
+     {
+      "el": "a.coa-passed-badge",
+      "px": 11.2,
+      "text": "View COAs"
+     },
+     {
+      "el": "a.coa-passed-badge",
+      "px": 11.2,
+      "text": "View COAs"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 8,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "products",
+   "path": "/products",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 7939,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 98,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.pill",
+       "w": 120,
+       "h": 40,
+       "text": "GLP-1 Research"
+      },
+      {
+       "el": "a.pill",
+       "w": 108,
+       "h": 40,
+       "text": "Tissue Repair"
+      },
+      {
+       "el": "a.pill",
+       "w": 86,
+       "h": 40,
+       "text": "Longevity"
+      },
+      {
+       "el": "a.pill",
+       "w": 86,
+       "h": 40,
+       "text": "Metabolic"
+      },
+      {
+       "el": "a.pill",
+       "w": 115,
+       "h": 40,
+       "text": "Neuropeptides"
+      },
+      {
+       "el": "a.pill",
+       "w": 93,
+       "h": 40,
+       "text": "Nootropics"
+      },
+      {
+       "el": "a.pill",
+       "w": 129,
+       "h": 40,
+       "text": "Growth Hormone"
+      }
+     ],
+     "under44Count": 67
+    },
+    "smallFonts": [
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Catalog"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 5,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "product-detail",
+   "path": "/products/retatrutide",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 4561,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 53,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 220,
+       "h": 40,
+       "text": "Email QA for lot documentation"
+      },
+      {
+       "el": "a",
+       "w": 183,
+       "h": 42,
+       "text": "💬 Share on WhatsApp"
+      },
+      {
+       "el": "button",
+       "w": 122,
+       "h": 38,
+       "text": "🔗 Copy Link"
+      },
+      {
+       "el": "select#detail-pack.form-input",
+       "w": 358,
+       "h": 42,
+       "text": "5mg/vial x 10 vials · $39.00 per box10mg/vial x 10 vials · $56.00 per "
+      },
+      {
+       "el": "button.btn.btn-primary",
+       "w": 173,
+       "h": 42,
+       "text": "Add to Cart"
+      },
+      {
+       "el": "button.btn.btn-secondary",
+       "w": 173,
+       "h": 42,
+       "text": "Buy Now"
+      },
+      {
+       "el": "button.pack-select",
+       "w": 143,
+       "h": 26,
+       "text": "5mg/vial x 10 vials"
+      }
+     ],
+     "under44Count": 22
+    },
+    "smallFonts": [
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Product name"
+     },
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Catalog code"
+     },
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Alternate designations"
+     },
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Chemical form"
+     },
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Catalog category"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 9,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "category",
+   "path": "/category/glp-1-research",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 3421,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 42,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Category"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 5,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "custom",
+   "path": "/custom",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 5670,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 46,
+     "under24": [
+      {
+       "el": "a.spec-policy-link",
+       "w": 188,
+       "h": 23,
+       "text": "SPECIFICATION PLAYBOOK"
+      },
+      {
+       "el": "a.spec-policy-link",
+       "w": 352,
+       "h": 23,
+       "text": "Read the full after-sales and compensation policy →"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "input#custom-name.form-input",
+       "w": 316,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "input#custom-email.form-input",
+       "w": 316,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 9
+    },
+    "smallFonts": [
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "SPECIFICATION PLAYBOOK"
+     },
+     {
+      "el": "th",
+      "px": 11.5,
+      "text": "Vial"
+     },
+     {
+      "el": "th",
+      "px": 11.5,
+      "text": "Neck"
+     },
+     {
+      "el": "th",
+      "px": 11.5,
+      "text": "Cap series"
+     },
+     {
+      "el": "th",
+      "px": 11.5,
+      "text": "Glass"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 9,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "quality",
+   "path": "/quality",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 6999,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 64,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.scrubber-node-btn.active",
+       "w": 36,
+       "h": 36,
+       "text": "1Solid-phase Synthesis"
+      },
+      {
+       "el": "button.scrubber-node-btn",
+       "w": 36,
+       "h": 36,
+       "text": "2Prep-HPLC Purification"
+      },
+      {
+       "el": "button.scrubber-node-btn",
+       "w": 36,
+       "h": 36,
+       "text": "3Sterile Filtration & Filling"
+      },
+      {
+       "el": "button.scrubber-node-btn",
+       "w": 36,
+       "h": 36,
+       "text": "4Vacuum Lyophilization"
+      },
+      {
+       "el": "button.scrubber-node-btn",
+       "w": 36,
+       "h": 36,
+       "text": "5Final QC & Sealing"
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 135,
+       "h": 31,
+       "text": "Retatrutide-20mg"
+      },
+      {
+       "el": "button.pill.coa-pill",
+       "w": 243,
+       "h": 31,
+       "text": "TB10+BPC10+CU50+KPV10(KLOW)"
+      }
+     ],
+     "under44Count": 28
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "01"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Facility & Quality Evidence"
+     },
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "04"
+     },
+     {
+      "el": "span.section-eyebrow",
+      "px": 11.8,
+      "text": "Process"
+     },
+     {
+      "el": "text",
+      "px": 10,
+      "text": "RESIN"
+     },
+     {
+      "el": "span.video-num",
+      "px": 10.9,
+      "text": "Video #"
+     },
+     {
+      "el": "span.video-num",
+      "px": 10.9,
+      "text": "Video #"
+     },
+     {
+      "el": "span.video-num",
+      "px": 10.9,
+      "text": "Video #"
+     },
+     {
+      "el": "span.video-num",
+      "px": 10.9,
+      "text": "Video #"
+     },
+     {
+      "el": "span.coa-selector-label",
+      "px": 11.5,
+      "text": "Select batch certificate"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "RELEASE STANDARDS"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     }
+    ],
+    "smallFontCount": 15,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "contact",
+   "path": "/contact",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 2897,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 47,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 159,
+       "h": 31,
+       "text": "Contact the Company"
+      },
+      {
+       "el": "button.pill",
+       "w": 231,
+       "h": 31,
+       "text": "Request Regional Partner Contact"
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 9
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "01"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Support"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "faq",
+   "path": "/faq",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 5802,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 85,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 44,
+       "h": 31,
+       "text": "All"
+      },
+      {
+       "el": "button.pill",
+       "w": 127,
+       "h": 31,
+       "text": "Research Basics"
+      },
+      {
+       "el": "button.pill",
+       "w": 131,
+       "h": 31,
+       "text": "First Order Guide"
+      },
+      {
+       "el": "button.pill",
+       "w": 130,
+       "h": 31,
+       "text": "Quality & Testing"
+      },
+      {
+       "el": "button.pill",
+       "w": 150,
+       "h": 31,
+       "text": "Shipping & Customs"
+      },
+      {
+       "el": "button.pill",
+       "w": 149,
+       "h": 31,
+       "text": "Payment & Ordering"
+      },
+      {
+       "el": "button.pill",
+       "w": 137,
+       "h": 31,
+       "text": "Custom Synthesis"
+      }
+     ],
+     "under44Count": 15
+    },
+    "smallFonts": [
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Answers"
+     },
+     {
+      "el": "span.badge",
+      "px": 11.5,
+      "text": "Partner program"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "blog",
+   "path": "/blog",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 6093,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 59,
+     "under24": [
+      {
+       "el": "a.pill",
+       "w": 135,
+       "h": 21,
+       "text": "AOD-9604In Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 123,
+       "h": 21,
+       "text": "BPC-157In Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 118,
+       "h": 21,
+       "text": "TB-500In Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 208,
+       "h": 21,
+       "text": "BPC-157 + TB-500 BlendIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 181,
+       "h": 21,
+       "text": "CJC-1295 with DACIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 172,
+       "h": 21,
+       "text": "CJC-1295 no DACIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 231,
+       "h": 21,
+       "text": "CJC-1295 + Ipamorelin BlendIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 103,
+       "h": 21,
+       "text": "DSIPIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 120,
+       "h": 21,
+       "text": "EpitalonIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 122,
+       "h": 21,
+       "text": "GHK-CUIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 122,
+       "h": 21,
+       "text": "AHK-CUIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 143,
+       "h": 21,
+       "text": "SemaglutideIn Stock"
+      }
+     ],
+     "under24Count": 31,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.pill",
+       "w": 71,
+       "h": 31,
+       "text": "← Prev"
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 36,
+       "h": 31,
+       "text": "1"
+      },
+      {
+       "el": "button.pill",
+       "w": 36,
+       "h": 31,
+       "text": "2"
+      },
+      {
+       "el": "button.pill",
+       "w": 36,
+       "h": 31,
+       "text": "3"
+      },
+      {
+       "el": "button.pill",
+       "w": 36,
+       "h": 31,
+       "text": "4"
+      },
+      {
+       "el": "button.pill",
+       "w": 72,
+       "h": 31,
+       "text": "Next →"
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      }
+     ],
+     "under44Count": 13
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "06"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Research Library"
+     },
+     {
+      "el": "p.press-disclaimer",
+      "px": 10.9,
+      "text": "Coverage concerns the cited peptide medications and studies;"
+     },
+     {
+      "el": "span.blog-related-label",
+      "px": 11.5,
+      "text": "Related Products:"
+     },
+     {
+      "el": "span",
+      "px": 11.2,
+      "text": "AOD-9604"
+     },
+     {
+      "el": "span.blog-instock",
+      "px": 9.9,
+      "text": "In Stock"
+     },
+     {
+      "el": "span.blog-related-label",
+      "px": 11.5,
+      "text": "Related Products:"
+     },
+     {
+      "el": "span",
+      "px": 11.2,
+      "text": "BPC-157"
+     },
+     {
+      "el": "span.blog-instock",
+      "px": 9.9,
+      "text": "In Stock"
+     },
+     {
+      "el": "span",
+      "px": 11.2,
+      "text": "TB-500"
+     },
+     {
+      "el": "span.blog-instock",
+      "px": 9.9,
+      "text": "In Stock"
+     },
+     {
+      "el": "span",
+      "px": 11.2,
+      "text": "BPC-157 + TB-500 Blend"
+     }
+    ],
+    "smallFontCount": 46,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "blog-post",
+   "path": "/blog/retatrutide-triple-agonist-guide",
+   "metrics": {
+    "vw": 980,
+    "docW": 980,
+    "bodyW": 964,
+    "docH": 2121,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 0,
+     "under24": [],
+     "under24Count": 0,
+     "under44": [],
+     "under44Count": 0
+    },
+    "smallFonts": [],
+    "smallFontCount": 0,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "about",
+   "path": "/about",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 3619,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 37,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "05"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "ABOUT PEPMAKE"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "WHO WE ARE"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "LOGISTICS PARTNERS"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "FACTORY AUDITS"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "CONTACT"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 10,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "checkout",
+   "path": "/checkout",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 1728,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 37,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 4,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "partner",
+   "path": "/partner",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 1768,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 39,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 292,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 292,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 9
+    },
+    "smallFonts": [
+     {
+      "el": "p.page-eyebrow",
+      "px": 11.8,
+      "text": "Partner Portal"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 5,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "signup",
+   "path": "/signup",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 2232,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 42,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 292,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 292,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 292,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "select.form-input",
+       "w": 292,
+       "h": 42,
+       "text": "WhatsAppTelegramTwitter / XRedditOther"
+      },
+      {
+       "el": "input.form-input",
+       "w": 292,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 12
+    },
+    "smallFonts": [
+     {
+      "el": "p.page-eyebrow",
+      "px": 11.8,
+      "text": "PARTNER PROGRAM"
+     },
+     {
+      "el": "span",
+      "px": 11.5,
+      "text": "(Your referral code, commission updates, and important notic"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "terms",
+   "path": "/terms",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 2398,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 39,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 130,
+       "h": 31,
+       "text": "Terms of Service"
+      },
+      {
+       "el": "button.pill",
+       "w": 113,
+       "h": 31,
+       "text": "Privacy Policy"
+      },
+      {
+       "el": "button.pill",
+       "w": 182,
+       "h": 31,
+       "text": "Research Use Only (RUO)"
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 10
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "01"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "PEPMAKE COMPLIANCE"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "privacy",
+   "path": "/privacy",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 6734,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 39,
+     "under24": [
+      {
+       "el": "a",
+       "w": 87,
+       "h": 21,
+       "text": "Privacy Policy"
+      },
+      {
+       "el": "a",
+       "w": 105,
+       "h": 21,
+       "text": "Terms of Service"
+      },
+      {
+       "el": "a",
+       "w": 69,
+       "h": 21,
+       "text": "Contact Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      }
+     ],
+     "under24Count": 19,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "02"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Last updated: July 22, 2026 · Effective immediately"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "shipping",
+   "path": "/shipping",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 8600,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 37,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "03"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "PEPMAKE LOGISTICS"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Batch"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Packing"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Parcel"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Batch"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Batch"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Packing"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Packing"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Batch"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     }
+    ],
+    "smallFontCount": 14,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "after-sales",
+   "path": "/after-sales",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 4339,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 38,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "04"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "AFTER-SALES POLICY"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "feedback",
+   "path": "/feedback",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 2658,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 37,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "CUSTOMER FEEDBACK"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 5,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "admin-bossx",
+   "path": "/bossx",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 1728,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 38,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 4,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "iphone13",
+   "vw": 390,
+   "route": "admin-blog",
+   "path": "/blogadm",
+   "metrics": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "docH": 1728,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 38,
+     "under24": [
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      },
+      {
+       "el": "a.footer-nav-link.highlight-link",
+       "w": 179,
+       "h": 22,
+       "text": "📧 support@pepmake.com"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 218,
+       "h": 22,
+       "text": "💬 WhatsApp (+44 7784 65 ••••)"
+      }
+     ],
+     "under24Count": 16,
+     "under44": [
+      {
+       "el": "a.logo",
+       "w": 103,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 40,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 38,
+       "h": 38,
+       "text": ""
+      },
+      {
+       "el": "a.logo",
+       "w": 105,
+       "h": 24,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 4,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "home",
+   "path": "/",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 5771,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 61,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a",
+       "w": 246,
+       "h": 26,
+       "text": "Open certificate (PDF)"
+      },
+      {
+       "el": "a",
+       "w": 204,
+       "h": 26,
+       "text": "See the production process"
+      },
+      {
+       "el": "a.coa-passed-badge",
+       "w": 73,
+       "h": 24,
+       "text": "View COAs"
+      },
+      {
+       "el": "a",
+       "w": 262,
+       "h": 27,
+       "text": "Retatrutide"
+      },
+      {
+       "el": "select.form-input.spec-dropdown-select",
+       "w": 262,
+       "h": 38,
+       "text": "5mg/vial x 10 vials — $39.0010mg/vial x 10 vials — $56.0015mg/vial x 1"
+      },
+      {
+       "el": "button.btn.btn-primary",
+       "w": 127,
+       "h": 34,
+       "text": "Order"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 34,
+       "text": "Details"
+      },
+      {
+       "el": "a.coa-passed-badge",
+       "w": 73,
+       "h": 24,
+       "text": "View COAs"
+      }
+     ],
+     "under44Count": 23
+    },
+    "smallFonts": [
+     {
+      "el": "span.badge",
+      "px": 11.5,
+      "text": "RESEARCH-GRADE PEPTIDE SYNTHESIS"
+     },
+     {
+      "el": "a.coa-passed-badge",
+      "px": 11.2,
+      "text": "View COAs"
+     },
+     {
+      "el": "a.coa-passed-badge",
+      "px": 11.2,
+      "text": "View COAs"
+     },
+     {
+      "el": "a.coa-passed-badge",
+      "px": 11.2,
+      "text": "View COAs"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 8,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "products",
+   "path": "/products",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 8125,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 98,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.pill",
+       "w": 120,
+       "h": 40,
+       "text": "GLP-1 Research"
+      },
+      {
+       "el": "a.pill",
+       "w": 108,
+       "h": 40,
+       "text": "Tissue Repair"
+      },
+      {
+       "el": "a.pill",
+       "w": 86,
+       "h": 40,
+       "text": "Longevity"
+      },
+      {
+       "el": "a.pill",
+       "w": 86,
+       "h": 40,
+       "text": "Metabolic"
+      },
+      {
+       "el": "a.pill",
+       "w": 115,
+       "h": 40,
+       "text": "Neuropeptides"
+      },
+      {
+       "el": "a.pill",
+       "w": 93,
+       "h": 40,
+       "text": "Nootropics"
+      },
+      {
+       "el": "a.pill",
+       "w": 129,
+       "h": 40,
+       "text": "Growth Hormone"
+      },
+      {
+       "el": "a.pill",
+       "w": 126,
+       "h": 40,
+       "text": "Copper Peptides"
+      }
+     ],
+     "under44Count": 65
+    },
+    "smallFonts": [
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Catalog"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 5,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "product-detail",
+   "path": "/products/retatrutide",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 5259,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 53,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a",
+       "w": 183,
+       "h": 42,
+       "text": "💬 Share on WhatsApp"
+      },
+      {
+       "el": "button",
+       "w": 122,
+       "h": 38,
+       "text": "🔗 Copy Link"
+      },
+      {
+       "el": "select#detail-pack.form-input",
+       "w": 288,
+       "h": 42,
+       "text": "5mg/vial x 10 vials · $39.00 per box10mg/vial x 10 vials · $56.00 per "
+      },
+      {
+       "el": "button.btn.btn-primary",
+       "w": 138,
+       "h": 42,
+       "text": "Add to Cart"
+      },
+      {
+       "el": "button.btn.btn-secondary",
+       "w": 138,
+       "h": 42,
+       "text": "Buy Now"
+      },
+      {
+       "el": "button.pack-select",
+       "w": 143,
+       "h": 26,
+       "text": "5mg/vial x 10 vials"
+      },
+      {
+       "el": "button.pack-select",
+       "w": 151,
+       "h": 26,
+       "text": "10mg/vial x 10 vials"
+      },
+      {
+       "el": "button.pack-select",
+       "w": 150,
+       "h": 26,
+       "text": "15mg/vial x 10 vials"
+      }
+     ],
+     "under44Count": 19
+    },
+    "smallFonts": [
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Product name"
+     },
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Catalog code"
+     },
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Alternate designations"
+     },
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Chemical form"
+     },
+     {
+      "el": "dt",
+      "px": 11.5,
+      "text": "Catalog category"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 9,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "category",
+   "path": "/category/glp-1-research",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 376,
+    "docH": 3540,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 42,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 5
+    },
+    "smallFonts": [
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Category"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 5,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "custom",
+   "path": "/custom",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 6309,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 46,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.spec-policy-link",
+       "w": 188,
+       "h": 23,
+       "text": "SPECIFICATION PLAYBOOK"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      }
+     ],
+     "under24Count": 19,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "input#custom-name.form-input",
+       "w": 246,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "input#custom-email.form-input",
+       "w": 246,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "SPECIFICATION PLAYBOOK"
+     },
+     {
+      "el": "th",
+      "px": 11.5,
+      "text": "Vial"
+     },
+     {
+      "el": "th",
+      "px": 11.5,
+      "text": "Neck"
+     },
+     {
+      "el": "th",
+      "px": 11.5,
+      "text": "Cap series"
+     },
+     {
+      "el": "th",
+      "px": 11.5,
+      "text": "Glass"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 9,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "quality",
+   "path": "/quality",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 7444,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 64,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.scrubber-node-btn.active",
+       "w": 36,
+       "h": 36,
+       "text": "1Solid-phase Synthesis"
+      },
+      {
+       "el": "button.scrubber-node-btn",
+       "w": 36,
+       "h": 36,
+       "text": "2Prep-HPLC Purification"
+      },
+      {
+       "el": "button.scrubber-node-btn",
+       "w": 36,
+       "h": 36,
+       "text": "3Sterile Filtration & Filling"
+      },
+      {
+       "el": "button.scrubber-node-btn",
+       "w": 36,
+       "h": 36,
+       "text": "4Vacuum Lyophilization"
+      },
+      {
+       "el": "button.scrubber-node-btn",
+       "w": 36,
+       "h": 36,
+       "text": "5Final QC & Sealing"
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 135,
+       "h": 31,
+       "text": "Retatrutide-20mg"
+      },
+      {
+       "el": "button.pill.coa-pill",
+       "w": 243,
+       "h": 31,
+       "text": "TB10+BPC10+CU50+KPV10(KLOW)"
+      },
+      {
+       "el": "button.pill.coa-pill",
+       "w": 97,
+       "h": 31,
+       "text": "Tirzepatide"
+      }
+     ],
+     "under44Count": 26
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "01"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Facility & Quality Evidence"
+     },
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "04"
+     },
+     {
+      "el": "span.section-eyebrow",
+      "px": 11.8,
+      "text": "Process"
+     },
+     {
+      "el": "text",
+      "px": 10,
+      "text": "RESIN"
+     },
+     {
+      "el": "span.video-num",
+      "px": 10.9,
+      "text": "Video #"
+     },
+     {
+      "el": "span.video-num",
+      "px": 10.9,
+      "text": "Video #"
+     },
+     {
+      "el": "span.video-num",
+      "px": 10.9,
+      "text": "Video #"
+     },
+     {
+      "el": "span.video-num",
+      "px": 10.9,
+      "text": "Video #"
+     },
+     {
+      "el": "span.coa-selector-label",
+      "px": 11.5,
+      "text": "Select batch certificate"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "RELEASE STANDARDS"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     }
+    ],
+    "smallFontCount": 15,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "contact",
+   "path": "/contact",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 2977,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 47,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 159,
+       "h": 31,
+       "text": "Contact the Company"
+      },
+      {
+       "el": "button.pill",
+       "w": 231,
+       "h": 31,
+       "text": "Request Regional Partner Contact"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "01"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Support"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "faq",
+   "path": "/faq",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 6299,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 85,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 44,
+       "h": 31,
+       "text": "All"
+      },
+      {
+       "el": "button.pill",
+       "w": 127,
+       "h": 31,
+       "text": "Research Basics"
+      },
+      {
+       "el": "button.pill",
+       "w": 131,
+       "h": 31,
+       "text": "First Order Guide"
+      },
+      {
+       "el": "button.pill",
+       "w": 130,
+       "h": 31,
+       "text": "Quality & Testing"
+      },
+      {
+       "el": "button.pill",
+       "w": 150,
+       "h": 31,
+       "text": "Shipping & Customs"
+      },
+      {
+       "el": "button.pill",
+       "w": 149,
+       "h": 31,
+       "text": "Payment & Ordering"
+      },
+      {
+       "el": "button.pill",
+       "w": 137,
+       "h": 31,
+       "text": "Custom Synthesis"
+      },
+      {
+       "el": "button.pill",
+       "w": 100,
+       "h": 31,
+       "text": "Compliance"
+      }
+     ],
+     "under44Count": 13
+    },
+    "smallFonts": [
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Answers"
+     },
+     {
+      "el": "span.badge",
+      "px": 11.5,
+      "text": "Partner program"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "blog",
+   "path": "/blog",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 6367,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 59,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.pill",
+       "w": 135,
+       "h": 21,
+       "text": "AOD-9604In Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 123,
+       "h": 21,
+       "text": "BPC-157In Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 118,
+       "h": 21,
+       "text": "TB-500In Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 208,
+       "h": 21,
+       "text": "BPC-157 + TB-500 BlendIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 181,
+       "h": 21,
+       "text": "CJC-1295 with DACIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 172,
+       "h": 21,
+       "text": "CJC-1295 no DACIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 231,
+       "h": 21,
+       "text": "CJC-1295 + Ipamorelin BlendIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 103,
+       "h": 21,
+       "text": "DSIPIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 120,
+       "h": 21,
+       "text": "EpitalonIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 122,
+       "h": 21,
+       "text": "GHK-CUIn Stock"
+      },
+      {
+       "el": "a.pill",
+       "w": 122,
+       "h": 21,
+       "text": "AHK-CUIn Stock"
+      }
+     ],
+     "under24Count": 33,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.pill",
+       "w": 71,
+       "h": 31,
+       "text": "← Prev"
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 36,
+       "h": 31,
+       "text": "1"
+      },
+      {
+       "el": "button.pill",
+       "w": 36,
+       "h": 31,
+       "text": "2"
+      },
+      {
+       "el": "button.pill",
+       "w": 36,
+       "h": 31,
+       "text": "3"
+      },
+      {
+       "el": "button.pill",
+       "w": 36,
+       "h": 31,
+       "text": "4"
+      },
+      {
+       "el": "button.pill",
+       "w": 72,
+       "h": 31,
+       "text": "Next →"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 11
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "06"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Research Library"
+     },
+     {
+      "el": "p.press-disclaimer",
+      "px": 10.9,
+      "text": "Coverage concerns the cited peptide medications and studies;"
+     },
+     {
+      "el": "span.blog-related-label",
+      "px": 11.5,
+      "text": "Related Products:"
+     },
+     {
+      "el": "span",
+      "px": 11.2,
+      "text": "AOD-9604"
+     },
+     {
+      "el": "span.blog-instock",
+      "px": 9.9,
+      "text": "In Stock"
+     },
+     {
+      "el": "span.blog-related-label",
+      "px": 11.5,
+      "text": "Related Products:"
+     },
+     {
+      "el": "span",
+      "px": 11.2,
+      "text": "BPC-157"
+     },
+     {
+      "el": "span.blog-instock",
+      "px": 9.9,
+      "text": "In Stock"
+     },
+     {
+      "el": "span",
+      "px": 11.2,
+      "text": "TB-500"
+     },
+     {
+      "el": "span.blog-instock",
+      "px": 9.9,
+      "text": "In Stock"
+     },
+     {
+      "el": "span",
+      "px": 11.2,
+      "text": "BPC-157 + TB-500 Blend"
+     }
+    ],
+    "smallFontCount": 46,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "blog-post",
+   "path": "/blog/retatrutide-triple-agonist-guide",
+   "metrics": {
+    "vw": 980,
+    "docW": 980,
+    "bodyW": 964,
+    "docH": 1960,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 0,
+     "under24": [],
+     "under24Count": 0,
+     "under44": [],
+     "under44Count": 0
+    },
+    "smallFonts": [],
+    "smallFontCount": 0,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "about",
+   "path": "/about",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 3940,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 37,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 5
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "05"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "ABOUT PEPMAKE"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "WHO WE ARE"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "LOGISTICS PARTNERS"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "FACTORY AUDITS"
+     },
+     {
+      "el": "span.section-tag",
+      "px": 11.5,
+      "text": "CONTACT"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 10,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "checkout",
+   "path": "/checkout",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 1790,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 37,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 5
+    },
+    "smallFonts": [
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 4,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "partner",
+   "path": "/partner",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 1804,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 39,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 222,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 222,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 7
+    },
+    "smallFonts": [
+     {
+      "el": "p.page-eyebrow",
+      "px": 11.8,
+      "text": "Partner Portal"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 5,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "signup",
+   "path": "/signup",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 2308,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 42,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 222,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 222,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "input.form-input",
+       "w": 222,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "select.form-input",
+       "w": 222,
+       "h": 42,
+       "text": "WhatsAppTelegramTwitter / XRedditOther"
+      },
+      {
+       "el": "input.form-input",
+       "w": 222,
+       "h": 42,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 10
+    },
+    "smallFonts": [
+     {
+      "el": "p.page-eyebrow",
+      "px": 11.8,
+      "text": "PARTNER PROGRAM"
+     },
+     {
+      "el": "span",
+      "px": 11.5,
+      "text": "(Your referral code, commission updates, and important notic"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "terms",
+   "path": "/terms",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 2630,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 39,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.pill.is-active",
+       "w": 130,
+       "h": 31,
+       "text": "Terms of Service"
+      },
+      {
+       "el": "button.pill",
+       "w": 113,
+       "h": 31,
+       "text": "Privacy Policy"
+      },
+      {
+       "el": "button.pill",
+       "w": 182,
+       "h": 31,
+       "text": "Research Use Only (RUO)"
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 8
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "01"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "PEPMAKE COMPLIANCE"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "privacy",
+   "path": "/privacy",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 7683,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 39,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a",
+       "w": 87,
+       "h": 21,
+       "text": "Privacy Policy"
+      },
+      {
+       "el": "a",
+       "w": 105,
+       "h": 21,
+       "text": "Terms of Service"
+      },
+      {
+       "el": "a",
+       "w": 69,
+       "h": 21,
+       "text": "Contact Us"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      }
+     ],
+     "under24Count": 21,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 5
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "02"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "Last updated: July 22, 2026 · Effective immediately"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "shipping",
+   "path": "/shipping",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 8197,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 37,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 5
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "03"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "PEPMAKE LOGISTICS"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Batch"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Packing"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Parcel"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Batch"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Batch"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Packing"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Packing"
+     },
+     {
+      "el": "span",
+      "px": 10.9,
+      "text": "Batch"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     }
+    ],
+    "smallFontCount": 14,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "after-sales",
+   "path": "/after-sales",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 4976,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 38,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 5
+    },
+    "smallFonts": [
+     {
+      "el": "span.eyebrow-num",
+      "px": 11.8,
+      "text": "04"
+     },
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "AFTER-SALES POLICY"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 6,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "feedback",
+   "path": "/feedback",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 2873,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 37,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 5
+    },
+    "smallFonts": [
+     {
+      "el": "span.page-eyebrow",
+      "px": 11.8,
+      "text": "CUSTOMER FEEDBACK"
+     },
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 5,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "admin-bossx",
+   "path": "/bossx",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 1717,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 38,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 5
+    },
+    "smallFonts": [
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 4,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  },
+  {
+   "viewport": "narrow320",
+   "vw": 320,
+   "route": "admin-blog",
+   "path": "/blogadm",
+   "metrics": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "docH": 1601,
+    "overflow": [],
+    "overflowCount": 0,
+    "taps": {
+     "total": 38,
+     "under24": [
+      {
+       "el": "a.logo",
+       "w": 82,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.logo",
+       "w": 84,
+       "h": 20,
+       "text": "PEPMAKE"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 118,
+       "h": 22,
+       "text": "Research Peptides"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 166,
+       "h": 22,
+       "text": "Custom Peptide Synthesis"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 195,
+       "h": 22,
+       "text": "Bulk & Wholesale Procurement"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 107,
+       "h": 22,
+       "text": "Research Library"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 28,
+       "h": 22,
+       "text": "Blog"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 104,
+       "h": 22,
+       "text": "Partner Program"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 59,
+       "h": 22,
+       "text": "About Us"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 26,
+       "h": 22,
+       "text": "FAQ"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 97,
+       "h": 22,
+       "text": "Shipping Policy"
+      },
+      {
+       "el": "a.footer-nav-link",
+       "w": 126,
+       "h": 22,
+       "text": "After-sales & claims"
+      }
+     ],
+     "under24Count": 18,
+     "under44": [
+      {
+       "el": "button.lang-switcher-btn",
+       "w": 36,
+       "h": 40,
+       "text": "EN▾"
+      },
+      {
+       "el": "button.btn-search-nav",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-theme-toggle",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "button.btn-menu-toggle-mobile",
+       "w": 34,
+       "h": 34,
+       "text": ""
+      },
+      {
+       "el": "a.btn.btn-secondary",
+       "w": 127,
+       "h": 40,
+       "text": "Browse Catalog"
+      }
+     ],
+     "under44Count": 5
+    },
+    "smallFonts": [
+     {
+      "el": "p.copyright",
+      "px": 11.2,
+      "text": "© 2026 PEPMAKE Bio-Chemicals Inc."
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Privacy Policy"
+     },
+     {
+      "el": "a.legal-link",
+      "px": 11.2,
+      "text": "Terms of Service"
+     },
+     {
+      "el": "a.legal-link.ruo-flag",
+      "px": 11.2,
+      "text": "RUO Disclaimer"
+     }
+    ],
+    "smallFontCount": 4,
+    "fixedWide": []
+   },
+   "errors": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Failed to load resource: net::ERR_FAILED"
+   ],
+   "loadError": null
+  }
+ ]
+}

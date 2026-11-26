@@ -6,6 +6,7 @@ import { Helmet } from 'react-helmet-async';
 import { articleImageUrl, DEFAULT_ARTICLE_COVER } from '../data/articleImages';
 import SimpleMarkdownRenderer from '../components/SimpleMarkdownRenderer';
 import { useI18n } from '../i18n';
+import { LOCALES, LOCALE_CODES, DEFAULT_LOCALE, htmlLang, localeFromPath, localePath, localizedArticlePath } from '../config/locales';
 
 // --- SAMPLE HIGH-QUALITY RESEARCH ARTICLES DATABASE ---
 const ARTICLES_DATABASE = [
@@ -195,22 +196,31 @@ const safeParseJson = (value) => {
     }
 };
 
-const articleLanguageNames = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch' };
-
 function ArticleLanguages({ locale, slug, versions = ['en'] }) {
-    return <nav className="article-languages" aria-label="Article languages">
-        {Object.entries(articleLanguageNames).map(([code, label]) => {
-            if (!versions.includes(code)) return <span key={code} aria-disabled="true" lang={code}>{label}</span>;
-            const url = (code === 'en' ? '' : '/' + code) + '/blog' + (slug ? '/' + encodeURIComponent(slug) : '');
-            return <a key={code} href={url} aria-current={code === locale ? 'page' : undefined} lang={code}>{label}</a>;
-        })}
-    </nav>;
+    const { t } = useI18n();
+    const missingLabels = LOCALES.filter(({ code }) => !versions.includes(code)).map(({ label }) => label).join(' / ');
+    return <>
+        <nav className="article-languages" aria-label={t('blog.languages')}>
+            {LOCALES.map(({ code, label }) => {
+                if (!versions.includes(code)) {
+                    return <span key={code} aria-disabled="true" lang={htmlLang(code)}>{label}</span>;
+                }
+                return <a key={code} href={localizedArticlePath(code, slug)} aria-current={code === locale ? 'page' : undefined} lang={htmlLang(code)}>{label}</a>;
+            })}
+        </nav>
+        {slug && missingLabels && (
+            <p className="article-languages-note">
+                {t('lang.articleMissing', { language: missingLabels })}{' '}
+                <a href={localizedArticlePath(DEFAULT_LOCALE, slug)} lang="en">{t('lang.articleMissingLink')}</a>
+            </p>
+        )}
+    </>;
 }
 
 export default function Blog() {
     const { t } = useI18n();
-    const locale = location.pathname.match(/^\/(es|fr|de)\/blog(?:\/|$)/)?.[1] || 'en';
-    const blogPath = (locale === 'en' ? '' : '/' + locale) + '/blog';
+    const locale = localeFromPath(location.pathname);
+    const blogPath = localePath(locale, '/blog');
     const [searchParams, setSearchParams] = useSearchParams();
     const { slug: slugParam } = useParams();
     const [articles, setArticles] = useState(() => {
@@ -497,7 +507,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                 <title>{pageTitle}</title>
                 {activeArticle?.versions && activeArticle.indexable && [...activeArticle.versions, 'x-default'].map(code =>
                     <link key={code} rel="alternate" hreflang={code}
-                        href={'https://pepmake.com' + (['en', 'x-default'].includes(code) ? '' : '/' + code) + '/blog/' + encodeURIComponent(activeArticle.slug)} />)}
+                        href={'https://pepmake.com' + localizedArticlePath(code === 'x-default' ? DEFAULT_LOCALE : code, activeArticle.slug)} />)}
                 <meta name="description" content={pageDescription} />
                 {activeArticle?.seoKeywords && <meta name="keywords" content={activeArticle.seoKeywords} />}
                 <meta property="og:title" content={pageTitle} />
@@ -639,13 +649,13 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                     {/* CTA Box to Products */}
                     <div className="card" style={{ marginTop: '40px', padding: '30px', textAlign: 'center' }}>
                         <h3 className="section-title">
-                            Looking for Certified Research Peptides?
+                            {t('blog.ctaTitle')}
                         </h3>
                         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: '0 auto 20px auto', maxWidth: '600px' }}>
-                            All PEPMAKE compounds are synthesis-verified by independent third-party HPLC &amp; ESI-MS testing with guaranteed ≥99% purity.
+                            {t('blog.ctaDesc')}
                         </p>
-                        <Link to="/products" className="btn btn-outline">
-                            View Product Catalog &rarr;
+                        <Link to={localePath(locale, '/products')} className="btn btn-outline">
+                            {t('blog.ctaButton')} &rarr;
                         </Link>
                     </div>
                         </div>
@@ -671,7 +681,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             </span>
                             <h1 className="page-title">{t('blog.listTitle')}</h1>
                             <p className="page-subtitle">{t('blog.listSubtitle')}</p>
-                            <ArticleLanguages locale={locale} versions={Object.keys(articleLanguageNames)} />
+                            <ArticleLanguages locale={locale} versions={LOCALE_CODES} />
                         </div>
                     </section>
 
@@ -694,7 +704,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                     type="button"
                                     className="unified-search-clear"
                                     onClick={() => setSearchQuery('')}
-                                    aria-label="Clear article search"
+                                    aria-label={t('blog.clearSearch')}
                                 >
                                     ✕
                                 </button>
@@ -704,9 +714,9 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                         {/* Search Result Count */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                                {searchQuery ? `Found ${filteredArticles.length} article${filteredArticles.length !== 1 ? 's' : ''}` : `${filteredArticles.length} research article${filteredArticles.length !== 1 ? 's' : ''}`}
+                                {searchQuery ? t('blog.found', { count: filteredArticles.length }) : t('blog.count', { count: filteredArticles.length })}
                                 {totalPages > 1 && (
-                                    <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}> &nbsp;·&nbsp; Page {safePage} of {totalPages}</span>
+                                    <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}> &nbsp;·&nbsp; {t('blog.page', { page: safePage, pages: totalPages })}</span>
                                 )}
                             </span>
                         </div>
@@ -740,7 +750,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             </div>
                         ) : filteredArticles.length === 0 ? (
                             <div className="card blog-empty">
-                                No research articles found matching your criteria.
+                                {t('blog.empty')}
                             </div>
                         ) : (
                             <div>
