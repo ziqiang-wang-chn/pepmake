@@ -5,6 +5,7 @@ import { publicationProgress, stagePublication, validatePublication } from '../_
 import { articleImageUrl, isArticleR2Image } from '../../src/data/articleImages.js';
 import { articleMarkdownStructure } from '../_utils/article-markdown.js';
 import { runArticlePublication } from '../../workers/article-publication.js';
+import { backfillTranslations, translationGaps } from '../_utils/article-backfill.js';
 
 const fields = ['title', 'content', 'cover_image', 'cover_alt', 'search_description', 'seo_title', 'related_products'];
 
@@ -73,8 +74,7 @@ export async function onRequestGet({ request, env }) {
         ).all();
         return jsonResponse({ publications: results });
     }
-    const exportId = params.get('export');
-    if (exportId) {
+    const exportId = params.get('export');    if (exportId) {
         const { results } = await env.DB.prepare(`SELECT slug, locale, content_json FROM article_publication_items AS item
             JOIN article_publications AS publication ON publication.id = item.publication_id
             WHERE publication.id = ? AND publication.status = 'published' ORDER BY slug, locale`)
@@ -83,6 +83,11 @@ export async function onRequestGet({ request, env }) {
         return jsonResponse({ versions: results.map(({ slug, locale, content_json }) => ({
             slug, locale, content: JSON.parse(content_json).content,
         })) });
+    }
+    // Read-only inventory of published articles missing (or stale for) a translation.
+    if (params.has('translation-gaps')) {
+        const gaps = await translationGaps(env.DB);
+        return jsonResponse({ gaps });
     }
     const id = params.get('id');
     if (id) {
@@ -125,6 +130,18 @@ export async function onRequestPost({ request, env }) {
         const result = await env.DB.prepare("UPDATE article_publications SET status = 'queued', error = NULL WHERE id = ? AND status = 'failed' AND lease_until = 0")
             .bind(body.id).run();
         return result.meta.changes ? jsonResponse({ publicationId: body.id }) : errorResponse('任务暂不可重试。', 409);
+    }
+    if (body.action === 'backfill-translations') {
+        try {
+            const result = await backfillTranslations(env, {
+                slugs: Array.isArray(body.slugs) ? body.slugs : undefined,
+                locales: Array.isArray(body.locales) ? body.locales : undefined,
+                limit: body.limit,
+            });
+            return jsonResponse(result, result.failed.length ? 207 : 200);
+        } catch (error) {
+            return errorResponse(error.message, error.status || 500, error.message);
+        }
     }
     if (body.action === 'validate-batch') {
         try {
