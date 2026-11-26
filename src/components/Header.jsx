@@ -12,7 +12,8 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
     const navigate = useNavigate();
 
     // Nav highlighting works on both the English and the /es site.
-    const navPath = currentPath.replace(/^\/es(?=\/|$)/, '') || '/';
+    const navPath = currentPath.replace(/^\/(?:es|fr|de)(?=\/|$)/, '') || '/';
+    const hasArticleLanguages = /^\/blog(?:\/|$)/.test(navPath);
     const isProducts = navPath.startsWith('/products');
     const isCustom = navPath.startsWith('/custom');
     const isQuality = navPath.startsWith('/quality');
@@ -121,7 +122,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                     </nav>
 
                     <div className="header-actions">
-                        <LanguageSwitcher />
+                        {!hasArticleLanguages && <LanguageSwitcher />}
                         {/* Quick Instant Search Button */}
                         <button 
                             type="button" 
@@ -343,6 +344,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             <span>Showing {searchResults.length} live database compounds</span>
                             <button 
                                 type="button"
+                                className="header-search-catalog"
                                 onClick={() => {
                                     handleCloseSearchModal();
                                     navigate('/products');

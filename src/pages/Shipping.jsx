@@ -19,7 +19,6 @@ export default function Shipping() {
             <Helmet>
                 <title>{t('shipping.h1')} | PEPMAKE</title>
                 <meta name="description" content={t('shipping.intro')} />
-                <link rel="canonical" href="https://pepmake.com/shipping" />
             </Helmet>
 
             <section className="page-hero">

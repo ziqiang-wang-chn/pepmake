@@ -1,4 +1,6 @@
+import ProductionProcess from '../components/ProductionProcess';
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
 import CONTACT_CONFIG from '../config/contactConfig';
@@ -6,6 +8,15 @@ import '../styles/pages/quality.css';
 
 export default function Quality() {
     const { t } = useI18n();
+    const { hash } = useLocation();
+
+    useEffect(() => {
+        if (!hash) return;
+        const frame = requestAnimationFrame(() => {
+            document.getElementById(hash.slice(1))?.scrollIntoView();
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [hash]);
     const [batchQuery, setBatchQuery] = useState('');
     const [playingVideoId, setPlayingVideoId] = useState(null);
     const [coaList, setCoaList] = useState([]);
@@ -61,6 +72,8 @@ export default function Quality() {
                 </div>
             </section>
 
+            <ProductionProcess />
+
             {/* 1b. FACILITY & LABORATORY VIDEO TOUR */}
             <section className="section-y facility-videos-section">
                 <div className="section-container">
@@ -104,15 +117,15 @@ export default function Quality() {
             </section>
 
             {/* 2. BATCH COA CERTIFICATES - Dynamic from R2 */}
-            <section className="coa-showcase-section section-y">
+            <section id="batch-certificates" className="coa-showcase-section section-y">
                 <div className="section-container">
 
                     <div className="unified-search-wrapper">
                         <input
                             type="text"
                             className="unified-search-input"
-                            placeholder="Search COA by product name or batch number..."
-                            aria-label="Search COA by product name or batch number"
+                            placeholder="Search certificate titles…"
+                            aria-label="Search certificate titles"
                             value={batchQuery}
                             onChange={(e) => setBatchQuery(e.target.value)}
                         />
@@ -144,7 +157,7 @@ export default function Quality() {
                                 <p className="coa-sidebar-note">Loading certificates...</p>
                             ) : filteredCoas.length === 0 ? (
                                 <p className="coa-sidebar-note">
-                                    {coaList.length === 0 ? 'No COA PDFs found in the bucket. Upload files to R2 coa/ to populate.' : 'No matching certificates.'}
+                                    {coaList.length === 0 ? 'No certificates are currently published. Contact QA for your lot report.' : 'No matching certificates. Contact QA if you need a specific lot report.'}
                                 </p>
                             ) : (
                                 <div className="coa-menu-links">
@@ -199,7 +212,7 @@ export default function Quality() {
                                             {loadingCoas ? 'Loading COA library...' : 'No COA certificates yet'}
                                         </h4>
                                         <p className="coa-empty-text">
-                                            {loadingCoas ? 'Fetching batch certificates from server...' : 'Upload COA PDFs to the R2 coa/ folder to display them here.'}
+                                            {loadingCoas ? 'Fetching batch certificates…' : 'Contact QA for documentation for your exact lot.'}
                                         </p>
                                     </div>
                                 </div>

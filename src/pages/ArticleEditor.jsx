@@ -2,12 +2,32 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import SimpleMarkdownRenderer from '../components/SimpleMarkdownRenderer';
 import { articleImageUrl, isArticleR2Image } from '../data/articleImages';
+import { downloadArticleImportTemplate, downloadArticleVersions, readArticleBatch } from '../data/articleImport.js';
 import '../styles/pages/blog.css';
 import '../styles/pages/article-editor.css';
 
 const previewKey = 'blogadm-preview';
 const sessionKey = 'pepmake_blog_admin_token';
 const articlesPerPage = 10;
+const publicationKey = 'pepmake_article_publication';
+
+function uploadArticleData(body, onProgress, isCover = false) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/pepadm' + (isCover ? '?action=upload-cover' : ''));
+        xhr.setRequestHeader('Content-Type', isCover ? 'image/webp' : 'application/json');
+        xhr.setRequestHeader('Authorization', 'Bearer ' + sessionStorage.getItem(sessionKey));
+        xhr.responseType = 'json';
+        xhr.upload.onprogress = event => {
+            if (event.lengthComputable) onProgress(event.loaded / event.total);
+        };
+        xhr.upload.onload = () => onProgress(1);
+        xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve(xhr.response) :
+            reject(new Error(xhr.response?.error || '上传未通过，请检查文件与登录状态。'));
+        xhr.onerror = () => reject(new TypeError('上传连接中断。'));
+        xhr.send(isCover ? body : JSON.stringify(body));
+    });
+}
 
 const empty = {
     title: '', content: '', cover_image: '', cover_alt: '', search_description: '',
@@ -111,6 +131,83 @@ function ArticleWorkspace({ onLogout }) {
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const setField = (field, value) => set草稿(previous => ({ ...previous, [field]: value }));
+    const [publicationId, setPublicationId] = useState(() => localStorage.getItem(publicationKey));
+    const [pollVersion, refreshPublication] = useState(0);
+    const [publication, setPublication] = useState(null);
+    const [uploadProgress, setUploadProgress] = useState(null);
+    const [batchPreview, setBatchPreview] = useState(null);
+    const [jobHistory, setJobHistory] = useState([]);
+
+    async function loadJobHistory() {
+        try {
+            const { publications } = await requestArticle('?publications');
+            setJobHistory(publications);
+        } catch (problem) { setError(problem.message); }
+    }
+
+    useEffect(() => {
+        if (!publicationId) return;
+        let cancelled = false;
+        let timer;
+        async function poll() {
+            try {
+                const { publication: current } = await requestArticle('?publication=' + encodeURIComponent(publicationId));
+                if (cancelled) return;
+                setPublication(current);
+                if (current.status === 'published') await refreshList();
+                if (['published', 'failed'].includes(current.status)) return;
+            } catch (problem) {
+                if (!cancelled) setError(problem.message);
+            }
+            if (!cancelled) timer = setTimeout(poll, 3000);
+        }
+        poll();
+        return () => { cancelled = true; clearTimeout(timer); };
+    }, [publicationId, pollVersion]);
+
+    async function submitPublication(body) {
+        const id = crypto.randomUUID();
+        setUploadProgress(0);
+        try {
+            try {
+                await uploadArticleData({ ...body, publicationId: id }, setUploadProgress);
+            } catch (problem) {
+                if (!(problem instanceof TypeError)) throw problem;
+                try {
+                    await requestArticle('?publication=' + encodeURIComponent(id));
+                } catch {
+                    throw new Error('提交连接中断。可在最近发布任务检查本次是否已受理。');
+                }
+            }
+            localStorage.setItem(publicationKey, id);
+            setPublication(null);
+            setPublicationId(id);
+        } finally {
+            setUploadProgress(null);
+        }
+    }
+
+    async function importBatch(file) {
+        if (!file) return;
+        setBusy(true);
+        setError('');
+        try {
+            setBatchPreview(null);
+            const records = await readArticleBatch(file);
+            if (!Array.isArray(records) || records.length < 1 || records.length > 20 ||
+                records.some(record => !record?.title || !record?.slug || !record?.content)) {
+                throw new Error('每个批次须有 1 至 20 篇文章，每篇必填标题、别名和正文。');
+            }
+            setUploadProgress(0);
+            await uploadArticleData({ action: 'validate-batch', articles: records }, setUploadProgress);
+            setBatchPreview(records);
+        } catch (problem) {
+            setError(problem.message);
+        } finally {
+            setUploadProgress(null);
+            setBusy(false);
+        }
+    }
 
     async function refreshList() {
         setListLoading(true);
@@ -162,17 +259,15 @@ function ArticleWorkspace({ onLogout }) {
         }
         setBusy(true);
         setUploading(true);
+        setUploadProgress(0);
         try {
-            const { cover_image } = await requestArticle('?action=upload-cover', {
-                method: 'POST',
-                headers: { 'Content-Type': 'image/webp' },
-                body: file,
-            });
+            const { cover_image } = await uploadArticleData(file, setUploadProgress, true);
             setField('cover_image', cover_image);
             setMessage('封面已上传并关联到当前编辑内容。保存或发布文章后生效。');
         } catch (problem) {
             setError(problem.message);
         } finally {
+            setUploadProgress(null);
             setUploading(false);
             setBusy(false);
         }
@@ -185,6 +280,10 @@ function ArticleWorkspace({ onLogout }) {
         setError('');
         setMessage('');
         try {
+            if (action === 'publish') {
+                await submitPublication({ ...draft, action });
+                return;
+            }
             const { article } = await requestArticle('', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -259,6 +358,61 @@ function ArticleWorkspace({ onLogout }) {
             <section lang="zh-CN" className="section-container section-y article-editor">
                 <aside className="card article-editor-list">
                     <h2>历史文章</h2>
+                    <button type="button" onClick={downloadArticleImportTemplate}>下载批量上传模板</button>
+                    <label>批量上传并发布
+                        <input type="file" accept=".zip,.json,application/zip,application/json" disabled={busy}
+                            onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; importBatch(file); }} />
+                    </label>
+                    {batchPreview && <div>
+                        <p>{batchPreview.length} 篇英文文章通过预检</p>
+                        <ul>{batchPreview.map((item, index) => <li key={index}>{item.title} · {item.slug}</li>)}</ul>
+                        <button type="button" disabled={busy} onClick={async () => {
+                            setBusy(true);
+                            setError('');
+                            try {
+                                await submitPublication({ action: 'publish-batch', articles: batchPreview });
+                                setBatchPreview(null);
+                            } catch (problem) { setError(problem.message); }
+                            finally { setBusy(false); }
+                        }}>确认整批发布</button>
+                        <button type="button" disabled={busy} onClick={() => setBatchPreview(null)}>取消导入</button>
+                    </div>}
+                    {uploadProgress !== null && <p role="status">{uploadProgress < 1 ? '上传 ' + Math.floor(uploadProgress * 100) + '%' : uploading ? '封面已上传，正在保存…' : '文件已上传，正在预检…'}</p>}
+                    <details onToggle={event => { if (event.currentTarget.open) loadJobHistory(); }}>
+                        <summary>最近发布任务</summary>
+                        <ul>{jobHistory.map(job => <li key={job.id}>
+                            <button type="button" onClick={() => {
+                                localStorage.setItem(publicationKey, job.id);
+                                setPublication(null);
+                                setPublicationId(job.id);
+                                refreshPublication(version => version + 1);
+                            }}>{job.created_at} · {job.id.slice(0, 8)}</button>
+                        </li>)}</ul>
+                    </details>
+                    {publicationId && <div aria-live="polite">
+                        <p>{({ queued: publication?.active ? '正在翻译并校验' : '等待后台处理', ready: '正在提交', published: '已发布', failed: '本批未发布，线上保留原版本' })[publication?.status] || '正在读取发布任务'}</p>
+                        {publication?.error && <p role="alert">{publication.error}</p>}
+                        {publication && <p>译文 {publication.items.filter(item => item.locale !== 'en' && item.complete).length} / {publication.items.filter(item => item.locale !== 'en').length}</p>}
+                        <details><summary>逐篇查看</summary><ul>{publication?.items.map(item => <li key={item.slug + item.locale}>
+                            {item.slug} · {item.locale.toUpperCase()} · {item.error || (item.complete ? (publication.status === 'published' ? '已发布' : '已暂存') : item.processing ? '正在翻译' : '待处理')}
+                            {item.reviewNotes.length > 0 && <ul>{item.reviewNotes.map((note, index) => <li key={index}>{note}</li>)}</ul>}
+                        </li>)}</ul></details>
+                        {publication?.status === 'published' && <button type="button" onClick={async () => {
+                            try {
+                                const { versions } = await requestArticle('?export=' + encodeURIComponent(publicationId));
+                                downloadArticleVersions(versions);
+                            } catch (problem) { setError(problem.message); }
+                        }}>下载四语 Markdown</button>}
+                        {publication?.status === 'failed' && <button type="button" onClick={async () => {
+                            try {
+                                const { publicationId: id } = await requestArticle('', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ action: 'retry-publication', id: publicationId }) });
+                                setPublication(current => ({ ...current, status: 'queued', error: null }));
+                                setPublicationId(id);
+                                refreshPublication(version => version + 1);
+                            } catch (problem) { setError(problem.message); }
+                        }}>重试失败项</button>}
+                    </div>}
                     <button type="button" className="btn btn-outline" disabled={busy} onClick={onLogout}>退出登录</button>
                     <button type="button" className="btn btn-outline" disabled={busy} onClick={() => {
                         load(empty);
@@ -313,6 +467,16 @@ function ArticleWorkspace({ onLogout }) {
                         {input('cover_alt', '封面替代文本', { help: '供屏幕阅读器读取，也用于描述封面图片的内容。' })}
                         <label>正文（Markdown）
                             <textarea rows={16} value={draft.content} onChange={event => setField('content', event.target.value)} />
+                            <input type="file" aria-label="导入单篇 Markdown" accept=".md,.markdown,text/markdown" onChange={async event => {
+                                const file = event.target.files?.[0];
+                                event.target.value = '';
+                                if (!file) return;
+                                try {
+                                    const content = await file.text();
+                                    if (content.length > 48000) throw new Error('正文不得超过 48000 字符。');
+                                    setField('content', content);
+                                } catch (problem) { setError(problem.message); }
+                            }} />
                         </label>
                         <div className="article-editor-actions">
                             <button className="btn btn-outline" type="button" onClick={openPreview}>预览文章</button>
@@ -336,8 +500,8 @@ function ArticleWorkspace({ onLogout }) {
                         </fieldset>
                         {draft.published_at && <p>发布时间 <time dateTime={draft.published_at}>{draft.published_at}</time></p>}
                         <div className="article-editor-actions">
-                            <button className="btn btn-outline" type="submit" value="save">{draft.is_published ? '保存修改' : '保存草稿'}</button>
-                            {!draft.is_published && <button className="btn btn-primary" type="submit" value="publish">发布文章</button>}
+                            {!draft.is_published && <button className="btn btn-outline" type="submit" value="save">保存草稿</button>}
+                            <button className="btn btn-primary" type="submit" value="publish">提交四语发布</button>
                             {!!draft.is_published && <a href={'/blog/' + encodeURIComponent(draft.slug)} className="btn btn-primary">查看文章</a>}
                             {!!draft.id && <button className="btn btn-outline article-editor-delete" type="button" onClick={remove}>删除文章</button>}
                         </div>

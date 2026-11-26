@@ -45,9 +45,9 @@ export default function Custom() {
             });
 
             const data = await res.json();
-            if (data.success) {
+            if (res.ok && data.success && typeof data.inquiryId === 'string' && data.inquiryId.trim()) {
                 setSubmittedEmail(userEmail);
-                setSubmittedInquiryId(data.inquiryId || ('CUST-' + Math.floor(100000 + Math.random() * 900000)));
+                setSubmittedInquiryId(data.inquiryId);
                 setIsSubmitted(true);
             } else {
                 setSubmitError(data.error || 'Failed to save inquiry to database. Please try again.');

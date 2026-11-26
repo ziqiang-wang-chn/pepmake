@@ -3,8 +3,8 @@ import { useI18n } from '../i18n';
 
 const btnStyle = {
     display: 'inline-flex', alignItems: 'center', gap: '6px',
-    padding: '9px 16px', fontSize: '0.85rem', fontWeight: 600,
-    border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)',
+    padding: '9px 16px', fontSize: '0.85rem', fontWeight: 600, minHeight: '44px', boxSizing: 'border-box',
+    border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)',
     backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)', cursor: 'pointer',
     textDecoration: 'none',
 };

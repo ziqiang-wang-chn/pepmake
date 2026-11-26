@@ -1,41 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script data-cfasync="false" async src="https://www.googletagmanager.com/gtag/js?id=AW-18536782363"></script>
-    <script data-cfasync="false">
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'AW-18536782363');
-    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/r2/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Open Graph / Facebook / WhatsApp Social Cards -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="PEPMAKE" />
-    <meta property="og:title" content="PEPMAKE | Premium Peptides & Custom Synthesis" />
-    <meta property="og:description" content="High-purity premium peptides (>99% purity) and custom synthesis services. Certified HPLC & Mass Spectrometry analysis." />
-    <meta property="og:image" content="https://pepmake.com/r2/images/hero_pepmake_lab_kit.webp" />
-
-    <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="PEPMAKE | Premium Peptides & Custom Synthesis" />
-    <meta name="twitter:description" content="High-purity premium peptides (>99% purity) and custom synthesis services." />
-    <meta name="twitter:image" content="https://pepmake.com/r2/images/hero_pepmake_lab_kit.webp" />
-
-    <!-- 预加载核心 LCP 图像 -->
-    <link rel="preload" href="/images/hero_pepmake_lab_kit.webp" as="image" type="image/webp" fetchpriority="high" />
+    <!-- Open Graph / Twitter cards are emitted from App.jsx (react-helmet).
+         Do not duplicate them here: the prerender snapshot would otherwise carry
+         two og:title / twitter:title tags and social scrapers pick the wrong one. -->
 
     <!-- 预加载本地字体（替代远程 Google Fonts） -->
     <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Outfit.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- Cloudflare Web Analytics should not hold up the app entry module. -->
-    <script type='module' async src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "54f104ff23e34415bca443549987cf1a"}'></script>
-    <!-- End Cloudflare Web Analytics -->
+    <!-- Google Ads tag is loaded after consent (src/components/CookieConsent.jsx +
+         src/lib/analytics.js). Loading it unconditionally before consent is a
+         GDPR/CCPA violation and costs two blocking third-party requests. -->
   </head>
   <body>
     <div id="root"></div>

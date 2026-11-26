@@ -22,7 +22,6 @@ export default function AfterSales() {
             <Helmet>
                 <title>{t('aftersales.title')}</title>
                 <meta name="description" content={t('aftersales.desc')} />
-                <link rel="canonical" href="https://pepmake.com/after-sales" />
             </Helmet>
 
             <section className="page-hero">

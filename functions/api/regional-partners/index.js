@@ -4,7 +4,7 @@
  */
 import { jsonResponse, errorResponse, handleOptions } from '../../_utils/response.js';
 
-function maskPhone(phone) {
+export function maskPhone(phone) {
     const value = String(phone ?? '').trim();
     if (!value) return '';
 
@@ -30,7 +30,7 @@ export async function onRequestGet({ env }) {
         const partners = await env.DB.prepare(
             `SELECT id, name, title, code, country, region, avatar, description, caps_json, email, linkedin, phone, languages
              FROM regional_partners
-             WHERE is_active = 1
+             WHERE is_active = 1 AND record_type = 'partner'
              ORDER BY sort_order ASC, created_at ASC`
         ).all();
 

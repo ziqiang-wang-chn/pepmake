@@ -1,0 +1,2913 @@
+{
+  "_meta": {
+    "what": "Per-product identity fields and authored FAQ for the product detail page.",
+    "fields": [
+      "Compound",
+      "CAS number",
+      "Molecular weight",
+      "Form",
+      "Storage"
+    ],
+    "keys": "Lookup keys, already normalised (lowercase, single spaces). Matched against product.id, product.abbreviation and product.name.",
+    "source": "blankpeptides.com product pages (40 pages scraped) + PubChem PUG-REST lookups + component-derived blends",
+    "note": "Entries marked source 'pubchem:CID…' were resolved against PubChem by name and cross-checked by molecular formula; values are the free-base / neutral form. Products whose identity is not publicly documented are intentionally absent: Adamax, Crystagen, Thymalin, Pemvidutide, Cardiogen, SLU-PP-322, MGF, PEG-MGF, IGF-DES, ACE-031, EPO, HCG, HMG, HGH, Dulaglutide, Follistatin, Collagen tripeptide, Lipo-C variants, Luminescence/Spirit blends, and the diluent products.",
+    "faqPolicy": "Commerce and shipping questions from the source pages were dropped; research and compliance questions kept. Answers were rewritten in neutral third person so no first-party lab or vendor claims are implied. Review before publishing. FAQs written for entries without a published source FAQ are generated from that entry's own form/storage/CAS fields plus the site-wide purity and research-use policy; no mechanism or efficacy claims are made.",
+    "faqDroppedAsCommerce": 65
+  },
+  "products": {
+    "retatrutide": {
+      "keys": [
+        "retatrutide",
+        "reta",
+        "ly3437943",
+        "rt10",
+        "rt15",
+        "rt20",
+        "rt30",
+        "rt40",
+        "rt50",
+        "rt60",
+        "rt80",
+        "rt100"
+      ],
+      "source": "https://blankpeptides.com/product/retatrutide/",
+      "compound": "Retatrutide (LY3437943), triple GIP / GLP-1 / glucagon receptor agonist",
+      "cas": "2381089-83-2",
+      "molecularWeight": "4731.3 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is retatrutide?",
+          "a": "Retatrutide is a synthetic triple receptor agonist peptide with activity at the GIP, GLP-1 and glucagon receptors. That third arm is what separates it from the dual and single agonists in the same family. Published pharmacology work has characterised its receptor binding and signalling profile. It is supplied strictly as a reference compound for laboratory research."
+        },
+        {
+          "q": "What purity is your retatrutide, and who verifies it?",
+          "a": "Purity is specified at greater than 99%. Identity and purity are established by HPLC and mass spectrometry, and the certificate of analysis is lot-specific, so the report matches the lot number printed on the vial rather than a generic sample."
+        },
+        {
+          "q": "Retatrutide vs tirzepatide vs semaglutide: how do they differ?",
+          "a": "By receptor coverage. Semaglutide is a GLP-1 receptor agonist. Tirzepatide adds GIP receptor activity. Retatrutide adds glucagon receptor activity on top of both. In research terms they are three points on a spectrum of incretin receptor engagement, which is precisely why comparative binding and signalling studies use all three."
+        }
+      ]
+    },
+    "tirzepatide": {
+      "keys": [
+        "tirzepatide",
+        "tr10",
+        "tr15",
+        "tr20",
+        "tr30",
+        "tr40",
+        "tr50",
+        "tr60",
+        "tr80",
+        "tr100",
+        "tr120"
+      ],
+      "source": "https://blankpeptides.com/product/tirzepatide/",
+      "compound": "Tirzepatide, dual GIP / GLP-1 receptor agonist",
+      "cas": "2023788-19-2",
+      "molecularWeight": "4813.5 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is tirzepatide?",
+          "a": "Tirzepatide is a synthetic dual agonist peptide with activity at both the GIP and GLP-1 receptors. Its sequence is built on a GIP backbone with modifications that extend half-life. Pharmacology research has focused on how simultaneous engagement of two incretin receptors differs from single receptor agonism. It is supplied as a laboratory reference compound."
+        },
+        {
+          "q": "What purity is your tirzepatide?",
+          "a": "Purity is specified at greater than 99% and confirmed by HPLC and mass spectrometry. The certificate of analysis is lot-specific, so the report can be matched to the lot number printed on the vial rather than to a representative batch."
+        },
+        {
+          "q": "Tirzepatide vs retatrutide: what is the difference?",
+          "a": "Receptor coverage. Tirzepatide is a dual GIP and GLP-1 receptor agonist. Retatrutide is a triple agonist that adds glucagon receptor activity, and semaglutide sits at the other end as a GLP-1 only agonist. Comparative pharmacology studies use the three together to isolate what each additional receptor contributes."
+        },
+        {
+          "q": "Is this tirzepatide for human use?",
+          "a": "No. It is an unapproved research chemical sold for laboratory use only, not a drug, supplement or veterinary product, and it carries no FDA approval in this form. Do not treat it as equivalent to any prescription product. Ordering confirms you are a qualified researcher and the material stays in a research setting."
+        }
+      ]
+    },
+    "aod 9604": {
+      "keys": [
+        "aod 9604",
+        "aod9604",
+        "hgh fragment 177 191",
+        "hghfragment177191",
+        "hgh",
+        "10ad"
+      ],
+      "source": "https://blankpeptides.com/product/aod-9604/",
+      "compound": "AOD-9604, modified hGH fragment 176-191",
+      "cas": "221231-10-3",
+      "molecularWeight": "1815.1 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is AOD-9604?",
+          "a": "AOD-9604, written AOD 9604 about as often, is a synthetic fragment of human growth hormone corresponding to residues 177 to 191 at the C-terminus, with a tyrosine added at the N-terminal end. Because it is only a fragment, it lacks the receptor binding regions of the full hormone. Research has examined its behaviour in lipid metabolism models, mostly in animals and cell culture."
+        },
+        {
+          "q": "Is your AOD-9604 third-party tested?",
+          "a": "Yes. Purity is specified at greater than 99%, established by HPLC and mass spectrometry, with independent confirmation available in the lot documentation. The certificate carries the lot number on the vial, so identity and purity can be verified for the specific material."
+        },
+        {
+          "q": "AOD-9604 vs full-sequence growth hormone secretagogues?",
+          "a": "AOD-9604 is a fragment with no growth hormone receptor activity, which is what makes it interesting to researchers studying lipid pathways in isolation. Secretagogues like ipamorelin and tesamorelin work upstream on GH release itself. Entirely different mechanisms, and the comparison only makes sense in a study designed around it."
+        }
+      ]
+    },
+    "tb 500": {
+      "keys": [
+        "tb 500",
+        "tb500",
+        "thymosin beta 4",
+        "thymosinbeta4",
+        "bt10",
+        "bpc157 plus ghk cu plus tb500",
+        "glow70",
+        "wolverine bpc 157 5mg plus tb 500 5mg",
+        "wol10",
+        "wolverine bpc 157 10mg plus tb 500 10mg",
+        "wol20"
+      ],
+      "source": "https://blankpeptides.com/product/tb-500/",
+      "compound": "TB-500 (thymosin beta-4 fragment)",
+      "cas": "885340-08-9",
+      "molecularWeight": "889.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is the TB-500 peptide?",
+          "a": "TB-500 is a synthetic fragment of thymosin beta-4, the actin-sequestering peptide found in most mammalian tissue. Published research has looked at its actin-binding domain in cell migration assays, corneal and dermal wound models in rodents, and cardiac tissue studies. The compound is supplied for those kinds of laboratory investigations and nothing else."
+        },
+        {
+          "q": "What purity is your TB-500?",
+          "a": "Purity is specified at greater than 99% and confirmed by HPLC and mass spectrometry. The certificate of analysis is lot-specific, so the report can be matched to the lot number printed on the vial rather than to a representative batch."
+        },
+        {
+          "q": "Is TB-500 approved for human use?",
+          "a": "No. TB-500 has no FDA approval, is not a drug or supplement, and is sold strictly as a research chemical for laboratory use. It is also on the WADA prohibited list, which matters if you work anywhere near sport testing. Buying it means the material stays in a research setting."
+        }
+      ]
+    },
+    "bpc 157": {
+      "keys": [
+        "bpc 157",
+        "bpc157",
+        "bc10",
+        "bpc 157 5mg plus ipamorelin 5mg",
+        "bpi10",
+        "bpc 157 10mg plus ipamorelin 10mg",
+        "bpi20"
+      ],
+      "source": "https://blankpeptides.com/product/bpc-157/",
+      "compound": "BPC-157 (Body Protection Compound-157), 15-amino-acid pentadecapeptide",
+      "cas": "137525-51-0",
+      "molecularWeight": "1419.5 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is BPC-157 and what has the research looked at?",
+          "a": "BPC-157 is a 15-amino-acid sequence derived from a protein found in gastric juice. Most of the published literature is preclinical, using rodent models to examine tendon and ligament signalling, gut mucosal repair pathways, angiogenesis and growth factor expression. None of that work describes use in people. It is supplied as a laboratory reagent for in vitro and animal study designs."
+        },
+        {
+          "q": "What purity is your BPC-157, and who tests it?",
+          "a": "Purity is specified at greater than 99%. Identity and purity are established by HPLC and mass spectrometry, and the certificate of analysis is issued against the lot received, so purity and residual water can be checked against the report."
+        }
+      ]
+    },
+    "ghk cu": {
+      "keys": [
+        "ghk cu",
+        "ghkcu",
+        "cu50",
+        "cu100"
+      ],
+      "source": "https://blankpeptides.com/product/ghk-cu/",
+      "compound": "GHK-Cu (copper tripeptide-1)",
+      "cas": "89030-95-5",
+      "molecularWeight": "403.9 g/mol",
+      "form": "Lyophilized powder, blue-tinted copper complex",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is GHK-Cu?",
+          "a": "GHK-Cu is the tripeptide glycyl-histidyl-lysine bound to a copper ion. It occurs naturally in human plasma and drops with age, which is what got researchers interested. The published work covers extracellular matrix remodelling, collagen and glycosaminoglycan gene expression, and dermal fibroblast behaviour, mostly in cell culture and animal models."
+        },
+        {
+          "q": "What purity is your GHK-Cu, and is there a COA?",
+          "a": "Purity is specified at greater than 99% and confirmed by HPLC and mass spectrometry, with a lot-specific certificate of analysis. Copper peptide is one where third-party verification matters, since incomplete complexation is a common quality failure."
+        }
+      ]
+    },
+    "klow": {
+      "keys": [
+        "klow",
+        "kpv",
+        "kpv5",
+        "kpv10"
+      ],
+      "source": "https://blankpeptides.com/product/klow/",
+      "compound": "KLOW blend: GHK-Cu, BPC-157, TB-500 and KPV in one vial",
+      "cas": "GHK-Cu 89030-95-5; BPC-157 137525-51-0; TB-500 885340-08-9; KPV 67727-97-3",
+      "molecularWeight": "GHK-Cu 403.9 g/mol; BPC-157 1419.5 g/mol; TB-500 889.0 g/mol; KPV 342.4 g/mol",
+      "form": "Lyophilized powder, four-peptide blend",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is KLOW peptide?",
+          "a": "KLOW is a four-peptide research blend: GHK-Cu, BPC-157, TB-500 and KPV, 80mg total per vial. The name comes from the components. Research interest sits at the intersection of cellular signalling, melanocortin pathway activity and regenerative biology, since the four compounds act through mechanisms that barely overlap with one another."
+        },
+        {
+          "q": "Is KLOW third-party tested for purity?",
+          "a": "Yes. Purity is specified at greater than 99%, with all four sequences resolved by HPLC and mass spectrometry. Four-component blends are exactly where independent verification earns its keep, so the certificate is lot-specific and reports each component."
+        },
+        {
+          "q": "KLOW vs GLOW: which blend do researchers pick?",
+          "a": "GLOW is the three-peptide version at 70mg, without KPV. KLOW adds that tripeptide, which brings alpha-MSH derived anti-inflammatory signalling into the model. Designs focused on matrix remodelling alone stay with GLOW. Anything where inflammatory pathway activity is part of the question tends toward KLOW."
+        },
+        {
+          "q": "Is KLOW legal to purchase?",
+          "a": "KLOW is sold in the United States as a research chemical for laboratory use. It has no FDA approval, is not a drug, cosmetic or supplement, and is not for human or veterinary use. Several of its components are on the WADA prohibited list. Ordering confirms you are a qualified researcher handling it accordingly."
+        }
+      ]
+    },
+    "glow": {
+      "keys": [
+        "glow",
+        "glow blend",
+        "glowblend"
+      ],
+      "source": "https://blankpeptides.com/product/glow/",
+      "compound": "GLOW blend: GHK-Cu, TB-500 and BPC-157 in one vial",
+      "cas": "GHK-Cu 89030-95-5; BPC-157 137525-51-0; TB-500 885340-08-9",
+      "molecularWeight": "GHK-Cu 403.9 g/mol; BPC-157 1419.5 g/mol; TB-500 889.0 g/mol",
+      "form": "Lyophilized powder, three-peptide blend",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is the GLOW 70mg blend made of?",
+          "a": "Three peptides totalling 70mg per vial: GHK-Cu, BPC-157 and TB-500. The combination shows up in research on extracellular matrix remodelling and dermal regeneration, since each component acts through a different route. GHK-Cu literature covers collagen gene expression, BPC-157 covers angiogenic signalling, and TB-500 covers actin binding and cell migration."
+        },
+        {
+          "q": "What purity is GLOW, and can I see the certificate?",
+          "a": "Purity is specified at greater than 99%, with a lot-specific certificate of analysis. A three-peptide blend needs an assay that resolves all three sequences, so the report should show each component rather than a single combined figure."
+        },
+        {
+          "q": "Is GLOW a skincare product?",
+          "a": "No. GLOW is a research chemical blend with no FDA approval, sold for laboratory use only. It is not a cosmetic, drug or supplement, and it is not for human or veterinary application. Cosmetic copper peptide formulations are a separate regulatory category and should not be confused with research-grade material."
+        }
+      ]
+    },
+    "ipamorelin cjc 1295 no dac": {
+      "keys": [
+        "cjc 1295 no dac plus ipamorelin",
+        "cjc 1295 ipamorelin",
+        "cjc1295nodacplusipamorelin",
+        "cjc1295ipamorelin",
+        "ipamorelin",
+        "ip10"
+      ],
+      "source": "https://blankpeptides.com/product/ipamorelin-cjc-1295-no-dac/",
+      "compound": "CJC-1295 (no DAC) and ipamorelin blend",
+      "cas": "CJC-1295 (no DAC) 863288-34-0; Ipamorelin 170851-70-4",
+      "molecularWeight": "CJC-1295 (no DAC) 3367.9 g/mol; Ipamorelin 711.9 g/mol",
+      "form": "Lyophilized powder, two-peptide blend",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is in the ipamorelin and CJC-1295 no DAC blend?",
+          "a": "Two peptides in one lyophilized vial: ipamorelin, a selective GHS-R1a agonist, and CJC-1295 no DAC, a modified GHRH fragment. The pairing is one of the most studied combinations in growth hormone research because the two act on independent receptors, letting researchers model combined endocrine signalling rather than either pathway alone."
+        },
+        {
+          "q": "Why do researchers combine a GHRH analogue with a ghrelin receptor agonist?",
+          "a": "Because the pathways converge on growth hormone release from different directions. GHRH analogues act at the GHRH receptor on somatotrophs; ipamorelin acts at the ghrelin receptor. Animal studies pairing the two have looked at whether the combined signal behaves additively or synergistically, which is a question you cannot ask with a single compound."
+        },
+        {
+          "q": "Is the blend tested to the same standard as single peptides?",
+          "a": "Yes, with the assay resolving both sequences separately. Purity is specified at greater than 99% and checked by HPLC and mass spectrometry, with independent confirmation available in the lot documentation. The certificate carries the lot number from the vial."
+        },
+        {
+          "q": "Is this blend legal to purchase for research?",
+          "a": "It is sold in the United States as a research chemical for laboratory use, with no FDA approval for any indication. It is not a drug, supplement or veterinary product, and both components are WADA prohibited. Ordering confirms you are a qualified researcher handling it in a research setting only."
+        }
+      ]
+    },
+    "cjc 1295 no dac": {
+      "keys": [
+        "cjc 1295 no dac",
+        "mod grf 1 29",
+        "cjc1295nodac",
+        "modgrf129",
+        "cjc 1295 without dac",
+        "cnd2",
+        "cnd5",
+        "cnd10"
+      ],
+      "source": "https://blankpeptides.com/product/cjc-1295-no-dac/",
+      "compound": "CJC-1295 without DAC (modified GRF 1-29)",
+      "cas": "863288-34-0",
+      "molecularWeight": "3367.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is CJC-1295 without DAC?",
+          "a": "It is a modified fragment of growth hormone releasing hormone, specifically the first 29 amino acids with four substitutions that resist enzymatic breakdown. Without the drug affinity complex, it has a short half-life and produces a pulsatile signal in animal models. Research uses it to study GHRH receptor activation on a short timescale."
+        },
+        {
+          "q": "CJC-1295 no DAC vs CJC-1295 with DAC?",
+          "a": "The DAC version carries a maleimide group that binds serum albumin, stretching the half-life from minutes to days. That makes CJC-1295 with DAC suited to studies of sustained GHRH receptor exposure, while the no DAC form is used where a short, pulse-like signal matters. Same receptor, very different pharmacokinetics."
+        },
+        {
+          "q": "What purity is your CJC-1295 no DAC?",
+          "a": "Purity is specified at greater than 99%, confirmed by HPLC and mass spectrometry, with an independent laboratory result available in the lot documentation. The certificate carries the lot number printed on the vial, so the paperwork matches what is received."
+        }
+      ]
+    },
+    "cjc 1295 dac": {
+      "keys": [
+        "cjc 1295 with dac",
+        "cjc 1295 dac",
+        "cjc1295withdac",
+        "cjc1295dac"
+      ],
+      "source": "https://blankpeptides.com/product/cjc-1295-dac/",
+      "compound": "CJC-1295 with DAC (drug affinity complex)",
+      "cas": "863288-34-0",
+      "molecularWeight": "3647.2 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What does the DAC in CJC-1295 do?",
+          "a": "DAC stands for drug affinity complex, a maleimide group attached to the peptide that covalently binds circulating serum albumin. That binding is what extends the half-life from minutes to several days in animal models. Without it the same GHRH analogue clears almost immediately. The DAC is the entire reason this version exists as a separate research tool."
+        },
+        {
+          "q": "What purity is your CJC-1295 DAC, and who tests it?",
+          "a": "Purity is specified at greater than 99%. HPLC and mass spectrometry confirm identity and purity on every lot, and an independent run is available in the lot documentation. The certificate matches the lot number on the vial."
+        },
+        {
+          "q": "CJC-1295 DAC vs no DAC: which does my study need?",
+          "a": "If the question involves sustained GHRH receptor exposure over days, the DAC version is the tool. If it involves a short pulse closer to endogenous release patterns, CJC-1295 no DAC is the one. Some groups model both to compare continuous against pulsatile signalling, which is a well-established design in the literature."
+        }
+      ]
+    },
+    "ipamorelin": {
+      "keys": [
+        "ipamorelin",
+        "cjc 1295 plus ipamorelin",
+        "cp10"
+      ],
+      "source": "https://blankpeptides.com/product/ipamorelin/",
+      "compound": "Ipamorelin, selective growth-hormone secretagogue pentapeptide",
+      "cas": "170851-70-4",
+      "molecularWeight": "711.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is ipamorelin?",
+          "a": "Ipamorelin is a pentapeptide and a selective agonist at the GHS-R1a receptor, the same receptor ghrelin binds. Its selectivity is the reason it appears so often in the literature: in animal studies it triggers growth hormone release without the cortisol and prolactin effects seen with earlier secretagogues, which makes it a cleaner tool for isolating GH pathway questions."
+        },
+        {
+          "q": "What purity is your ipamorelin?",
+          "a": "Purity is specified at greater than 99% and confirmed by HPLC and mass spectrometry. The certificate of analysis is tied to the lot number on the vial rather than to a representative batch."
+        },
+        {
+          "q": "Ipamorelin vs CJC-1295: do researchers use them together?",
+          "a": "Often, because they hit different receptors. Ipamorelin is a ghrelin receptor agonist while CJC-1295 no DAC is a GHRH analogue, so combination studies look at what happens when both pathways are engaged at once. Blends that put both in a single vial exist for that purpose."
+        },
+        {
+          "q": "Can ipamorelin be bought without a prescription?",
+          "a": "Yes, as a research chemical. Ipamorelin has never been approved by the FDA for any indication, is not a drug or supplement, and is not for human or veterinary use. It is also WADA prohibited. Placing an order confirms the material stays in a laboratory setting under a qualified researcher."
+        }
+      ]
+    },
+    "tesamorelin": {
+      "keys": [
+        "tesamorelin",
+        "tesa",
+        "tsm2",
+        "tsm5",
+        "tsm10",
+        "tsm20",
+        "tesa10 plus ip5"
+      ],
+      "source": "https://blankpeptides.com/product/tesamorelin/",
+      "compound": "Tesamorelin, GHRH analogue",
+      "cas": "218949-48-5",
+      "molecularWeight": "5135.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is tesamorelin?",
+          "a": "Tesamorelin is a stabilised analogue of growth hormone releasing hormone, built on the GHRH 1-44 sequence with a trans-3-hexenoyl group added at the N-terminus. That modification blocks the enzymatic cleavage that clears unmodified GHRH quickly. Research has examined its receptor activity and its effect on GH axis signalling in animal and clinical pharmacology settings."
+        },
+        {
+          "q": "What purity is your tesamorelin?",
+          "a": "Purity is specified at greater than 99% and confirmed by HPLC and mass spectrometry. Tesamorelin carries a trans-3-hexenoyl group on the N-terminus that a careless assay can miss entirely, so the sequence should be checked on both fronts. The certificate belongs to the lot rather than to a representative sample."
+        },
+        {
+          "q": "Tesamorelin vs sermorelin for GHRH research?",
+          "a": "Tesamorelin is stabilised against dipeptidyl peptidase cleavage and therefore persists longer, which suits designs needing sustained receptor engagement. Sermorelin is the shorter unmodified 1-29 fragment with a much briefer signal. Where a study models pulsatile against sustained GHRH stimulation, both compounds usually appear."
+        }
+      ]
+    },
+    "tesamorelin ipamorelin": {
+      "keys": [
+        "tesamorelin plus ipamorelin",
+        "tesamorelin ipamorelin",
+        "tesamorelinplusipamorelin",
+        "tesamorelinipamorelin"
+      ],
+      "source": "https://blankpeptides.com/product/tesamorelin-ipamorelin/",
+      "compound": "Tesamorelin 10mg and ipamorelin 5mg blend",
+      "cas": "Tesamorelin 218949-48-5; Ipamorelin 170851-70-4",
+      "molecularWeight": "Tesamorelin 5135.9 g/mol; Ipamorelin 711.9 g/mol",
+      "form": "Lyophilized powder, two-peptide blend: 10mg tesamorelin and 5mg ipamorelin per vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "Why are Tesamorelin and Ipamorelin studied together?",
+          "a": "They reach the same pituitary cells through two different receptors. Tesamorelin binds the GHRH receptor and Ipamorelin binds the ghrelin receptor, GHS-R1a, and research on GHRH analogs paired with secretagogues looks at whether the combined signal produces a larger pulse of growth hormone than either one alone. Ipamorelin is the usual partner because it is selective, with little effect on cortisol or prolactin in study models."
+        },
+        {
+          "q": "How is this different from the CJC-1295 / Ipamorelin blend?",
+          "a": "The secretagogue half is the same and the GHRH half is not. CJC-1295 / Ipamorelin uses CJC-1295 without DAC, a 29-residue fragment, where this blend uses Tesamorelin, the full 44-residue sequence with a stabilizing group on the N-terminus. Tesamorelin is also the one with the larger published record in visceral adipose research."
+        },
+        {
+          "q": "Is the Tesamorelin / Ipamorelin blend legal to purchase?",
+          "a": "It is sold in the United States as a research material for laboratory use only. This blend has no FDA approval as sold here, it is not a drug, supplement or veterinary product, and it is not intended for human use in any form. Placing an order confirms you are a qualified researcher and that the material stays in a research setting."
+        }
+      ]
+    },
+    "sermorelin": {
+      "keys": [
+        "sermorelin",
+        "grf 1 29",
+        "grf129",
+        "smo5",
+        "smo10"
+      ],
+      "source": "https://blankpeptides.com/product/sermorelin/",
+      "compound": "Sermorelin, GHRH (1-29) analogue",
+      "cas": "86168-78-7",
+      "molecularWeight": "3357.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is sermorelin?",
+          "a": "Sermorelin is the first 29 amino acids of human growth hormone releasing hormone, the shortest fragment that retains full activity at the GHRH receptor. It has been studied since the 1980s, which gives it an unusually deep literature for a research peptide. Work has covered pituitary somatotroph response and endocrine axis modelling in animals."
+        },
+        {
+          "q": "Is your sermorelin third-party tested?",
+          "a": "Purity is specified at greater than 99%, established by HPLC and mass spectrometry, and independent confirmation can be requested with the lot documentation. The certificate is specific to the lot, so the material can be verified rather than taken on a generic figure."
+        },
+        {
+          "q": "Sermorelin vs tesamorelin: what is the difference?",
+          "a": "Both are GHRH analogues, but tesamorelin carries a trans-3-hexenoyl group at the N-terminus that resists enzymatic degradation, giving it a longer working half-life. Sermorelin is the unmodified 1-29 fragment. Researchers pick between them based on whether the design calls for a short native-like signal or a stabilised one."
+        },
+        {
+          "q": "Is sermorelin sold for human use?",
+          "a": "No. This material is a research chemical for laboratory use only, with no FDA approval in this form, and it is not a drug, supplement or veterinary product. It is also WADA prohibited. Ordering confirms you are a qualified researcher and that the compound stays in a laboratory setting."
+        }
+      ]
+    },
+    "semax": {
+      "keys": [
+        "semax",
+        "acth",
+        "acth5",
+        "sx/xa5",
+        "sx/xa10"
+      ],
+      "source": "https://blankpeptides.com/product/semax/",
+      "compound": "Semax, ACTH (4-10) analogue heptapeptide",
+      "cas": "80714-61-0",
+      "molecularWeight": "813.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is Semax?",
+          "a": "Semax is a heptapeptide built from the ACTH 4-10 fragment with a Pro-Gly-Pro tail added to slow enzymatic breakdown. It was developed in Russia and most of the primary literature is Russian language. Published research has looked at BDNF expression, dopaminergic signalling and neuroprotection models, largely in rodents and cultured neurons."
+        },
+        {
+          "q": "What purity is your Semax, and can I see the COA?",
+          "a": "Purity is specified at greater than 99% and confirmed by HPLC and mass spectrometry. The certificate is lot-specific and carries the lot number printed on the vial, so the paperwork tracks the actual material."
+        },
+        {
+          "q": "Semax vs Selank: which is which?",
+          "a": "Semax comes from ACTH and shows up in research on BDNF and dopaminergic pathways. Selank comes from tuftsin, an immune-derived peptide, and its literature centres on GABAergic signalling and anxiolytic models. They are both Russian-developed nootropic research compounds, but the mechanisms and the assays involved are different."
+        },
+        {
+          "q": "Is Semax approved anywhere?",
+          "a": "Semax is a registered medicine in Russia, but it holds no FDA approval in the United States and is not a drug, supplement or veterinary product here. It is sold strictly as a research chemical for laboratory use."
+        }
+      ]
+    },
+    "selank": {
+      "keys": [
+        "selank",
+        "sk10"
+      ],
+      "source": "https://blankpeptides.com/product/selank/",
+      "compound": "Selank, tuftsin-derived heptapeptide",
+      "cas": "129954-34-3",
+      "molecularWeight": "751.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is Selank?",
+          "a": "Selank is a synthetic heptapeptide derived from tuftsin, an immune-active fragment of the IgG heavy chain, with a Pro-Gly-Pro sequence added for stability. Research has examined GABAergic and serotonergic signalling, BDNF expression and anxiolytic behaviour in rodent models. Most of the primary work comes out of Russian institutes."
+        },
+        {
+          "q": "Is your Selank tested for purity?",
+          "a": "Yes, to greater than 99%. HPLC and mass spectrometry establish identity and purity, with an independent laboratory result available in the lot documentation. The certificate is issued against the specific lot."
+        },
+        {
+          "q": "Selank vs Semax: how do researchers choose?",
+          "a": "They come from different parent molecules and appear in different bodies of work. Selank traces back to tuftsin and its literature is anxiolytic and GABAergic. Semax traces back to ACTH, with research centred on BDNF and dopamine pathways. Comparative studies often run both because the contrast is what makes the design interesting."
+        }
+      ]
+    },
+    "dsip": {
+      "keys": [
+        "dsip",
+        "delta sleep inducing peptide",
+        "deltasleepinducingpeptide",
+        "ds10"
+      ],
+      "source": "https://blankpeptides.com/product/dsip/",
+      "compound": "DSIP (delta sleep-inducing peptide), nonapeptide",
+      "cas": "62568-57-4",
+      "molecularWeight": "848.8 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is DSIP?",
+          "a": "DSIP stands for delta sleep-inducing peptide, a nonapeptide first isolated from rabbit cerebral venous blood in 1977. Research has examined its influence on delta wave activity in EEG studies, along with corticotropin and somatostatin interactions. Despite nearly fifty years of work, its endogenous receptor has never been definitively identified, which keeps it interesting to researchers."
+        },
+        {
+          "q": "What purity is your DSIP, and who verifies it?",
+          "a": "Purity is specified at greater than 99% and confirmed by HPLC and mass spectrometry, with independent confirmation available in the lot documentation. The certificate corresponds to the lot number printed on the vial, not a representative sample."
+        },
+        {
+          "q": "DSIP vs epithalon for circadian research?",
+          "a": "Different angles on overlapping territory. DSIP research focuses on sleep architecture and delta wave activity directly. Epithalon work centres on pineal function and melatonin regulation, which touches circadian rhythm from the hormonal side. Studies modelling both tend to be looking at where the two intersect."
+        },
+        {
+          "q": "Is DSIP approved for human use?",
+          "a": "No. DSIP has no FDA approval, is not a drug or supplement, and is not intended for human or veterinary use. It is supplied as a research chemical for laboratory work only. Placing an order confirms you are a qualified researcher and the material will be handled in a research setting."
+        }
+      ]
+    },
+    "pt 141": {
+      "keys": [
+        "pt 141",
+        "bremelanotide",
+        "pt141"
+      ],
+      "source": "https://blankpeptides.com/product/pt-141/",
+      "compound": "PT-141 (bremelanotide), melanocortin receptor agonist",
+      "cas": "189691-06-3",
+      "molecularWeight": "1025.2 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is PT-141?",
+          "a": "PT-141 is a cyclic heptapeptide and a melanocortin receptor agonist, derived from the same alpha-MSH family as melanotan II but with different receptor selectivity, favouring MC3R and MC4R. Its pharmacology has been characterised in receptor binding studies and in central nervous system signalling research in animal models."
+        },
+        {
+          "q": "What purity is your PT-141, and is it third-party tested?",
+          "a": "Purity is specified at greater than 99% and confirmed by HPLC and mass spectrometry. An independent report can accompany the lot documentation, and the certificate matches the lot number on the vial."
+        },
+        {
+          "q": "PT-141 vs melanotan II: what is the difference?",
+          "a": "Receptor selectivity. Melanotan II is a broad melanocortin agonist with strong MC1R activity, which is why pigmentation research uses it. PT-141 is a metabolite-derived analogue with a profile weighted toward MC3R and MC4R and much less MC1R activity. Different receptors, different research questions."
+        },
+        {
+          "q": "Is PT-141 the same as the prescription product?",
+          "a": "No. Bremelanotide exists as an approved prescription medicine, but the material sold here is unapproved research grade compound for laboratory use, not a drug, supplement or veterinary product. It is not for human use in any form. Ordering confirms you are a qualified researcher working in a research setting."
+        }
+      ]
+    },
+    "semaglutide": {
+      "keys": [
+        "semaglutide",
+        "sm10",
+        "sm15",
+        "sm20",
+        "sm30",
+        "sm40",
+        "sm50"
+      ],
+      "source": "https://blankpeptides.com/product/semaglutide/",
+      "compound": "Semaglutide, GLP-1 receptor agonist",
+      "cas": "910463-68-2",
+      "molecularWeight": "4113.6 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is semaglutide?",
+          "a": "Semaglutide is a long-acting GLP-1 receptor agonist peptide, structurally a modified analogue of native GLP-1 with a fatty acid chain that extends its half-life through albumin binding. The pharmacology literature has characterised its receptor selectivity and signalling behaviour in detail. It is supplied as a laboratory reference compound and nothing else."
+        },
+        {
+          "q": "What purity is your semaglutide, and is there a COA?",
+          "a": "Purity is specified at greater than 99%, confirmed by HPLC and mass spectrometry, with a lot-specific certificate of analysis. GLP-1 analogues are a category where verification matters, so the documentation accompanies the batch rather than being available only on request."
+        },
+        {
+          "q": "Semaglutide vs tirzepatide for comparative research?",
+          "a": "Semaglutide engages the GLP-1 receptor alone. Tirzepatide engages both GLP-1 and GIP receptors, and retatrutide adds glucagon receptor activity as well. Comparative binding, signalling and pharmacokinetic studies typically run all three in parallel precisely because their receptor coverage differs in a stepwise way."
+        },
+        {
+          "q": "Is research semaglutide the same as a prescription product?",
+          "a": "No, and it should not be treated as one. This material is an unapproved research chemical sold for laboratory use, not a drug, not a supplement, and not for human or veterinary administration. It carries no FDA approval in this form. Ordering confirms you are a qualified researcher using it in a research setting."
+        }
+      ]
+    },
+    "melanotan 1": {
+      "keys": [
+        "melanotan 1",
+        "melanotan i",
+        "mt 1",
+        "mt1",
+        "afamelanotide",
+        "melanotan1",
+        "melanotani"
+      ],
+      "source": "https://blankpeptides.com/product/melanotan-1/",
+      "compound": "Melanotan I (afamelanotide), MC1R-selective alpha-MSH analogue",
+      "cas": "75921-69-6",
+      "molecularWeight": "1646.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is melanotan 1?",
+          "a": "Melanotan 1, known in the literature as afamelanotide or NDP-alpha-MSH, is a linear tridecapeptide analogue of alpha-melanocyte-stimulating hormone. Norleucine at position four and D-phenylalanine at position seven are the two substitutions that give it far more metabolic stability and far more potency at MC1R than the native hormone. It has a long research record in melanogenesis and in models of light-sensitive skin conditions."
+        },
+        {
+          "q": "What purity is your melanotan 1, and who tests it?",
+          "a": "Purity is specified at greater than 99%, confirmed by HPLC and mass spectrometry with independent confirmation available in the lot documentation. A lot-specific certificate matters on a thirteen-residue peptide where a single truncated sequence shows up in the assay."
+        },
+        {
+          "q": "What is the difference between melanotan 1 and melanotan 2?",
+          "a": "Structure and selectivity. Melanotan 1 is linear and highly selective for MC1R. Melanotan II is a smaller cyclic heptapeptide closed by a lactam bridge, and it hits MC1R, MC3R, MC4R and MC5R without much preference. That difference decides which one a study uses: pigmentation work that needs a clean MC1R readout reaches for melanotan 1, because MC3R and MC4R activity would muddy the result."
+        },
+        {
+          "q": "Is melanotan 1 legal to purchase?",
+          "a": "It is sold in the United States as a research chemical for laboratory use only. Melanotan 1 holds no FDA approval in this form, it is not a drug, supplement or cosmetic, and it is not intended for human or veterinary use. Ordering confirms you are a qualified researcher and that the material stays in a research setting."
+        }
+      ]
+    },
+    "melanotan ii": {
+      "keys": [
+        "melanotan 2",
+        "melanotan ii",
+        "mt 2",
+        "mt2",
+        "melanotan2",
+        "melanotanii",
+        "mt 2 melanotan 2 acetate",
+        "ml10"
+      ],
+      "source": "https://blankpeptides.com/product/melanotan-ii/",
+      "compound": "Melanotan II (MT-2), melanocortin receptor agonist",
+      "cas": "121062-08-6",
+      "molecularWeight": "1024.2 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is melanotan II?",
+          "a": "Melanotan II, or MT-2, is a cyclic lactam analogue of alpha-melanocyte stimulating hormone. It is a non-selective melanocortin receptor agonist, binding MC1R, MC3R, MC4R and MC5R. Research has used it to characterise melanocortin receptor pharmacology and pigmentation pathways in cell culture and animal models."
+        },
+        {
+          "q": "What purity is your melanotan 2, and who tests it?",
+          "a": "Purity is specified at greater than 99%, confirmed by HPLC and mass spectrometry, with a lot-specific certificate of analysis. Cyclic peptides need careful assay work, so an independent check is not a formality."
+        },
+        {
+          "q": "Melanotan 2 vs PT-141?",
+          "a": "Both come from the alpha-MSH family, but their receptor profiles diverge. Melanotan II binds broadly across melanocortin receptors including MC1R, which is why pigmentation research uses it. PT-141 is weighted toward MC3R and MC4R with little MC1R activity. Study design decides which one answers the question."
+        },
+        {
+          "q": "Is melanotan 2 legal, and is it safe to use?",
+          "a": "Melanotan II has no FDA approval, is not a drug, cosmetic or supplement, and is not intended for human or veterinary use. Several regulators have issued warnings about unapproved products containing it. It is sold only as a laboratory research chemical."
+        }
+      ]
+    },
+    "oxytocin": {
+      "keys": [
+        "oxytocin",
+        "oxytocin acetate",
+        "ot10"
+      ],
+      "source": "https://blankpeptides.com/product/oxytocin/",
+      "compound": "Oxytocin, nonapeptide",
+      "cas": "50-56-6",
+      "molecularWeight": "1007.2 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is oxytocin?",
+          "a": "Oxytocin is a cyclic nonapeptide produced in the hypothalamus, with a disulfide bridge between two cysteine residues forming its characteristic ring. It has one of the longest research records of any peptide, spanning smooth muscle physiology, receptor pharmacology and a large body of social behaviour work in rodents and primates. Researchers modelling the reproductive axis often pair it with kisspeptin-10."
+        },
+        {
+          "q": "What purity is your oxytocin?",
+          "a": "Purity is specified at greater than 99%, confirmed by HPLC and mass spectrometry, with a lot-specific certificate of analysis. For a cyclic peptide, ring closure affects the assay, so the report is worth reading closely."
+        },
+        {
+          "q": "Is research oxytocin the same as the clinical drug?",
+          "a": "No. Oxytocin exists as an approved prescription medicine in clinical settings, but the material sold here is unapproved research grade compound intended for laboratory use only. It is not a drug, supplement or veterinary product as supplied, and it is not for human use. Treat the two as separate categories."
+        }
+      ]
+    },
+    "vip": {
+      "keys": [
+        "vip",
+        "vasoactive intestinal peptide",
+        "vasoactiveintestinalpeptide"
+      ],
+      "source": "https://blankpeptides.com/product/vip/",
+      "compound": "VIP (vasoactive intestinal peptide), 28-amino-acid peptide",
+      "cas": "40077-57-4",
+      "molecularWeight": "3325.8 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is VIP peptide?",
+          "a": "VIP stands for vasoactive intestinal peptide, a 28-amino-acid neuropeptide first isolated from porcine intestine in 1970. It acts at the VPAC1 and VPAC2 receptors and belongs to the same structural family as secretin and glucagon. Research covers smooth muscle signalling, immune modulation and neuroendocrine pathways in cell culture and animal models."
+        },
+        {
+          "q": "Is your VIP third-party tested for purity?",
+          "a": "Yes, to greater than 99%. HPLC and mass spectrometry establish identity and purity on each lot, with independent confirmation available in the lot documentation. The certificate is specific to the lot number on the vial."
+        },
+        {
+          "q": "VIP vs thymosin alpha-1 for immune research?",
+          "a": "Different mechanisms. VIP research runs through VPAC receptor signalling and its effect on immune cell behaviour and smooth muscle. Thymosin alpha-1 research centres on thymic peptides and T cell maturation through toll-like receptor pathways. Both appear in immunomodulation literature but they are not interchangeable in a study design."
+        }
+      ]
+    },
+    "kpv": {
+      "keys": [
+        "kpv"
+      ],
+      "source": "https://blankpeptides.com/product/kpv/",
+      "compound": "KPV (Lys-Pro-Val), alpha-MSH C-terminal tripeptide",
+      "cas": "67727-97-3",
+      "molecularWeight": "342.4 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is KPV peptide?",
+          "a": "KPV is a tripeptide made of lysine, proline and valine, corresponding to the C-terminal fragment of alpha-MSH. It carries the anti-inflammatory portion of the parent hormone without the melanocortin receptor binding that drives pigmentation. Published research covers colitis models in rodents, epithelial barrier work, and NF-kB pathway signalling in cell culture."
+        },
+        {
+          "q": "Is your KPV third-party tested?",
+          "a": "Purity is specified at greater than 99%, established by HPLC and mass spectrometry, with independent confirmation available in the lot documentation. The certificate carries the same lot number printed on the vial."
+        },
+        {
+          "q": "KPV vs BPC-157: do they overlap?",
+          "a": "Only loosely. KPV research runs through melanocortin-derived anti-inflammatory signalling, while BPC-157 work sits in growth factor and angiogenic pathways. Groups modelling both mechanisms together generally reach for KLOW, the four-peptide blend that includes KPV alongside BPC-157, TB-500 and GHK-Cu."
+        },
+        {
+          "q": "Can KPV be bought without a prescription?",
+          "a": "Yes, because it is sold as a research chemical rather than a medicine. KPV holds no FDA approval, is not a drug or supplement, and is not intended for human or veterinary use. Ordering it confirms the material stays in a laboratory setting and that you are handling it as a qualified researcher."
+        }
+      ]
+    },
+    "kisspeptin": {
+      "keys": [
+        "kisspeptin 10",
+        "kisspeptin",
+        "kisspeptin10",
+        "ks10"
+      ],
+      "source": "https://blankpeptides.com/product/kisspeptin/",
+      "compound": "Kisspeptin-10, KISS1-derived decapeptide",
+      "cas": "374675-21-5",
+      "molecularWeight": "1302.4 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is kisspeptin-10?",
+          "a": "Kisspeptin-10, listed as kisspeptin 10 in plenty of catalogues, is the shortest active fragment of the kisspeptin family, the peptides encoded by the KISS1 gene that act at the GPR54 receptor. Research has established its role upstream of GnRH release in reproductive endocrinology, mostly through rodent studies and human physiology work on the hypothalamic-pituitary-gonadal axis."
+        },
+        {
+          "q": "Is your kisspeptin-10 third-party tested?",
+          "a": "Yes. Purity is specified at greater than 99%, confirmed by HPLC and mass spectrometry with independent confirmation in the lot documentation. The certificate carries the same lot number printed on the vial."
+        },
+        {
+          "q": "Is kisspeptin-10 legal to purchase?",
+          "a": "It is sold in the United States as a research chemical for laboratory use only. Kisspeptin-10 has no FDA approval, is not a drug or supplement, and is not intended for human or veterinary use. Placing an order confirms you are a qualified researcher and that the material stays in a research setting."
+        }
+      ]
+    },
+    "ss 31": {
+      "keys": [
+        "ss 31",
+        "ss31",
+        "elamipretide",
+        "2s10",
+        "2s50"
+      ],
+      "source": "https://blankpeptides.com/product/ss-31/",
+      "compound": "SS-31 (elamipretide), mitochondria-targeted tetrapeptide",
+      "cas": "736992-21-5",
+      "molecularWeight": "639.8 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is SS-31?",
+          "a": "SS-31 is a synthetic tetrapeptide from the Szeto-Schiller series, designed to concentrate in the inner mitochondrial membrane where it associates with cardiolipin. Published research has examined mitochondrial membrane potential, electron transport efficiency and reactive oxygen species production, largely in isolated mitochondria, cell culture and animal models."
+        },
+        {
+          "q": "What purity is your SS-31, and who tests it?",
+          "a": "Purity is specified at greater than 99%. SS-31 runs an alternating aromatic-cationic motif with a D-arginine at the N-terminus, and stereochemistry is the thing worth verifying on a sequence like that, so the report should show both the HPLC trace and the mass spectrum. The certificate matches the lot number on the vial."
+        },
+        {
+          "q": "SS-31 vs MOTS-c for mitochondrial studies?",
+          "a": "They reach mitochondrial biology from opposite directions. SS-31 is synthetic and acts structurally, associating with cardiolipin in the inner membrane. MOTS-c is encoded by the mitochondrial genome itself and studied through AMPK and metabolic signalling. Groups working on mitochondrial function often run both to separate structural from signalling effects."
+        },
+        {
+          "q": "Is SS-31 approved for human use?",
+          "a": "No. Elamipretide has been studied in clinical trials, but the material sold here is unapproved research grade compound for laboratory use only. It is not a drug, supplement or veterinary product, and it is not for human use. Ordering confirms you are a qualified researcher handling it in a research setting."
+        }
+      ]
+    },
+    "mots c": {
+      "keys": [
+        "mots c",
+        "motsc",
+        "ms10",
+        "ms15",
+        "ms20",
+        "ms40"
+      ],
+      "source": "https://blankpeptides.com/product/mots-c/",
+      "compound": "MOTS-c, mitochondrial-derived 16-amino-acid peptide",
+      "cas": "1627580-64-6",
+      "molecularWeight": "2174.6 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What purity is your MOTS-c peptide?",
+          "a": "Purity is specified at greater than 99% and confirmed by HPLC and mass spectrometry, with a lot-specific certificate of analysis matching the lot number on the vial."
+        },
+        {
+          "q": "MOTS-c vs SS-31 for mitochondrial research?",
+          "a": "Both sit in mitochondrial literature but reach it differently. MOTS-c is a peptide the mitochondrial genome actually encodes, studied through AMPK and metabolic signalling. SS-31 is a synthetic tetrapeptide studied for its interaction with cardiolipin in the inner membrane. Different targets, different assays, and some groups model them side by side."
+        }
+      ]
+    },
+    "epithalon": {
+      "keys": [
+        "epithalon",
+        "epitalon",
+        "et10",
+        "et50"
+      ],
+      "source": "https://blankpeptides.com/product/epithalon/",
+      "compound": "Epithalon (epitalon), Ala-Glu-Asp-Gly tetrapeptide",
+      "cas": "307297-39-8",
+      "molecularWeight": "390.4 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is epithalon?",
+          "a": "Epithalon is a synthetic tetrapeptide, Ala-Glu-Asp-Gly, developed from a pineal gland extract studied at the St Petersburg Institute of Bioregulation. Research has examined telomerase activity in cultured human cells, melatonin secretion patterns and lifespan endpoints in rodent studies. Most of the long-running work comes from Russian gerontology groups."
+        },
+        {
+          "q": "What purity is your epithalon, and is there a COA?",
+          "a": "Purity is specified at greater than 99%. Every lot is analysed by HPLC and mass spectrometry, with independent confirmation available in the lot documentation. The certificate carries the lot number on the vial, so the exact material can be checked."
+        },
+        {
+          "q": "Epithalon vs DSIP for longevity and circadian research?",
+          "a": "Epithalon research approaches circadian and ageing questions through pineal function, melatonin regulation and telomerase activity. DSIP research targets sleep architecture and delta wave activity directly. They overlap only at the edges, and studies using both are usually testing whether those edges connect."
+        },
+        {
+          "q": "Can epithalon be purchased without a prescription?",
+          "a": "Yes, because it is a research chemical rather than a medicine. Epithalon has no FDA approval, is not a drug or dietary supplement, and is not intended for human or veterinary use. Ordering confirms that you are a qualified researcher and that the compound stays inside a laboratory setting."
+        }
+      ]
+    },
+    "glutathione": {
+      "keys": [
+        "glutathione",
+        "gtt4",
+        "gtt6",
+        "gtt15"
+      ],
+      "source": "https://blankpeptides.com/product/glutathione/",
+      "compound": "Glutathione (reduced, GSH) tripeptide",
+      "cas": "70-18-8",
+      "molecularWeight": "307.3 g/mol",
+      "form": "Lyophilized powder",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is glutathione?",
+          "a": "Glutathione is a tripeptide of glutamate, cysteine and glycine, present in nearly every cell and central to antioxidant defence. Its reduced form neutralises reactive oxygen species; the oxidised dimer is the spent version. Research covers oxidative stress models, phase II detoxification pathways and immune cell function, in culture and in animals."
+        },
+        {
+          "q": "Is your glutathione third-party tested?",
+          "a": "Yes. Purity is specified at greater than 99%, established by HPLC and mass spectrometry. The certificate is tied to the lot, which matters for glutathione because the reduced to oxidised ratio is a real quality variable."
+        },
+        {
+          "q": "Glutathione vs NAD+: which does my study need?",
+          "a": "Glutathione is the direct antioxidant buffer, so redox stress and detoxification models tend to use it. NAD+ is a coenzyme feeding energy metabolism and sirtuin signalling, so mitochondrial and metabolic work tends to use that. Studies of oxidative damage frequently measure both, since the two systems are coupled in vivo."
+        },
+        {
+          "q": "Is this glutathione a supplement?",
+          "a": "No. It is a research chemical supplied for laboratory use, not a dietary supplement, drug or veterinary product, and it carries no FDA approval in this form. Oral glutathione supplements sold at retail are a different regulatory category entirely. Ordering here confirms you are a qualified researcher working in a research setting."
+        }
+      ]
+    },
+    "nad": {
+      "keys": [
+        "nad",
+        "nad plus",
+        "nicotinamide adenine dinucleotide",
+        "nadplus",
+        "nicotinamideadeninedinucleotide",
+        "nj100",
+        "nj500",
+        "nj1000",
+        "gonadorelin acetate",
+        "gnd2",
+        "gnd5"
+      ],
+      "source": "https://blankpeptides.com/product/nad/",
+      "compound": "NAD+ (nicotinamide adenine dinucleotide)",
+      "cas": "53-84-9",
+      "molecularWeight": "663.4 g/mol",
+      "form": "Lyophilized powder",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is NAD+?",
+          "a": "NAD+, nicotinamide adenine dinucleotide, is a coenzyme present in every living cell and central to redox reactions and cellular energy metabolism. It is a dinucleotide rather than a peptide, which is worth knowing before you order. Research interest sits in sirtuin activation, mitochondrial function and DNA repair signalling."
+        },
+        {
+          "q": "What purity is your NAD+, and who verifies it?",
+          "a": "Purity is specified at greater than 99%, established by HPLC and mass spectrometry, with independent confirmation available in the lot documentation. The certificate is lot-specific and published with the batch."
+        },
+        {
+          "q": "NAD+ vs glutathione for cellular research?",
+          "a": "Different chemistry and different roles. NAD+ is a dinucleotide coenzyme that drives redox reactions and feeds sirtuin activity. Glutathione is a tripeptide that acts as the cell's main antioxidant buffer. Both appear in the catalog as high-mass, non-peptide-style SKUs, and studies of oxidative and metabolic stress often involve both."
+        }
+      ]
+    },
+    "igf 1 lr3": {
+      "keys": [
+        "igf 1 lr3",
+        "igf 1lr3",
+        "igf1lr3",
+        "igf/ig1"
+      ],
+      "source": "https://blankpeptides.com/product/igf-1-lr3/",
+      "compound": "IGF-1 LR3 (Long Arg3 IGF-1), 83-amino-acid IGF-1 analogue",
+      "cas": "946870-92-4",
+      "molecularWeight": "9117.5 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is IGF-1 LR3?",
+          "a": "IGF-1 LR3, short for Long Arg3 IGF-1, is an 83-amino-acid analog of human insulin-like growth factor 1. It has an arginine where native IGF-1 has glutamic acid at position 3, plus a 13-residue extension at the N-terminus, and together those changes bring it to roughly 9.1 kDa. It still activates the IGF-1 receptor, which is why it is a standard reagent in cell culture and growth factor signaling work."
+        },
+        {
+          "q": "How is IGF-1 LR3 different from regular IGF-1?",
+          "a": "The difference is binding proteins. Native IGF-1 spends most of its time bound to IGF binding proteins, which hold it in an inactive pool, and the LR3 modifications cut that binding to a small fraction. More of the analog stays free in a culture or study model, so it is far more potent per microgram than the native protein in most assays. Researchers working on the growth hormone side of the same axis usually look at tesamorelin or ipamorelin instead."
+        },
+        {
+          "q": "Is your IGF-1 LR3 third-party tested?",
+          "a": "Purity is specified at greater than 99%, and independent confirmation can accompany the lot documentation. The report carries the same lot number as the vial."
+        },
+        {
+          "q": "Is IGF-1 LR3 legal to purchase?",
+          "a": "It is sold in the United States as a research material for laboratory use only. IGF-1 LR3 has no FDA approval, it is not a drug, supplement or veterinary product, and it is not intended for human use in any form. Placing an order confirms you are a qualified researcher and that the material stays in a research setting."
+        }
+      ]
+    },
+    "thymosin alpha 1": {
+      "keys": [
+        "thymosin alpha 1",
+        "thymosin alpha1",
+        "thymosinalpha1",
+        "ta10"
+      ],
+      "source": "https://blankpeptides.com/product/thymosin-alpha-1/",
+      "compound": "Thymosin alpha-1, 28-amino-acid peptide",
+      "cas": "62304-98-7",
+      "molecularWeight": "3108.3 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is thymosin alpha-1?",
+          "a": "Thymosin alpha-1 is a 28-amino-acid peptide originally isolated from thymosin fraction 5, a thymus gland extract. Research has focused on T cell maturation, dendritic cell activity and toll-like receptor signalling, making it one of the more studied immunomodulatory peptides. Much of the work sits in cell culture and animal infection models."
+        },
+        {
+          "q": "What purity is your thymosin alpha-1?",
+          "a": "Purity is specified at greater than 99%, confirmed by HPLC and mass spectrometry, with a lot-specific certificate of analysis. Acetylated N-terminal peptides need careful assay work, so the second run matters."
+        },
+        {
+          "q": "Thymosin alpha-1 vs TB-500: are they related?",
+          "a": "Only by name. Thymosin alpha-1 and thymosin beta-4 were both isolated from the same thymus extract, but they are unrelated sequences with unrelated functions. TB-500 is a beta-4 fragment studied for actin binding and cell migration. Thymosin alpha-1 is an immunomodulatory peptide studied through T cell pathways."
+        },
+        {
+          "q": "Is thymosin alpha-1 approved as a medicine?",
+          "a": "It is approved in some countries outside the United States, but it holds no FDA approval here and the material sold is an unapproved research-grade compound. It is not a drug, supplement or veterinary product as supplied, and it is not for human use."
+        }
+      ]
+    },
+    "ll 37": {
+      "keys": [
+        "ll 37",
+        "ll37",
+        "cathelicidin",
+        "ll37 5"
+      ],
+      "source": "https://blankpeptides.com/product/ll-37/",
+      "compound": "LL-37, 37-amino-acid human cathelicidin peptide",
+      "cas": "154947-66-7",
+      "molecularWeight": "4493.3 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is LL-37?",
+          "a": "LL-37 is the only cathelicidin antimicrobial peptide humans make. It is the 37-residue piece cut from the end of a larger precursor protein called hCAP-18, and the name comes from its length and the two leucines it starts with. In solution it folds into an amphipathic helix, with one face that carries charge and one that is hydrophobic."
+        },
+        {
+          "q": "What is LL-37 studied for?",
+          "a": "Two things, mostly. The first is direct antimicrobial activity, since that helix can disrupt bacterial membranes and it is tested against both Gram-positive and Gram-negative organisms and in biofilm models. The second is signaling to host cells, where it is studied for immune cell chemotaxis and for epithelial cell migration in wound-healing models. Researchers on the repair side often run it next to BPC-157 or KPV."
+        },
+        {
+          "q": "Is your LL-37 third-party tested?",
+          "a": "Purity is specified at greater than 99%, and independent confirmation can accompany the lot documentation. The report carries the same lot number as the vial."
+        },
+        {
+          "q": "Is LL-37 legal to purchase?",
+          "a": "It is sold in the United States as a research chemical for laboratory use only. LL-37 has no FDA approval, it is not a drug, supplement or veterinary product, and it is not intended for human use in any form. Placing an order confirms you are a qualified researcher and that the material stays in a research setting."
+        }
+      ]
+    },
+    "bacteriostatic water": {
+      "keys": [
+        "bacteriostatic water",
+        "bac water",
+        "bac water wac",
+        "bacteriostaticwater",
+        "bacwater",
+        "bacwaterwac"
+      ],
+      "source": "https://blankpeptides.com/product/bacteriostatic-water/",
+      "compound": "Bacteriostatic water for injection, USP",
+      "cas": "7732-18-5 (water); 100-51-6 (benzyl alcohol)",
+      "molecularWeight": "18.02 g/mol (water); 108.14 g/mol (benzyl alcohol)",
+      "form": "Sterile water with 0.9% benzyl alcohol as preservative, multi-dose vial",
+      "storage": "Store at 20-25°C. Discard 28 days after first puncture.",
+      "faqs": [
+        {
+          "q": "What form does Bacteriostatic water for injection come in?",
+          "a": "Sterile water with 0.9% benzyl alcohol as preservative, multi-dose vial."
+        },
+        {
+          "q": "What is the CAS number of Bacteriostatic water for injection?",
+          "a": "7732-18-5 (water); 100-51-6 (benzyl alcohol)."
+        },
+        {
+          "q": "What purity is Bacteriostatic water for injection supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Bacteriostatic water for injection be stored?",
+          "a": "Store at 20-25°C. Discard 28 days after first puncture."
+        },
+        {
+          "q": "Is Bacteriostatic water for injection intended for human use?",
+          "a": "No. Bacteriostatic water for injection is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "hexarelin": {
+      "keys": [
+        "hexarelin"
+      ],
+      "source": "https://blankpeptides.com/product/hexarelin/",
+      "compound": "Hexarelin (examorelin), GHRP-family hexapeptide",
+      "cas": "140703-51-1",
+      "molecularWeight": "887.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Lyophilized: sealed at -20°C, protected from light and moisture.",
+      "faqs": [
+        {
+          "q": "What is hexarelin?",
+          "a": "Hexarelin, also catalogued as examorelin, is a synthetic hexapeptide in the GHRP family, closely related to GHRP-6. Its sequence is His-D-2-Me-Trp-Ala-Trp-D-Phe-Lys-NH2, and the methylated tryptophan at the second position is what slows enzymatic breakdown and lifts binding affinity at the ghrelin receptor. Most of the published work sits in growth hormone secretagogue pharmacology and, separately, in cardiac tissue models."
+        },
+        {
+          "q": "Is your hexarelin third-party tested?",
+          "a": "Yes. Purity is specified at greater than 99%, confirmed by HPLC and mass spectrometry with independent confirmation in the lot documentation. The certificate carries the same lot number as the vial."
+        },
+        {
+          "q": "Is hexarelin legal to purchase?",
+          "a": "It is sold in the United States as a research chemical for laboratory use only. Hexarelin has no FDA approval, it is not a drug, supplement or veterinary product, and it is not intended for human use in any form. Placing an order confirms you are a qualified researcher and that the material stays in a research setting."
+        }
+      ]
+    },
+    "5 amino 1mq": {
+      "keys": [
+        "5 amino 1mq",
+        "5amino1mq",
+        "5amino mq",
+        "5aminomq",
+        "5am",
+        "10am",
+        "50am"
+      ],
+      "source": "pubchem:CID950107",
+      "compound": "5-amino-1-methylquinolinium (5-amino-1MQ)",
+      "cas": "685079-15-6",
+      "molecularWeight": "159.21 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does 5-amino-1-methylquinolinium come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of 5-amino-1-methylquinolinium?",
+          "a": "685079-15-6."
+        },
+        {
+          "q": "What purity is 5-amino-1-methylquinolinium supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should 5-amino-1-methylquinolinium be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is 5-amino-1-methylquinolinium intended for human use?",
+          "a": "No. 5-amino-1-methylquinolinium is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "ahk cu": {
+      "keys": [
+        "ahk cu",
+        "ahkcu"
+      ],
+      "source": "pubchem:CID168431292",
+      "compound": "AHK-Cu (Ala-His-Lys copper tripeptide)",
+      "cas": "682809-81-0",
+      "molecularWeight": "451.39 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does AHK-Cu come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of AHK-Cu?",
+          "a": "682809-81-0."
+        },
+        {
+          "q": "What purity is AHK-Cu supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should AHK-Cu be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is AHK-Cu intended for human use?",
+          "a": "No. AHK-Cu is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "aicar": {
+      "keys": [
+        "aicar",
+        "ar50",
+        "ar100"
+      ],
+      "source": "pubchem:CID65110",
+      "compound": "AICAR (5-aminoimidazole-4-carboxamide ribonucleotide)",
+      "cas": "3031-94-5",
+      "molecularWeight": "338.21 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does AICAR come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of AICAR?",
+          "a": "3031-94-5."
+        },
+        {
+          "q": "What purity is AICAR supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should AICAR be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is AICAR intended for human use?",
+          "a": "No. AICAR is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "adipotide": {
+      "keys": [
+        "adipotide",
+        "ap10"
+      ],
+      "source": "pubchem:CID163360068",
+      "compound": "Adipotide (FTPP), CKGGRAKDC-GG-D(KLAKLAK)2",
+      "cas": "859216-15-2",
+      "molecularWeight": "2557.2 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Adipotide come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Adipotide?",
+          "a": "859216-15-2."
+        },
+        {
+          "q": "What purity is Adipotide supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Adipotide be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Adipotide intended for human use?",
+          "a": "No. Adipotide is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "ara 290": {
+      "keys": [
+        "ara 290",
+        "ara290",
+        "ra10",
+        "ra16"
+      ],
+      "source": "pubchem:CID91810664",
+      "compound": "ARA-290 (cibinetide), 11-amino-acid helix B surface peptide",
+      "cas": "1208243-50-8",
+      "molecularWeight": "1257.3 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does ARA-290 come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of ARA-290?",
+          "a": "1208243-50-8."
+        },
+        {
+          "q": "What purity is ARA-290 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should ARA-290 be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is ARA-290 intended for human use?",
+          "a": "No. ARA-290 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "cagrilintide": {
+      "keys": [
+        "cagrilintide",
+        "cgl2",
+        "cgl5",
+        "cgl10"
+      ],
+      "source": "pubchem:CID171397054",
+      "compound": "Cagrilintide, amylin analogue",
+      "cas": "1415456-99-3",
+      "molecularWeight": "4409.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Cagrilintide come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Cagrilintide?",
+          "a": "1415456-99-3."
+        },
+        {
+          "q": "What purity is Cagrilintide supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Cagrilintide be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Cagrilintide intended for human use?",
+          "a": "No. Cagrilintide is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "eloralintide": {
+      "keys": [
+        "eloralintide",
+        "elo2",
+        "elo5",
+        "elo10"
+      ],
+      "source": "pubchem:CID175663130",
+      "compound": "Eloralintide, amylin receptor agonist",
+      "cas": "2883634-40-8",
+      "molecularWeight": "4526.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Eloralintide come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Eloralintide?",
+          "a": "2883634-40-8."
+        },
+        {
+          "q": "What purity is Eloralintide supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Eloralintide be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Eloralintide intended for human use?",
+          "a": "No. Eloralintide is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "bronchogen": {
+      "keys": [
+        "bronchogen",
+        "bron"
+      ],
+      "source": "pubchem:CID11690869",
+      "compound": "Bronchogen (Ala-Glu-Asp-Leu tetrapeptide)",
+      "cas": "857267-12-0",
+      "molecularWeight": "446.5 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Bronchogen come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Bronchogen?",
+          "a": "857267-12-0."
+        },
+        {
+          "q": "What purity is Bronchogen supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Bronchogen be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Bronchogen intended for human use?",
+          "a": "No. Bronchogen is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "cartalax": {
+      "keys": [
+        "cartalax",
+        "cart10",
+        "cart20"
+      ],
+      "source": "pubchem:CID87815447",
+      "compound": "Cartalax (Ala-Glu-Asp tripeptide)",
+      "cas": "85806-95-7",
+      "molecularWeight": "333.29 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Cartalax come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Cartalax?",
+          "a": "85806-95-7."
+        },
+        {
+          "q": "What purity is Cartalax supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Cartalax be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Cartalax intended for human use?",
+          "a": "No. Cartalax is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "cortagen": {
+      "keys": [
+        "cortagen"
+      ],
+      "source": "pubchem:CID18439621",
+      "compound": "Cortagen (Ala-Glu-Asp-Pro tetrapeptide)",
+      "cas": "335591-03-2",
+      "molecularWeight": "430.4 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Cortagen come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Cortagen?",
+          "a": "335591-03-2."
+        },
+        {
+          "q": "What purity is Cortagen supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Cortagen be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Cortagen intended for human use?",
+          "a": "No. Cortagen is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "dermorphin": {
+      "keys": [
+        "dermorphin",
+        "dr10",
+        "dr20"
+      ],
+      "source": "pubchem:CID5485199",
+      "compound": "Dermorphin, heptapeptide opioid agonist",
+      "cas": "77614-16-5",
+      "molecularWeight": "802.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Dermorphin come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Dermorphin?",
+          "a": "77614-16-5."
+        },
+        {
+          "q": "What purity is Dermorphin supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Dermorphin be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Dermorphin intended for human use?",
+          "a": "No. Dermorphin is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "ghrp 2": {
+      "keys": [
+        "ghrp 2",
+        "ghrp2",
+        "ghrp 2 acetate",
+        "g210",
+        "g215"
+      ],
+      "source": "pubchem:CID6918245",
+      "compound": "GHRP-2 (pralmorelin), hexapeptide",
+      "cas": "158861-67-7",
+      "molecularWeight": "818.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does GHRP-2 come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of GHRP-2?",
+          "a": "158861-67-7."
+        },
+        {
+          "q": "What purity is GHRP-2 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should GHRP-2 be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is GHRP-2 intended for human use?",
+          "a": "No. GHRP-2 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "ghrp 6": {
+      "keys": [
+        "ghrp 6",
+        "ghrp6",
+        "ghrp 6 acetate",
+        "g610"
+      ],
+      "source": "pubchem:CID4345065",
+      "compound": "GHRP-6 (growth hormone releasing peptide-6)",
+      "cas": "",
+      "molecularWeight": "873.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does GHRP-6 come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What purity is GHRP-6 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should GHRP-6 be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is GHRP-6 intended for human use?",
+          "a": "No. GHRP-6 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "gonadorelin": {
+      "keys": [
+        "gonadorelin"
+      ],
+      "source": "pubchem:CID638793",
+      "compound": "Gonadorelin, decapeptide GnRH analogue",
+      "cas": "33515-09-2",
+      "molecularWeight": "1182.3 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Gonadorelin come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Gonadorelin?",
+          "a": "33515-09-2."
+        },
+        {
+          "q": "What purity is Gonadorelin supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Gonadorelin be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Gonadorelin intended for human use?",
+          "a": "No. Gonadorelin is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "humanin": {
+      "keys": [
+        "humanin",
+        "hum10"
+      ],
+      "source": "pubchem:CID16131438",
+      "compound": "Humanin, 24-amino-acid mitochondrial peptide",
+      "cas": "330936-69-1",
+      "molecularWeight": "2687.2 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Humanin come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Humanin?",
+          "a": "330936-69-1."
+        },
+        {
+          "q": "What purity is Humanin supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Humanin be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Humanin intended for human use?",
+          "a": "No. Humanin is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "mazdutide": {
+      "keys": [
+        "mazdutide",
+        "mdt5",
+        "mdt10"
+      ],
+      "source": "pubchem:CID167312357",
+      "compound": "Mazdutide, dual GLP-1 / glucagon receptor agonist",
+      "cas": "2259884-03-0",
+      "molecularWeight": "4476.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Mazdutide come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Mazdutide?",
+          "a": "2259884-03-0."
+        },
+        {
+          "q": "What purity is Mazdutide supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Mazdutide be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Mazdutide intended for human use?",
+          "a": "No. Mazdutide is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "matrixyl": {
+      "keys": [
+        "matrixyl",
+        "mat10",
+        "matrixy1",
+        "mx10",
+        "matrixyl 3000"
+      ],
+      "source": "pubchem:CID9897237",
+      "compound": "Matrixyl (palmitoyl pentapeptide-4)",
+      "cas": "214047-00-4",
+      "molecularWeight": "802.1 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Matrixyl come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Matrixyl?",
+          "a": "214047-00-4."
+        },
+        {
+          "q": "What purity is Matrixyl supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Matrixyl be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Matrixyl intended for human use?",
+          "a": "No. Matrixyl is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "pnc 27": {
+      "keys": [
+        "pnc 27",
+        "pnc27"
+      ],
+      "source": "pubchem:CID16201774",
+      "compound": "PNC-27, tumour-penetrating p53-derived peptide",
+      "cas": "1159861-00-3",
+      "molecularWeight": "4032.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does PNC-27 come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of PNC-27?",
+          "a": "1159861-00-3."
+        },
+        {
+          "q": "What purity is PNC-27 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should PNC-27 be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is PNC-27 intended for human use?",
+          "a": "No. PNC-27 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "pinealon": {
+      "keys": [
+        "pinealon"
+      ],
+      "source": "pubchem:CID10273502",
+      "compound": "Pinealon (Glu-Asp-Arg tripeptide)",
+      "cas": "175175-23-2",
+      "molecularWeight": "418.40 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Pinealon come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Pinealon?",
+          "a": "175175-23-2."
+        },
+        {
+          "q": "What purity is Pinealon supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Pinealon be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Pinealon intended for human use?",
+          "a": "No. Pinealon is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "survodutide": {
+      "keys": [
+        "survodutide",
+        "sur2",
+        "sur5",
+        "sur10"
+      ],
+      "source": "pubchem:CID171378821",
+      "compound": "Survodutide, dual GLP-1 / glucagon receptor agonist",
+      "cas": "2805997-46-8",
+      "molecularWeight": "4232.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Survodutide come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Survodutide?",
+          "a": "2805997-46-8."
+        },
+        {
+          "q": "What purity is Survodutide supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Survodutide be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Survodutide intended for human use?",
+          "a": "No. Survodutide is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "snap 8": {
+      "keys": [
+        "snap 8",
+        "snap8",
+        "np810",
+        "np8100"
+      ],
+      "source": "pubchem:CID76283482",
+      "compound": "Snap-8 (acetyl octapeptide-3)",
+      "cas": "868844-74-0",
+      "molecularWeight": "1075.2 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Snap-8 come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Snap-8?",
+          "a": "868844-74-0."
+        },
+        {
+          "q": "What purity is Snap-8 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Snap-8 be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Snap-8 intended for human use?",
+          "a": "No. Snap-8 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "triptorelin": {
+      "keys": [
+        "triptorelin",
+        "triptorelin acetate gnrh",
+        "tr12"
+      ],
+      "source": "pubchem:CID25074470",
+      "compound": "Triptorelin (GnRH agonist), decapeptide",
+      "cas": "57773-63-4",
+      "molecularWeight": "1311.4 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Triptorelin come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Triptorelin?",
+          "a": "57773-63-4."
+        },
+        {
+          "q": "What purity is Triptorelin supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Triptorelin be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Triptorelin intended for human use?",
+          "a": "No. Triptorelin is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "liraglutide": {
+      "keys": [
+        "liraglutide",
+        "lir5",
+        "lir10",
+        "lir30"
+      ],
+      "source": "pubchem:CID16134956",
+      "compound": "Liraglutide, GLP-1 receptor agonist",
+      "cas": "204656-20-2",
+      "molecularWeight": "3751.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Liraglutide come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Liraglutide?",
+          "a": "204656-20-2."
+        },
+        {
+          "q": "What purity is Liraglutide supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Liraglutide be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Liraglutide intended for human use?",
+          "a": "No. Liraglutide is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "dihexa": {
+      "keys": [
+        "dihexa"
+      ],
+      "source": "pubchem:CID129010512",
+      "compound": "Dihexa (N-hexanoic-Tyr-Ile-(6)-aminohexanoic amide)",
+      "cas": "1401708-83-5",
+      "molecularWeight": "504.7 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Dihexa come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Dihexa?",
+          "a": "1401708-83-5."
+        },
+        {
+          "q": "What purity is Dihexa supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Dihexa be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Dihexa intended for human use?",
+          "a": "No. Dihexa is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "orforglipron": {
+      "keys": [
+        "orforglipron",
+        "orf10"
+      ],
+      "source": "pubchem:CID137319706",
+      "compound": "Orforglipron, oral small-molecule GLP-1 receptor agonist",
+      "cas": "2212020-52-3",
+      "molecularWeight": "883.0 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Orforglipron come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Orforglipron?",
+          "a": "2212020-52-3."
+        },
+        {
+          "q": "What purity is Orforglipron supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Orforglipron be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Orforglipron intended for human use?",
+          "a": "No. Orforglipron is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "noopept": {
+      "keys": [
+        "noopept",
+        "nop10"
+      ],
+      "source": "pubchem:CID180496",
+      "compound": "Noopept (ethyl phenylacetyl-Pro-Gly ester)",
+      "cas": "157115-85-0",
+      "molecularWeight": "318.4 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Noopept come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Noopept?",
+          "a": "157115-85-0."
+        },
+        {
+          "q": "What purity is Noopept supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Noopept be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Noopept intended for human use?",
+          "a": "No. Noopept is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "melatonin": {
+      "keys": [
+        "melatonin",
+        "mt10"
+      ],
+      "source": "pubchem:CID896",
+      "compound": "Melatonin (N-acetyl-5-methoxytryptamine)",
+      "cas": "73-31-4",
+      "molecularWeight": "232.28 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Melatonin come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Melatonin?",
+          "a": "73-31-4."
+        },
+        {
+          "q": "What purity is Melatonin supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Melatonin be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Melatonin intended for human use?",
+          "a": "No. Melatonin is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "ibutamoren": {
+      "keys": [
+        "ibutamoren",
+        "ibutamoren mk 677",
+        "mk10"
+      ],
+      "source": "pubchem:CID178024",
+      "compound": "Ibutamoren (MK-677), oral GH secretagogue",
+      "cas": "159634-47-6",
+      "molecularWeight": "528.7 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Ibutamoren come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Ibutamoren?",
+          "a": "159634-47-6."
+        },
+        {
+          "q": "What purity is Ibutamoren supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Ibutamoren be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Ibutamoren intended for human use?",
+          "a": "No. Ibutamoren is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "cardarine": {
+      "keys": [
+        "cardarine",
+        "cardarine gw 501516",
+        "gw10"
+      ],
+      "source": "pubchem:CID9803963",
+      "compound": "Cardarine (GW-501516), PPAR-delta agonist",
+      "cas": "317318-70-0",
+      "molecularWeight": "453.5 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Cardarine come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Cardarine?",
+          "a": "317318-70-0."
+        },
+        {
+          "q": "What purity is Cardarine supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Cardarine be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Cardarine intended for human use?",
+          "a": "No. Cardarine is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "sr9009": {
+      "keys": [
+        "sr9009",
+        "stenabolic sr9009",
+        "sr10"
+      ],
+      "source": "pubchem:CID57394020",
+      "compound": "SR9009 (Stenabolic), REV-ERB agonist",
+      "cas": "1379686-30-2",
+      "molecularWeight": "437.9 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does SR9009 come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of SR9009?",
+          "a": "1379686-30-2."
+        },
+        {
+          "q": "What purity is SR9009 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should SR9009 be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is SR9009 intended for human use?",
+          "a": "No. SR9009 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "etelcalcetide": {
+      "keys": [
+        "etelcalcetide",
+        "etelcalcetide hydrochloride"
+      ],
+      "source": "pubchem:CID71511839",
+      "compound": "Etelcalcetide, calcimimetic octapeptide",
+      "cas": "1262780-97-1",
+      "molecularWeight": "1048.3 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Etelcalcetide come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Etelcalcetide?",
+          "a": "1262780-97-1."
+        },
+        {
+          "q": "What purity is Etelcalcetide supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Etelcalcetide be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Etelcalcetide intended for human use?",
+          "a": "No. Etelcalcetide is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "argireline": {
+      "keys": [
+        "argireline",
+        "argireline acetyl hexapeptide 8",
+        "arg10"
+      ],
+      "source": "pubchem:CID71587772",
+      "compound": "Argireline (acetyl hexapeptide-8)",
+      "cas": "616204-22-9",
+      "molecularWeight": "887.0 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Argireline come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Argireline?",
+          "a": "616204-22-9."
+        },
+        {
+          "q": "What purity is Argireline supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Argireline be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Argireline intended for human use?",
+          "a": "No. Argireline is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "palmitoyl tripeptide 1": {
+      "keys": [
+        "palmitoyl tripeptide 1",
+        "palmitoyltripeptide1",
+        "pt10"
+      ],
+      "source": "pubchem:CID10231864",
+      "compound": "Palmitoyl tripeptide-1",
+      "cas": "147732-56-7",
+      "molecularWeight": "578.8 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Palmitoyl tripeptide-1 come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Palmitoyl tripeptide-1?",
+          "a": "147732-56-7."
+        },
+        {
+          "q": "What purity is Palmitoyl tripeptide-1 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Palmitoyl tripeptide-1 be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Palmitoyl tripeptide-1 intended for human use?",
+          "a": "No. Palmitoyl tripeptide-1 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "palmitoyl tetrapeptide 7": {
+      "keys": [
+        "palmitoyl tetrapeptide 7",
+        "palmitoyltetrapeptide7",
+        "pq10"
+      ],
+      "source": "pubchem:CID10078408",
+      "compound": "Palmitoyl tetrapeptide-7",
+      "cas": "221227-05-0",
+      "molecularWeight": "694.9 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Palmitoyl tetrapeptide-7 come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Palmitoyl tetrapeptide-7?",
+          "a": "221227-05-0."
+        },
+        {
+          "q": "What purity is Palmitoyl tetrapeptide-7 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Palmitoyl tetrapeptide-7 be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Palmitoyl tetrapeptide-7 intended for human use?",
+          "a": "No. Palmitoyl tetrapeptide-7 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "acth": {
+      "keys": [
+        "acth"
+      ],
+      "source": "pubchem:CID16132265",
+      "compound": "ACTH (corticotropin 1-39), 39-amino-acid peptide",
+      "cas": "9002-60-2",
+      "molecularWeight": "4541.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does ACTH come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of ACTH?",
+          "a": "9002-60-2."
+        },
+        {
+          "q": "What purity is ACTH supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should ACTH be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is ACTH intended for human use?",
+          "a": "No. ACTH is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "slu pp 332": {
+      "keys": [
+        "slu pp 332",
+        "slupp332"
+      ],
+      "source": "pubchem:CID5404083",
+      "compound": "SLU-PP-332, ERR agonist",
+      "cas": "",
+      "molecularWeight": "290.3 g/mol",
+      "form": "Solid powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does SLU-PP-332 come in?",
+          "a": "Solid powder in a sealed vial."
+        },
+        {
+          "q": "What purity is SLU-PP-332 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should SLU-PP-332 be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is SLU-PP-332 intended for human use?",
+          "a": "No. SLU-PP-332 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "b12": {
+      "keys": [
+        "b12",
+        "mic lipo c with b12",
+        "mic10"
+      ],
+      "source": "pubchem:CID166596686",
+      "compound": "Vitamin B12 (cyanocobalamin)",
+      "cas": "68-19-9",
+      "molecularWeight": "1355.4 g/mol",
+      "form": "Crystalline powder in a sealed vial",
+      "storage": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use.",
+      "faqs": [
+        {
+          "q": "What form does Vitamin B12 come in?",
+          "a": "Crystalline powder in a sealed vial."
+        },
+        {
+          "q": "What is the CAS number of Vitamin B12?",
+          "a": "68-19-9."
+        },
+        {
+          "q": "What purity is Vitamin B12 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Vitamin B12 be stored?",
+          "a": "Store at -20 °C, protected from light. Keep the vial sealed and dry until use."
+        },
+        {
+          "q": "Is Vitamin B12 intended for human use?",
+          "a": "No. Vitamin B12 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "hgh fragment 176 191": {
+      "keys": [
+        "hgh fragment 176 191",
+        "hghfragment176191"
+      ],
+      "source": "pubchem:CID172966176",
+      "compound": "hGH fragment 176-191",
+      "cas": "",
+      "molecularWeight": "1859.1 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does hGH fragment 176-191 come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What purity is hGH fragment 176-191 supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should hGH fragment 176-191 be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is hGH fragment 176-191 intended for human use?",
+          "a": "No. hGH fragment 176-191 is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "l carnitine": {
+      "keys": [
+        "l carnitine",
+        "lcarnitine"
+      ],
+      "source": "pubchem/published",
+      "compound": "L-carnitine",
+      "cas": "541-15-1",
+      "molecularWeight": "161.20 g/mol",
+      "form": "Sterile aqueous solution",
+      "storage": "Store at 15–25 °C, protected from light.",
+      "faqs": [
+        {
+          "q": "What form does L-carnitine come in?",
+          "a": "Sterile aqueous solution."
+        },
+        {
+          "q": "What is the CAS number of L-carnitine?",
+          "a": "541-15-1."
+        },
+        {
+          "q": "What purity is L-carnitine supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should L-carnitine be stored?",
+          "a": "Store at 15–25 °C, protected from light."
+        },
+        {
+          "q": "Is L-carnitine intended for human use?",
+          "a": "No. L-carnitine is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "bpc 157 tb 500": {
+      "keys": [
+        "bpc 157 tb 500",
+        "bpc157tb500",
+        "bb10",
+        "bb20",
+        "bb30",
+        "bpc5 tb5",
+        "bpc10 tb10",
+        "bpc15 tb15",
+        "bpc 5 tb 5"
+      ],
+      "source": "derived from component sheets",
+      "compound": "BPC-157 and TB-500 blend (BPC-157 + TB-500)",
+      "cas": "BPC-157: 137525-51-0; TB-500: 885340-08-9",
+      "molecularWeight": "BPC-157: 1419.5 g/mol; TB-500: 889.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does BPC-157 and TB-500 blend come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of BPC-157 and TB-500 blend?",
+          "a": "BPC-157: 137525-51-0; TB-500: 885340-08-9."
+        },
+        {
+          "q": "What purity is BPC-157 and TB-500 blend supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should BPC-157 and TB-500 blend be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is BPC-157 and TB-500 blend intended for human use?",
+          "a": "No. BPC-157 and TB-500 blend is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "wolverine": {
+      "keys": [
+        "wolverine"
+      ],
+      "source": "derived from component sheets",
+      "compound": "Wolverine blend: BPC-157 and TB-500 in one vial (BPC-157 + TB-500)",
+      "cas": "BPC-157: 137525-51-0; TB-500: 885340-08-9",
+      "molecularWeight": "BPC-157: 1419.5 g/mol; TB-500: 889.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Wolverine blend: BPC-157 and TB-500 in one vial come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Wolverine blend: BPC-157 and TB-500 in one vial?",
+          "a": "BPC-157: 137525-51-0; TB-500: 885340-08-9."
+        },
+        {
+          "q": "What purity is Wolverine blend: BPC-157 and TB-500 in one vial supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Wolverine blend: BPC-157 and TB-500 in one vial be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Wolverine blend: BPC-157 and TB-500 in one vial intended for human use?",
+          "a": "No. Wolverine blend: BPC-157 and TB-500 in one vial is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "bpc 157 ipamorelin": {
+      "keys": [
+        "bpc 157 ipamorelin",
+        "bpc157ipamorelin"
+      ],
+      "source": "derived from component sheets",
+      "compound": "BPC-157 and ipamorelin blend (BPC-157 + Ipamorelin)",
+      "cas": "BPC-157: 137525-51-0; Ipamorelin: 170851-70-4",
+      "molecularWeight": "BPC-157: 1419.5 g/mol; Ipamorelin: 711.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does BPC-157 and ipamorelin blend come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of BPC-157 and ipamorelin blend?",
+          "a": "BPC-157: 137525-51-0; Ipamorelin: 170851-70-4."
+        },
+        {
+          "q": "What purity is BPC-157 and ipamorelin blend supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should BPC-157 and ipamorelin blend be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is BPC-157 and ipamorelin blend intended for human use?",
+          "a": "No. BPC-157 and ipamorelin blend is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "cagrisema": {
+      "keys": [
+        "cagrisema",
+        "cs10",
+        "cs20"
+      ],
+      "source": "derived from component sheets",
+      "compound": "CagriSema: cagrilintide and semaglutide blend (Cagrilintide + Semaglutide)",
+      "cas": "Cagrilintide: 1415456-99-3; Semaglutide: 910463-68-2",
+      "molecularWeight": "Cagrilintide: 4409.0 g/mol; Semaglutide: 4113.6 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does CagriSema: cagrilintide and semaglutide blend come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of CagriSema: cagrilintide and semaglutide blend?",
+          "a": "Cagrilintide: 1415456-99-3; Semaglutide: 910463-68-2."
+        },
+        {
+          "q": "What purity is CagriSema: cagrilintide and semaglutide blend supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should CagriSema: cagrilintide and semaglutide blend be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is CagriSema: cagrilintide and semaglutide blend intended for human use?",
+          "a": "No. CagriSema: cagrilintide and semaglutide blend is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "retatrutide tirzepatide": {
+      "keys": [
+        "retatrutide tirzepatide",
+        "retatrutidetirzepatide"
+      ],
+      "source": "derived from component sheets",
+      "compound": "Retatrutide and tirzepatide blend (Retatrutide + Tirzepatide)",
+      "cas": "Retatrutide: 2381089-83-2; Tirzepatide: 2023788-19-2",
+      "molecularWeight": "Retatrutide: 4731.3 g/mol; Tirzepatide: 4813.5 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Retatrutide and tirzepatide blend come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Retatrutide and tirzepatide blend?",
+          "a": "Retatrutide: 2381089-83-2; Tirzepatide: 2023788-19-2."
+        },
+        {
+          "q": "What purity is Retatrutide and tirzepatide blend supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Retatrutide and tirzepatide blend be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Retatrutide and tirzepatide blend intended for human use?",
+          "a": "No. Retatrutide and tirzepatide blend is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "semax selank": {
+      "keys": [
+        "semax selank",
+        "semaxselank"
+      ],
+      "source": "derived from component sheets",
+      "compound": "Semax and Selank blend (Semax + Selank)",
+      "cas": "Semax: 80714-61-0; Selank: 129954-34-3",
+      "molecularWeight": "Semax: 813.9 g/mol; Selank: 751.9 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does Semax and Selank blend come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Semax and Selank blend?",
+          "a": "Semax: 80714-61-0; Selank: 129954-34-3."
+        },
+        {
+          "q": "What purity is Semax and Selank blend supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Semax and Selank blend be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is Semax and Selank blend intended for human use?",
+          "a": "No. Semax and Selank blend is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "foxo4 dri": {
+      "keys": [
+        "foxo4 dri",
+        "foxo4dri",
+        "f410"
+      ],
+      "source": "pubchem:CID167312269",
+      "compound": "FOXO4-DRI (FOXO4 p53-binding domain inhibitor peptide)",
+      "cas": "2460055-10-9",
+      "molecularWeight": "5358.0 g/mol",
+      "form": "Lyophilized powder in a sealed glass vial",
+      "storage": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks.",
+      "faqs": [
+        {
+          "q": "What form does FOXO4-DRI come in?",
+          "a": "Lyophilized powder in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of FOXO4-DRI?",
+          "a": "2460055-10-9."
+        },
+        {
+          "q": "What purity is FOXO4-DRI supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should FOXO4-DRI be stored?",
+          "a": "Store at -20 °C, protected from light. Reconstituted solution: 2–8 °C, use within 4 weeks."
+        },
+        {
+          "q": "Is FOXO4-DRI intended for human use?",
+          "a": "No. FOXO4-DRI is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "aa": {
+      "keys": [
+        "aa",
+        "aa 1",
+        "acet acid solution 1",
+        "acetic acid solution 1",
+        "acetic acid 1"
+      ],
+      "source": "pubchem:CID176",
+      "compound": "Acetic acid 1% aqueous solution (reconstitution diluent)",
+      "cas": "64-19-7",
+      "molecularWeight": "60.05 g/mol",
+      "form": "Sterile solution in a sealed glass vial",
+      "storage": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture.",
+      "faqs": [
+        {
+          "q": "What form does Acetic acid 1% aqueous solution come in?",
+          "a": "Sterile solution in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Acetic acid 1% aqueous solution?",
+          "a": "64-19-7."
+        },
+        {
+          "q": "What purity is Acetic acid 1% aqueous solution supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Acetic acid 1% aqueous solution be stored?",
+          "a": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture."
+        },
+        {
+          "q": "Is Acetic acid 1% aqueous solution intended for human use?",
+          "a": "No. Acetic acid 1% aqueous solution is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "ba10": {
+      "keys": [
+        "ba10",
+        "benzyl alcohol",
+        "benzyl alcohol 0 9",
+        "bacteriostatic diluent"
+      ],
+      "source": "pubchem:CID244",
+      "compound": "Benzyl alcohol 0.9% bacteriostatic diluent",
+      "cas": "100-51-6",
+      "molecularWeight": "108.14 g/mol",
+      "form": "Sterile solution in a sealed glass vial",
+      "storage": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture.",
+      "faqs": [
+        {
+          "q": "What form does Benzyl alcohol 0.9% bacteriostatic diluent come in?",
+          "a": "Sterile solution in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Benzyl alcohol 0.9% bacteriostatic diluent?",
+          "a": "100-51-6."
+        },
+        {
+          "q": "What purity is Benzyl alcohol 0.9% bacteriostatic diluent supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Benzyl alcohol 0.9% bacteriostatic diluent be stored?",
+          "a": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture."
+        },
+        {
+          "q": "Is Benzyl alcohol 0.9% bacteriostatic diluent intended for human use?",
+          "a": "No. Benzyl alcohol 0.9% bacteriostatic diluent is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "ns3": {
+      "keys": [
+        "ns3",
+        "sterile saline",
+        "saline",
+        "sodium chloride 0 9"
+      ],
+      "source": "pubchem:CID5234",
+      "compound": "Sterile saline (0.9% sodium chloride)",
+      "cas": "7647-14-5",
+      "molecularWeight": "58.44 g/mol",
+      "form": "Sterile solution in a sealed glass vial",
+      "storage": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture.",
+      "faqs": [
+        {
+          "q": "What form does Sterile saline come in?",
+          "a": "Sterile solution in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Sterile saline?",
+          "a": "7647-14-5."
+        },
+        {
+          "q": "What purity is Sterile saline supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Sterile saline be stored?",
+          "a": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture."
+        },
+        {
+          "q": "Is Sterile saline intended for human use?",
+          "a": "No. Sterile saline is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "wa3": {
+      "keys": [
+        "wa3",
+        "sterile water",
+        "water for injection",
+        "sterile water for injection"
+      ],
+      "source": "pubchem:CID962",
+      "compound": "Sterile water for injection",
+      "cas": "7732-18-5",
+      "molecularWeight": "18.02 g/mol",
+      "form": "Sterile solution in a sealed glass vial",
+      "storage": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture.",
+      "faqs": [
+        {
+          "q": "What form does Sterile water for injection come in?",
+          "a": "Sterile solution in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Sterile water for injection?",
+          "a": "7732-18-5."
+        },
+        {
+          "q": "What purity is Sterile water for injection supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Sterile water for injection be stored?",
+          "a": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture."
+        },
+        {
+          "q": "Is Sterile water for injection intended for human use?",
+          "a": "No. Sterile water for injection is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    },
+    "wa10": {
+      "keys": [
+        "wa10",
+        "sterile water 10ml"
+      ],
+      "source": "pubchem:CID962",
+      "compound": "Sterile water for injection",
+      "cas": "7732-18-5",
+      "molecularWeight": "18.02 g/mol",
+      "form": "Sterile solution in a sealed glass vial",
+      "storage": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture.",
+      "faqs": [
+        {
+          "q": "What form does Sterile water for injection come in?",
+          "a": "Sterile solution in a sealed glass vial."
+        },
+        {
+          "q": "What is the CAS number of Sterile water for injection?",
+          "a": "7732-18-5."
+        },
+        {
+          "q": "What purity is Sterile water for injection supplied at?",
+          "a": "Each lot is tested by HPLC and mass spectrometry and is supplied at a target purity above 99%. The lot-specific certificate of analysis is available on request."
+        },
+        {
+          "q": "How should Sterile water for injection be stored?",
+          "a": "Store at 20-25 °C, protected from light. Single-use vial; discard after first puncture."
+        },
+        {
+          "q": "Is Sterile water for injection intended for human use?",
+          "a": "No. Sterile water for injection is supplied strictly for laboratory research use only and is not for human or veterinary consumption."
+        }
+      ]
+    }
+  }
+}

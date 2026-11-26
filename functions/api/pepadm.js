@@ -1,7 +1,10 @@
 import { jsonResponse, errorResponse } from '../_utils/response.js';
 import { createToken, sha256Hex, timingSafeEqualHex, verifyToken } from '../_utils/crypto.js';
 import { checkRateLimit } from '../_utils/rate-limit.js';
-import { articleImageUrl, hasNonR2ArticleImages, isArticleR2Image } from '../../src/data/articleImages.js';
+import { publicationProgress, stagePublication, validatePublication } from '../_utils/article-publication.js';
+import { articleImageUrl, isArticleR2Image } from '../../src/data/articleImages.js';
+import { articleMarkdownStructure } from '../_utils/article-markdown.js';
+import { runArticlePublication } from '../../workers/article-publication.js';
 
 const fields = ['title', 'content', 'cover_image', 'cover_alt', 'search_description', 'seo_title', 'related_products'];
 
@@ -58,7 +61,30 @@ async function uploadCover(request, env) {
 
 export async function onRequestGet({ request, env }) {
     if (!(await isBlogAdmin(request, env))) return errorResponse('请登录文章后台。', 401);
-    const id = new URL(request.url).searchParams.get('id');
+    const params = new URL(request.url).searchParams;
+    const publicationId = params.get('publication');
+    if (publicationId) {
+        const publication = await publicationProgress(env.DB, publicationId);
+        return publication ? jsonResponse({ publication }) : errorResponse('找不到发布任务。', 404);
+    }
+    if (params.has('publications')) {
+        const { results } = await env.DB.prepare(
+            'SELECT id, status, created_at FROM article_publications ORDER BY created_at DESC, id DESC LIMIT 30'
+        ).all();
+        return jsonResponse({ publications: results });
+    }
+    const exportId = params.get('export');
+    if (exportId) {
+        const { results } = await env.DB.prepare(`SELECT slug, locale, content_json FROM article_publication_items AS item
+            JOIN article_publications AS publication ON publication.id = item.publication_id
+            WHERE publication.id = ? AND publication.status = 'published' ORDER BY slug, locale`)
+            .bind(exportId).all();
+        if (!results.length) return errorResponse('找不到已发布的任务。', 404);
+        return jsonResponse({ versions: results.map(({ slug, locale, content_json }) => ({
+            slug, locale, content: JSON.parse(content_json).content,
+        })) });
+    }
+    const id = params.get('id');
     if (id) {
         const article = await env.DB.prepare('SELECT * FROM articles WHERE id = ?').bind(id).first();
         return article ? jsonResponse({ article }) : errorResponse('找不到这篇文章。', 404);
@@ -71,6 +97,15 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
     const action = new URL(request.url).searchParams.get('action');
+    if (action === 'process-publication') {
+        const token = request.headers.get('Authorization')?.match(/^Bearer ([0-9a-f]{64})$/)?.[1];
+        if (!token || !env.ARTICLE_PUBLICATION_TOKEN ||
+            !(await timingSafeEqualHex(await sha256Hex(token), await sha256Hex(env.ARTICLE_PUBLICATION_TOKEN)))) {
+            return errorResponse('Unauthorized', 401);
+        }
+        await runArticlePublication(env);
+        return jsonResponse({ success: true });
+    }
     if (action === 'login') return login(request, env);
     if (!(await isBlogAdmin(request, env))) return errorResponse('请登录文章后台。', 401);
     if (action === 'upload-cover') {
@@ -79,9 +114,42 @@ export async function onRequestPost({ request, env }) {
     if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')) {
         return errorResponse('请求必须使用 JSON 格式。', 415);
     }
+    if (Number(request.headers.get('Content-Length')) > 2 * 1024 * 1024) {
+        return errorResponse('文章请求不得超过 2 MB。', 413);
+    }
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') {
         return errorResponse('文章字段格式有误。', 400);
+    }
+    if (body.action === 'retry-publication') {
+        const result = await env.DB.prepare("UPDATE article_publications SET status = 'queued', error = NULL WHERE id = ? AND status = 'failed' AND lease_until = 0")
+            .bind(body.id).run();
+        return result.meta.changes ? jsonResponse({ publicationId: body.id }) : errorResponse('任务暂不可重试。', 409);
+    }
+    if (body.action === 'validate-batch') {
+        try {
+            const articles = await validatePublication(env.DB, body.articles);
+            return jsonResponse({ articles: articles.map(({ slug, title }) => ({ slug, title })) });
+        } catch (error) {
+            return errorResponse(error.message, 400);
+        }
+    }
+    if (body.action === 'publish-batch' || body.action === 'publish') {
+        const articles = body.action === 'publish' ? [body] : body.articles;
+        if (body.action === 'publish' && !body.slug && typeof body.title === 'string') {
+            body.slug = body.title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || crypto.randomUUID();
+        }
+        const id = body.publicationId ?? crypto.randomUUID();
+        if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return errorResponse('发布任务 ID 无效。', 400);
+        const exists = () => env.DB.prepare('SELECT id FROM article_publications WHERE id = ?').bind(id).first();
+        try {
+            if (await exists()) return jsonResponse({ publicationId: id }, 202);
+            await stagePublication(env.DB, id, articles);
+            return jsonResponse({ publicationId: id }, 202);
+        } catch (error) {
+            if (/unique constraint/i.test(error.message) && await exists()) return jsonResponse({ publicationId: id }, 202);
+            return errorResponse(error.message, 400);
+        }
     }
 
     // ACTION: DELETE — permanently removes the article row.
@@ -99,7 +167,8 @@ export async function onRequestPost({ request, env }) {
     if (fields.some(field => typeof body[field] !== 'string') ||
         (body.seo_keywords !== undefined && typeof body.seo_keywords !== 'string') ||
         typeof body.slug !== 'string' || typeof body.indexable !== 'boolean' ||
-        !['save', 'publish'].includes(body.action) ||
+        body.action !== 'save' ||
+        body.content.length > 48000 ||
         (body.id != null && (!Number.isSafeInteger(body.id) || body.id <= 0))) {
         return errorResponse('文章字段格式有误。', 400);
     }
@@ -109,14 +178,13 @@ export async function onRequestPost({ request, env }) {
     if (cover && !isArticleR2Image(cover)) {
         return errorResponse('封面请填写已上传的 /r2/ 图片路径。', 400);
     }
-    if (hasNonR2ArticleImages(content)) {
+    if (articleMarkdownStructure(content).images.some(url => !isArticleR2Image(articleImageUrl(url)))) {
         return errorResponse('正文插图请使用已上传的 /r2/ 图片路径。', 400);
     }
     const slug = body.slug.trim() || title.normalize('NFKC').toLowerCase()
         .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || crypto.randomUUID();
     if (!/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,179}$/u.test(slug)) return errorResponse('URL 别名最多 180 个字符，只能包含文字、数字、连字符和下划线，并以文字或数字开头。', 400);
 
-    const publish = Number(body.action === 'publish');
     const keywords = body.seo_keywords?.trim() ?? null;
     const values = [slug, title, body.content, cover || null, alt, description, seoTitle, related, Number(body.indexable)];
     try {
@@ -134,20 +202,17 @@ export async function onRequestPost({ request, env }) {
                 UPDATE articles SET slug = ?, title = ?, content = ?, cover_image = ?, cover_alt = ?,
                     search_description = ?, seo_title = ?, related_products = ?, indexable = ?,
                     seo_keywords = COALESCE(?, seo_keywords),
-                    editor_updated_at = CURRENT_TIMESTAMP,
-                    is_published = MAX(COALESCE(is_published, 0), ?),
-                    published_at = CASE WHEN is_published = 1 OR ? = 1
-                        THEN COALESCE(NULLIF(published_at, ''), CURRENT_TIMESTAMP) ELSE published_at END
-                WHERE id = ? RETURNING *
-            `).bind(...values, keywords, publish, publish, body.id).first()
+                    editor_updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+                WHERE id = ? AND is_published = 0 RETURNING *
+            `).bind(...values, keywords, body.id).first()
             : await env.DB.prepare(`
                 INSERT INTO articles (slug, title, content, cover_image, cover_alt, search_description, seo_title,
                     related_products, indexable, seo_keywords, excerpt, author, is_published, published_at, editor_updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', 'PEPMAKE Research Team', ?,
-                    CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE NULL END, CURRENT_TIMESTAMP)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', 'PEPMAKE Research Team', 0,
+                    NULL, strftime('%Y-%m-%dT%H:%M:%fZ','now'))
                 RETURNING *
-            `).bind(...values, keywords, publish, publish).first();
-        return article ? jsonResponse({ article }) : errorResponse('找不到这篇文章。', 404);
+            `).bind(...values, keywords).first();
+        return article ? jsonResponse({ article }) : errorResponse('仅未发布的文章可以保存为草稿。', 409);
     } catch (error) {
         if (/UNIQUE constraint failed: articles.slug|article slug reserved/.test(error.message)) {
             return errorResponse('这个 URL 别名已被使用。', 409);

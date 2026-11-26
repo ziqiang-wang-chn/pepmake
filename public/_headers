@@ -42,7 +42,9 @@
   Content-Security-Policy: frame-ancestors 'self' https://pepmake.com
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=86400, must-revalidate
-# Hashed assets: revalidate so a transient SPA-fallback response can never be
-# cached as HTML under a JS URL (which breaks module loading until purged).
+# Hashed assets: content-addressed filenames, so they can be cached forever.
+# The middleware now answers 404 for an asset path that would otherwise fall
+# through to the SPA shell, so a transient HTML answer can no longer be cached
+# under a .js URL.
 /assets/*
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=31536000, immutable

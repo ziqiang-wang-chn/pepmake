@@ -11,7 +11,7 @@
 }
 
 .customizer-page-wrapper .page-hero {
-    padding-block: clamp(20px, 4vw, 56px);
+    padding-bottom: clamp(20px, 4vw, 56px);
     background: #f0f5f3;
 }
 

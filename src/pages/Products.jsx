@@ -1,21 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import ShareLink from '../components/ShareLink';
 import ProductResearchDetails from '../components/ProductResearchDetails';
 import { SUPPORT_EMAIL } from '../config/contactConfig';
 import '../styles/pages/products.css';
 import { useI18n } from '../i18n';
-import { getProductDetails, coaForPack, parseSpec, formatMoney, productPhoto, productPackFaqs } from '../data/productDetails';
+import { getProductDetails, coaForPack, parseSpec, formatMoney, productPhoto, productPackFaqs, specSheetFaqs, specSheetProperties } from '../data/productDetails';
 
-export default function Products({ addToCart, checkoutNow }) {
+export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const { t, lang } = useI18n();
     const catalogPath = lang === 'es' ? '/es/products' : '/products';
     const [searchParams] = useSearchParams();
+    const { hash } = useLocation();
     const { productId: productIdParam } = useParams();
-    const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [products, setProducts] = useState(() => initialProducts || []);
+    const [loading, setLoading] = useState(!initialProducts);
     const [selectedSpecs, setSelectedSpecs] = useState({});
 
     useEffect(() => {
@@ -60,6 +61,14 @@ export default function Products({ addToCart, checkoutNow }) {
         setLightboxImage(null);
         if (productQuery) window.scrollTo({ top: 0, behavior: 'instant' });
     }, [productQuery]);
+
+    useEffect(() => {
+        if (!activeProduct || !hash) return;
+        const frame = requestAnimationFrame(() => {
+            document.getElementById(hash.slice(1))?.scrollIntoView();
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [activeProduct, hash]);
 
     const handleSpecChange = (productId, index) => {
         setSelectedSpecs((prev) => ({ ...prev, [productId]: index }));
@@ -218,7 +227,7 @@ export default function Products({ addToCart, checkoutNow }) {
 
     if (activeProduct) {
         const activePack = parseSpec(activeSpec);
-        const faqs = productPackFaqs(activeProduct, activeSpec);
+        const faqs = [...productPackFaqs(activeProduct, activeSpec), ...specSheetFaqs(activeProduct)];
         const pdfLinkLabel = 'Archived sample report (PDF)';
         const imageCaption = productDetails?.photoPack ? 'Photo shows ' + productDetails.photoPack + '.' : 'Representative photo of ' + activeProduct.name + ' packaging.';
         const prices = activeProduct.specs.map((spec) => parseSpec(spec).price).filter((price) => Number.isFinite(price) && price > 0);
@@ -238,7 +247,6 @@ export default function Products({ addToCart, checkoutNow }) {
                     {imageUrl && <meta property="og:image" content={imageUrl} />}
                     <meta name="twitter:title" content={activeProduct.name + ' | PEPMAKE'} />
                     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
-                    <link rel="canonical" href={pageUrl} />
                     <script type="application/ld+json">
                         {JSON.stringify({
                             '@context': 'https://schema.org',
@@ -248,6 +256,7 @@ export default function Products({ addToCart, checkoutNow }) {
                             image: imageUrl || undefined,
                             sku: activeProduct.id,
                             category: activeProduct.category,
+                            additionalProperty: specSheetProperties(activeProduct),
                             url: pageUrl,
                             brand: { '@type': 'Brand', name: 'PEPMAKE' },
                             offers: prices.length ? {
@@ -256,6 +265,8 @@ export default function Products({ addToCart, checkoutNow }) {
                                 highPrice: Math.max(...prices),
                                 offerCount: prices.length,
                                 priceCurrency: 'USD',
+                                availability: 'https://schema.org/InStock',
+                                itemCondition: 'https://schema.org/NewCondition',
                                 url: pageUrl,
                             } : undefined,
                         })}
@@ -286,54 +297,56 @@ export default function Products({ addToCart, checkoutNow }) {
                         <Link to={catalogPath} className="btn btn-secondary btn-back">← {t('products.backToCatalog')}</Link>
 
                         <div className="detail-layout">
-                            <div className="detail-image-box" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                                {detailImage ? (
-                                    <figure className="detail-product-photo">
-                                        <button type="button" className="detail-photo-preview" onClick={() => setLightboxImage(detailImage)} aria-label={'Enlarge photo of ' + activeProduct.name}>
-                                            <img src={detailImage} alt={activeProduct.name + ' packaging'} className="detail-main-image" fetchPriority="high" width="1200" height="1200" />
-                                        </button>
-                                        <figcaption>{imageCaption}</figcaption>
-                                    </figure>
-                                ) : (
-                                    <p className="detail-photo-unavailable">No photo is available for this pack.</p>
-                                )}
-                                <div className="detail-batch-documentation">
-                                    <h2>Batch documentation</h2>
-                                    {specCoa && (
-                                        <p>
-                                            <a href={specCoa.url} target="_blank" rel="noopener noreferrer">{pdfLinkLabel}</a>
-                                            {specCoa.lot ? ' · Tested lot ' + specCoa.lot : ' · Lot number unavailable in report'}
-                                        </p>
-                                    )}
-                                    <p>Ask QA for documentation for your exact pack and lot.</p>
-                                    <a className="btn btn-secondary btn-sm" href={`mailto:${SUPPORT_EMAIL}?subject=${qaSubject}&body=${qaBody}`}>Email QA for lot documentation</a>
-                                </div>
-                            </div>
-
                             <div className="detail-content-box">
                                 {activeProduct.purity && activeProduct.category !== 'lab-supplies' && (
                                     <div className="detail-header-meta"><span className="product-purity">Catalog purity {activeProduct.purity}</span></div>
                                 )}
                                 <h1 className="detail-product-title">{activeProduct.name}</h1>
-                                <div style={{ margin: '0 0 14px 0' }}><ShareLink url={pageUrl} /></div>
-                                <p className="detail-full-description">{description}</p>
+                                {activeSpec && (
+                                    <fieldset className="detail-pack-picker">
+                                        <legend>{lang === 'es' ? 'Elige una presentación' : 'Select a pack'}</legend>
+                                        {activeProduct.specs.length > 1 && (
+                                            <select className="detail-pack-select" value={activeSpecIndex}
+                                                aria-label={lang === 'es' ? 'Elige una presentación' : 'Select a pack'}
+                                                onChange={event => handleSpecChange(activeProduct.id, Number(event.target.value))}>
+                                                {activeProduct.specs.map((spec, index) => {
+                                                    const { price } = parseSpec(spec);
+                                                    return <option key={spec.specId || index} value={index}>{spec.qty} — {price > 0 ? formatMoney(price) : t('products.requestPricing')}</option>;
+                                                })}
+                                            </select>
+                                        )}
+                                        {activeProduct.specs.map((spec, index) => {
+                                            const pack = parseSpec(spec);
+                                            const hasPrice = Number.isFinite(pack.price) && pack.price > 0;
+                                            const row = (
+                                                <>
+                                                    <span>{spec.qty}</span>
+                                                    <strong className="detail-pack-price">
+                                                        {hasPrice ? formatMoney(pack.price) : (lang === 'es' ? 'Consultar precio' : 'Request pricing')}
+                                                        {hasPrice && <small>{lang === 'es' ? ' / caja' : ' / box'}</small>}
+                                                    </strong>
+                                                </>
+                                            );
 
-                                {activeSpec && <>
-                                    <div className="detail-options-block" style={{ margin: '18px 0' }}>
-                                        <label htmlFor="detail-pack">Select a pack</label>
-                                        <select id="detail-pack" className="form-input" value={activeSpecIndex} onChange={(event) => handleSpecChange(activeProduct.id, Number(event.target.value))}>
-                                            {activeProduct.specs.map((spec, index) => (
-                                                <option key={spec.specId || spec.qty} value={index}>{spec.qty} · {formatMoney(parseSpec(spec).price)} per box</option>
-                                            ))}
-                                        </select>
+                                            return activeProduct.specs.length === 1
+                                                ? <div key={index} className="detail-pack-row">{row}</div>
+                                                : (
+                                                    <label key={spec.specId || index} className="detail-pack-row">
+                                                        <input
+                                                            type="radio"
+                                                            name="detail-pack"
+                                                            checked={index === activeSpecIndex}
+                                                            onChange={() => handleSpecChange(activeProduct.id, index)}
+                                                        />
+                                                        {row}
+                                                    </label>
+                                                );
+                                        })}
                                         {activePack.perVial != null && (
                                             <p className="detail-pack-unit-price">{formatMoney(activePack.perVial)} / vial{activePack.perUnit != null && ` · ${formatMoney(activePack.perUnit, activePack.unit === 'IU' ? 4 : 2)} / ${activePack.unit}`}</p>
                                         )}
-                                    </div>
-                                    <div className="detail-price-panel">
-                                        <strong className="price-val">{formatMoney(activePack.price)}</strong> per box · {activeSpec.qty}
-                                    </div>
-                                </>}
+                                    </fieldset>
+                                )}
 
                                 {/* Requirement 3: RUO Compliance Disclaimer Card */}
                                 <div style={{ padding: '10px 14px', backgroundColor: 'rgba(239, 68, 68, 0.06)', borderRadius: 'var(--border-radius-sm)', border: '1px solid rgba(239, 68, 68, 0.2)', marginBottom: '20px', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -347,9 +360,7 @@ export default function Products({ addToCart, checkoutNow }) {
                                         className="btn btn-primary"
                                         style={{ 
                                             width: '100%',
-                                            height: '42px', 
-                                            maxHeight: '42px',
-                                            minHeight: '42px',
+                                            minHeight: '44px',
                                             padding: '0 12px',
                                             fontSize: '0.88rem', 
                                             fontWeight: 700, 
@@ -371,9 +382,7 @@ export default function Products({ addToCart, checkoutNow }) {
                                         className="btn btn-secondary"
                                         style={{ 
                                             width: '100%',
-                                            height: '42px', 
-                                            maxHeight: '42px',
-                                            minHeight: '42px',
+                                            minHeight: '44px',
                                             padding: '0 12px',
                                             fontSize: '0.88rem', 
                                             fontWeight: 700, 
@@ -391,7 +400,33 @@ export default function Products({ addToCart, checkoutNow }) {
                                     </button>
                                 </div>
                                 )}
+                                <p className="detail-full-description">{description}</p>
+                                <ShareLink url={pageUrl} />
                             </div>
+                            <div className="detail-image-box" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                {detailImage ? (
+                                    <figure className="detail-product-photo">
+                                        <button type="button" className="detail-photo-preview" onClick={() => setLightboxImage(detailImage)} aria-label={'Enlarge photo of ' + activeProduct.name}>
+                                            <img src={detailImage} alt={activeProduct.name + ' packaging'} className="detail-main-image" fetchPriority="high" width="1200" height="1200" />
+                                        </button>
+                                        <figcaption>{imageCaption}</figcaption>
+                                    </figure>
+                                ) : (
+                                    <p className="detail-photo-unavailable">No photo is available for this pack.</p>
+                                )}
+                                <div id="batch-documentation" className="detail-batch-documentation">
+                                    <h2>Batch documentation</h2>
+                                    {specCoa && (
+                                        <p>
+                                            <a href={specCoa.url} target="_blank" rel="noopener noreferrer">{pdfLinkLabel}</a>
+                                            {specCoa.lot ? ' · Tested lot ' + specCoa.lot : ' · Lot number unavailable in report'}
+                                        </p>
+                                    )}
+                                    <p>Ask QA for documentation for your exact pack and lot.</p>
+                                    <a className="btn btn-secondary btn-sm" href={`mailto:${SUPPORT_EMAIL}?subject=${qaSubject}&body=${qaBody}`}>Email QA for lot documentation</a>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </section>
@@ -400,7 +435,6 @@ export default function Products({ addToCart, checkoutNow }) {
                     product={activeProduct}
                     products={products}
                     selectedSpecIndex={activeSpecIndex}
-                    onSelectSpec={(index) => handleSpecChange(activeProduct.id, index)}
                 />
 
                 {imagePreview}
@@ -440,7 +474,7 @@ export default function Products({ addToCart, checkoutNow }) {
                     })}
                 </script>
             </Helmet>
-            <section className="page-hero">
+            <section className="page-hero catalog-hero">
                 <div className="section-container">
                     <span className="page-eyebrow">Catalog</span>
                     <h1 className="page-title">{t('products.catalogH1')}</h1>
@@ -450,35 +484,6 @@ export default function Products({ addToCart, checkoutNow }) {
 
             <section className="catalog-section section-y">
                 <div className="section-container">
-
-                    {/* Browse by research category (internal SEO links) */}
-                    <nav aria-label="Research categories" className="catalog-category-nav">
-                        {[
-                            ['glp-1-research', t('products.catGlp1')],
-                            ['tissue-repair-research', t('products.catTissue')],
-                            ['longevity-research', t('products.catLongevity')],
-                            ['metabolic-research', t('products.catMetabolic')],
-                            ['neuropeptide-research', t('products.catNeuropeptide')],
-                            ['nootropic-research', t('products.catNootropic')],
-                            ['growth-hormone-research', t('products.catGrowth')],
-                            ['copper-peptide-research', t('products.catCopper')],
-                            ['mitochondrial-research', t('products.catMitochondrial')],
-                            ['antioxidant-research', t('products.catAntioxidant')],
-                            ['research-blends', t('products.catBlends')],
-                            ['lab-supplies', t('products.catSupplies')],
-                        ].map(([slug, label]) => (
-                            <Link key={slug} to={`/category/${slug}`} className="pill">
-                                {label}
-                            </Link>
-                        ))}
-                    </nav>
-
-                    {/* Vial Cap Color Notice */}
-                    <div className="catalog-note">
-                        {t('products.vialNote')}{' '}
-                        For custom cap color requests, please{' '}
-                        <Link to="/contact">contact our team</Link>.
-                    </div>
 
                     {/* Catalog Search Toolbar (Unified Search Bar System) */}
                     <div className="unified-search-wrapper">
@@ -503,6 +508,32 @@ export default function Products({ addToCart, checkoutNow }) {
                             </button>
                         )}
                     </div>
+
+                    {/* Browse by research category (internal SEO links) */}
+                    <nav aria-label="Research categories" className="catalog-category-nav">
+                        {[
+                            ['glp-1-research', t('products.catGlp1')],
+                            ['tissue-repair-research', t('products.catTissue')],
+                            ['longevity-research', t('products.catLongevity')],
+                            ['metabolic-research', t('products.catMetabolic')],
+                            ['neuropeptide-research', t('products.catNeuropeptide')],
+                            ['nootropic-research', t('products.catNootropic')],
+                            ['growth-hormone-research', t('products.catGrowth')],
+                            ['copper-peptide-research', t('products.catCopper')],
+                            ['mitochondrial-research', t('products.catMitochondrial')],
+                            ['antioxidant-research', t('products.catAntioxidant')],
+                            ['antimicrobial-research', lang === 'es' ? 'Investigación antimicrobiana' : 'Antimicrobial research'],
+                            ['dermal-research', lang === 'es' ? 'Investigación dérmica' : 'Dermal research'],
+                            ['melanocortin-research', lang === 'es' ? 'Melanocortinas' : 'Melanocortins'],
+                            ['hormone-research', lang === 'es' ? 'Investigación hormonal' : 'Hormone research'],
+                            ['research-blends', t('products.catBlends')],
+                            ['lab-supplies', t('products.catSupplies')],
+                        ].map(([slug, label]) => (
+                            <Link key={slug} to={`${lang === 'es' ? '/es' : ''}/category/${slug}`} className="pill">
+                                {label}
+                            </Link>
+                        ))}
+                    </nav>
 
                     <div className="catalog-toolbar-row">
                         <span className="catalog-count">
@@ -538,7 +569,7 @@ export default function Products({ addToCart, checkoutNow }) {
                                                 title="Click image to enlarge • Click card to view details"
                                             >
                                                 {photo ? <img
-                                                    src={photo} srcSet={photoBase ? `${photoBase}-192.webp 192w, ${photoBase}-384.webp 384w, ${photoBase}-512.webp 512w` : undefined} sizes="240px"
+                                                    src={photo} srcSet={photoBase ? `${photoBase}-192.webp 192w, ${photoBase}-384.webp 384w, ${photo} 512w` : undefined} sizes="240px"
                                                     alt={`${prod.name} ${prod.chemical || ''}`}
                                                     className="product-card-image"
                                                     width="300"
@@ -652,6 +683,13 @@ export default function Products({ addToCart, checkoutNow }) {
                             )}
                         </>
                     )}
+
+                    {/* Vial Cap Color Notice */}
+                    <div className="catalog-note is-bottom">
+                        {t('products.vialNote')}{' '}
+                        For custom cap color requests, please{' '}
+                        <Link to="/contact">contact our team</Link>.
+                    </div>
 
                     <div className="product-bottom-cta">
                         <p>Need a custom peptide sequence?</p>

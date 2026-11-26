@@ -9,12 +9,37 @@ import { LanguageProvider } from './i18n'
 // Build anchor: exposes the release tag on <html> and changes the bundle hash on rebuilds
 document.documentElement.dataset.build = 'pepmake-2026-08-11-v4'
 const appRoot = document.getElementById('root')
+const path = location.pathname.replace(/^\/es(?=\/|$)/, '')
+let initialPage
+let initialProducts
+
+try {
+  if (/^\/blog\/[^/]+\/?$/.test(path)) {
+    initialPage = { name: 'blog', Component: (await import('./pages/Blog.jsx')).default }
+  } else if (/^\/faq\/?$/.test(path)) {
+    initialPage = { name: 'faq', Component: (await import('./pages/Faq.jsx')).default }
+  } else if (/^\/products(?:\/[^/]+)?\/?$/.test(path) && appRoot.firstElementChild) {
+    const [module, data] = await Promise.all([
+      import('./pages/Products.jsx'),
+      fetch('/api/products', { signal: AbortSignal.timeout(6000) }).then(response => response.json()).catch(() => null),
+    ])
+    initialPage = { name: 'products', Component: module.default }
+    if (data?.success && Array.isArray(data.products)) initialProducts = data.products
+  }
+} catch {
+  // The normal lazy route can retry loading when the initial request fails.
+}
+
+// The snapshot remains visible while the first route's module is downloaded.
+// React will create its own head elements when it replaces the snapshot.
+document.head.querySelectorAll('[data-pepmake-snapshot]').forEach(node => node.remove())
+
 createRoot(appRoot).render(
   <StrictMode>
     <HelmetProvider>
       <BrowserRouter>
         <LanguageProvider>
-          <App />
+          <App initialPage={initialPage} initialProducts={initialProducts} />
         </LanguageProvider>
       </BrowserRouter>
     </HelmetProvider>

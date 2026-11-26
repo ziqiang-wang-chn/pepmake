@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { mapLocations } from '../data/mapLocations';
+import feedbackEntries from '../data/feedback';
 import { Helmet } from 'react-helmet-async';
 
 // Country code to Chinese Country Name mapping
@@ -202,7 +204,7 @@ export default function Admin() {
     const [rpPartners, setRpPartners] = useState([]);
     const [reqFilter, setReqFilter] = useState('all');
     const [reqNote, setReqNote] = useState('');
-    const [rpForm, setRpForm] = useState({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true });
+    const [rpForm, setRpForm] = useState({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true, record_type: 'partner', show_on_map: true, feedback_id: '' });
 
     const inputStyle = { width: '100%', height: 38, padding: '0 10px', fontSize: '0.82rem', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-light)', background: 'var(--bg-primary)', color: 'var(--text-primary)', boxSizing: 'border-box' };
 
@@ -270,7 +272,7 @@ export default function Admin() {
                 body: JSON.stringify(payload)
             });
             const data = await res.json();
-            if (data.success) { showToast(data.message); setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true }); fetchRegionalPartners(); }
+            if (data.success) { showToast(data.message); setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true, record_type: 'partner', show_on_map: true, feedback_id: '' }); fetchRegionalPartners(); }
             else showToast(data.error || 'Failed.');
         } catch { showToast('Failed.'); }
     };
@@ -1166,7 +1168,19 @@ export default function Admin() {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', padding: '18px', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', marginBottom: '20px', background: 'var(--bg-primary)' }}>
                         <input placeholder="名称" value={rpForm.name} onChange={e => setRpForm({ ...rpForm, name: e.target.value })} style={inputStyle} />
                         <input placeholder="头衔" value={rpForm.title} onChange={e => setRpForm({ ...rpForm, title: e.target.value })} style={inputStyle} />
-                        <input placeholder="国家代码 (US)" value={rpForm.code} onChange={e => setRpForm({ ...rpForm, code: e.target.value })} style={inputStyle} />
+                        <input list="map-country-codes" placeholder="国家代码 (US)" value={rpForm.code} onChange={e => setRpForm({ ...rpForm, code: e.target.value })} style={inputStyle} />
+                        <datalist id="map-country-codes">
+                            {Object.keys(mapLocations).map(code => <option key={code} value={code} />)}
+                        </datalist>
+                        <label>记录类型 <select value={rpForm.record_type} onChange={e => setRpForm({ ...rpForm, record_type: e.target.value })} style={inputStyle}>
+                            <option value="partner">区域合作伙伴</option>
+                            <option value="customer">反馈客户</option>
+                        </select></label>
+                        <label><input type="checkbox" checked={rpForm.show_on_map} onChange={e => setRpForm({ ...rpForm, show_on_map: e.target.checked })} /> 在首页地图显示</label>
+                        <label>关联反馈文章 <select value={rpForm.feedback_id} onChange={e => setRpForm({ ...rpForm, feedback_id: e.target.value })} style={inputStyle}>
+                            <option value="">无</option>
+                            {feedbackEntries.map(entry => <option key={entry.id} value={entry.id}>{entry.heading?.en || entry.id}</option>)}
+                        </select></label>
                         <input placeholder="国家" value={rpForm.country} onChange={e => setRpForm({ ...rpForm, country: e.target.value })} style={inputStyle} />
                         <input placeholder="地区" value={rpForm.region} onChange={e => setRpForm({ ...rpForm, region: e.target.value })} style={inputStyle} />
                         <input placeholder="头像链接" value={rpForm.avatar} onChange={e => setRpForm({ ...rpForm, avatar: e.target.value })} style={inputStyle} />
@@ -1178,13 +1192,13 @@ export default function Admin() {
                         <input placeholder="排序" value={rpForm.sort_order} onChange={e => setRpForm({ ...rpForm, sort_order: e.target.value })} style={inputStyle} />
                         <div style={{ display: 'flex', gap: '8px', gridColumn: '1 / -1' }}>
                             <button type="button" onClick={() => saveRegionalPartner(rpForm.id ? 'update' : 'create')} style={{ padding: '10px 20px', background: 'var(--text-primary)', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}>{rpForm.id ? '保存修改' : '新增伙伴'}</button>
-                            {rpForm.id && <button type="button" onClick={() => setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true })} style={{ padding: '10px 20px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: '6px', cursor: 'pointer' }}>重置</button>}
+                            {rpForm.id && <button type="button" onClick={() => setRpForm({ id: '', name: '', title: '', code: '', country: '', region: '', avatar: '', description: '', caps: '', email: '', linkedin: '', phone: '', languages: '', sort_order: '', is_active: true, record_type: 'partner', show_on_map: true, feedback_id: '' })} style={{ padding: '10px 20px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: '6px', cursor: 'pointer' }}>重置</button>}
                         </div>
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
                         <thead>
                             <tr style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
-                                <th style={{ padding: '8px' }}>名称</th><th style={{ padding: '8px' }}>国家</th><th style={{ padding: '8px' }}>地区</th><th style={{ padding: '8px' }}>状态</th><th style={{ padding: '8px' }}>操作</th>
+                                <th style={{ padding: '8px' }}>名称</th><th style={{ padding: '8px' }}>国家</th><th style={{ padding: '8px' }}>地区</th><th style={{ padding: '8px' }}>类型</th><th style={{ padding: '8px' }}>首页地图</th><th style={{ padding: '8px' }}>状态</th><th style={{ padding: '8px' }}>操作</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1193,9 +1207,11 @@ export default function Admin() {
                                     <td style={{ padding: '8px', color: 'var(--text-primary)', fontWeight: 600 }}>{p.name}</td>
                                     <td style={{ padding: '8px' }}>{p.country}</td>
                                     <td style={{ padding: '8px' }}>{p.region}</td>
+                                    <td>{p.record_type === 'customer' ? '反馈客户' : '合作伙伴'}</td>
+                                    <td>{p.show_on_map ? '显示' : '隐藏'}</td>
                                     <td style={{ padding: '8px', color: p.is_active ? 'var(--accent-ink)' : '#ef4444' }}>{p.is_active ? '启用' : '停用'}</td>
                                     <td style={{ padding: '8px', display: 'flex', gap: '6px' }}>
-                                        <button type="button" onClick={() => setRpForm({ id: String(p.id), name: p.name || '', title: p.title || '', code: p.code || '', country: p.country || '', region: p.region || '', avatar: p.avatar || '', description: p.description || '', caps: (p.caps || []).join(', '), email: p.email || '', linkedin: p.linkedin || '', phone: p.phone || '', languages: p.languages || '', sort_order: String(p.sort_order || ''), is_active: !!p.is_active })} style={{ padding: '5px 10px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: '5px', cursor: 'pointer' }}>编辑</button>
+                                        <button type="button" onClick={() => setRpForm({ id: String(p.id), name: p.name || '', title: p.title || '', code: p.code || '', country: p.country || '', region: p.region || '', avatar: p.avatar || '', description: p.description || '', caps: (p.caps || []).join(', '), email: p.email || '', linkedin: p.linkedin || '', phone: p.phone || '', languages: p.languages || '', sort_order: String(p.sort_order || ''), is_active: !!p.is_active, record_type: p.record_type, show_on_map: !!p.show_on_map, feedback_id: p.feedback_id || '' })} style={{ padding: '5px 10px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: '5px', cursor: 'pointer' }}>编辑</button>
                                         <button type="button" onClick={() => toggleRegionalPartner(p.id)} style={{ padding: '5px 10px', background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: '5px', cursor: 'pointer' }}>{p.is_active ? '停用' : '启用'}</button>
                                         <button type="button" onClick={() => deleteRegionalPartner(p.id)} style={{ padding: '5px 10px', background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '5px', cursor: 'pointer' }}>删除</button>
                                     </td>

@@ -247,3 +247,40 @@
         padding: 12px;
     }
 }
+
+.fb-entry-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    scroll-margin-top: 100px;
+}
+
+.fb-batch-gallery {
+    display: grid;
+    gap: 20px;
+    margin-block: 24px;
+}
+
+.fb-batch-gallery figure {
+    margin: 0;
+}
+
+.fb-batch-gallery button {
+    display: block;
+    max-width: 100%;
+    padding: 0;
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-sm);
+    overflow: hidden;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.fb-batch-gallery img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.fb-batch-gallery figcaption {
+    margin-top: 8px;
+    color: var(--text-secondary);
+}

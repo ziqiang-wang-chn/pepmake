@@ -87,6 +87,8 @@ export default function Faq() {
         <>
             <Helmet>
                 <title>FAQ — Research Peptides, Shipping, Quality & Ordering | PEPMAKE</title>
+                <meta property="og:title" content="FAQ | PEPMAKE" />
+                <meta name="twitter:title" content="FAQ | PEPMAKE" />
                 <meta name="description" content="Find answers to common questions about research peptides — purity testing, shipping, custom synthesis, payment methods, storage protocols, compliance, and more." />
                 <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
             </Helmet>

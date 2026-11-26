@@ -10,6 +10,7 @@
  *   PRERENDER_BASE_URL  - site to snapshot (default: https://pepmake.com)
  *   PRERENDER_DELAY_MS  - settle time per page (default: 1500)
  *   PRERENDER_CONCURRENCY - simultaneous pages (default: 4)
+ *   PRERENDER_OUT_DIR   - build directory that receives the snapshots (default: dist)
  *   PRERENDER_CHROME_CHANNEL - playwright channel (default: chrome, uses installed Google Chrome)
  *
  * Snapshots are served to every client by functions/_middleware.js: browsers
@@ -18,8 +19,10 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('node:crypto');
 
 const ROUTES = [];
+const outDir = process.env.PRERENDER_OUT_DIR || 'dist';
 
 function collectRoutes() {
     const xml = fs.readFileSync('public/sitemap.xml', 'utf8');
@@ -34,7 +37,7 @@ function collectRoutes() {
 function htmlFilePath(route) {
     // Keep the .html extension: extensionless names collide when a route is
     // both a page (/products) and a parent directory (/products/x).
-    return path.join('dist', 'prerender', route === '/' ? 'index.html' : `${route}.html`);
+    return path.join(outDir, 'prerender', route === '/' ? 'index.html' : `${route}.html`);
 }
 
 async function main() {
@@ -62,16 +65,57 @@ async function main() {
     // bake the 21+ overlay + duplicated <h1> into the static HTML. Real users
     // still get the gate (their localStorage is fresh).
     await context.addInitScript(() => {
-        try { localStorage.setItem('pepmake_age_verified', '1'); } catch {}
+        window.__PEPMAKE_PRERENDER__ = true;
+        try {
+            localStorage.setItem('pepmake_age_verified', '1');
+            localStorage.setItem('pepmake_cookie_consent', JSON.stringify({ necessary: true, analytics: false, marketing: false, timestamp: Date.now(), version: 1 }));
+        } catch {}
     });
 
     let done = 0;
     async function renderRoute(page, route) {
         const url = `${baseUrl}/${route === '/' ? '' : route}`;
         try {
-            await page.goto(url, { waitUntil: 'load', timeout: 90000 });
+            const response = await page.goto(url, { waitUntil: 'load', timeout: 90000 });
+            if (!response?.ok()) throw new Error(`HTTP ${response?.status() || 'unavailable'}`);
+            if (/^blog\/[^/]+$/.test(route)) {
+                await page.waitForFunction(() => Boolean(window.__PEPMAKE_ARTICLE__?.content), null, { timeout: 15000 });
+            } else if (/^(?:es\/)?blog$/.test(route)) {
+                await page.locator('.blog-article-card, .blog-empty').first().waitFor({ timeout: 15000 });
+            } else if (/^(?:es\/)?products$/.test(route)) {
+                await page.locator('.product-card').first().waitFor({ timeout: 15000 });
+            } else if (/^products\/[^/]+$/.test(route)) {
+                await page.locator('.detail-product-title').waitFor({ timeout: 15000 });
+            }
             await page.waitForTimeout(delayMs);
-            const html = await page.evaluate(() => '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+            const html = await page.evaluate(() => {
+                // Serialize a copy so the live React and analytics state stays untouched.
+                const copy = document.documentElement.cloneNode(true);
+                copy.querySelectorAll('script[src]').forEach(script => {
+                    const src = script.getAttribute('src');
+                    if (src.includes('static.cloudflareinsights.com/') || src.includes('/cdn-cgi/scripts/')) script.remove();
+                });
+
+                const metadata = new Map();
+                for (const node of copy.querySelectorAll('head title, head meta[name], head meta[property], head link[rel="canonical"], head link[hreflang], head link[rel="preload"][as="image"], head script[type="application/ld+json"]')) {
+                    const key = node.localName === 'meta' ? node.getAttribute('name') || node.getAttribute('property') : null;
+                    if (key === 'viewport') continue;
+                    let identity = key || node.getAttribute('hreflang') || node.rel || node.localName;
+                    if (node.rel === 'preload') identity = node.getAttribute('href');
+                    if (node.localName === 'script') identity = node.id || node.textContent;
+                    metadata.get(identity)?.remove();
+                    metadata.set(identity, node);
+                    node.setAttribute('data-pepmake-snapshot', '');
+                }
+                if (window.__PEPMAKE_ARTICLE__?.content) {
+                    const data = document.createElement('script');
+                    data.type = 'application/json';
+                    data.id = 'pepmake-article-snapshot';
+                    data.textContent = JSON.stringify(window.__PEPMAKE_ARTICLE__).replace(/</g, '\\u003c');
+                    copy.querySelector('body').append(data);
+                }
+                return '<!DOCTYPE html>\n' + copy.outerHTML;
+            });
             // Pre-paint guard for browser visitors: hide #root until the React age
             // gate decides, so verified users see the snapshot instantly and
             // unverified users never see content before the gate (even while the
@@ -83,8 +127,10 @@ async function main() {
             fs.writeFileSync(file, finalHtml);
             done++;
             console.log(`[${done}/${ROUTES.length}] ${route} (${(finalHtml.length / 1024).toFixed(0)} KB)`);
+            return true;
         } catch (err) {
-            console.error(`[FAIL] ${route}: ${err.message}`);
+            console.error(`[PRERENDER] ${route}: ${err.message}`);
+            return false;
         }
     }
     let nextRoute = 0;
@@ -93,15 +139,23 @@ async function main() {
         await Promise.all(pages.map(async page => {
             while (nextRoute < ROUTES.length) {
                 const route = ROUTES[nextRoute++];
-                await renderRoute(page, route);
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    if (await renderRoute(page, route)) break;
+                }
             }
         }));
     } finally {
         await browser.close();
     }
 
+    if (done !== ROUTES.length) {
+        throw new Error(`Only ${done} of ${ROUTES.length} snapshots were produced.`);
+    }
+
     // Generate the route list consumed by functions/_middleware.js
+    const buildKey = createHash('sha256').update(fs.readFileSync(path.join(outDir, 'index.html'))).digest('hex').slice(0, 16);
     const routesSource = `// Auto-generated by scripts/prerender.cjs — do not edit manually.\n` +
+        `export const PRERENDER_BUILD = ${JSON.stringify(buildKey)};\n` +
         `export const PRERENDER_ROUTES = new Set([\n` +
         ROUTES.map(r => `    ${JSON.stringify(r)}`).join(',\n') +
         `\n]);\n`;

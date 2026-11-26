@@ -1603,7 +1603,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             id="ruo-checkbox"
                                             checked={ruoAccepted}
                                             onChange={(e) => setRuoAccepted(e.target.checked)}
-                                            style={{ marginTop: '4px', cursor: 'pointer', width: '16px', height: '16px' }}
+                                            style={{ marginTop: '4px', cursor: 'pointer', width: '20px', height: '20px', flexShrink: 0 }}
                                             required 
                                         />
                                         <label htmlFor="ruo-checkbox" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4', cursor: 'pointer', userSelect: 'none' }}>

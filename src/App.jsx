@@ -11,11 +11,11 @@ import Home from './pages/Home';
 // Lazy-loaded page components (code-split per route)
 // Note: Home is intentionally eager (landing page) to avoid a Suspense fallback
 // paint + re-render that pushes the footer down (causes CLS) and delays LCP.
-const Products = lazy(() => import('./pages/Products'));
+const LazyProducts = lazy(() => import('./pages/Products'));
 const Custom = lazy(() => import('./pages/Custom'));
 const Quality = lazy(() => import('./pages/Quality'));
 const Contact = lazy(() => import('./pages/Contact'));
-const Faq = lazy(() => import('./pages/Faq'));
+const LazyFaq = lazy(() => import('./pages/Faq'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const PartnerDashboard = lazy(() => import('./pages/Affiliate'));
 const Terms = lazy(() => import('./pages/Terms'));
@@ -27,17 +27,20 @@ const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
 const Admin = lazy(() => import('./pages/Admin'));
 const ArticleEditor = lazy(() => import('./pages/ArticleEditor'));
 const ArticlePreview = lazy(() => import('./pages/ArticleEditor').then(module => ({ default: module.ArticlePreview })));
-const Blog = lazy(() => import('./pages/Blog'));
+const LazyBlog = lazy(() => import('./pages/Blog'));
 const About = lazy(() => import('./pages/About'));
 const CategoryPage = lazy(() => import('./pages/CategoryPage'));
 
-function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, showToast, checkoutNow }) {
+function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, showToast, checkoutNow, initialPage, initialProducts }) {
+    const Blog = initialPage?.name === 'blog' ? initialPage.Component : LazyBlog;
+    const Faq = initialPage?.name === 'faq' ? initialPage.Component : LazyFaq;
+    const Products = initialPage?.name === 'products' ? initialPage.Component : LazyProducts;
     return (
         <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
             <Routes>
                 <Route path="/" element={<Home addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                <Route path="/products" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                <Route path="/products/:productId" element={<Products addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                <Route path="/products" element={<Products initialProducts={initialProducts} addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                <Route path="/products/:productId" element={<Products initialProducts={initialProducts} addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
                 <Route path="/custom" element={<Custom />} />
                 <Route path="/quality" element={<Quality />} />
                 <Route path="/contact" element={<Contact />} />
@@ -66,7 +69,7 @@ function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, sh
     );
 }
 
-function App() {
+function App({ initialPage, initialProducts }) {
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -522,32 +525,41 @@ function App() {
     // Detect active route for Header active state
     const currentPath = location.pathname;
     // Locale-aware canonical & hreflang URLs
-    const isEs = location.pathname.startsWith('/es');
-    const enUrl = `https://pepmake.com${location.pathname.replace(/^\/es(?=\/|$)/, '') || '/'}`;
-    const esUrl = isEs
-        ? `https://pepmake.com${location.pathname}`
-        : `https://pepmake.com/es${location.pathname === '/' ? '' : location.pathname}`;
-    const canonicalUrl = isEs ? esUrl : enUrl;
+    const isEs = /^\/es(?:\/|$)/.test(currentPath);
+    const enPath = currentPath.replace(/^\/(?:es|fr|de)(?=\/|$)/, '').replace(/\/+$/, '') || '/';
+    const enUrl = `https://pepmake.com${enPath}`;
+    const esUrl = `https://pepmake.com/es${enPath === '/' ? '' : enPath}`;
+    const untranslatedDetail = /^\/(?:products|blog)\/.+/.test(enPath);
+    const localized = !untranslatedDetail;
+    const articleDetail = /^\/blog\/[^/]+$/.test(enPath);
+    const articleCatalog = enPath === '/blog';
+    const canonicalUrl = articleDetail || articleCatalog ? `https://pepmake.com${currentPath.replace(/\/+$/, '')}` : isEs && localized ? esUrl : enUrl;
+    const pageSetsShareTitle = ['/','/faq','/feedback','/blog'].includes(enPath) || untranslatedDetail;
 
     return (
         <>
             <AgeGate />
             <Helmet>
                 <link rel="canonical" href={canonicalUrl} />
-                <link rel="alternate" hreflang="en" href={enUrl} />
-                <link rel="alternate" hreflang="es" href={esUrl} />
-                <link rel="alternate" hreflang="x-default" href={enUrl} />
+                {localized && <link rel="alternate" hreflang="en" href={enUrl} />}
+                {localized && <link rel="alternate" hreflang="es" href={esUrl} />}
+                {articleCatalog && ['fr', 'de'].map(code => <link key={code} rel="alternate" hreflang={code} href={`https://pepmake.com/${code}/blog`} />)}
+                {localized && <link rel="alternate" hreflang="x-default" href={enUrl} />}
+                {isEs && !localized && !articleDetail && <meta name="robots" content="noindex, follow" />}
+                {enPath === '/' && <link rel="preload" as="image" type="image/webp" href="/images/hero_pepmake_lab_kit.webp" fetchPriority="high" />}
 
                 {/* Open Graph — shared default (per-page og:image/title are set by the page, e.g. Products.jsx) */}
                 <meta property="og:type" content="website" />
                 <meta property="og:site_name" content="PEPMAKE" />
-                <meta property="og:title" content={document.title} />
+                {!pageSetsShareTitle && <meta property="og:title" content="PEPMAKE | Research Peptides & Custom Synthesis" />}
+                <meta property="og:description" content="Research-grade peptides with batch HPLC & mass spectrometry verification, batch COAs and custom synthesis from partner GMP manufacturers." />
                 <meta property="og:image" content="https://pepmake.com/r2/images/hero_pepmake_lab_kit.webp" />
                 <meta property="og:url" content={canonicalUrl} />
 
                 {/* Twitter Card */}
                 <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content={document.title} />
+                {!pageSetsShareTitle && <meta name="twitter:title" content="PEPMAKE | Research Peptides & Custom Synthesis" />}
+                <meta name="twitter:description" content="Research-grade peptides with batch HPLC & mass spectrometry verification and custom synthesis." />
                 <meta name="twitter:image" content="https://pepmake.com/r2/images/hero_pepmake_lab_kit.webp" />
 
                 {/* JSON-LD Organization + WebSite Schema */}
@@ -601,8 +613,10 @@ function App() {
             <main style={{ minHeight: '80vh' }}>
                 <div key={location.pathname} className="page-transition-wrapper">
                     <Routes>
-                        <Route path="/es/*" element={<AppRoutes addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                        <Route path="/*" element={<AppRoutes addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                        <Route path="/es/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                        <Route path="/fr/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                        <Route path="/de/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                        <Route path="/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
                     </Routes>
                 </div>
             </main>

@@ -2655,6 +2655,8 @@ body.is-mobile-device .nav-menu {
     width: 285px !important;
     height: 100vh !important;
     height: 100dvh !important;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
     transform: translateX(100%) !important; /* GPU-composited — off-screen by default */
     background-color: var(--bg-primary) !important;
     border-left: 3px solid var(--border-color) !important; /* Elegant cyan edge border */
@@ -2829,6 +2831,8 @@ body.is-mobile-device .btn-cart-nav {
         width: 285px !important;
         height: 100vh !important;
         height: 100dvh !important;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
         transform: translateX(100%) !important; /* GPU-composited — off-screen */
         background-color: var(--bg-primary) !important;
         border-left: 3px solid var(--border-color) !important;
@@ -3965,3 +3969,367 @@ body, .header, .footer, .product-card, .coa-paper-frame, .customizer-builder, .c
     }
 }
 
+
+.cookie-consent-banner {
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
+body:has(.nav-menu.active) .cookie-consent-banner,
+body:has(.nav-menu.active) .cookie-consent-backdrop {
+    visibility: hidden;
+}
+
+@media (max-width: 480px), (max-height: 480px) {
+    .cookie-consent-banner {
+        bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+    }
+}
+
+@media (max-height: 480px) {
+    .cookie-consent-banner {
+        max-height: 50dvh;
+    }
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+    .header .btn-search-nav,
+    .header .btn-theme-toggle,
+    .header .btn-cart-nav,
+    .header .btn-menu-toggle-mobile,
+    .header .lang-switcher-btn {
+        min-width: 44px !important;
+        min-height: 44px !important;
+    }
+
+    .footer-nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .footer-copy-note,
+    .footer-legal {
+        font-size: .8125rem;
+    }
+
+    .footer-legal a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .header-search-catalog {
+        min-height: 44px;
+    }
+
+    .nav-menu .nav-link {
+        flex-shrink: 0;
+    }
+}
+
+/* ===== Mobile parity pass: legibility floor + 44px tap targets ===== */
+@media (max-width: 768px) {
+    .copyright,
+    .legal-link,
+    .legal-link.ruo-flag,
+    .coa-passed-badge,
+    .badge,
+    .page-eyebrow,
+    .section-tag,
+    .eyebrow-num,
+    .video-num,
+    .video-close,
+    .coa-selector-label,
+    .press-disclaimer,
+    .blog-related-label,
+    .blog-instock,
+    .spec-policy-link,
+    .blog-related-row .pill,
+    .blog-related-row a.pill,
+    .blog-article-body .pill,
+    .markdown-article-body .pill,
+    .markdown-article-body table th,
+    .markdown-article-body table td,
+    .spec-table th,
+    .spec-table td {
+        font-size: 12.8px !important;
+        line-height: 1.5 !important;
+    }
+
+    .footer-social-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 44px !important;
+        height: 44px !important;
+        padding: 0 !important;
+    }
+
+    .logo {
+        min-height: 44px !important;
+    }
+
+    .footer-nav-link {
+        min-width: 44px !important;
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        margin-left: -8px !important;
+        margin-right: -8px !important;
+    }
+
+    .btn.btn-primary,
+    .btn.btn-secondary,
+    .btn.btn-outline,
+    .btn.btn-nav,
+    .btn.btn-sm,
+    .btn.btn-card-action,
+    .custom-channel-btn,
+    .video-close {
+        min-height: 44px !important;
+    }
+
+    .product-name.compact-title,
+    .product-name.compact-title a,
+    .product-name a {
+        display: flex !important;
+        align-items: center !important;
+        min-height: 44px !important;
+    }
+
+    .pill,
+    .pill.is-active {
+        display: inline-flex !important;
+        align-items: center !important;
+        min-height: 44px !important;
+    }
+
+    .scrubber-node-btn {
+        width: 44px !important;
+        height: 44px !important;
+    }
+
+    .coa-passed-badge {
+        display: inline-flex !important;
+        align-items: center !important;
+        min-height: 44px !important;
+        padding: 0 10px !important;
+    }
+
+    .page-eyebrow {
+        min-height: 44px !important;
+    }
+
+    .spec-policy-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        min-height: 44px !important;
+    }
+
+    /* Second pass: specificity fixes for body.is-mobile-device overrides */
+    body.is-mobile-device .scrubber-node-btn,
+    .scrubber-node-btn {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+    }
+
+    .pill {
+        min-width: 44px !important;
+        justify-content: center !important;
+    }
+
+    .pill span,
+    .prose span,
+    .identity-grid dt {
+        font-size: 12.8px !important;
+    }
+
+    .legal-link {
+        white-space: nowrap !important;
+    }
+
+    .footer-legal {
+        flex-wrap: wrap !important;
+        row-gap: 4px !important;
+    }
+
+    .home-certificate a,
+    .home-section-links a,
+    .home-feedback-copy a {
+        display: inline-flex !important;
+        align-items: center !important;
+        min-height: 44px !important;
+    }
+
+    .lang-chevron {
+        font-size: 11px !important;
+    }
+}
+
+
+/* ── Consent bar: one slim full-width row ────────────────────────────────
+   Replaces the floating 380px card that covered the hero image on desktop and
+   the price/CTA block on mobile. Fixed to the bottom edge, never higher than
+   ~64px collapsed, expanding only when the visitor opens preferences. */
+.cookie-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    padding: 10px max(16px, env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-right));
+    background: rgba(15, 23, 42, 0.97);
+    color: #e2e8f0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 -10px 28px rgba(2, 6, 23, 0.28);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.cookie-bar-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.cookie-bar-text {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #cbd5e1;
+}
+
+.cookie-bar-text a {
+    color: #7dd3c0;
+    text-decoration: underline;
+    white-space: nowrap;
+}
+
+.cookie-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.cookie-bar-actions button {
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.cookie-bar-toggle {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    text-decoration: underline;
+    padding: 7px 4px;
+}
+
+.cookie-bar-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e2e8f0;
+}
+
+.cookie-bar-secondary:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.cookie-bar-primary {
+    background: #0d9488;
+    border: 1px solid #0d9488;
+    color: #fff;
+}
+
+.cookie-bar-primary:hover {
+    background: #0f766e;
+}
+
+.cookie-bar-prefs {
+    display: grid;
+    gap: 8px;
+    max-width: 1280px;
+    margin: 10px auto 0;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cookie-bar-pref {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.cookie-bar-pref input {
+    margin-top: 3px;
+    width: 15px;
+    height: 15px;
+    accent-color: #0d9488;
+}
+
+.cookie-bar-pref strong {
+    display: block;
+    color: #f1f5f9;
+    font-weight: 700;
+}
+
+.cookie-bar-pref em {
+    display: block;
+    color: #94a3b8;
+    font-style: normal;
+}
+
+.cookie-bar-pref-locked {
+    cursor: default;
+    opacity: 0.65;
+}
+
+@media (max-width: 720px) {
+    .cookie-bar {
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) 14px;
+    }
+
+    .cookie-bar-main {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .cookie-bar-text {
+        font-size: 0.76rem;
+        line-height: 1.35;
+        /* No clamp: a truncated consent notice hides the policy link and reads as
+           an unfinished sentence on 390px screens. */
+    }
+
+    .cookie-bar-actions {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .cookie-bar-actions button {
+        min-height: 40px;
+        font-size: 0.78rem;
+        padding: 7px 12px;
+    }
+}

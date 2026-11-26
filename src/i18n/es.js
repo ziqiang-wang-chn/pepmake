@@ -17,8 +17,8 @@ export default {
     'nav.products': 'Productos',
     'nav.customization': 'Personalización',
     'nav.coas': 'COA',
-    'nav.research': 'Investigación',
-    'nav.blog': 'Blog',
+    'nav.research': 'Biblioteca de investigación',
+    'nav.blog': 'Opiniones de clientes',
     'nav.faq': 'FAQ',
     'nav.contact': 'Contacto',
     'footer.brand': 'PEPMAKE',
@@ -101,6 +101,7 @@ export default {
     'products.price': 'Precio',
     'products.addToCart': 'Añadir al carrito',
     'products.buyNow': 'Comprar ahora',
+    'products.requestPricing': 'Consultar precio',
     'products.quantity': 'Cantidad',
     'products.coa': 'COA y verificación de lote',
     'products.shipping': 'Envío y entrega',
@@ -120,6 +121,9 @@ export default {
 
     // ---------- Blog ----------
     'blog.listTitle': 'Biblioteca de artículos científicos e investigación de péptidos',
+    'blog.loading': 'Cargando artículo…',
+    'blog.retry': 'Reintentar',
+    'blog.versionUnavailable': 'Esta versión del artículo no está disponible.',
     'blog.listSubtitle': 'Resúmenes de investigación de péptidos, protocolos de laboratorio y metodologías analíticas.',
     'blog.listDesc': 'Explore artículos de investigación de péptidos revisados por pares, metodologías analíticas HPLC, protocolos de síntesis y estudios bioquímicos publicados por PEPMAKE.',
     'blog.searchPlaceholder': 'Buscar por nombre de péptido, tema, autor o palabra clave…',
@@ -197,6 +201,7 @@ export default {
     'checkout.refNoProducts': 'NO mencione nombres de productos (péptido, Tirzepatide, BPC-157, etc.) en la referencia de la transferencia.',
 
     // ---------- Cookie banner ----------
+    'cookie.privacy': 'Política de privacidad',
     'cookie.text': 'Usamos cookies para mejorar su experiencia de navegación, analizar el tráfico del sitio y personalizar el contenido. Al continuar, acepta nuestra política de cookies.',
     'cookie.accept': 'Aceptar',
     'cookie.decline': 'Rechazar',
@@ -455,11 +460,11 @@ export default {
     'checkout.manualUnsupportedBody': 'Pague con criptomoneda (OxaPay) o contáctenos por WhatsApp, Telegram o Messenger para gestionar su pedido.',
 
     // ---------- Opiniones de clientes (/feedback) ----------
-    'feedback.title': 'Opiniones de clientes | PEPMAKE',
-    'feedback.desc': 'Notas breves de investigadores y compradores sobre envío, embalaje, análisis y liquidación, cada una con la captura de pantalla de la que proviene.',
+    'feedback.title': "Opiniones sobre péptidos de investigación | PEPMAKE",
+    'feedback.desc': "Opiniones sobre análisis de muestras de péptidos de investigación, estado del paquete y entrega del primer pedido, con capturas anonimizadas de WhatsApp.",
     'feedback.kicker': 'OPINIONES DE CLIENTES',
-    'feedback.h1': 'Lo que escriben los compradores cuando llega el paquete',
-    'feedback.intro': 'Notas breves con las palabras del propio cliente, cada una junto a la captura de la que sale. Nombres, números y referencias de pedido se pixelan antes de publicar cualquier cosa.',
+    'feedback.h1': "Opiniones sobre péptidos de investigación",
+    'feedback.intro': "Lea lo que compartieron los compradores sobre los análisis de muestras y la entrega. Cada caso incluye una captura del mensaje sin datos identificativos.",
     'feedback.emptyTitle': 'Estamos reuniendo las primeras notas',
     'feedback.emptyBody': 'Publicamos una nota solo cuando el cliente acepta y la captura puede compartirse sin datos personales. Mientras tanto, la biblioteca de COA y la galería de envíos muestran la misma cadena de evidencia.',
     'feedback.emptyCta1': 'Abrir la biblioteca de COA',

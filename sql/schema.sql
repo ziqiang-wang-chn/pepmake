@@ -166,6 +166,12 @@ CREATE TABLE IF NOT EXISTS articles (
     faq_json TEXT,
     is_published INTEGER DEFAULT 1,
     views_count INTEGER DEFAULT 0,
+    editor_updated_at TEXT,
+    cover_alt TEXT,
+    search_description TEXT,
+    seo_title TEXT,
+    indexable INTEGER NOT NULL DEFAULT 1,
+    seo_keywords TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -348,6 +354,9 @@ CREATE TABLE IF NOT EXISTS regional_partners (
     linkedin TEXT,
     sort_order INTEGER DEFAULT 0,
     is_active BOOLEAN DEFAULT 1,
+    record_type TEXT NOT NULL DEFAULT 'partner' CHECK (record_type IN ('partner', 'customer')),
+    show_on_map INTEGER NOT NULL DEFAULT 1 CHECK (show_on_map IN (0, 1)),
+    feedback_id TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_regional_partners_sort ON regional_partners(sort_order, is_active);

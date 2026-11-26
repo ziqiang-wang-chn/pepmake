@@ -1,0 +1,17 @@
+name = "pepmake-article-publication"
+main = "workers/article-publication.js"
+compatibility_date = "2024-03-28"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+ARTICLE_PUBLICATION_ENDPOINT = "https://pepmake.pages.dev/api/pepadm?action=process-publication"
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pepmake-db"
+database_id = "1a4b2fd9-fdcd-4253-9cff-0cd0ef4de02c"

@@ -55,7 +55,7 @@ export async function onRequestPost({ request, env }) {
         }
 
         const partner = await env.DB.prepare(
-            `SELECT id FROM regional_partners WHERE id = ? AND is_active = 1 LIMIT 1`
+            `SELECT id FROM regional_partners WHERE id = ? AND is_active = 1 AND record_type = 'partner' LIMIT 1`
         ).bind(partnerId).first();
         if (!partner) return errorResponse('Selected partner is not available.', 404);
 

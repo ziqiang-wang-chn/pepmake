@@ -39,22 +39,23 @@ export default function AgeGate() {
     return (
         <div style={{
             position: 'fixed', inset: 0, zIndex: 100000,
-            backgroundColor: 'rgba(8, 12, 20, 0.92)', backdropFilter: 'blur(10px)',
+            backgroundColor: 'rgba(8, 12, 20, 0.78)', backdropFilter: 'blur(6px)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
         }}>
             <div style={{
                 background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
-                borderRadius: 'var(--border-radius-lg)', maxWidth: '440px', width: '100%',
-                padding: '32px 28px', boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
+                borderRadius: 'var(--border-radius-lg)', maxWidth: '420px', width: '100%',
+                maxHeight: 'min(92vh, 640px)', overflowY: 'auto',
+                padding: '26px 24px 20px', boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
                 textAlign: 'center', color: 'var(--text-primary)',
             }}>
-                <div style={{ fontSize: '3rem', marginBottom: '8px' }}>🔬</div>
-                <h1 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0 0 10px 0', color: 'var(--text-primary)' }}>
+                <div style={{ fontSize: '2.2rem', marginBottom: '6px' }}>🔬</div>
+                <h1 style={{ fontSize: 'clamp(1.15rem, 4.4vw, 1.35rem)', fontWeight: 800, margin: '0 0 10px 0', color: 'var(--text-primary)' }}>
                     {t('agegate.ageTitle')}
                 </h1>
-                <p style={{ fontSize: '0.9rem', lineHeight: 1.7, color: 'var(--text-secondary)', margin: '0 0 20px 0' }}
+                <p style={{ fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--text-secondary)', margin: '0 0 16px 0' }}
                    dangerouslySetInnerHTML={{ __html: t('agegate.ageBody') }} />
-                <div style={{ padding: '14px 16px', backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', fontSize: '0.85rem', lineHeight: 1.7, color: 'var(--text-secondary)', textAlign: 'left', marginBottom: '22px' }}
+                <div style={{ padding: '14px 16px', backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', fontSize: '0.8rem', lineHeight: 1.55, color: 'var(--text-secondary)', textAlign: 'left', marginBottom: '18px' }}
                      dangerouslySetInnerHTML={{ __html: t('agegate.researchBody') }} />
 
                 {under21 ? (
@@ -76,7 +77,7 @@ export default function AgeGate() {
                         <button
                             type="button"
                             onClick={block}
-                            style={{ width: '100%', padding: '11px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', background: 'none', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-secondary)' }}
+                            style={{ width: '100%', minHeight: '44px', padding: '11px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', background: 'none', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-secondary)' }}
                         >
                             {t('agegate.under21')}
                         </button>

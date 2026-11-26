@@ -17,8 +17,8 @@ export default {
     'nav.products': 'Products',
     'nav.customization': 'Customization',
     'nav.coas': 'COAs',
-    'nav.research': 'Research',
-    'nav.blog': 'Blog',
+    'nav.research': 'Research Library',
+    'nav.blog': 'Customer Feedback',
     'nav.faq': 'FAQ',
     'nav.contact': 'Contact',
     'footer.brand': 'PEPMAKE',
@@ -101,6 +101,7 @@ export default {
     'products.price': 'Price',
     'products.addToCart': 'Add to Cart',
     'products.buyNow': 'Buy Now',
+    'products.requestPricing': 'Request pricing',
     'products.quantity': 'Quantity',
     'products.coa': 'COA & Batch Verification',
     'products.shipping': 'Shipping & Delivery',
@@ -120,6 +121,9 @@ export default {
 
     // ---------- Blog ----------
     'blog.listTitle': 'Scientific Articles & Peptide Research Library',
+    'blog.loading': 'Loading article…',
+    'blog.retry': 'Retry',
+    'blog.versionUnavailable': 'This article version is unavailable.',
     'blog.listSubtitle': 'Peptide research overviews, laboratory protocols, and analytical methodologies.',
     'blog.listDesc': 'Explore peer-reviewed peptide research articles, HPLC analytical methodologies, synthesis protocols, and biochemical studies published by PEPMAKE.',
     'blog.searchPlaceholder': 'Search by peptide name, topic, author, or keyword…',
@@ -197,6 +201,7 @@ export default {
     'checkout.refNoProducts': 'Do NOT mention any product names (peptide, Tirzepatide, BPC-157, etc.) in the transfer reference.',
 
     // ---------- Cookie banner ----------
+    'cookie.privacy': 'Privacy Policy',
     'cookie.text': 'We use cookies to enhance your browsing experience, analyze site traffic, and personalize content. By continuing, you agree to our cookie policy.',
     'cookie.accept': 'Accept',
     'cookie.decline': 'Decline',
@@ -577,11 +582,11 @@ export default {
     'checkout.manualUnsupportedBody': 'Please pay with cryptocurrency (OxaPay) or contact us via WhatsApp, Telegram or Messenger to arrange your order.',
 
     // ---------- Customer feedback (/feedback) ----------
-    'feedback.title': 'Customer Feedback | PEPMAKE',
-    'feedback.desc': 'Short notes from researchers and buyers about dispatch, packaging, testing and settlement — each one shown with the screenshot it came from.',
+    'feedback.title': "Research Peptide Customer Feedback | PEPMAKE",
+    'feedback.desc': "Read customer feedback on research peptide sample testing, parcel condition and first-order delivery, with redacted WhatsApp screenshots.",
     'feedback.kicker': 'CUSTOMER FEEDBACK',
-    'feedback.h1': 'What buyers write once the parcel lands',
-    'feedback.intro': "Short notes in the customer's own words, each paired with the screenshot it came from. Names, numbers and order references are pixelated out before anything is published.",
+    'feedback.h1': "Research peptide customer feedback",
+    'feedback.intro': "Read what buyers shared about sample testing and delivery. Each case includes a corresponding screenshot with identifying details removed.",
     'feedback.emptyTitle': 'The first notes are being collected',
     'feedback.emptyBody': 'A note goes up only when the customer agrees and the screenshot can be shared with personal details removed. Until then, the COA library and the dispatch gallery carry the same trail of evidence.',
     'feedback.emptyCta1': 'Open the COA library',

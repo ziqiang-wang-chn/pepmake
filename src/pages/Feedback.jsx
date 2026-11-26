@@ -12,6 +12,15 @@ const SOURCE_LABEL = {
     other: 'Message',
 };
 
+const RELATED_PAGES = {
+    'fb-001': { path: '/quality#batch-certificates', en: 'Browse batch certificates of analysis', es: 'Consultar certificados de análisis por lote' },
+    'fb-003': { path: '/shipping', en: 'Read the shipping policy', es: 'Consultar la política de envíos' },
+    'fb-004': { path: '/custom', en: 'Explore custom vial and packaging options', es: 'Consultar opciones de viales y embalaje personalizado' },
+    'fb-006': { path: '/products', en: 'Browse the research peptide catalog', es: 'Consultar el catálogo de péptidos de investigación' },
+    'fb-007': { path: '/products/retatrutide', en: 'View Retatrutide pack specifications', es: 'Consultar las presentaciones de retatrutida' },
+    'fb-009': { path: '/contact', en: 'Contact the customer support team', es: 'Contactar con el equipo de atención al cliente' },
+};
+
 function regionName(code, lang) {
     if (!code) return '';
     try {
@@ -21,9 +30,7 @@ function regionName(code, lang) {
     }
 }
 
-function srcSet(base) {
-    return [480, 960, 1440].map(w => `/r2/images/feedback/${base}-${w}.webp ${w}w`).join(', ');
-}
+
 
 /** Pick the language variant of a field that may be a string or { en, es }. */
 function pick(field, lang) {
@@ -58,6 +65,11 @@ export default function Feedback() {
         return () => document.removeEventListener('keydown', onKey);
     }, [openEntry]);
 
+    useEffect(() => {
+        const id = window.location.hash.slice(1);
+        if (records.some(record => record.id === id)) document.getElementById(id)?.scrollIntoView();
+    }, [records]);
+
     const altOf = (e) => pick(e.alt, lang) || t('feedback.screenshotAlt');
     const canonical = lang === 'es' ? 'https://pepmake.com/es/feedback' : 'https://pepmake.com/feedback';
 
@@ -66,7 +78,6 @@ export default function Feedback() {
             <Helmet>
                 <title>{t('feedback.title')}</title>
                 <meta name="description" content={t('feedback.desc')} />
-                <link rel="canonical" href={canonical} />
                 <meta property="og:title" content={t('feedback.title')} />
                 <meta property="og:description" content={t('feedback.desc')} />
                 <meta property="og:type" content="website" />
@@ -100,16 +111,16 @@ export default function Feedback() {
                                 </p>
                                 <div className="fb-list">
                                     {records.map((e) => (
-                                        <article className="card fb-entry" key={e.id || e.base}>
-                                            <button
+                                        <article className={e.gallery ? "card fb-entry fb-entry-gallery" : "card fb-entry"} id={e.id} key={e.id || e.base}>
+                                            {!e.gallery && <button
                                                 type="button"
                                                 className="fb-shot"
                                                 onClick={() => setOpenEntry(e)}
                                                 aria-label={t('feedback.viewScreenshot')}
                                             >
                                                 <img
-                                                    src={`/r2/images/feedback/${e.base}-960.webp`}
-                                                    srcSet={srcSet(e.base)}
+                                                    src={`/images/feedback/${e.base}-960.webp`}
+                                                    srcSet={`/images/feedback/${e.base}-480.webp 480w, /images/feedback/${e.base}-960.webp ${Math.min(e.w || 960, 960)}w`}
                                                     sizes="(max-width: 900px) 92vw, 300px"
                                                     width={e.w || 960}
                                                     height={e.h || 1440}
@@ -117,7 +128,7 @@ export default function Feedback() {
                                                     loading="lazy"
                                                     decoding="async"
                                                 />
-                                            </button>
+                                            </button>}
 
                                             <div className="fb-body">
                                                 {pick(e.heading, lang) && <h2 className="fb-heading">{pick(e.heading, lang)}</h2>}
@@ -126,9 +137,29 @@ export default function Feedback() {
                                                     <blockquote className="fb-quote">&ldquo;{pick(e.quote, lang)}&rdquo;</blockquote>
                                                 )}
 
-                                                {paragraphs(e.body, lang).map((p, i) => (
+                                                {(pick(e.quote, lang) ? [] : paragraphs(e.body, lang)).map((p, i) => (
                                                     <p className="fb-paragraph" key={i}>{p}</p>
                                                 ))}
+                                                {e.gallery && (
+                                                    <div className="fb-batch-gallery">
+                                                        {e.gallery.map(({ src, caption }) => (
+                                                            <figure key={src}>
+                                                                <button type="button" onClick={() => setOpenEntry({ src, alt: caption })}
+                                                                    aria-label={pick(caption, lang)}>
+                                                                    <img src={src} alt={pick(caption, lang)} loading="lazy" decoding="async" />
+                                                                </button>
+                                                                <figcaption>{pick(caption, lang)}</figcaption>
+                                                            </figure>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                {RELATED_PAGES[e.id] && (
+                                                    <p className="fb-paragraph">
+                                                        <Link to={(lang === 'es' ? '/es' : '') + RELATED_PAGES[e.id].path}>
+                                                            {RELATED_PAGES[e.id][lang]}
+                                                        </Link>
+                                                    </p>
+                                                )}
 
                                                 <div className="fb-meta">
                                                     {e.product && <span className="fb-meta-item">{e.product}</span>}
@@ -153,7 +184,7 @@ export default function Feedback() {
                         &times;
                     </button>
                     <img
-                        src={`/r2/images/feedback/${openEntry.base}-1440.webp`}
+                        src={openEntry.src || `/images/feedback/${openEntry.base}-1440.webp`}
                         alt={altOf(openEntry)}
                         onClick={(e) => e.stopPropagation()}
                     />

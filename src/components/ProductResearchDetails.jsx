@@ -5,21 +5,21 @@ import {
     categoryLabel,
     parseSpec,
     formatMoney,
-    coaForPack,
     productPackFaqs,
+    specSheetRows,
+    specSheetFaqs,
     articleMatchesProduct,
     loadArticles,
     GENERAL_GUIDES,
 } from '../data/productDetails';
 
 /**
- * Product detail sections: identity, pack table, product Q&A, related products
+ * Product detail sections: identity, sample reports, product Q&A, related products
  * and article relations. Every row, price and COA link is derived from the
  * product record itself — nothing is copied into per-product prose.
  */
-export default function ProductResearchDetails({ product, products = [], selectedSpecIndex = 0, onSelectSpec }) {
+export default function ProductResearchDetails({ product, products = [], selectedSpecIndex = 0 }) {
     const details = getProductDetails(product.id);
-    const specs = useMemo(() => (product.specs || []).map((spec) => parseSpec(spec)), [product]);
     const [articles, setArticles] = useState([]);
 
     useEffect(() => {
@@ -54,7 +54,8 @@ export default function ProductResearchDetails({ product, products = [], selecte
 
     const selectedSpec = product.specs?.[selectedSpecIndex];
     const unassignedReports = details?.coa?.filter((report) => report.spec === null) || [];
-    const faqs = productPackFaqs(product, selectedSpec);
+    const identityRows = specSheetRows(product);
+    const faqs = [...productPackFaqs(product, selectedSpec), ...specSheetFaqs(product)];
 
     return (
         <div className="section-container product-research-details">
@@ -77,6 +78,12 @@ export default function ProductResearchDetails({ product, products = [], selecte
                         <dt>Chemical form</dt>
                         <dd>{product.isPowder ? 'Powder' : 'Liquid solution'}</dd>
                     </div>}
+                    {identityRows.map((row) => (
+                        <div key={row.label}>
+                            <dt>{row.label}</dt>
+                            <dd>{row.value}</dd>
+                        </div>
+                    ))}
                     {details?.composition && (
                         <div>
                             <dt>Blend composition</dt>
@@ -99,68 +106,17 @@ export default function ProductResearchDetails({ product, products = [], selecte
                 {details?.identityNote && <p className="identity-note">{details.identityNote}</p>}
             </section>
 
-            <section aria-labelledby="pack-prices">
-                <h2 id="pack-prices">Pack Specifications &amp; Pricing</h2>
-                {specs.length ? (
-                    <div className="product-research-table">
-                        <table>
-                            <caption>
-                                {product.name} box prices in USD.
-                            </caption>
-                            <thead>
-                                <tr>
-                                    <th scope="col">Pack (per vial)</th>
-                                    <th scope="col">Vials per box</th>
-                                    <th scope="col">Total fill</th>
-                                    <th scope="col">Price per box</th>
-                                    <th scope="col">Per vial</th>
-                                    <th scope="col">Per unit of fill</th>
-                                    <th scope="col">Archived sample report</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {specs.map((spec, index) => {
-                                    const coa = coaForPack(details, spec.label);
-                                    const isSelected = index === selectedSpecIndex;
-                                    return (
-                                        <tr key={spec.label || index} className={isSelected ? 'is-selected' : undefined}>
-                                            <th scope="row">
-                                                <button
-                                                    type="button"
-                                                    className="pack-select"
-                                                    onClick={() => onSelectSpec && onSelectSpec(index)}
-                                                    aria-pressed={isSelected}
-                                                    title={`Select the ${spec.label} pack`}
-                                                >
-                                                    {spec.label}
-                                                </button>
-                                            </th>
-                                            <td>{spec.vials ?? '—'}</td>
-                                            <td>{spec.total ? `${spec.total} ${spec.unit}` : '—'}</td>
-                                            <td><strong>{formatMoney(spec.price)}</strong></td>
-                                            <td>{spec.perVial ? formatMoney(spec.perVial) : '—'}</td>
-                                            <td>{spec.perUnit != null ? `${formatMoney(spec.perUnit, spec.unit === 'IU' ? 4 : 2)} / ${spec.unit}` : '—'}</td>
-                                            <td>
-                                                {coa
-                                                    ? <a href={coa.url} target="_blank" rel="noopener noreferrer">{coa.label} (PDF)</a>
-                                                    : <span className="muted">Ask QA by lot</span>}
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                    </div>
-                ) : (
-                    <p>No pack data is listed for this product yet. Contact the team for a quotation.</p>
-                )}
-                {unassignedReports.map((report) => (
-                    <p className="identity-note" key={report.url}>
-                        <a href={report.url} target="_blank" rel="noopener noreferrer">{report.label} (PDF)</a>
-                        {' · Nominal pack size unspecified in the report.'}
-                    </p>
-                ))}
-            </section>
+            {unassignedReports.length > 0 && (
+                <section aria-labelledby="archived-sample-reports">
+                    <h2 id="archived-sample-reports">Archived Sample Reports</h2>
+                    {unassignedReports.map((report) => (
+                        <p className="identity-note" key={report.url}>
+                            <a href={report.url} target="_blank" rel="noopener noreferrer">{report.label} (PDF)</a>
+                            {' · Nominal pack size unspecified in the report.'}
+                        </p>
+                    ))}
+                </section>
+            )}
 
             <section aria-labelledby="product-faq">
                 <h2 id="product-faq">{product.name} FAQ</h2>

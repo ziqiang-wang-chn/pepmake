@@ -1,3 +1,4 @@
+import { PressMarquee } from '../components/PressMarquee';
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import '../styles/pages/blog.css';
@@ -194,18 +195,37 @@ const safeParseJson = (value) => {
     }
 };
 
+const articleLanguageNames = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch' };
+
+function ArticleLanguages({ locale, slug, versions = ['en'] }) {
+    return <nav className="article-languages" aria-label="Article languages">
+        {Object.entries(articleLanguageNames).map(([code, label]) => {
+            if (!versions.includes(code)) return <span key={code} aria-disabled="true" lang={code}>{label}</span>;
+            const url = (code === 'en' ? '' : '/' + code) + '/blog' + (slug ? '/' + encodeURIComponent(slug) : '');
+            return <a key={code} href={url} aria-current={code === locale ? 'page' : undefined} lang={code}>{label}</a>;
+        })}
+    </nav>;
+}
+
 export default function Blog() {
     const { t } = useI18n();
+    const locale = location.pathname.match(/^\/(es|fr|de)\/blog(?:\/|$)/)?.[1] || 'en';
+    const blogPath = (locale === 'en' ? '' : '/' + locale) + '/blog';
     const [searchParams, setSearchParams] = useSearchParams();
     const { slug: slugParam } = useParams();
-    const [articles, setArticles] = useState([]);
+    const [articles, setArticles] = useState(() => {
+        const data = document.getElementById('pepmake-article-snapshot')?.textContent;
+        const article = locale === 'en' && data && safeParseJson(data);
+        return article?.slug && article.content ? [article] : [];
+    });
     const [loadingArticles, setLoadingArticles] = useState(true);
-    const [selectedSlug, setSelectedSlug] = useState(null);
+    const selectedSlug = searchParams.get('slug') || slugParam || null;
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [toastMessage, setToastMessage] = useState('');
     const [lightboxImage, setLightboxImage] = useState(null);
     const [articleRetryTick, setArticleRetryTick] = useState(0);
+    const [missingArticle, setMissingArticle] = useState(false);
 
     // --- Blog list pagination ---
     const ARTICLES_PER_PAGE = 9;
@@ -243,7 +263,7 @@ export default function Blog() {
         const fetchD1Articles = async () => {
             setLoadingArticles(true);
             try {
-                const res = await fetch('/api/articles');
+                const res = await fetch('/api/articles?locale=' + locale);
                 const data = await res.json();
                 if (data.success && Array.isArray(data.articles)) {
                     const formatted = data.articles.map(a => ({
@@ -273,7 +293,7 @@ export default function Blog() {
                         const merged = formatted.map(f => {
                             const existing = prevBySlug.get(f.slug);
                             if (existing && existing.content) {
-                                return { ...f, content: existing.content, faq: existing.faq && existing.faq.length ? existing.faq : f.faq };
+                                return { ...f, ...existing };
                             }
                             return f;
                         });
@@ -281,11 +301,11 @@ export default function Blog() {
                         return [...merged, ...prev.filter(item => item.content && !listed.has(item.slug))];
                     });
                 } else {
-                    setArticles(prev => (prev && prev.length ? prev : ARTICLES_DATABASE));
+                    setArticles(prev => (prev && prev.length ? prev : locale === 'en' ? ARTICLES_DATABASE : []));
                 }
             } catch (e) {
                 console.warn('[Blog] D1 API fetch failed, using fallback articles:', e);
-                setArticles(prev => (prev && prev.length ? prev : ARTICLES_DATABASE));
+                setArticles(prev => (prev && prev.length ? prev : locale === 'en' ? ARTICLES_DATABASE : []));
             } finally {
                 setLoadingArticles(false);
             }
@@ -296,16 +316,20 @@ export default function Blog() {
     // Fetch specific full article content when selecting a slug
     useEffect(() => {
         if (!selectedSlug) return;
+        setMissingArticle(false);
         const fetchSingleArticle = async (retries = 3) => {
             try {
-                const res = await fetch(`/api/articles?slug=${encodeURIComponent(selectedSlug)}`);
-                if (res.status === 404) return;
+                const res = await fetch(`/api/articles?locale=${locale}&slug=${encodeURIComponent(selectedSlug)}`);
+                if (res.status === 404) {
+                    setMissingArticle(true);
+                    return;
+                }
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success && data.article && data.article.content) {
                     const a = data.article;
                     if (a.slug !== selectedSlug) {
-                        window.location.replace("/blog/" + encodeURIComponent(a.slug));
+                        window.location.replace(blogPath + "/" + encodeURIComponent(a.slug));
                         return;
                     }
                     setArticles(prev => {
@@ -320,6 +344,8 @@ export default function Blog() {
                             coverAlt: a.cover_alt,
                             indexable: a.indexable !== 0,
                             content: a.content,
+                            versions: a.versions,
+                            sourceHeadingIds: a.heading_ids,
                             category: a.category || 'Peptide Science',
                             author: a.author,
                             authorRole: a.author_role,
@@ -349,43 +375,11 @@ export default function Blog() {
         fetchSingleArticle();
     }, [selectedSlug, articleRetryTick]);
 
-    // Parse URL slug parameter on mount / URL change
-    useEffect(() => {
-        const slug = searchParams.get('slug') || slugParam || null;
-        setSelectedSlug(slug || null);
-    }, [searchParams, slugParam]);
-
     // SEO Injection
     useEffect(() => {
         const activeArticle = articles.find(a => a.slug === selectedSlug);
 
         if (activeArticle) {
-            document.title = `${activeArticle.seoTitle || activeArticle.title} | PEPMAKE`;
-
-            const updateMetaTag = (attrName, attrValue, content) => {
-                let element = document.querySelector(`meta[${attrName}="${attrValue}"]`);
-                if (!element) {
-                    element = document.createElement('meta');
-                    element.setAttribute(attrName, attrValue);
-                    document.head.appendChild(element);
-                }
-                element.setAttribute('content', content);
-            };
-
-            updateMetaTag('name', 'description', activeArticle.excerpt);
-            if (activeArticle.seoKeywords) {
-                updateMetaTag('name', 'keywords', activeArticle.seoKeywords);
-            } else {
-                document.querySelector('meta[name="keywords"]')?.remove();
-            }
-            updateMetaTag('property', 'og:title', document.title);
-            updateMetaTag('property', 'og:description', activeArticle.excerpt);
-            updateMetaTag('property', 'og:image', activeArticle.image);
-            updateMetaTag('property', 'og:type', 'article');
-            updateMetaTag('name', 'twitter:card', 'summary_large_image');
-            updateMetaTag('name', 'twitter:title', document.title);
-            updateMetaTag('name', 'twitter:description', activeArticle.excerpt);
-
             let scriptJsonLd = document.getElementById('jsonld-article-schema');
             if (!scriptJsonLd) {
                 scriptJsonLd = document.createElement('script');
@@ -397,6 +391,8 @@ export default function Blog() {
             const schemaData = {
                 '@context': 'https://schema.org',
                 '@type': 'BlogPosting',
+                'inLanguage': locale,
+                'mainEntityOfPage': 'https://pepmake.com' + blogPath + '/' + encodeURIComponent(activeArticle.slug),
                 'headline': activeArticle.title,
                 'description': activeArticle.excerpt,
                 'image': [activeArticle.image],
@@ -432,8 +428,8 @@ export default function Blog() {
                 '@type': 'BreadcrumbList',
                 'itemListElement': [
                     { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pepmake.com/' },
-                    { '@type': 'ListItem', 'position': 2, 'name': 'Research Library', 'item': 'https://pepmake.com/blog' },
-                    { '@type': 'ListItem', 'position': 3, 'name': activeArticle.title, 'item': `https://pepmake.com/blog/${activeArticle.slug}` }
+                    { '@type': 'ListItem', 'position': 2, 'name': t('blog.listTitle'), 'item': 'https://pepmake.com' + blogPath },
+                    { '@type': 'ListItem', 'position': 3, 'name': activeArticle.title, 'item': 'https://pepmake.com' + blogPath + '/' + encodeURIComponent(activeArticle.slug) }
                 ]
             });
 
@@ -461,15 +457,6 @@ export default function Blog() {
             }
 
         } else {
-            document.title = t('blog.listTitle') + ' | PEPMAKE';
-            let metaDesc = document.querySelector('meta[name="description"]');
-            if (!metaDesc) {
-                metaDesc = document.createElement('meta');
-                metaDesc.setAttribute('name', 'description');
-                document.head.appendChild(metaDesc);
-            }
-            metaDesc.setAttribute('content', t('blog.listDesc'));
-
             const scriptJsonLd = document.getElementById('jsonld-article-schema');
             if (scriptJsonLd) scriptJsonLd.remove();
             const breadcrumbScript = document.getElementById('jsonld-breadcrumb-schema');
@@ -478,13 +465,16 @@ export default function Blog() {
             if (faqScript) faqScript.remove();
         }
 
-        window.scrollTo(0, 0);
-        return () => {
-            document.querySelector('meta[name="keywords"]')?.remove();
-        };
-    }, [selectedSlug, articles, t]);
+    }, [selectedSlug, articles]);
+
+    useEffect(() => { window.scrollTo(0, 0); }, [selectedSlug]);
 
     const activeArticle = articles.find(a => a.slug === selectedSlug);
+    const pageTitle = (activeArticle?.seoTitle || activeArticle?.title || t('blog.listTitle')) + ' | PEPMAKE';
+    const pageDescription = activeArticle?.excerpt || t('blog.listDesc');
+    useEffect(() => {
+        if (window.__PEPMAKE_PRERENDER__) window.__PEPMAKE_ARTICLE__ = activeArticle;
+    }, [activeArticle]);
 const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides", 'GLP-1 & Metabolic Research', 'Tissue Repair Research', 'Longevity & Cellular Research', 'Skin & Dermal Research'];
 
     const filteredArticles = articles.filter(art => {
@@ -503,6 +493,22 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
     return (
         <div style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh', position: 'relative', overflowX: 'hidden' }}>
             
+            <Helmet>
+                <title>{pageTitle}</title>
+                {activeArticle?.versions && activeArticle.indexable && [...activeArticle.versions, 'x-default'].map(code =>
+                    <link key={code} rel="alternate" hreflang={code}
+                        href={'https://pepmake.com' + (['en', 'x-default'].includes(code) ? '' : '/' + code) + '/blog/' + encodeURIComponent(activeArticle.slug)} />)}
+                <meta name="description" content={pageDescription} />
+                {activeArticle?.seoKeywords && <meta name="keywords" content={activeArticle.seoKeywords} />}
+                <meta property="og:title" content={pageTitle} />
+                <meta property="og:description" content={pageDescription} />
+                <meta name="twitter:title" content={pageTitle} />
+                <meta name="twitter:description" content={pageDescription} />
+                {activeArticle && <meta property="og:type" content="article" />}
+                {activeArticle?.image && <meta property="og:image" content={activeArticle.image} />}
+                {activeArticle?.image && <meta name="twitter:image" content={activeArticle.image} />}
+            </Helmet>
+
             {/* TOAST NOTIFICATION BADGE */}
             {toastMessage && (
                 <div 
@@ -537,7 +543,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                         <div className="section-container">
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' }}>
                                 <Link
-                                    to="/blog"
+                                    to={blogPath}
                                     className="page-eyebrow"
                                     style={{ textDecoration: 'none' }}
                                 >
@@ -547,6 +553,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             </div>
 
                             <h1 className="page-title">{activeArticle.title}</h1>
+                            <ArticleLanguages locale={locale} slug={activeArticle.slug} versions={activeArticle.versions} />
 
                             <div className="meta-row" style={{ justifyContent: 'center', borderBottom: 'none', paddingBottom: 0, marginTop: '18px' }}>
                                 <strong>{activeArticle.author}</strong>
@@ -584,7 +591,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             src={activeArticle.image}
                             alt={activeArticle.coverAlt ?? activeArticle.title}
                             className="article-card-cover"
-                            style={{ width: '100%', maxHeight: '420px', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
+                            style={{ width: '100%', aspectRatio: '2 / 1', maxHeight: '420px', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
                             onClick={() => setLightboxImage(activeArticle.image)}
                         />
                     </div>
@@ -593,7 +600,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                     {/* Article Markdown Main Content */}
                     <article className="markdown-article-body prose" style={{ margin: '0 auto' }}>
                         {activeArticle.content ? (
-                            <SimpleMarkdownRenderer content={activeArticle.content} />
+                            <SimpleMarkdownRenderer content={activeArticle.content} sourceHeadingIds={activeArticle.sourceHeadingIds} />
                         ) : (
                             <div style={{ textAlign: 'center', padding: '40px 20px' }}>
                                 <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '10px' }}>
@@ -623,7 +630,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             <section className="card" style={{ marginTop: '32px', padding: '24px' }}>
                                 <h2>Related Research</h2>
                                 <ul>{related.map(article => (
-                                    <li key={article.slug}><Link to={'/blog/' + encodeURIComponent(article.slug)}>{article.title}</Link></li>
+                                    <li key={article.slug}><Link to={blogPath + '/' + encodeURIComponent(article.slug)}>{article.title}</Link></li>
                                 ))}</ul>
                             </section>
                         );
@@ -644,6 +651,14 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                         </div>
                     </section>
                 </div>
+            ) : selectedSlug ? (
+                <section className="section-container section-y" aria-live="polite">
+                    <p>{t(missingArticle ? 'blog.versionUnavailable' : 'blog.loading')}</p>
+                    {missingArticle ? <a href={blogPath}>{t('blog.back')}</a> :
+                        <button type="button" className="btn btn-secondary" onClick={() => setArticleRetryTick(tick => tick + 1)}>
+                            {t('blog.retry')}
+                        </button>}
+                </section>
             ) : (
 
                 /* VIEW 2: ARTICLES CATALOG LIST VIEW */
@@ -656,8 +671,11 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             </span>
                             <h1 className="page-title">{t('blog.listTitle')}</h1>
                             <p className="page-subtitle">{t('blog.listSubtitle')}</p>
+                            <ArticleLanguages locale={locale} versions={Object.keys(articleLanguageNames)} />
                         </div>
                     </section>
+
+                    <PressMarquee />
 
                     <section className="section-y">
                     <div className="section-container">
@@ -747,7 +765,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                                 <span>{art.readTime}</span>
                                             </div>
                                             <h2 className="blog-article-title">
-                                                <Link to={`/blog/${encodeURIComponent(art.slug)}`}>
+                                                <Link to={`${blogPath}/${encodeURIComponent(art.slug)}`}>
                                                     {art.title}
                                                 </Link>
                                             </h2>
@@ -773,7 +791,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
                                             {/* Article Action Footer */}
                                             <div className="blog-article-footer">
-                                                <Link to={`/blog/${encodeURIComponent(art.slug)}`}>
+                                                <Link to={`${blogPath}/${encodeURIComponent(art.slug)}`}>
                                                     Read Article &rarr;
                                                 </Link>
                                             </div>
