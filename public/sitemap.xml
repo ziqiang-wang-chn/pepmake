@@ -2,6 +2,2011 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
   <url>
+    <loc>https://pepmake.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/products" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/products" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/products" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/products" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/products" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/products" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/products</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/products" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/products" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/products" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/products" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/products" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/products" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/products</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/products" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/products" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/products" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/products" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/products" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/products" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/products</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/products" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/products" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/products" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/products" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/products" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/products" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/products</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/products" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/products" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/products" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/products" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/products" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/products" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/custom</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/custom" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/custom" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/custom" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/custom" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/custom" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/custom" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/custom</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/custom" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/custom" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/custom" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/custom" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/custom" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/custom" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/custom</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/custom" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/custom" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/custom" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/custom" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/custom" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/custom" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/custom</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/custom" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/custom" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/custom" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/custom" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/custom" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/custom" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/custom</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/custom" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/custom" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/custom" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/custom" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/custom" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/custom" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/quality</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/quality" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/quality" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/quality" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/quality" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/quality" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/quality" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/quality</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/quality" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/quality" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/quality" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/quality" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/quality" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/quality" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/quality</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/quality" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/quality" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/quality" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/quality" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/quality" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/quality" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/quality</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/quality" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/quality" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/quality" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/quality" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/quality" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/quality" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/quality</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/quality" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/quality" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/quality" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/quality" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/quality" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/quality" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/blog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/blog" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/blog" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/blog" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/blog" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/blog" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/blog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/blog" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/blog" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/blog" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/blog" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/blog" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/blog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/blog" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/blog" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/blog" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/blog" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/blog" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/blog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/blog" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/blog" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/blog" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/blog" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/blog" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/blog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/blog" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/blog" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/blog" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/blog" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/blog" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/faq" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/faq" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/faq" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/faq" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/faq" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/faq" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/faq" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/faq" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/faq" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/faq" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/faq" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/faq" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/faq" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/faq" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/faq" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/faq" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/faq" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/faq" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/faq" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/faq" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/faq" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/faq" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/faq" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/faq" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/faq" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/faq" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/faq" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/faq" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/faq" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/faq" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/contact" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/contact" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/contact" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/contact" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/contact" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/contact" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/contact" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/contact" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/contact" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/contact" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/contact" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/contact" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/contact" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/contact" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/contact" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/contact" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/about" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/about" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/about" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/about" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/about" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/about" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/about" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/about" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/about" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/about" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/about" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/about" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/about" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/about" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/about" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/about" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/about" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/about" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/about" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/about" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/about" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/about" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/about" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/about" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/about" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/signup" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/signup" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/signup" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/signup" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/signup" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/signup" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/signup" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/signup" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/signup" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/signup" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/signup" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/signup" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/signup" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/signup" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/signup" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/signup" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/signup" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/signup" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/signup" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/signup" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/signup" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/signup" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/signup" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/signup" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/signup" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/signup" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/signup" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/signup" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/signup" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/signup" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/partner</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/partner" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/partner" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/partner" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/partner" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/partner" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/partner" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/partner</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/partner" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/partner" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/partner" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/partner" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/partner" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/partner" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/partner</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/partner" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/partner" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/partner" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/partner" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/partner" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/partner" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/partner</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/partner" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/partner" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/partner" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/partner" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/partner" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/partner" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/partner</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/partner" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/partner" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/partner" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/partner" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/partner" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/partner" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/terms" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/terms" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/terms" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/terms" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/terms" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/terms" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/terms" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/terms" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/terms" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/terms" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/terms" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/terms" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/terms" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/terms" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/terms" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/terms" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/terms" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/terms" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/terms" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/terms" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/privacy" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/privacy" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/privacy" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/privacy" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/privacy" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/privacy" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/privacy" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/privacy" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/privacy" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/privacy" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/privacy" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/privacy" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/shipping</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/shipping" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/shipping" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/shipping" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/shipping" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/shipping" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/shipping" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/shipping</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/shipping" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/shipping" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/shipping" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/shipping" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/shipping" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/shipping" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/shipping</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/shipping" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/shipping" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/shipping" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/shipping" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/shipping" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/shipping" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/shipping</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/shipping" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/shipping" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/shipping" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/shipping" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/shipping" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/shipping" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/shipping</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/shipping" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/shipping" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/shipping" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/shipping" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/shipping" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/shipping" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/after-sales</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/after-sales" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/after-sales" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/after-sales" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/after-sales" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/after-sales" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/after-sales" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/after-sales</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/after-sales" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/after-sales" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/after-sales" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/after-sales" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/after-sales" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/after-sales" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/after-sales</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/after-sales" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/after-sales" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/after-sales" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/after-sales" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/after-sales" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/after-sales" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/after-sales</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/after-sales" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/after-sales" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/after-sales" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/after-sales" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/after-sales" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/after-sales" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/after-sales</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/after-sales" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/after-sales" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/after-sales" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/after-sales" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/after-sales" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/after-sales" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/feedback</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/feedback" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/feedback" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/feedback" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/feedback" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/feedback" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/feedback" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/feedback</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/feedback" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/feedback" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/feedback" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/feedback" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/feedback" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/feedback" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/feedback</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/feedback" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/feedback" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/feedback" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/feedback" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/feedback" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/feedback" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/feedback</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/feedback" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/feedback" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/feedback" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/feedback" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/feedback" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/feedback" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/feedback</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/feedback" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/feedback" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/feedback" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/feedback" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/feedback" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/feedback" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/antimicrobial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/antimicrobial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/antimicrobial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/antimicrobial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/antimicrobial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/antimicrobial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/antimicrobial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/antimicrobial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/antimicrobial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/antimicrobial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/antimicrobial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/antioxidant-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/antioxidant-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/antioxidant-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/antioxidant-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/antioxidant-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/antioxidant-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/antioxidant-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/antioxidant-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/antioxidant-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/antioxidant-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/antioxidant-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/copper-peptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/copper-peptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/copper-peptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/copper-peptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/copper-peptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/copper-peptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/copper-peptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/copper-peptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/copper-peptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/copper-peptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/copper-peptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/dermal-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/dermal-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/dermal-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/dermal-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/dermal-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/dermal-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/dermal-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/dermal-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/dermal-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/dermal-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/dermal-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/glp-1-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/glp-1-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/glp-1-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/glp-1-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/glp-1-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/glp-1-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/glp-1-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/glp-1-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/glp-1-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/glp-1-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/glp-1-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/growth-hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/growth-hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/growth-hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/growth-hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/growth-hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/growth-hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/growth-hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/growth-hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/growth-hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/growth-hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/growth-hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/hormone-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/hormone-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/hormone-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/lab-supplies</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/lab-supplies" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/lab-supplies</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/lab-supplies" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/lab-supplies</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/lab-supplies" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/lab-supplies</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/lab-supplies" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/lab-supplies</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/lab-supplies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/lab-supplies" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/longevity-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/longevity-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/longevity-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/longevity-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/longevity-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/longevity-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/longevity-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/longevity-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/longevity-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/longevity-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/longevity-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/melanocortin-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/melanocortin-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/melanocortin-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/melanocortin-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/melanocortin-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/melanocortin-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/melanocortin-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/melanocortin-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/melanocortin-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/melanocortin-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/melanocortin-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/metabolic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/metabolic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/metabolic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/metabolic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/metabolic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/metabolic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/metabolic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/metabolic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/metabolic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/metabolic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/metabolic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/mitochondrial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/mitochondrial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/mitochondrial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/mitochondrial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/mitochondrial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/mitochondrial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/mitochondrial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/mitochondrial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/mitochondrial-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/mitochondrial-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/mitochondrial-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/neuropeptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/neuropeptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/neuropeptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/neuropeptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/neuropeptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/neuropeptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/neuropeptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/neuropeptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/neuropeptide-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/neuropeptide-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/neuropeptide-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/nootropic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/nootropic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/nootropic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/nootropic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/nootropic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/nootropic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/nootropic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/nootropic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/nootropic-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/nootropic-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/nootropic-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/research-blends</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/research-blends" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/research-blends</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/research-blends" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/research-blends</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/research-blends" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/research-blends</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/research-blends" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/research-blends</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/research-blends" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/research-blends" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/category/tissue-repair-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/category/tissue-repair-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/es/category/tissue-repair-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/es/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/es/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/es/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/es/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/es/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/es/category/tissue-repair-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/pt/category/tissue-repair-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/pt/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/pt/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/pt/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/pt/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/pt/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/pt/category/tissue-repair-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/fr/category/tissue-repair-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/fr/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/fr/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/fr/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/fr/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/fr/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/fr/category/tissue-repair-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/de/category/tissue-repair-research</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pepmake.com/de/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://pepmake.com/es/de/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://pepmake.com/pt/de/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://pepmake.com/fr/de/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://pepmake.com/de/de/category/tissue-repair-research" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pepmake.com/de/category/tissue-repair-research" />
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/5-amino-1-mq</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/adamax</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/adipotide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/ahk-cu</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/aod-9604</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/ara-290</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/bacteriostatic-water</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/bpc-157</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/bpc-157-plus-tb-500-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/cagrilintide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/cagrilintide-plus-semaglutide-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/cartalax</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/cjc-1295-no-dac</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/cjc-1295-plus-ipamorelin-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/cjc-1295-with-dac</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/cortagen</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/dsip</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/epitalon</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/foxo-4-dri</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/ghk-cu</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/ghrp-2</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/ghrp-6</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/glow-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/glutathione</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/hcg</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/humanin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/igf-1-lr-3</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/ipamorelin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/kisspeptin-10</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/klow-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/kpv</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/ll-37</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/mazdutide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/melanotan-i</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/melanotan-ii</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/mots-c</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/nad-plus</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/oxytocin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/pe-22-28</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/pinealon</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/pt-141</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/retatrutide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/retatrutide-plus-cagrilintide-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/selank</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/semaglutide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/semax</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/semax-plus-selank-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/sermorelin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/snap-8</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/ss-31</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/survodutide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/tb-500</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/tesamorelin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/tesamorelin-plus-ipamorelin-blend</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/thymalin</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/thymosin-alpha-1</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/tirzepatide</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/vesugen</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/vip</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://pepmake.com/products/vitamin-b-12</loc>
+    <lastmod>2026-08-01</lastmod>
+  </url>
+
+  <url>
     <loc>https://pepmake.com/blog/what-is-bpc-157</loc>
     <lastmod>2026-08-03</lastmod>
   </url>

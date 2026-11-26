@@ -157,8 +157,8 @@ export default function CategoryPage() {
                                                 <Link to={productPath}>{t('category.viewProduct')} <span aria-hidden="true">→</span></Link>
                                                 <Link to={productPath + (hasUnassignedReport ? '#archived-sample-reports' : '#batch-documentation')}>
                                                     {hasUnassignedReport
-                                                        ? (es ? 'Informes archivados' : 'Archived reports')
-                                                        : (es ? 'Documentación de lote' : 'Lot documentation')}
+                                                        ? t('category.archivedReports')
+                                                        : t('category.lotDocumentation')}
                                                 </Link>
                                             </div>
                                         </div>
@@ -169,7 +169,7 @@ export default function CategoryPage() {
                     )}
 
                     <div className="catalog-note is-bottom">
-                        {t('common.ruo')}{' '}<Link to={prefix + '/quality#batch-certificates'}>{es ? 'Consultar certificados de análisis por lote' : 'Browse batch certificates of analysis'}</Link>
+                        {t('common.ruo')}{' '}<Link to={prefix + '/quality#batch-certificates'}>{t('category.browseBatchCoa')}</Link>
                     </div>
                 </div>
             </section>

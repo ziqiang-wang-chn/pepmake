@@ -12,6 +12,15 @@ import descriptionsPt from '../../content/product-descriptions.pt.json' with { t
 import descriptionsFr from '../../content/product-descriptions.fr.json' with { type: 'json' };
 import descriptionsDe from '../../content/product-descriptions.de.json' with { type: 'json' };
 
+/** Per-locale product short descriptions; English is the fallback. */
+const LOCALIZED_DESCRIPTIONS = {
+    en: descriptions,
+    es: descriptionsEs,
+    pt: descriptionsPt,
+    fr: descriptionsFr,
+    de: descriptionsDe,
+};
+
 const CHEMICAL_LABELS = {
     en: { supply: 'Laboratory Consumable', blend: 'Pre-measured Research Blend', compound: 'Research Compound' },
     es: { supply: 'Consumible de laboratorio', blend: 'Mezcla de investigación pre-medida', compound: 'Compuesto de investigación' },

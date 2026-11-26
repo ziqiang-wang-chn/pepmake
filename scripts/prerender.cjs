@@ -24,6 +24,14 @@ const { createHash } = require('node:crypto');
 const ROUTES = [];
 const outDir = process.env.PRERENDER_OUT_DIR || 'dist';
 
+// Locale implied by the URL prefix → value React writes to <html lang>.
+const LOCALE_LANGS = { en: 'en', es: 'es', pt: 'pt-BR', fr: 'fr', de: 'de' };
+
+function routeLocale(route) {
+    const prefix = route.match(/^(es|pt|fr|de)(?:\/|$)/);
+    return prefix ? prefix[1] : 'en';
+}
+
 function collectRoutes() {
     const xml = fs.readFileSync('public/sitemap.xml', 'utf8');
     const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
@@ -52,6 +60,10 @@ async function main() {
     const baseUrl = (process.env.PRERENDER_BASE_URL || 'https://pepmake.com').replace(/\/+$/, '');
     const delayMs = Number(process.env.PRERENDER_DELAY_MS || 1500);
     const channel = process.env.PRERENDER_CHROME_CHANNEL || 'chrome';
+    // Local verification against a reduced dataset: detail URLs that the local
+    // catalogue does not know (404) are reported and skipped instead of aborting.
+    const skipUnavailable = process.env.PRERENDER_SKIP_UNAVAILABLE === '1';
+    const DETAIL_ROUTE = /^(?:(?:es|pt|fr|de)\/)?(?:products|category)\/[^/]+$/;
 
     const browser = await chromium.launch({ headless: true, channel });
     // Ask the live Worker to skip its existing snapshots so this run captures the
@@ -73,19 +85,63 @@ async function main() {
     });
 
     let done = 0;
+    const produced = [];
+    const skipped = [];
+    const failed = [];
     async function renderRoute(page, route) {
         const url = `${baseUrl}/${route === '/' ? '' : route}`;
         try {
             const response = await page.goto(url, { waitUntil: 'load', timeout: 90000 });
-            if (!response?.ok()) throw new Error(`HTTP ${response?.status() || 'unavailable'}`);
-            if (/^blog\/[^/]+$/.test(route)) {
+            if (!response?.ok()) {
+                if (skipUnavailable && DETAIL_ROUTE.test(route) && response?.status() === 404) {
+                    skipped.push(route);
+                    console.warn(`[PRERENDER] ${route}: HTTP 404 on this dataset — snapshot skipped`);
+                    return true;
+                }
+                throw new Error(`HTTP ${response?.status() || 'unavailable'}`);
+            }
+            // Wait until React has applied the language implied by the URL prefix
+            // (pt uses the pt-BR tag), otherwise a slow switch would bake the
+            // previous locale into the snapshot.
+            const expectedLang = LOCALE_LANGS[routeLocale(route)];
+            await page.waitForFunction(
+                lang => document.documentElement.lang === lang,
+                expectedLang,
+                { timeout: 15000 },
+            );
+            if (/^(?:(?:es|pt|fr|de)\/)?blog\/[^/]+$/.test(route)) {
                 await page.waitForFunction(() => Boolean(window.__PEPMAKE_ARTICLE__?.content), null, { timeout: 15000 });
-            } else if (/^(?:es\/)?blog$/.test(route)) {
+            } else if (/^(?:(?:es|pt|fr|de)\/)?blog$/.test(route)) {
                 await page.locator('.blog-article-card, .blog-empty').first().waitFor({ timeout: 15000 });
-            } else if (/^(?:es\/)?products$/.test(route)) {
-                await page.locator('.product-card').first().waitFor({ timeout: 15000 });
+            } else if (/^(?:(?:es|pt|fr|de)\/)?products$/.test(route) ||
+                /^(?:(?:es|pt|fr|de)\/)?category\/[^/]+$/.test(route)) {
+                try {
+                    await page.locator('.product-card').first().waitFor({ timeout: 15000 });
+                } catch (error) {
+                    if (skipUnavailable && route.includes('/category/')) {
+                        skipped.push(route);
+                        console.warn(`[PRERENDER] ${route}: no products on this dataset — snapshot skipped`);
+                        return true;
+                    }
+                    throw error;
+                }
             } else if (/^products\/[^/]+$/.test(route)) {
-                await page.locator('.detail-product-title').waitFor({ timeout: 15000 });
+                // A sitemap entry can outlive the product it points at (dataset drift
+                // between the published catalogue and the sitemap). Such a URL renders
+                // a "Product unavailable" page: report and skip it instead of failing
+                // the whole run.
+                try {
+                    await page.locator('.detail-product-title').first().waitFor({ timeout: 15000 });
+                } catch {
+                    const unavailable = await page.evaluate(() => Boolean(document.querySelector('h1')) &&
+                        /unavailable/i.test(document.querySelector('h1')?.textContent || ''));
+                    if (unavailable) {
+                        skipped.push(route);
+                        console.warn(`[PRERENDER] ${route}: product no longer exists — snapshot skipped`);
+                        return true;
+                    }
+                    throw new Error('detail title did not render');
+                }
             }
             await page.waitForTimeout(delayMs);
             const html = await page.evaluate(() => {
@@ -126,10 +182,12 @@ async function main() {
             fs.mkdirSync(path.dirname(file), { recursive: true });
             fs.writeFileSync(file, finalHtml);
             done++;
+            produced.push(route);
             console.log(`[${done}/${ROUTES.length}] ${route} (${(finalHtml.length / 1024).toFixed(0)} KB)`);
             return true;
         } catch (err) {
             console.error(`[PRERENDER] ${route}: ${err.message}`);
+            failed.push(route);
             return false;
         }
     }
@@ -148,8 +206,8 @@ async function main() {
         await browser.close();
     }
 
-    if (done !== ROUTES.length) {
-        throw new Error(`Only ${done} of ${ROUTES.length} snapshots were produced.`);
+    if (failed.length) {
+        throw new Error(`${new Set(failed).size} of ${ROUTES.length} snapshots failed: ${[...new Set(failed)].join(', ')}`);
     }
 
     // Generate the route list consumed by functions/_middleware.js
@@ -157,11 +215,14 @@ async function main() {
     const routesSource = `// Auto-generated by scripts/prerender.cjs — do not edit manually.\n` +
         `export const PRERENDER_BUILD = ${JSON.stringify(buildKey)};\n` +
         `export const PRERENDER_ROUTES = new Set([\n` +
-        ROUTES.map(r => `    ${JSON.stringify(r)}`).join(',\n') +
+        produced.map(r => `    ${JSON.stringify(r)}`).join(',\n') +
         `\n]);\n`;
     fs.writeFileSync('functions/_utils/prerender-routes.js', routesSource);
 
-    console.log(`Done: ${done} snapshots, ${ROUTES.length} routes registered.`);
+    if (skipped.length) {
+        console.warn(`Skipped ${skipped.length} route(s) with no live page: ${skipped.join(', ')}`);
+    }
+    console.log(`Done: ${done} snapshots, ${produced.length} routes registered.`);
 }
 
 main().catch(err => { console.error(err); process.exit(1); });

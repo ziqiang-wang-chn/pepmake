@@ -33,11 +33,14 @@ function localePath(locale, pathname) {
 }
 
 function parseEntries(xml) {
+    // Tolerate both shapes: plain <loc><lastmod> entries and already-expanded
+    // entries that carry xhtml:link alternates between <loc> and <lastmod>.
     const entries = [];
-    const re = /<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>\s*)?<\/url>/g;
-    let m;
-    while ((m = re.exec(xml))) {
-        entries.push({ loc: m[1].trim(), lastmod: (m[2] || today).trim() });
+    for (const block of xml.split('<url>').slice(1)) {
+        const loc = block.match(/<loc>([^<]+)<\/loc>/);
+        if (!loc) continue;
+        const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/);
+        entries.push({ loc: loc[1].trim(), lastmod: (lastmod?.[1] || today).trim() });
     }
     return entries;
 }
@@ -108,18 +111,25 @@ for (const entry of articleEntries) {
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n\n${blocks.join('\n\n')}\n\n</urlset>\n`;
 
+const total = staticUrls.length * LOCALES.length + englishOnly.length + articleEntries.length;
 const summary = {
     staticPaths: staticUrls.length,
     locales: LOCALES.length,
     staticUrls: staticUrls.length * LOCALES.length,
+    englishOnly: englishOnly.length,
     articleUrls: articleEntries.length,
-    total: staticUrls.length * LOCALES.length + articleEntries.length,
+    total,
 };
 
 console.log(`static paths: ${summary.staticPaths} x ${summary.locales} locales = ${summary.staticUrls} URLs`);
+console.log(`english-only pages: ${summary.englishOnly} URLs`);
 console.log(`article URLs kept: ${summary.articleUrls}`);
 console.log(`total URLs: ${summary.total}`);
 
-if (CHECK_ONLY) process.exit(0);
+if (CHECK_ONLY) {
+    const inSync = raw.replace(/\r\n/g, '\n') === xml;
+    console.log(inSync ? 'sitemap is up to date with the five-language expansion.' : 'sitemap is OUT OF DATE — run without --check.');
+    process.exit(inSync ? 0 : 1);
+}
 fs.writeFileSync(SITEMAP, xml, 'utf8');
 console.log(`written: ${path.relative(ROOT, SITEMAP)}`);
