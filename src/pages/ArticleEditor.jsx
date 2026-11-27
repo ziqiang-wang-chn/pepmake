@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import SimpleMarkdownRenderer from '../components/SimpleMarkdownRenderer';
+import PublicationDialog from '../components/PublicationDialog';
 import { articleImageUrl, isArticleR2Image } from '../data/articleImages';
 import { downloadArticleImportTemplate, downloadArticleVersions, readArticleBatch } from '../data/articleImport.js';
-import { LOCALE_CODES, TRANSLATED_LOCALES, localizedArticlePath } from '../config/locales';
 import '../styles/pages/blog.css';
 import '../styles/pages/article-editor.css';
 
@@ -135,6 +135,9 @@ function ArticleWorkspace({ onLogout }) {
     const [publicationId, setPublicationId] = useState(() => localStorage.getItem(publicationKey));
     const [pollVersion, refreshPublication] = useState(0);
     const [publication, setPublication] = useState(null);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [dialogDismissed, setDialogDismissed] = useState(false);
+    const [submittingPublication, setSubmittingPublication] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(null);
     const [batchPreview, setBatchPreview] = useState(null);
     const [jobHistory, setJobHistory] = useState([]);
@@ -183,7 +186,10 @@ function ArticleWorkspace({ onLogout }) {
                 if (cancelled) return;
                 setPublication(current);
                 if (current.status === 'published') await refreshList();
-                if (['published', 'failed'].includes(current.status)) return;
+                if (['published', 'failed'].includes(current.status)) {
+                    setSubmittingPublication(false);
+                    return;
+                }
             } catch (problem) {
                 if (!cancelled) setError(problem.message);
             }
@@ -193,18 +199,76 @@ function ArticleWorkspace({ onLogout }) {
         return () => { cancelled = true; clearTimeout(timer); };
     }, [publicationId, pollVersion]);
 
+    // Reopen the dialog automatically when a queued/running task is picked up again
+    // (fresh submit, page reload, or returning from the "background" state).
+    useEffect(() => {
+        if (!publication || dialogDismissed) return;
+        if (['queued', 'ready', 'translating', 'failed'].includes(publication.status)) setDialogOpen(true);
+    }, [publication, dialogDismissed]);
+
+    const publicationRunning = Boolean(publication && ['queued', 'ready', 'translating'].includes(publication.status));
+    const publishLocked = busy || publicationRunning || submittingPublication;
+
+    async function downloadVersions() {
+        try {
+            const { versions } = await requestArticle('?export=' + encodeURIComponent(publicationId));
+            downloadArticleVersions(versions);
+        } catch (problem) { setError(problem.message); }
+    }
+
+    async function retryPublication(scope = 'failed') {
+        setBusy(true);
+        setError('');
+        try {
+            const { publicationId: id } = await requestArticle('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'retry-publication', id: publicationId, scope }),
+            });
+            setPublication(current => ({ ...current, status: 'queued', error: null }));
+            setPublicationId(id);
+            setDialogDismissed(false);
+            refreshPublication(version => version + 1);
+        } catch (problem) { setError(problem.message); }
+        finally { setBusy(false); }
+    }
+
+    async function cancelPublication() {
+        if (!window.confirm('取消后本批不会发布，已完成的其他语言译文保留在任务里。确定取消吗？')) return;
+        setBusy(true);
+        setError('');
+        try {
+            await requestArticle('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'cancel-publication', id: publicationId }),
+            });
+            setPublication(current => ({ ...current, status: 'cancelled', error: '已人工取消' }));
+        } catch (problem) { setError(problem.message); }
+        finally { setBusy(false); }
+    }
+
     async function submitPublication(body) {
         const id = crypto.randomUUID();
         setUploadProgress(0);
+        setSubmittingPublication(true);
+        setDialogDismissed(false);
+        setDialogOpen(true);
         try {
             try {
-                await uploadArticleData({ ...body, publicationId: id }, setUploadProgress);
+                const result = await uploadArticleData({ ...body, publicationId: id }, setUploadProgress);
+                if (result?.publicationId && result.publicationId !== id) {
+                    localStorage.setItem(publicationKey, result.publicationId);
+                    setPublication(null);
+                    setPublicationId(result.publicationId);
+                    return;
+                }
             } catch (problem) {
                 if (!(problem instanceof TypeError)) throw problem;
                 try {
                     await requestArticle('?publication=' + encodeURIComponent(id));
                 } catch {
-                    throw new Error('提交连接中断。可在最近发布任务检查本次是否已受理。');
+                    throw new Error('提交连接中断。可在任务弹框里检查本次是否已受理。');
                 }
             }
             localStorage.setItem(publicationKey, id);
@@ -212,6 +276,7 @@ function ArticleWorkspace({ onLogout }) {
             setPublicationId(id);
         } finally {
             setUploadProgress(null);
+            setSubmittingPublication(false);
         }
     }
 
@@ -429,42 +494,18 @@ function ArticleWorkspace({ onLogout }) {
                         </li>)}</ul>}
                         {gaps?.articles.length > 8 && <p>其余 {gaps.articles.length - 8} 篇见报告文件 reports/article-translation-gaps.json。</p>}
                     </details>
-                    {publicationId && <div aria-live="polite">
-                        <p>{({ queued: publication?.active ? '正在翻译并校验' : '等待后台处理', ready: '正在提交', published: '已发布', failed: '本批未发布，线上保留原版本' })[publication?.status] || '正在读取发布任务'}</p>
-                        {publication?.error && <p role="alert">{publication.error}</p>}
-                        {publication && <p>译文 {publication.items.filter(item => item.locale !== 'en' && item.complete).length} / {publication.items.filter(item => item.locale !== 'en').length}
-                            {' · '}{TRANSLATED_LOCALES.map(code => {
-                                const items = publication.items.filter(item => item.locale === code);
-                                return `${code.toUpperCase()} ${items.filter(item => item.complete).length}/${items.length}`;
-                            }).join(' · ')}</p>}
-                        <details><summary>逐篇查看</summary><ul>{publication?.items.map(item => <li key={item.slug + item.locale}>
-                            {item.slug} · {item.locale.toUpperCase()} · {item.error || (item.complete ? (publication.status === 'published' ? '已发布' : '已暂存') : item.processing ? '正在翻译' : '待处理')}
-                            {item.reviewNotes.length > 0 && <ul>{item.reviewNotes.map((note, index) => <li key={index}>{note}</li>)}</ul>}
-                        </li>)}</ul></details>
-                        {publication?.status === 'published' && <button type="button" onClick={async () => {
-                            try {
-                                const { versions } = await requestArticle('?export=' + encodeURIComponent(publicationId));
-                                downloadArticleVersions(versions);
-                            } catch (problem) { setError(problem.message); }
-                        }}>下载五语 Markdown</button>}
-                        {publication?.status === 'published' && <div className="article-editor-version-links">
-                            <p>已发布的五个版本：</p>
-                            {Array.from(new Set(publication.items.map(item => item.slug))).map(slug => (
-                                <p key={slug}>{LOCALE_CODES.map(code => (
-                                    <a key={code} href={localizedArticlePath(code, slug)} target="_blank" rel="noreferrer">{code.toUpperCase()}</a>
-                                ))}<span> /blog/{slug}</span></p>
-                            ))}
-                        </div>}
-                        {publication?.status === 'failed' && <button type="button" onClick={async () => {
-                            try {
-                                const { publicationId: id } = await requestArticle('', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ action: 'retry-publication', id: publicationId }) });
-                                setPublication(current => ({ ...current, status: 'queued', error: null }));
-                                setPublicationId(id);
-                                refreshPublication(version => version + 1);
-                            } catch (problem) { setError(problem.message); }
-                        }}>重试失败项</button>}
-                    </div>}
+                    {publicationId && !dialogOpen && (
+                        <button type="button" className="article-editor-taskbar" onClick={() => {
+                            setDialogDismissed(false);
+                            setDialogOpen(true);
+                        }}>
+                            {publicationRunning ? '发布任务进行中：' : publication?.status === 'failed' ? '发布失败，待处理：' : '查看最近任务：'}
+                            {publication
+                                ? `${publication.items.filter(item => item.complete).length}/${publication.items.length} 项`
+                                : '读取中…'}
+                            <span>打开进度弹框</span>
+                        </button>
+                    )}
                     <button type="button" className="btn btn-outline" disabled={busy} onClick={onLogout}>退出登录</button>
                     <button type="button" className="btn btn-outline" disabled={busy} onClick={() => {
                         load(empty);
@@ -553,7 +594,9 @@ function ArticleWorkspace({ onLogout }) {
                         {draft.published_at && <p>发布时间 <time dateTime={draft.published_at}>{draft.published_at}</time></p>}
                         <div className="article-editor-actions">
                             {!draft.is_published && <button className="btn btn-outline" type="submit" value="save">保存草稿</button>}
-                            <button className="btn btn-primary" type="submit" value="publish">提交五语发布（生成 ES / PT / FR / DE 译文）</button>
+                            <button className="btn btn-primary" type="submit" value="publish" disabled={publishLocked}>
+                                {publicationRunning ? '正在发布…' : '提交五语发布（生成 ES / PT / FR / DE 译文）'}
+                            </button>
                             {!!draft.is_published && <a href={'/blog/' + encodeURIComponent(draft.slug)} className="btn btn-primary">查看文章</a>}
                             {!!draft.id && <button className="btn btn-outline article-editor-delete" type="button" onClick={remove}>删除文章</button>}
                         </div>
@@ -562,6 +605,17 @@ function ArticleWorkspace({ onLogout }) {
                     {error && <p role="alert">{error}</p>}
                 </form>
             </section>
+            {dialogOpen && (
+                <PublicationDialog
+                    publication={publication}
+                    publicationId={publicationId}
+                    busy={busy}
+                    onBackground={() => { setDialogOpen(false); setDialogDismissed(true); }}
+                    onRetry={retryPublication}
+                    onCancel={cancelPublication}
+                    onDownload={downloadVersions}
+                />
+            )}
         </>
     );
 }

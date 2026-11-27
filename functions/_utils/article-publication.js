@@ -1,5 +1,4 @@
-import { articleTranslationModel, articleTranslationPromptVersion, translateArticle, translationLocales } from './article-translation.js';
-import { articleImageUrl, isArticleR2Image } from '../../src/data/articleImages.js';
+import { articleTranslationModel, articleTranslationPromptVersion, summarizeEnglishArticle, translateArticle, translationLocales } from './article-translation.js';import { articleImageUrl, isArticleR2Image } from '../../src/data/articleImages.js';
 import { articleMarkdownStructure } from './article-markdown.js';
 
 export async function validatePublication(db, articles) {
@@ -67,6 +66,11 @@ export async function validatePublication(db, articles) {
 
 export async function stagePublication(db, id, articles) {
     const snapshots = await validatePublication(db, articles);
+    await stageValidatedPublication(db, id, snapshots);
+    return snapshots;
+}
+
+export async function stageValidatedPublication(db, id, snapshots) {
     const locales = ['en', ...Object.keys(translationLocales)];
     await db.batch([
         db.prepare("INSERT INTO article_publications (id, status) VALUES (?, 'queued')").bind(id),
@@ -76,6 +80,22 @@ export async function stagePublication(db, id, articles) {
             FROM json_each(?) AS source CROSS JOIN json_each(?) AS locales`)
             .bind(id, JSON.stringify(snapshots), JSON.stringify(locales)),
     ]);
+}
+
+export async function preparePublicationExcerpt(env, id, slug) {
+    const source = await env.DB.prepare(`SELECT content_json FROM article_publication_items
+        WHERE publication_id = ? AND slug = ? AND locale = 'en'`).bind(id, slug).first();
+    if (!source) throw new Error(slug + ' 缺少英文原稿');
+    const article = JSON.parse(source.content_json);
+    if (article.excerpt?.trim()) return;
+    try {
+        article.excerpt = await summarizeEnglishArticle(env, article);
+        await env.DB.prepare(`UPDATE article_publication_items SET content_json = ?
+            WHERE publication_id = ? AND slug = ? AND locale = 'en' AND content_json = ?`)
+            .bind(JSON.stringify(article), id, slug, source.content_json).run();
+    } catch (error) {
+        throw new Error(slug + ' 英文摘要生成失败：' + error.message);
+    }
 }
 
 export async function translatePublicationItem(env, id, slug, locale) {
@@ -94,11 +114,64 @@ export async function translatePublicationItem(env, id, slug, locale) {
             WHERE publication_id = ? AND slug = ? AND locale = ? AND content_json IS NULL`)
             .bind(JSON.stringify(result), articleTranslationPromptVersion, articleTranslationModel(env), id, slug, locale).run();
     } catch (error) {
+        // Persist a structured reason, not a bare sentence: the dialog shows the code,
+        // the offending numbers/FAQ entry and whether a repair pass was attempted.
+        const payload = JSON.stringify({
+            code: error.code || 'TRANSLATION_FAILED',
+            message: error.message || '译文生成失败',
+            detail: error.detail || {},
+            attempts: error.detail?.attempts ?? null,
+        });
         await env.DB.prepare(`UPDATE article_publication_items SET error = ?
             WHERE publication_id = ? AND slug = ? AND locale = ? AND content_json IS NULL`)
-            .bind(error.message, id, slug, locale).run();
+            .bind(payload, id, slug, locale).run();
         throw error;
     }
+}
+
+function decodeItemError(raw) {
+    if (!raw) return { error: null, errorInfo: null };
+    if (!raw.startsWith('{')) return { error: raw, errorInfo: { code: 'LEGACY', message: raw } };
+    try {
+        const parsed = JSON.parse(raw);
+        return { error: parsed.message || raw, errorInfo: parsed };
+    } catch {
+        return { error: raw, errorInfo: { code: 'LEGACY', message: raw } };
+    }
+}
+
+const fingerprintFields = ['title', 'content', 'excerpt', 'cover_image', 'cover_alt', 'search_description',
+    'seo_title', 'seo_keywords', 'faq_json', 'indexable'];
+
+/** Stable identity of an English draft, used to avoid starting a duplicate publication. */
+export function englishFingerprint(article) {
+    return JSON.stringify(Object.fromEntries(fingerprintFields.map(field => [field, article?.[field] ?? null])));
+}
+
+/**
+ * A publish request for the exact same English draft that is already queued or
+ * running must join that task instead of creating a second one.
+ */
+export async function findReusablePublication(db, snapshots) {
+    const { results } = await db.prepare(`SELECT publication.id, item.slug, item.content_json
+        FROM article_publications AS publication
+        JOIN article_publication_items AS item ON item.publication_id = publication.id
+        WHERE item.locale = 'en' AND publication.status IN ('queued', 'ready', 'translating')`)
+        .all();
+    const active = new Map();
+    for (const row of results) {
+        if (!active.has(row.id)) active.set(row.id, new Map());
+        try {
+            active.get(row.id).set(row.slug, englishFingerprint(JSON.parse(row.content_json)));
+        } catch {
+            // A corrupt row should never block a new publication.
+        }
+    }
+    for (const [id, fingerprints] of active) {
+        const matches = snapshots.every(snapshot => fingerprints.get(snapshot.slug) === englishFingerprint(snapshot));
+        if (matches && fingerprints.size === snapshots.length) return id;
+    }
+    return null;
 }
 
 export async function publicationProgress(db, id) {
@@ -109,8 +182,14 @@ export async function publicationProgress(db, id) {
         CASE WHEN locale <> 'en' THEN json_extract(content_json, '$.review_notes') END AS review_notes
         FROM article_publication_items WHERE publication_id = ? ORDER BY slug, locale`).bind(id).all();
     const active = publication.status === 'queued' && publication.lease_until > Date.now() / 1000;
-    return { ...publication, active, items: results.map(({ review_notes, ...item }) => ({
-        ...item, processing: active && !item.complete && !item.error && !!item.started_at,
-        reviewNotes: review_notes ? JSON.parse(review_notes) : [],
-    })) };
+    return { ...publication, active, items: results.map(({ review_notes, error, ...item }) => {
+        const { error: cleaned, errorInfo } = decodeItemError(error);
+        return {
+            ...item,
+            error: cleaned,
+            errorInfo,
+            processing: active && !item.complete && !errorInfo && !!item.started_at,
+            reviewNotes: review_notes ? JSON.parse(review_notes) : [],
+        };
+    }) };
 }

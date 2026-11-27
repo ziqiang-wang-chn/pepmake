@@ -1,7 +1,7 @@
 import { jsonResponse, errorResponse } from '../_utils/response.js';
 import { createToken, sha256Hex, timingSafeEqualHex, verifyToken } from '../_utils/crypto.js';
 import { checkRateLimit } from '../_utils/rate-limit.js';
-import { publicationProgress, stagePublication, validatePublication } from '../_utils/article-publication.js';
+import { findReusablePublication, publicationProgress, stageValidatedPublication, validatePublication } from '../_utils/article-publication.js';
 import { articleImageUrl, isArticleR2Image } from '../../src/data/articleImages.js';
 import { articleMarkdownStructure } from '../_utils/article-markdown.js';
 import { runArticlePublication } from '../../workers/article-publication.js';
@@ -127,9 +127,25 @@ export async function onRequestPost({ request, env }) {
         return errorResponse('文章字段格式有误。', 400);
     }
     if (body.action === 'retry-publication') {
-        const result = await env.DB.prepare("UPDATE article_publications SET status = 'queued', error = NULL WHERE id = ? AND status = 'failed' AND lease_until = 0")
-            .bind(body.id).run();
-        return result.meta.changes ? jsonResponse({ publicationId: body.id }) : errorResponse('任务暂不可重试。', 409);
+        const scope = body.scope === 'all' ? 'all' : 'failed';
+        const task = await env.DB.prepare("SELECT id FROM article_publications WHERE id = ? AND status = 'failed' AND lease_until = 0")
+            .bind(body.id).first();
+        if (!task) return errorResponse('任务暂不可重试。', 409);
+        const reset = scope === 'all'
+            ? env.DB.prepare(`UPDATE article_publication_items SET error = NULL, started_at = NULL
+                WHERE publication_id = ? AND content_json IS NULL`).bind(body.id)
+            : env.DB.prepare(`UPDATE article_publication_items SET error = NULL, started_at = NULL
+                WHERE publication_id = ? AND content_json IS NULL AND error IS NOT NULL`).bind(body.id);
+        await env.DB.batch([
+            env.DB.prepare("UPDATE article_publications SET status = 'queued', error = NULL WHERE id = ?").bind(body.id),
+            reset,
+        ]);
+        return jsonResponse({ publicationId: body.id, scope });
+    }
+    if (body.action === 'cancel-publication') {
+        const result = await env.DB.prepare(`UPDATE article_publications SET status = 'cancelled', error = '已人工取消'
+            WHERE id = ? AND status IN ('queued', 'ready', 'translating')`).bind(body.id).run();
+        return result.meta.changes ? jsonResponse({ publicationId: body.id, cancelled: true }) : errorResponse('任务已结束，无法取消。', 409);
     }
     if (body.action === 'backfill-translations') {
         try {
@@ -160,11 +176,14 @@ export async function onRequestPost({ request, env }) {
         if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return errorResponse('发布任务 ID 无效。', 400);
         const exists = () => env.DB.prepare('SELECT id FROM article_publications WHERE id = ?').bind(id).first();
         try {
-            if (await exists()) return jsonResponse({ publicationId: id }, 202);
-            await stagePublication(env.DB, id, articles);
-            return jsonResponse({ publicationId: id }, 202);
+            if (await exists()) return jsonResponse({ publicationId: id, reused: true }, 202);
+            const snapshots = await validatePublication(env.DB, articles);
+            const reusable = await findReusablePublication(env.DB, snapshots);
+            if (reusable) return jsonResponse({ publicationId: reusable, reused: true });
+            await stageValidatedPublication(env.DB, id, snapshots);
+            return jsonResponse({ publicationId: id, reused: false }, 202);
         } catch (error) {
-            if (/unique constraint/i.test(error.message) && await exists()) return jsonResponse({ publicationId: id }, 202);
+            if (/unique constraint/i.test(error.message) && await exists()) return jsonResponse({ publicationId: id, reused: true }, 202);
             return errorResponse(error.message, 400);
         }
     }
