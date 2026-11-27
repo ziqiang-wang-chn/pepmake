@@ -22,7 +22,7 @@ export default function Terms() {
     return (
         <>
             <Helmet>
-                <title>{t('terms.h1')} | PEPMAKE</title>
+                <title>{`${t('terms.h1')} | PEPMAKE`}</title>
                 <meta name="description" content={t('terms.subtitle')} />
             </Helmet>
 

@@ -8,6 +8,13 @@
 # Compliance rewrite: old injection/dosing manual -> laboratory protocol
 /blog/peptide-injection-safety-manual /blog/peptide-reconstitution-handling-protocol 301
 
+# Product slug aliases: short SKU ids must not compete with the canonical slug
+/products/rt /products/retatrutide 301
+/es/products/rt /es/products/retatrutide 301
+/pt/products/rt /pt/products/retatrutide 301
+/fr/products/rt /fr/products/retatrutide 301
+/de/products/rt /de/products/retatrutide 301
+
 # Partner confidential document direct routes
 /partner/price /partner/wholesale?doc=price 302
 /partner/pepdoc /partner/wholesale?doc=pepdoc 302

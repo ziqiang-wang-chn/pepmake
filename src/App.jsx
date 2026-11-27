@@ -531,6 +531,7 @@ function App({ initialPage, initialProducts }) {
 
                 {/* Open Graph — shared default (per-page og:image/title are set by the page, e.g. Products.jsx) */}
                 <meta property="og:type" content="website" />
+                <meta property="og:locale" content={({ en: 'en_US', es: 'es_ES', pt: 'pt_BR', fr: 'fr_FR', de: 'de_DE' })[lang] || 'en_US'} />
                 <meta property="og:site_name" content="PEPMAKE" />
                 {!pageSetsShareTitle && <meta property="og:title" content="PEPMAKE | Research Peptides & Custom Synthesis" />}
                 <meta property="og:description" content="Research-grade peptides with batch HPLC & mass spectrometry verification, batch COAs and custom synthesis from partner GMP manufacturers." />

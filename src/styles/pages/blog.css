@@ -316,3 +316,15 @@
     max-width: 100%;
     overflow-x: auto;
 }
+
+/* Shown when a locale has no translated articles yet and the list falls back
+   to the English originals. */
+.blog-lang-notice {
+    margin: 0 0 18px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-sm);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}

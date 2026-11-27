@@ -42,7 +42,7 @@ export default function AgeGate() {
             backgroundColor: 'rgba(8, 12, 20, 0.78)', backdropFilter: 'blur(6px)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
         }}>
-            <div style={{
+            <div role="dialog" aria-modal="true" aria-labelledby="agegate-title" style={{
                 background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
                 borderRadius: 'var(--border-radius-lg)', maxWidth: '420px', width: '100%',
                 maxHeight: 'min(92vh, 640px)', overflowY: 'auto',
@@ -50,9 +50,9 @@ export default function AgeGate() {
                 textAlign: 'center', color: 'var(--text-primary)',
             }}>
                 <div style={{ fontSize: '2.2rem', marginBottom: '6px' }}>🔬</div>
-                <h1 style={{ fontSize: 'clamp(1.15rem, 4.4vw, 1.35rem)', fontWeight: 800, margin: '0 0 10px 0', color: 'var(--text-primary)' }}>
+                <h2 id="agegate-title" style={{ fontSize: 'clamp(1.15rem, 4.4vw, 1.35rem)', fontWeight: 800, margin: '0 0 10px 0', color: 'var(--text-primary)' }}>
                     {t('agegate.ageTitle')}
-                </h1>
+                </h2>
                 <p style={{ fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--text-secondary)', margin: '0 0 16px 0' }}
                    dangerouslySetInnerHTML={{ __html: t('agegate.ageBody') }} />
                 <div style={{ padding: '14px 16px', backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', fontSize: '0.8rem', lineHeight: 1.55, color: 'var(--text-secondary)', textAlign: 'left', marginBottom: '18px' }}

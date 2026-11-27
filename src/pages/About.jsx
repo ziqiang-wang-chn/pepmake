@@ -2,45 +2,33 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
-import { SUPPORT_EMAIL } from '../config/contactConfig';
+import { localePath } from '../config/locales';
 import '../styles/pages/about.css';
 
 export default function About() {
-    const { t } = useI18n();
+    const { t, lang } = useI18n();
+    const p = (path) => localePath(lang, path);
     return (
         <>
             <Helmet>
                 <title>{t('about.title')}</title>
                 <meta name="description" content={t('about.desc')} />
                 <meta name="keywords" content="research peptide trading company, peptide supplier, Tide Lab, quality guarantee, peptide logistics" />
-                <script type="application/ld+json">
-                    {JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "Organization",
-                        "@id": "https://pepmake.com/#organization",
-                        "name": "PEPMAKE",
-                        "url": "https://pepmake.com",
-                        "logo": "https://pepmake.com/r2/favicon.svg",
-                        "description": "Research peptide trading company sourcing from partner institutions including Tide Lab, with quality guarantees and worldwide logistics.",
-                        "contactPoint": {
-                            "@type": "ContactPoint",
-                            "email": SUPPORT_EMAIL,
-                            "contactType": "customer service",
-                            "availableLanguage": ["English", "Spanish"]
-                        }
-                    })}
-                </script>
+                <meta property="og:title" content={t('about.title')} />
+                <meta property="og:description" content={t('about.desc')} />
+                {/* The Organization node is emitted once in App.jsx (#organization);
+                    a second copy here duplicated the entity in the knowledge graph. */}
             </Helmet>
 
             <section className="page-hero">
                 <div className="section-container">
                     <span className="page-eyebrow">
                         <span className="eyebrow-num">05</span>
-                        ABOUT PEPMAKE
+                        {t('about.kicker')}
                     </span>
                     <h1 className="page-title">{t('about.h1')}</h1>
                     <p className="page-subtitle">
-                        A trusted research peptide trading partner. Working with an agent means one accountable contact across multiple audited factories — verified sourcing, quality guarantees, flexible bulk terms, and global logistics handled end-to-end, so you focus on research, not supply chains.
+                        {t('about.subtitle')}
                     </p>
                 </div>
             </section>
@@ -49,13 +37,11 @@ export default function About() {
             <section className="section-y">
                 <div className="section-container">
                     <div className="section-head">
-                        <span className="section-tag">WHO WE ARE</span>
-                        <h2 className="section-title">Sourcing, Verified</h2>
+                        <span className="section-tag">{t('about.whoTag')}</span>
+                        <h2 className="section-title">{t('about.whoTitle')}</h2>
                     </div>
                     <div className="prose" style={{ margin: '0 auto' }}>
-                        <p>
-                            PEPMAKE is a trading company. We don't manufacture in-house — we work with a network of partner institutions, with our principal manufacturing partner being <strong>Tide Lab</strong>. We hold every partner to clear quality standards and back every order with a simple promise: <strong>quality guarantee</strong> — if a batch fails to meet its documented specification, you receive a full return or refund.
-                        </p>
+                        <p>{t('about.whoBody')}</p>
                     </div>
                 </div>
             </section>
@@ -64,10 +50,10 @@ export default function About() {
             <section className="section-y">
                 <div className="section-container">
                     <div className="section-head">
-                        <span className="section-tag">LOGISTICS PARTNERS</span>
-                        <h2 className="section-title">Global Delivery Through Trusted Partners</h2>
+                        <span className="section-tag">{t('about.logiTag')}</span>
+                        <h2 className="section-title">{t('about.logiTitle')}</h2>
                         <p className="section-desc">
-                            Every order ships through our logistics partners with full tracking and customs documentation.
+                            {t('about.logiDesc')}
                         </p>
                     </div>
 
@@ -107,12 +93,12 @@ export default function About() {
             <section className="section-y">
                 <div className="section-container">
                     <div className="section-head">
-                        <span className="section-tag">FACTORY AUDITS</span>
-                        <h2 className="section-title">Verification for Serious Buyers</h2>
+                        <span className="section-tag">{t('about.auditTag')}</span>
+                        <h2 className="section-title">{t('about.auditTitle')}</h2>
                     </div>
                     <div className="prose" style={{ margin: '0 auto' }}>
                         <p>
-                            We support factory visits for long-term clients and buyers with genuine bulk orders. To protect our manufacturing partners' operations, we respectfully cannot arrange a visit without an existing cooperation or a substantial order.
+                            {t('about.auditBody')}
                         </p>
                     </div>
                 </div>
@@ -122,15 +108,15 @@ export default function About() {
             <section className="section-y">
                 <div className="section-container">
                     <div className="section-head">
-                        <span className="section-tag">CONTACT</span>
-                        <h2 className="section-title">Talk to Us</h2>
+                        <span className="section-tag">{t('about.contactTag')}</span>
+                        <h2 className="section-title">{t('about.contactTitle')}</h2>
                         <p className="section-desc">
-                            Questions about a product, a bulk order, or verification? We answer quickly.
+                            {t('about.contactDesc')}
                         </p>
                     </div>
                     <div style={{ textAlign: 'center' }}>
-                        <Link to="/contact" className="btn btn-outline">
-                            Go to Contact Page &rarr;
+                        <Link to={p('/contact')} className="btn btn-outline">
+                            {t('about.contactCta')} &rarr;
                         </Link>
                     </div>
                 </div>

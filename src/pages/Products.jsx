@@ -241,7 +241,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         return (
             <>
                 <Helmet>
-                    <title>{activeProduct.name} | {activeProduct.category === 'lab-supplies' ? t('products.labSupply') : t('products.researchCatalog')} | PEPMAKE</title>
+                    <title>{`${activeProduct.name} | ${activeProduct.category === 'lab-supplies' ? t('products.labSupply') : t('products.researchCatalog')} | PEPMAKE`}</title>
                     <meta name="description" content={description} />
                     <meta property="og:title" content={activeProduct.name + ' | PEPMAKE'} />
                     <meta property="og:description" content={description} />
@@ -304,6 +304,9 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                     <div className="detail-header-meta"><span className="product-purity">{t('products.catalogPurity', { purity: activeProduct.purity })}</span></div>
                                 )}
                                 <h1 className="detail-product-title">{activeProduct.name}</h1>
+                                {lang !== 'en' && (
+                                    <p className="detail-lang-note" role="note">{t('products.englishDossier')}</p>
+                                )}
                                 {activeSpec && (
                                     <fieldset className="detail-pack-picker">
                                         <legend>{t('products.selectPack')}</legend>
@@ -458,7 +461,10 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         <>
             <Helmet>
                 <title>{t('products.catalogTitle')}</title>
-                <meta name="description" content={t('products.catalogDesc')} />
+                <meta name="description" content={(() => {
+                    const full = t('products.catalogDesc');
+                    return full.length <= 158 ? full : full.slice(0, 155).replace(/[\s,;:.–-]\S*$/, '') + '…';
+                })()} />
                 <script type="application/ld+json">
                     {JSON.stringify({
                         "@context": "https://schema.org",

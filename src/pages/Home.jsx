@@ -54,7 +54,7 @@ const hotProductsData = [
         name: 'Tirzepatide',
         chemical: 'GIP/GLP-1 Receptor Agonist',
         purity: '>99.0%',
-        image: '/r2/product/tirzepatide.webp?v=3',
+        image: '/r2/product/TR.webp?v=3',
         specs: [
             { qty: '5mg*10vials', price: 144 },
             { qty: '10mg*10vials', price: 198 }
@@ -146,10 +146,10 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     return (
         <>
             <Helmet>
-                <title>PEPMAKE | Premium Peptides &amp; Custom Synthesis — Research-Grade Quality</title>
-                <meta property="og:title" content="PEPMAKE | Research Peptides & Custom Synthesis" />
-                <meta name="twitter:title" content="PEPMAKE | Research Peptides & Custom Synthesis" />
-                <meta name="description" content="Premium research peptides of uncompromised purity (99%+). HPLC &amp; Mass Spectrometry verified. Custom synthesis, GMP-grade lyophilized powders. Serving researchers worldwide." />
+                <title>{t('seo.homeTitle')}</title>
+                <meta property="og:title" content={t('seo.homeTitle')} />
+                <meta name="twitter:title" content={t('seo.homeTitle')} />
+                <meta name="description" content={t('home.heroSubtitle')} />
                 <meta name="keywords" content="peptides, BPC-157, TB-500, Semaglutide, Tirzepatide, custom peptide synthesis, research peptides, HPLC verified" />
             </Helmet>
             {/* Hero Section */}

@@ -17,7 +17,7 @@ export default function Shipping() {
     return (
         <>
             <Helmet>
-                <title>{t('shipping.h1')} | PEPMAKE</title>
+                <title>{`${t('shipping.h1')} | PEPMAKE`}</title>
                 <meta name="description" content={t('shipping.intro')} />
             </Helmet>
 

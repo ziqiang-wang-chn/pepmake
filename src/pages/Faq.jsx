@@ -86,10 +86,10 @@ export default function Faq() {
     return (
         <>
             <Helmet>
-                <title>FAQ — Research Peptides, Shipping, Quality & Ordering | PEPMAKE</title>
-                <meta property="og:title" content="FAQ | PEPMAKE" />
-                <meta name="twitter:title" content="FAQ | PEPMAKE" />
-                <meta name="description" content="Find answers to common questions about research peptides — purity testing, shipping, custom synthesis, payment methods, storage protocols, compliance, and more." />
+                <title>{t('seo.faqTitle')}</title>
+                <meta property="og:title" content={t('seo.faqTitle')} />
+                <meta name="twitter:title" content={t('seo.faqTitle')} />
+                <meta name="description" content={t('seo.faqDesc')} />
                 <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
             </Helmet>
 
@@ -106,18 +106,15 @@ export default function Faq() {
 
                     {/* Partner Program Banner — always visible, no click needed */}
                     <div className="card is-static faq-partner">
-                        <span className="badge">Partner program</span>
+                        <span className="badge">{t('faq.partnerBadge')}</span>
                         <h2 className="faq-partner-title">
-                            Earn While You Research — Join the PEPMAKE Partner Program
+                            {t('faq.partnerTitle')}
                         </h2>
                         <p className="faq-partner-text">
-                            Share your unique referral code with colleagues and earn <strong>up to 20% commission</strong> on every order they place.
-                            Your customers get <strong>discounts on their purchases</strong>, and you earn store credit that can be redeemed for products or cashed out.
-                            Create custom campaign codes, track clicks and earnings in real-time from your personal dashboard.
-                            <strong> Eligibility:</strong> Partner status is unlocked after your first completed order.
+                            {t('faq.partnerText')}
                         </p>
                         <p className="faq-partner-note">
-                            After your first order is confirmed, a personalized partner application link will be sent to your email inbox.
+                            {t('faq.partnerNote')}
                         </p>
                     </div>
 
@@ -190,10 +187,10 @@ export default function Faq() {
 
                     <div className="card is-static faq-cta">
                         <h2 className="faq-cta-title">
-                            Didn't find what you were looking for?
+                            {t('faq.ctaTitle')}
                         </h2>
                         <p className="faq-cta-text">
-                            Our PhD-level technical support team is available 24/7 to answer your questions.
+                            {t('faq.ctaText')}
                         </p>
                         <div className="faq-cta-actions">
                             <a href={CONTACT_CONFIG.whatsapp.getChatUrl('Hi PEPMAKE, I have a question regarding FAQ / synthesis...')}
@@ -202,11 +199,11 @@ export default function Faq() {
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                                     <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.733-1.464L0 24zm6.59-4.846c1.6.95 3.198 1.451 4.797 1.453 5.485.002 9.948-4.412 9.95-9.833.001-2.627-1.02-5.1-2.875-6.958C16.602 1.957 14.135.938 11.999.937A9.873 9.873 0 0 0 2.155 10.77c-.002 1.637.426 3.238 1.242 4.673l-.997 3.645 3.746-.981.18-.108c.001 0 0 0 0 0z"/>
                                 </svg>
-                                Ask on WhatsApp
+                                {t('faq.ctaWhatsApp')}
                             </a>
                             <a href={'mailto:' + CONTACT_CONFIG.email.support}
                                 className="btn btn-secondary faq-cta-btn">
-                                Email Technical Support
+                                {t('faq.ctaEmail')}
                             </a>
                         </div>
                     </div>

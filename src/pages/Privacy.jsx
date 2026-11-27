@@ -20,7 +20,7 @@ export default function Privacy() {
     return (
         <>
             <Helmet>
-                <title>{t('privacy.h1')} | PEPMAKE — GDPR & CCPA Compliant Data Protection</title>
+                <title>{`${t('privacy.h1')} | PEPMAKE`}</title>
                 <meta name="description" content={t('privacy.s1intro')} />
             </Helmet>
 

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
+import { localePath } from '../config/locales';
 import { CONTACT_CONFIG, MESSENGER_USERNAME, getRandomWhatsAppAgent } from '../config/contactConfig';
 import '../styles/pages/checkout.css';
 
@@ -96,7 +97,7 @@ function TelegramIcon({ size = 26 }) {
 }
 
 export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, restoreCart, showToast }) {
-    const { t } = useI18n();
+    const { t, lang } = useI18n();
     const [searchParams] = useSearchParams();
     const location = useLocation();
     const cartRef = useRef(cart);
@@ -1126,9 +1127,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         return (
             <div className="card is-static" style={{ padding: '60px 20px', textAlign: 'center' }}>
                 <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🛒</div>
-                <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>Your quote list is empty</h3>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>Choose peptide specifications from our catalogue to calculate your shipping quote.</p>
-                <Link to="/products" className="btn btn-primary">Browse Catalogue</Link>
+                <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>{t('checkout.emptyTitle')}</h3>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>{t('checkout.emptyBody')}</p>
+                <Link to={localePath(lang, '/products')} className="btn btn-primary">{t('checkout.browse')}</Link>
             </div>
         );
     };
@@ -1136,13 +1137,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     return (
         <>
             <Helmet>
-                <title>Secure Checkout | PEPMAKE — Complete Your Peptide Order</title>
-                <meta name="description" content="Complete your peptide order securely. Review your cart, enter shipping details, apply promo codes, and pay via encrypted OxaPay gateway." />
+                <title>{t('checkout.title')}</title>
+                <meta name="description" content={t('checkout.desc')} />
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
             <section className="page-hero">
                 <div className="section-container">
-                    <h1 className="page-title">Checkout & Customs Quota</h1>
+                    <h1 className="page-title">{t('checkout.h1')}</h1>
                 </div>
             </section>
 

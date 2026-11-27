@@ -72,7 +72,12 @@ export default function CategoryPage() {
         );
     }
 
-    const description = meta.intro + t('category.descriptionSuffix');
+    // Meta descriptions are capped at ~155 chars: longer copy is truncated on a
+    // word boundary instead of being dropped entirely by the SERP.
+    const rawDescription = meta.intro + t('category.descriptionSuffix');
+    const description = rawDescription.length <= 158
+        ? rawDescription
+        : rawDescription.slice(0, 155).replace(/[\s,;:.–-]\S*$/, '') + '…';
 
     return (
         <>

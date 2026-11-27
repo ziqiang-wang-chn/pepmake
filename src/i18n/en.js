@@ -721,5 +721,58 @@ export default {
     'blog.ctaTitle': 'Looking for certified research peptides?',
     'blog.ctaDesc': 'All PEPMAKE compounds are synthesis-verified by independent third-party HPLC & ESI-MS testing with guaranteed ≥99% purity.',
     'blog.ctaButton': 'View Product Catalog',
+
+    // ---------- SEO titles (page <title>, kept separate from on-page headings) ----------
+    'seo.homeTitle': 'PEPMAKE | Premium Peptides & Custom Synthesis — Research-Grade Quality',
+    'seo.faqTitle': 'FAQ — Research Peptides, Shipping, Quality & Ordering | PEPMAKE',
+    'seo.checkoutTitle': 'Secure Checkout | PEPMAKE — Complete Your Peptide Order',
+    'seo.faqDesc': 'Find answers to common questions about research peptides — purity testing, shipping, custom synthesis, payment methods, storage protocols, compliance, and more.',
+
+    // ---------- FAQ page furniture ----------
+    'faq.partnerBadge': 'Partner program',
+    'faq.partnerTitle': 'Earn While You Research — Join the PEPMAKE Partner Program',
+    'faq.partnerText': 'Share your unique referral code with colleagues and earn up to 20% commission on every order they place. Your customers get discounts on their purchases, and you earn store credit that can be redeemed for products or cashed out. Create custom campaign codes, track clicks and earnings in real time from your personal dashboard. Eligibility: partner status is unlocked after your first completed order.',
+    'faq.partnerNote': 'After your first order is confirmed, a personalized partner application link will be sent to your email inbox.',
+    'faq.ctaTitle': "Didn't find what you were looking for?",
+    'faq.ctaText': 'Our PhD-level technical support team is available 24/7 to answer your questions.',
+    'faq.ctaWhatsApp': 'Ask on WhatsApp',
+    'faq.ctaEmail': 'Email Technical Support',
+
+    // ---------- Checkout (head + empty state) ----------
+    'checkout.h1': 'Checkout & Customs Quota',
+    'checkout.desc': 'Complete your peptide order securely. Review your cart, enter shipping details, apply promo codes, and pay via encrypted OxaPay gateway.',
+    'checkout.emptyTitle': 'Your quote list is empty',
+    'checkout.emptyBody': 'Choose peptide specifications from our catalogue to calculate your shipping quote.',
+    'checkout.browse': 'Browse Catalogue',
+
+    // ---------- Contact form fields ----------
+    'contact.nameLabel': 'Your Full Name *',
+    'contact.namePlaceholder': 'e.g. Dr. Jane Doe',
+    'contact.viaLabel': 'Prefer Contact via',
+    'contact.viaEmail': 'Email Only',
+    'contact.handleLabel': 'Username / Handle / Number',
+    'contact.phonePlaceholder': 'e.g. +1 234 567 8900',
+    'contact.telegramPlaceholder': 'e.g. @username_handle',
+    'contact.emailHandlePlaceholder': 'e.g. name@institution.com',
+    'blog.englishFallback': 'These articles are currently available in English only.',
+
+    // ---------- About page ----------
+    'about.kicker': 'ABOUT PEPMAKE',
+    'about.subtitle': 'A trusted research peptide trading partner. Working with an agent means one accountable contact across multiple audited factories — verified sourcing, quality guarantees, flexible bulk terms, and global logistics handled end-to-end, so you focus on research, not supply chains.',
+    'about.whoTag': 'WHO WE ARE',
+    'about.whoTitle': 'Sourcing, Verified',
+    'about.whoBody': 'PEPMAKE is a trading company. We do not manufacture in-house — we work with a network of partner institutions, with our principal manufacturing partner being Tide Lab. We hold every partner to clear quality standards and back every order with a simple promise: quality guarantee — if a batch fails to meet its documented specification, you receive a full return or refund.',
+    'about.logiTag': 'LOGISTICS PARTNERS',
+    'about.logiTitle': 'Global Delivery Through Trusted Partners',
+    'about.logiDesc': 'Every order ships through our logistics partners with full tracking and customs documentation.',
+    'about.auditTag': 'FACTORY AUDITS',
+    'about.auditTitle': 'Verification for Serious Buyers',
+    'about.auditBody': 'We support factory visits for long-term clients and buyers with genuine bulk orders. To protect our manufacturing partners’ operations, we cannot arrange a visit without an existing cooperation or a substantial order.',
+    'about.contactTag': 'CONTACT',
+    'about.contactTitle': 'Talk to Us',
+    'about.contactDesc': 'Questions about a product, a bulk order, or verification? We answer quickly.',
+    'about.contactCta': 'Go to Contact Page',
+    'press.disclaimer': 'Coverage concerns the cited peptide medications and studies; logos belong to their owners and imply no PEPMAKE endorsement.',
+    'products.englishDossier': 'The technical dossier for this product is currently available in English.',
 };
 

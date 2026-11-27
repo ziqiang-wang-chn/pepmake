@@ -720,4 +720,57 @@ export default {
     'blog.ctaTitle': 'Procura peptídeos de pesquisa certificados?',
     'blog.ctaDesc': 'Todos os compostos PEPMAKE têm a síntese verificada por testes independentes de terceiros em HPLC e ESI-MS, com pureza garantida de ≥99%.',
     'blog.ctaButton': 'Ver catálogo de produtos',
+
+    // ---------- SEO titles ----------
+    'seo.homeTitle': 'PEPMAKE | Peptídeos de pesquisa e síntese personalizada — Qualidade de grau de pesquisa',
+    'seo.faqTitle': 'Perguntas frequentes — Peptídeos de pesquisa, envios e pedidos | PEPMAKE',
+    'seo.checkoutTitle': 'Pagamento seguro | PEPMAKE — Conclua seu pedido de peptídeos',
+    'seo.faqDesc': 'Respostas às dúvidas mais comuns sobre peptídeos de pesquisa: pureza, envios, síntese personalizada, pagamentos, armazenamento e conformidade.',
+
+    // ---------- FAQ page furniture ----------
+    'faq.partnerBadge': 'Programa de parceiros',
+    'faq.partnerTitle': 'Ganhe enquanto pesquisa — junte-se ao programa de parceiros PEPMAKE',
+    'faq.partnerText': 'Compartilhe seu código de indicação com colegas e ganhe até 20% de comissão em cada pedido. Seus clientes recebem descontos e você acumula crédito para trocar por produtos ou sacar. Crie códigos de campanha e acompanhe cliques e ganhos em tempo real no seu painel. Elegibilidade: o status de parceiro é liberado após o primeiro pedido concluído.',
+    'faq.partnerNote': 'Após a confirmação do primeiro pedido, você receberá por e-mail um link personalizado para solicitar o cadastro de parceiro.',
+    'faq.ctaTitle': 'Não encontrou o que procurava?',
+    'faq.ctaText': 'Nossa equipe técnica de nível doutoral responde 24 horas por dia, 7 dias por semana.',
+    'faq.ctaWhatsApp': 'Perguntar no WhatsApp',
+    'faq.ctaEmail': 'Escrever ao suporte técnico',
+
+    // ---------- Checkout (head + empty state) ----------
+    'checkout.h1': 'Pagamento e cota aduaneira',
+    'checkout.desc': 'Conclua seu pedido de peptídeos com segurança. Revise o carrinho, informe os dados de envio, aplique códigos e pague pelo gateway criptografado OxaPay.',
+    'checkout.emptyTitle': 'Sua lista de cotação está vazia',
+    'checkout.emptyBody': 'Escolha as especificações do peptídeo no catálogo para calcular o frete.',
+    'checkout.browse': 'Ver catálogo',
+
+    // ---------- Contact form fields ----------
+    'contact.nameLabel': 'Nome completo *',
+    'contact.namePlaceholder': 'p. ex. Dra. Ana Silva',
+    'contact.viaLabel': 'Prefira contato por',
+    'contact.viaEmail': 'Somente e-mail',
+    'contact.handleLabel': 'Usuário / identificador / número',
+    'contact.phonePlaceholder': 'p. ex. +351 912 345 678',
+    'contact.telegramPlaceholder': 'p. ex. @usuario',
+    'contact.emailHandlePlaceholder': 'p. ex. nome@instituicao.edu',
+    'blog.englishFallback': 'Estes artigos estão disponíveis apenas em inglês por enquanto.',
+
+    // ---------- About page ----------
+    'about.kicker': 'SOBRE A PEPMAKE',
+    'about.subtitle': 'Um parceiro de confiança no fornecimento de peptídeos de pesquisa. Trabalhar com um agente significa um único contato responsável diante de várias fábricas auditadas: fornecimento verificado, garantia de qualidade, condições flexíveis para volume e logística global de ponta a ponta.',
+    'about.whoTag': 'QUEM SOMOS',
+    'about.whoTitle': 'Fornecimento verificado',
+    'about.whoBody': 'A PEPMAKE é uma empresa comercial. Não fabricamos internamente: trabalhamos com uma rede de instituições parceiras, e nosso principal fabricante parceiro é a Tide Lab. Exigimos padrões claros de qualidade de cada parceiro e garantimos cada pedido com uma promessa simples: garantia de qualidade; se um lote não atender à especificação documentada, você recebe devolução ou reembolso integral.',
+    'about.logiTag': 'PARCEIROS LOGÍSTICOS',
+    'about.logiTitle': 'Entrega global por parceiros de confiança',
+    'about.logiDesc': 'Cada pedido é enviado pelos nossos parceiros logísticos com rastreio completo e documentação aduaneira.',
+    'about.auditTag': 'AUDITORIAS DE FÁBRICA',
+    'about.auditTitle': 'Verificação para compradores sérios',
+    'about.auditBody': 'Apoiamos visitas às fábricas de clientes de longo prazo e compradores com pedidos de volume reais. Para proteger as operações dos nossos fabricantes, não organizamos visitas sem cooperação existente ou pedido substancial.',
+    'about.contactTag': 'CONTATO',
+    'about.contactTitle': 'Fale conosco',
+    'about.contactDesc': 'Dúvidas sobre um produto, pedido em volume ou verificação? Respondemos rápido.',
+    'about.contactCta': 'Ir para contato',
+    'press.disclaimer': 'A cobertura refere-se aos medicamentos peptídicos e estudos citados; os logotipos pertencem aos seus titulares e não implicam endosso da PEPMAKE.',
+    'products.englishDossier': 'A ficha técnica deste produto está disponível apenas em inglês.',
 };

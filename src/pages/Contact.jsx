@@ -131,9 +131,9 @@ export default function Contact() {
     };
 
     const getHandlePlaceholder = () => {
-        if (socialType === 'WhatsApp') return 'e.g. +1 234 567 8900';
-        if (socialType === 'Telegram') return 'e.g. @username_handle';
-        return 'e.g. name@institution.com';
+        if (socialType === 'WhatsApp') return t('contact.phonePlaceholder');
+        if (socialType === 'Telegram') return t('contact.telegramPlaceholder');
+        return t('contact.emailHandlePlaceholder');
     };
 
     return (
@@ -248,28 +248,28 @@ export default function Contact() {
 
                                     <form onSubmit={handleSubmit} noValidate className="contact-form">
                                         <div className="contact-field">
-                                            <label className="contact-label">Your Full Name *</label>
-                                            <input type="text" className="contact-input" placeholder="e.g. Dr. Jane Doe" value={name}
+                                            <label className="contact-label">{t('contact.nameLabel')}</label>
+                                            <input type="text" className="contact-input" placeholder={t('contact.namePlaceholder')} value={name}
                                                 onChange={e => { setName(e.target.value); setFieldErrors(prev => ({ ...prev, name: '' })); }} />
                                             {fieldErrors.name && <div className="contact-field-error">{fieldErrors.name}</div>}
                                         </div>
                                         <div className="contact-field">
                                             <label className="contact-label">{t('contact.emailLabel')}</label>
-                                            <input type="email" className="contact-input" placeholder="e.g. name@institution.edu" value={email}
+                                            <input type="email" className="contact-input" placeholder={t('contact.emailHandlePlaceholder')} value={email}
                                                 onChange={e => { setEmail(e.target.value); setFieldErrors(prev => ({ ...prev, email: '' })); }} />
                                             {fieldErrors.email && <div className="contact-field-error">{fieldErrors.email}</div>}
                                         </div>
                                         <div className="contact-field-row">
                                             <div className="contact-field">
-                                                <label className="contact-label">Prefer Contact via</label>
+                                                <label className="contact-label">{t('contact.viaLabel')}</label>
                                                 <select className="contact-select" value={socialType} onChange={e => setSocialType(e.target.value)}>
                                                     <option value="WhatsApp">WhatsApp</option>
                                                     <option value="Telegram">Telegram</option>
-                                                    <option value="Email">Email Only</option>
+                                                    <option value="Email">{t('contact.viaEmail')}</option>
                                                 </select>
                                             </div>
                                             <div className="contact-field">
-                                                <label className="contact-label">Username / Handle / Number</label>
+                                                <label className="contact-label">{t('contact.handleLabel')}</label>
                                                 <input type="text" className="contact-input" placeholder={getHandlePlaceholder()} value={handle}
                                                     onChange={e => setHandle(e.target.value)} />
                                             </div>

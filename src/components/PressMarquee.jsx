@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n';
 import './PressMarquee.css';
 
 /**
@@ -111,6 +112,7 @@ const pressMentions = [
 ];
 
 export function PressMarquee() {
+    const { t } = useI18n();
     const viewportRef = useRef(null);
     const [activeId, setActiveId] = useState(pressMentions[0].id);
 
@@ -214,7 +216,7 @@ export function PressMarquee() {
                 </div>
 
                 <p className="press-disclaimer">
-                    Coverage concerns the cited peptide medications and studies; logos belong to their owners and imply no PEPMAKE endorsement.
+                    {t('press.disclaimer')}
                 </p>
             </div>
         </section>

@@ -169,7 +169,7 @@ export function LanguageSwitcher({ style }) {
             <button
                 type="button"
                 className="lang-switcher-btn"
-                aria-label={t('lang.switcherLabel') + ' (' + localeLabel(lang) + ')'}
+                aria-label={`${localeEntry(lang).htmlLang.split('-')[0].toUpperCase()} — ${t('lang.switcherLabel')} (${localeLabel(lang)})`}
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 onClick={() => { setOpen(value => !value); setNotice(null); }}

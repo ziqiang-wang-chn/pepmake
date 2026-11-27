@@ -270,32 +270,48 @@ export default function Blog() {
 
     // Fetch articles dynamically from Cloudflare D1 API (/api/articles)
     useEffect(() => {
+        // A locale without its own translations still deserves a populated library:
+        // fall back to the English originals and mark them so the UI can say so.
+        const adapt = (a, foreign = false) => ({
+            id: a.slug,
+            slug: a.slug,
+            title: a.title,
+            excerpt: a.search_description || a.excerpt,
+            seoTitle: a.seo_title,
+            seoKeywords: a.seo_keywords,
+            coverAlt: a.cover_alt,
+            indexable: a.indexable !== 0,
+            content: a.content || '',
+            category: a.category || 'Peptide Science',
+            author: a.author || 'PEPMAKE Researcher',
+            authorRole: a.author_role || 'Biochemist',
+            publishedAt: a.published_at || '',
+            readTime: a.read_time || '5 min read',
+            tags: Array.isArray(a.tags) ? a.tags : (a.tags ? a.tags.split(',') : []),
+            image: articleImageUrl(a.cover_image) || (a.cover_alt == null ? DEFAULT_ARTICLE_COVER : null),
+            relatedProducts: a.related_products || '',
+            faq: a.faq_json ? (typeof a.faq_json === 'string' ? safeParseJson(a.faq_json) : a.faq_json) : [],
+            foreign
+        });
+
         const fetchD1Articles = async () => {
             setLoadingArticles(true);
             try {
                 const res = await fetch('/api/articles?locale=' + locale);
                 const data = await res.json();
-                if (data.success && Array.isArray(data.articles)) {
-                    const formatted = data.articles.map(a => ({
-                        id: a.slug,
-                        slug: a.slug,
-                        title: a.title,
-                        excerpt: a.search_description || a.excerpt,
-                        seoTitle: a.seo_title,
-                        seoKeywords: a.seo_keywords,
-                        coverAlt: a.cover_alt,
-                        indexable: a.indexable !== 0,
-                        content: a.content || '',
-                        category: a.category || 'Peptide Science',
-                        author: a.author || 'PEPMAKE Researcher',
-                        authorRole: a.author_role || 'Biochemist',
-                        publishedAt: a.published_at || '',
-                        readTime: a.read_time || '5 min read',
-                        tags: Array.isArray(a.tags) ? a.tags : (a.tags ? a.tags.split(',') : []),
-                        image: articleImageUrl(a.cover_image) || (a.cover_alt == null ? DEFAULT_ARTICLE_COVER : null),
-                        relatedProducts: a.related_products || '',
-                        faq: a.faq_json ? (typeof a.faq_json === 'string' ? safeParseJson(a.faq_json) : a.faq_json) : []
-                    }));
+                let formatted = data.success && Array.isArray(data.articles) ? data.articles.map(a => adapt(a)) : [];
+
+                if (!formatted.length && locale !== 'en') {
+                    try {
+                        const enRes = await fetch('/api/articles?locale=en');
+                        const enData = await enRes.json();
+                        if (enData.success && Array.isArray(enData.articles)) {
+                            formatted = enData.articles.map(a => adapt(a, true));
+                        }
+                    } catch { /* keep the empty state */ }
+                }
+
+                if (formatted.length) {
                     // Merge instead of replace: a slower list response must not
                     // clobber article content already loaded by the slug fetch.
                     setArticles(prev => {
@@ -754,6 +770,9 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             </div>
                         ) : (
                             <div>
+                            {articles.some(a => a.foreign) && (
+                                <p className="blog-lang-notice" role="status">{t('blog.englishFallback')}</p>
+                            )}
                             <div className="blog-article-grid">
                                 {paginatedArticles.map(art => (
                                     <article key={art.id} className="card blog-article-card">
@@ -775,7 +794,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                                 <span>{art.readTime}</span>
                                             </div>
                                             <h2 className="blog-article-title">
-                                                <Link to={`${blogPath}/${encodeURIComponent(art.slug)}`}>
+                                                <Link to={art.foreign ? `${localePath('en', '/blog')}/${encodeURIComponent(art.slug)}` : `${blogPath}/${encodeURIComponent(art.slug)}`}>
                                                     {art.title}
                                                 </Link>
                                             </h2>
@@ -801,7 +820,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
                                             {/* Article Action Footer */}
                                             <div className="blog-article-footer">
-                                                <Link to={`${blogPath}/${encodeURIComponent(art.slug)}`}>
+                                                <Link to={art.foreign ? `${localePath('en', '/blog')}/${encodeURIComponent(art.slug)}` : `${blogPath}/${encodeURIComponent(art.slug)}`}>
                                                     Read Article &rarr;
                                                 </Link>
                                             </div>

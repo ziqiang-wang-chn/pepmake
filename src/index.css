@@ -2545,6 +2545,12 @@ body.dark-theme .estimator-results-box {
     box-shadow: var(--shadow-md);
 }
 
+/* The first-visit cookie bar is fixed at the bottom with z-index 9999 and used to
+   cover the cart FAB. Lift the FAB clear of the bar whenever it is on screen. */
+body:has(.cookie-bar) .floating-cart-fab {
+    bottom: calc(170px + env(safe-area-inset-bottom));
+}
+
 .floating-cart-badge {
     position: absolute;
     top: -2px;
@@ -4442,4 +4448,14 @@ body.is-mobile-device .header-drawer-settings {
 body.is-mobile-device .header-drawer-settings .lang-dropdown {
     left: 0;
     right: auto;
+}
+/* Mobile parity: footer legal links must meet the 44px tap target (measured
+   123x15 before this rule, because .legal-link sets display:inline-block). */
+@media (max-width: 768px) {
+    .footer-legal .legal-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 10px 6px;
+    }
 }
