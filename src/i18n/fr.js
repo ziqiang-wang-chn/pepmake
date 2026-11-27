@@ -1,4 +1,9 @@
+import { checkoutExtra } from './checkoutExtra.js';
+import { miscExtra } from './miscExtra.js';
+
 export default {
+    ...checkoutExtra.fr,
+    ...miscExtra.fr,
     // ---------- Common ----------
     'common.cart': 'Panier',
     'common.theme': 'Changer de thème',
@@ -774,3 +779,5 @@ export default {
     'press.disclaimer': 'La couverture concerne les médicaments peptidiques et les études cités ; les logos appartiennent à leurs propriétaires et n’impliquent aucune approbation de PEPMAKE.',
     'products.englishDossier': 'La fiche technique de ce produit est actuellement disponible en anglais.',
 };
+
+

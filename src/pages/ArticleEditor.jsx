@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import SimpleMarkdownRenderer from '../components/SimpleMarkdownRenderer';
 import PublicationDialog from '../components/PublicationDialog';
 import { articleImageUrl, isArticleR2Image } from '../data/articleImages';
-import { downloadArticleImportTemplate, downloadArticleVersions, readArticleBatch } from '../data/articleImport.js';
+import { downloadArticleVersions } from '../data/articleImport.js';
 import '../styles/pages/blog.css';
 import '../styles/pages/article-editor.css';
 
@@ -139,7 +139,6 @@ function ArticleWorkspace({ onLogout }) {
     const [dialogDismissed, setDialogDismissed] = useState(false);
     const [submittingPublication, setSubmittingPublication] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(null);
-    const [batchPreview, setBatchPreview] = useState(null);
     const [jobHistory, setJobHistory] = useState([]);
     const [gaps, setGaps] = useState(null);
     const [gapBusy, setGapBusy] = useState(false);
@@ -277,28 +276,6 @@ function ArticleWorkspace({ onLogout }) {
         } finally {
             setUploadProgress(null);
             setSubmittingPublication(false);
-        }
-    }
-
-    async function importBatch(file) {
-        if (!file) return;
-        setBusy(true);
-        setError('');
-        try {
-            setBatchPreview(null);
-            const records = await readArticleBatch(file);
-            if (!Array.isArray(records) || records.length < 1 || records.length > 20 ||
-                records.some(record => !record?.title || !record?.slug || !record?.content)) {
-                throw new Error('每个批次须有 1 至 20 篇文章，每篇必填标题、别名和正文。');
-            }
-            setUploadProgress(0);
-            await uploadArticleData({ action: 'validate-batch', articles: records }, setUploadProgress);
-            setBatchPreview(records);
-        } catch (problem) {
-            setError(problem.message);
-        } finally {
-            setUploadProgress(null);
-            setBusy(false);
         }
     }
 
@@ -451,25 +428,6 @@ function ArticleWorkspace({ onLogout }) {
             <section lang="zh-CN" className="section-container section-y article-editor">
                 <aside className="card article-editor-list">
                     <h2>历史文章</h2>
-                    <button type="button" onClick={downloadArticleImportTemplate}>下载批量上传模板</button>
-                    <label>批量上传并发布
-                        <input type="file" accept=".zip,.json,application/zip,application/json" disabled={busy}
-                            onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; importBatch(file); }} />
-                    </label>
-                    {batchPreview && <div>
-                        <p>{batchPreview.length} 篇英文文章通过预检</p>
-                        <ul>{batchPreview.map((item, index) => <li key={index}>{item.title} · {item.slug}</li>)}</ul>
-                        <button type="button" disabled={busy} onClick={async () => {
-                            setBusy(true);
-                            setError('');
-                            try {
-                                await submitPublication({ action: 'publish-batch', articles: batchPreview });
-                                setBatchPreview(null);
-                            } catch (problem) { setError(problem.message); }
-                            finally { setBusy(false); }
-                        }}>确认整批发布</button>
-                        <button type="button" disabled={busy} onClick={() => setBatchPreview(null)}>取消导入</button>
-                    </div>}
                     {uploadProgress !== null && <p role="status">{uploadProgress < 1 ? '上传 ' + Math.floor(uploadProgress * 100) + '%' : uploading ? '封面已上传，正在保存…' : '文件已上传，正在预检…'}</p>}
                     <details onToggle={event => { if (event.currentTarget.open) loadJobHistory(); }}>
                         <summary>最近发布任务</summary>

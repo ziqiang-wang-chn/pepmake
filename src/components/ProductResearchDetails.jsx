@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useI18n } from '../i18n';
 import {
     getProductDetails,
     categoryLabel,
@@ -19,6 +20,7 @@ import {
  * product record itself — nothing is copied into per-product prose.
  */
 export default function ProductResearchDetails({ product, products = [], selectedSpecIndex = 0 }) {
+    const { lang } = useI18n();
     const details = getProductDetails(product.id);
     const [articles, setArticles] = useState([]);
 
@@ -56,6 +58,11 @@ export default function ProductResearchDetails({ product, products = [], selecte
     const unassignedReports = details?.coa?.filter((report) => report.spec === null) || [];
     const identityRows = specSheetRows(product);
     const faqs = [...productPackFaqs(product, selectedSpec), ...specSheetFaqs(product)];
+
+    // The technical dossier is authored in English only. On localized pages the
+    // localized catalogue description carries the product copy, and the notice
+    // above the page states that the dossier is in English.
+    if (lang !== 'en') return null;
 
     return (
         <div className="section-container product-research-details">

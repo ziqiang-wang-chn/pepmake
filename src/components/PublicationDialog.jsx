@@ -129,7 +129,13 @@ export default function PublicationDialog({
                                             <span> · 译稿多出：{item.errorInfo.detail.extra.join(', ')}</span>
                                         )}
                                         {item.errorInfo.detail?.issue && <span> · {item.errorInfo.detail.issue}</span>}
+                                        {item.errorInfo.attempts != null && (
+                                            <span> · 已尝试 {item.errorInfo.attempts} 次{item.errorInfo.code === 'LEGACY' ? '（旧记录，可直接重试）' : ''}</span>
+                                        )}
                                     </div>
+                                )}
+                                {item.fallback && (
+                                    <div className="publication-item-note">英文兜底：该语种直接发布了英文原稿（翻译服务不可用）。</div>
                                 )}
                                 {!item.errorInfo && item.reviewNotes?.length > 0 && (
                                     <div className="publication-item-note">{item.reviewNotes.slice(0, 2).join(' · ')}</div>

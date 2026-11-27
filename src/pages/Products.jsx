@@ -53,7 +53,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const activeProduct = productKey && products.find((p) =>
         [p.slug, p.id, p.name].some((value) => value?.toLowerCase() === productKey));
     const productDetails = getProductDetails(activeProduct?.id);
-    const description = productDetails?.description || activeProduct?.desc;
+    const description = (lang !== 'en' && activeProduct?.desc) || productDetails?.description || activeProduct?.desc;
     const activeSpecIndex = selectedSpecs[activeProduct?.id] || 0;
     const activeSpec = activeProduct?.specs?.[activeSpecIndex];
     const detailImage = activeProduct ? productPhoto(activeProduct, activeSpec) : null;
@@ -230,7 +230,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
     if (activeProduct) {
         const activePack = parseSpec(activeSpec);
         const faqs = [...productPackFaqs(activeProduct, activeSpec), ...specSheetFaqs(activeProduct)];
-        const pdfLinkLabel = 'Archived sample report (PDF)';
+        const pdfLinkLabel = t('products.archivedReport');
         const imageCaption = productDetails?.photoPack ? t('products.photoShows', { pack: productDetails.photoPack }) : t('products.representativePhoto', { name: activeProduct.name });
         const prices = activeProduct.specs.map((spec) => parseSpec(spec).price).filter((price) => Number.isFinite(price) && price > 0);
         const imageUrl = detailImage && new URL(detailImage, pageUrl).href;
@@ -348,14 +348,14 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                                 );
                                         })}
                                         {activePack.perVial != null && (
-                                            <p className="detail-pack-unit-price">{formatMoney(activePack.perVial)} / vial{activePack.perUnit != null && ` · ${formatMoney(activePack.perUnit, activePack.unit === 'IU' ? 4 : 2)} / ${activePack.unit}`}</p>
+                                            <p className="detail-pack-unit-price">{formatMoney(activePack.perVial)} / {t('products.perVial')}{activePack.perUnit != null && ` · ${formatMoney(activePack.perUnit, activePack.unit === 'IU' ? 4 : 2)} / ${activePack.unit}`}</p>
                                         )}
                                     </fieldset>
                                 )}
 
                                 {/* Requirement 3: RUO Compliance Disclaimer Card */}
                                 <div style={{ padding: '10px 14px', backgroundColor: 'rgba(239, 68, 68, 0.06)', borderRadius: 'var(--border-radius-sm)', border: '1px solid rgba(239, 68, 68, 0.2)', marginBottom: '20px', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span><strong>For laboratory research use only.</strong></span>
+                                    <span><strong>{t('products.ruoNotice')}</strong></span>
                                 </div>
 
                                 {activeSpec && Number.isFinite(activePack.price) && activePack.price > 0 && (
@@ -411,24 +411,24 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                             <div className="detail-image-box" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                                 {detailImage ? (
                                     <figure className="detail-product-photo">
-                                        <button type="button" className="detail-photo-preview" onClick={() => setLightboxImage(detailImage)} aria-label={'Enlarge photo of ' + activeProduct.name}>
-                                            <img src={detailImage} alt={activeProduct.name + ' packaging'} className="detail-main-image" fetchPriority="high" width="1200" height="1200" />
+                                        <button type="button" className="detail-photo-preview" onClick={() => setLightboxImage(detailImage)} aria-label={t('products.enlargePhoto', { name: activeProduct.name })}>
+                                            <img src={detailImage} alt={t('products.packagingAlt', { name: activeProduct.name })} className="detail-main-image" fetchPriority="high" width="1200" height="1200" />
                                         </button>
                                         <figcaption>{imageCaption}</figcaption>
                                     </figure>
                                 ) : (
-                                    <p className="detail-photo-unavailable">No photo is available for this pack.</p>
+                                    <p className="detail-photo-unavailable">{t('products.noPhoto')}</p>
                                 )}
                                 <div id="batch-documentation" className="detail-batch-documentation">
-                                    <h2>Batch documentation</h2>
+                                    <h2>{t('products.batchDocs')}</h2>
                                     {specCoa && (
                                         <p>
                                             <a href={specCoa.url} target="_blank" rel="noopener noreferrer">{pdfLinkLabel}</a>
                                             {specCoa.lot ? ' · ' + t('products.testedLot', { lot: specCoa.lot }) : ' · ' + t('products.lotUnavailable')}
                                         </p>
                                     )}
-                                    <p>Ask QA for documentation for your exact pack and lot.</p>
-                                    <a className="btn btn-secondary btn-sm" href={`mailto:${SUPPORT_EMAIL}?subject=${qaSubject}&body=${qaBody}`}>Email QA for lot documentation</a>
+                                    <p>{t('products.askQa')}</p>
+                                    <a className="btn btn-secondary btn-sm" href={`mailto:${SUPPORT_EMAIL}?subject=${qaSubject}&body=${qaBody}`}>{t('products.emailQa')}</a>
                                 </div>
                             </div>
 
@@ -451,7 +451,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         return (
             <section className="section-container product-detail-section">
                 <Helmet><title>Product unavailable | PEPMAKE</title><meta name="robots" content="noindex" /></Helmet>
-                <h1>Product unavailable</h1>
+                <h1>{t('products.unavailableTitle')}</h1>
                 <Link to={catalogPath}>{t('products.backToCatalog')}</Link>
             </section>
         );
@@ -484,7 +484,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
             </Helmet>
             <section className="page-hero catalog-hero">
                 <div className="section-container">
-                    <span className="page-eyebrow">Catalog</span>
+                    <span className="page-eyebrow">{t('products.catalogEyebrow')}</span>
                     <h1 className="page-title">{t('products.catalogH1')}</h1>
                     <p className="page-subtitle">{t('products.catalogDesc')}</p>
                 </div>

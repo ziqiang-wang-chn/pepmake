@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender.cjs",
+    "build": "vite build",
+    "prerender": "node scripts/prerender.cjs",
     "prebuild": "node scripts/validate-product-details.mjs",
     "validate:products": "node scripts/validate-product-details.mjs",
     "deploy": "node scripts/deploy.cjs",

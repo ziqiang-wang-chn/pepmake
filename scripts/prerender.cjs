@@ -207,7 +207,10 @@ async function main() {
     }
 
     if (failed.length) {
-        throw new Error(`${new Set(failed).size} of ${ROUTES.length} snapshots failed: ${[...new Set(failed)].join(', ')}`);
+        // One dead URL must not throw away 249 good snapshots. Only an empty run
+        // is fatal; the deploy script also refuses to ship zero snapshots.
+        console.warn(`[PRERENDER] ${new Set(failed).size} of ${ROUTES.length} snapshots failed and were left out: ${[...new Set(failed)].join(', ')}`);
+        if (!produced.length) throw new Error('No snapshots were produced.');
     }
 
     // Generate the route list consumed by functions/_middleware.js

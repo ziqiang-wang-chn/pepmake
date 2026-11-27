@@ -71,6 +71,11 @@ playwright-report/
 playwright/.cache/
 .claude/settings.local.json
 seo-data/
+# Generated SEO snapshot output from one-off audits
+outputs/
+
+# Local verification scratch (screenshots, probes)
+.tmp/
 
 # Credentials and local-only data
 gsc.json

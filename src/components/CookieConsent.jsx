@@ -88,11 +88,11 @@ export default function CookieConsent() {
                         {showDetails ? t('cookie.hideDetails') : t('cookie.preferences')}
                     </button>
                     <button type="button" className="cookie-bar-secondary" onClick={handleAcceptNecessary}>
-                        Necessary only
+                        {t('cookie.necessaryOnly')}
                     </button>
                     {showDetails ? (
                         <button type="button" className="cookie-bar-primary" onClick={handleSavePreferences}>
-                            Save preferences
+                            {t('cookie.savePreferences')}
                         </button>
                     ) : (
                         <button type="button" className="cookie-bar-primary" onClick={handleAcceptAll}>
@@ -107,8 +107,8 @@ export default function CookieConsent() {
                     <label className="cookie-bar-pref cookie-bar-pref-locked">
                         <input type="checkbox" checked disabled />
                         <span>
-                            <strong>Strictly necessary</strong>
-                            <em>Session, cart and authentication. Cannot be disabled.</em>
+                            <strong>{t('cookie.necessaryTitle')}</strong>
+                            <em>{t('cookie.necessaryBody')}</em>
                         </span>
                     </label>
                     <label className="cookie-bar-pref">
@@ -118,8 +118,8 @@ export default function CookieConsent() {
                             onChange={(e) => setPreferences(p => ({ ...p, analytics: e.target.checked }))}
                         />
                         <span>
-                            <strong>Analytics</strong>
-                            <em>Aggregated visit statistics (Cloudflare Web Analytics).</em>
+                            <strong>{t('cookie.analyticsTitle')}</strong>
+                            <em>{t('cookie.analyticsBody')}</em>
                         </span>
                     </label>
                     <label className="cookie-bar-pref">
@@ -129,8 +129,8 @@ export default function CookieConsent() {
                             onChange={(e) => setPreferences(p => ({ ...p, marketing: e.target.checked }))}
                         />
                         <span>
-                            <strong>Marketing</strong>
-                            <em>Google Ads conversion measurement and referral attribution.</em>
+                            <strong>{t('cookie.marketingTitle')}</strong>
+                            <em>{t('cookie.marketingBody')}</em>
                         </span>
                     </label>
                 </div>
@@ -138,5 +138,6 @@ export default function CookieConsent() {
         </div>
     );
 }
+
 
 

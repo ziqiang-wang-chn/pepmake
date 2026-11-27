@@ -8,7 +8,12 @@ import worker from '../workers/article-publication.js';
 import { onRequestGet } from '../functions/api/articles/index.js';
 import { onRequestGet as adminGet, onRequestPost as adminPost } from '../functions/api/pepadm.js';
 import { createToken } from '../functions/_utils/crypto.js';
-import { articleImportTemplate, readArticleBatch } from '../src/data/articleImport.js';
+
+const sourceArticle = {
+    slug: 'example-article', title: 'Example article',
+    content: '## Introduction\n\nRead [the reference](https://example.com).',
+    excerpt: '', cover_image: '', cover_alt: '', seo_title: 'Example', search_description: 'Example description',
+};
 
 function testDatabase() {
     const sqlite = new DatabaseSync(':memory:');
@@ -44,9 +49,7 @@ function testDatabase() {
 test('publication is atomic across articles and languages, including retries and commit conflicts', async context => {
     const { database, sqlite } = testDatabase();
     context.after(() => sqlite.close());
-    const [template] = await readArticleBatch(new File([articleImportTemplate()], 'template.zip'));
-    assert.match(template.content, /\[the reference\]/);
-    template.excerpt = '';
+    const template = { ...sourceArticle };
     const generatedExcerpt = 'An overview of the article and its limitations.';
     let summaryCalls = 0;
     const env = { DB: database, DEEPSEEK_API_KEY: 'test-key', ARTICLE_RETRY_DELAY_MS: '0' };
@@ -128,7 +131,7 @@ test('publication is atomic across articles and languages, including retries and
     assert.equal(count('article_translations'), 8);
 });
 
-test('authenticated batch preflight and repeated submission create one staged publication', async context => {
+test('authenticated publish accepts one article and joins a repeated submission', async context => {
     const { database, sqlite } = testDatabase();
     context.after(() => sqlite.close());
     const env = { DB: database, BLOG_ADM_PASS: 'test-password', JWT_SECRET: 'test-secret' };
@@ -141,12 +144,10 @@ test('authenticated batch preflight and repeated submission create one staged pu
 
     const valid = { slug: 'example', title: 'Example', content: '## Intro\n\n[Reference](https://example.com)' };
     const invalid = { ...valid, content: '![Cover][image]\n\n[image]: https://example.com/photo.jpg' };
-    assert.equal((await post({ action: 'validate-batch', articles: [valid, invalid] })).status, 400);
-    assert.equal((await post({ action: 'validate-batch', articles: [invalid] })).status, 400);
-    assert.equal((await post({ action: 'validate-batch', articles: [valid] })).status, 200);
+    assert.equal((await post({ action: 'publish', publicationId: crypto.randomUUID(), ...invalid })).status, 400);
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM article_publications').get().n, 0);
 
-    const body = { action: 'publish-batch', publicationId: crypto.randomUUID(), articles: [valid] };
+    const body = { action: 'publish', publicationId: crypto.randomUUID(), ...valid };
     assert.equal((await post(body)).status, 202);
     assert.equal((await post(body)).status, 202);
     const status = await adminGet({ request: new Request(url + '?publication=' + body.publicationId, { headers }), env });
@@ -156,7 +157,7 @@ test('authenticated batch preflight and repeated submission create one staged pu
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM article_publications').get().n, 1);
     // A second publish click with a fresh UUID but the same English draft must join
     // the queued task instead of creating a duplicate.
-    const duplicate = await post({ action: 'publish-batch', publicationId: crypto.randomUUID(), articles: [valid] });
+    const duplicate = await post({ action: 'publish', publicationId: crypto.randomUUID(), ...valid });
     assert.equal((await duplicate.json()).publicationId, body.publicationId);
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM article_publications').get().n, 1);
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM articles').get().n, 0);
@@ -203,3 +204,5 @@ test('Portuguese translation carries the glossary, and dropped acronyms are reje
     assert.match(warned.review_notes.join(' '), /专业缩写/);
     assert.doesNotMatch(warned.content, /HPLC/);
 });
+
+

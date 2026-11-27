@@ -595,7 +595,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
                     {/* Related Products Bar under Header */}
                     <div className="card" style={{ marginBottom: '30px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                        <span className="section-tag" style={{ margin: 0 }}>Related Products (In Stock):</span>
+                        <span className="section-tag" style={{ margin: 0 }}>{t('blog.relatedStock')}</span>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                             {getRelatedProducts(activeArticle).map((comp, idx) => (
                                 <Link
@@ -605,7 +605,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                     title={`Order in-stock ${comp.name} (CAS ${comp.cas}) sample`}
                                 >
                                     <span>{comp.name}</span>
-                                    <span style={{ fontSize: '0.65rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>In Stock</span>
+                                    <span style={{ fontSize: '0.65rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{t('blog.inStock')}</span>
                                 </Link>
                             ))}
                         </div>
@@ -654,7 +654,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             getRelatedProducts(article).some(product => products.has(product.name.toLowerCase()))).slice(0, 4);
                         return related.length > 0 && (
                             <section className="card" style={{ marginTop: '32px', padding: '24px' }}>
-                                <h2>Related Research</h2>
+                                <h2>{t('blog.relatedResearch')}</h2>
                                 <ul>{related.map(article => (
                                     <li key={article.slug}><Link to={blogPath + '/' + encodeURIComponent(article.slug)}>{article.title}</Link></li>
                                 ))}</ul>
@@ -804,7 +804,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
                                             {/* Related Products Tag Bar */}
                                             <div className="blog-related-row">
-                                                <span className="blog-related-label">Related Products:</span>
+                                                <span className="blog-related-label">{t('blog.relatedProducts')}</span>
                                                 {getRelatedProducts(art).map((comp, cIdx) => (
                                                     <Link
                                                         key={cIdx}
@@ -813,7 +813,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                                         title={`Order in-stock ${comp.name} (CAS ${comp.cas}) sample`}
                                                     >
                                                         <span>{comp.name}</span>
-                                                        <span className="blog-instock">In Stock</span>
+                                                        <span className="blog-instock">{t('blog.inStock')}</span>
                                                     </Link>
                                                 ))}
                                             </div>

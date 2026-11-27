@@ -278,7 +278,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     setPromoError('');
                 } else {
                     setAppliedPromo(null);
-                    setPromoError(data.error || 'Invalid promo code');
+                    setPromoError(data.error || t('checkout.invalidPromo'));
                 }
             } catch {
                 setAppliedPromo(null);
@@ -435,17 +435,17 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 .then(data => {
                     if (data.success && data.order) {
                         if (data.order.paymentStatus !== 'Pending') {
-                            showToast(`Order ${renewParam} is ${data.order.paymentStatus}. Cannot resume.`);
+                            showToast(t('checkout.orderCannotResume', { order: renewParam, status: data.order.paymentStatus }));
                             return;
                         }
                         fillRenewForm(data.order, renewParam);
                     } else {
-                        showToast(`Order ${renewParam} not found. It may have been cancelled.`);
+                        showToast(t('checkout.orderNotFoundLong', { order: renewParam }));
                     }
                 })
                 .catch((err) => {
                     console.error('[CHECKOUT] Renew load error:', err);
-                    showToast('Failed to load order details. Please try again.');
+                    showToast(t('checkout.loadOrderError'));
                 });
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -500,7 +500,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             checkReturnedPayment();
         } else if (orderIdParam && (actionParam === 'pay' || actionParam === 'repay')) {
             // Unpaid order email link opened — fetch fresh pay link and auto-redirect
-            showToast(`Loading payment gateway for order ${orderIdParam}...`);
+            showToast(t('checkout.gatewayLoading', { order: orderIdParam }));
             const accessToken = searchParams.get('accessToken') || '';
             fetch(`/api/checkout/pay-link?orderId=${encodeURIComponent(orderIdParam)}&accessToken=${encodeURIComponent(accessToken)}`)
                 .then(res => res.json())
@@ -508,10 +508,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     if (data.isPaid) {
                         setOrderId(orderIdParam);
                         setIsSubmitted(true);
-                        showToast(`Order ${orderIdParam} is already paid!`);
+                        showToast(t('checkout.orderAlreadyPaid', { order: orderIdParam }));
                     } else if (data.payLink) {
                         setRedirectingModal({
-                            status: `Order ${orderIdParam} - pending payment`,
+                            status: t('checkout.orderPendingStatus', { order: orderIdParam }),
                             orderNumber: orderIdParam,
                             finalTotal: Number(data.finalTotal || 0),
                             payLink: data.payLink,
@@ -531,7 +531,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderIdParam)}&accessToken=${encodeURIComponent(accessToken)}`)
                 .then(res => res.json())
                 .then(data => {
-                    if (!data.success) { showToast('Order not found.'); return; }
+                    if (!data.success) { showToast(t('checkout.orderNotFound')); return; }
                     const o = data.order;
                     setOrderId(orderIdParam);
                     setOrderInfo({
@@ -554,10 +554,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     if (o.paymentStatus === 'Pending' || o.paymentStatus === 'ProofSubmitted' || o.paymentStatus === 'Paid' || o.paymentStatus === 'Confirmed' || o.paymentStatus === 'Completed') {
                         setIsSubmitted(true);
                     } else {
-                        showToast(`Order ${orderIdParam} is ${o.paymentStatus}. Cannot continue.`);
+                        showToast(t('checkout.orderCannotContinue', { order: orderIdParam, status: o.paymentStatus }));
                     }
                 })
-                .catch(() => showToast('Failed to load order.'));
+                .catch(() => showToast(t('checkout.loadOrderFailed')));
         }
         return () => {
             mounted = false;
@@ -689,7 +689,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const submitOrder = async () => {
         setIsLoadingPayment(true);
         setRedirectingModal({
-            status: 'Securing order & generating crypto payment session...',
+            status: t('checkout.paymentStatusGenerating'),
             orderNumber: 'Securing...',
             payLink: null
         });
@@ -768,7 +768,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             }
 
             if (!submitData.payLink) {
-                showToast('Order saved, but the payment link could not be created. Please retry.');
+                showToast(t('checkout.paymentLinkError'));
                 setIsLoadingPayment(false);
                 setRedirectingModal(null);
                 return;
@@ -778,7 +778,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             setShowCryptoPrompt(false);
             setIsRenew(false);
             setRedirectingModal({
-                status: `Order ${randId} — pending payment`,
+                status: t('checkout.orderPendingStatus', { order: randId }),
                 orderNumber: randId,
                 finalTotal: backendTotal,
                 payLink: submitData.payLink
@@ -942,24 +942,24 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 ✓
                             </div>
                             <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                Payment Successful!
+                                {t('checkout.paymentSuccessful')}
                             </h2>
                             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
-                                Your payment has been confirmed. We're now processing your order.
+                                {t('checkout.paymentConfirmedBody')}
                             </p>
 
                             {/* Order Summary Card */}
                             <div className="card is-static" style={{ textAlign: 'left', padding: '20px 24px', marginBottom: '24px' }}>
                                 <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-light)' }}>
-                                    Order Summary
+                                    {t('checkout.orderSummary')}
                                 </div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.85rem' }}>
-                                    <span style={{ color: 'var(--text-muted)' }}>Order Number:</span>
+                                    <span style={{ color: 'var(--text-muted)' }}>{t('checkout.orderNumber')}</span>
                                     <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>{orderNum}</span>
                                 </div>
                                 {orderInfo?.finalTotal && (
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.85rem' }}>
-                                        <span style={{ color: 'var(--text-muted)' }}>Amount Paid:</span>
+                                        <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountPaid')}</span>
                                         <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>${parseFloat(orderInfo.finalTotal).toFixed(2)} USD</span>
                                     </div>
                                 )}
@@ -967,7 +967,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     <>
                                         <div style={{ borderTop: '1px dashed var(--border-light)', margin: '12px 0', paddingTop: '12px' }}>
                                             <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '10px' }}>
-                                                Shipping Information
+                                                {t('checkout.shippingInfo')}
                                             </div>
                                             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                                                 {orderInfo.shippingAddress && <div>{orderInfo.shippingAddress}</div>}
@@ -978,15 +978,15 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             </div>
                                         </div>
                                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '12px', padding: '10px 14px', backgroundColor: 'var(--bg-primary)', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-light)' }}>
-                                            Your order is being prepared for shipment. You will receive a tracking number via email once dispatched.
+                                            {t('checkout.orderPreparing')}
                                         </div>
                                     </>
                                 )}
                             </div>
 
                             <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
-                                <Link to="/products" className="btn btn-primary">Browse More Peptides</Link>
-                                <Link to="/" className="btn btn-outline">Back to Home</Link>
+                                <Link to="/products" className="btn btn-primary">{t('checkout.browseMore')}</Link>
+                                <Link to="/" className="btn btn-outline">{t('checkout.backHome')}</Link>
                             </div>
                         </div>
                     </div>
@@ -1001,14 +1001,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         if (isNonPendingTerminal) {
             // View 2b: Order is in a non-pending, non-paid terminal state
             const statusMessages = {
-                'Failed': { icon: '✕', title: 'Payment Failed', desc: `Payment for order ${orderId || ''} could not be completed.` },
-                'Expired': { icon: '⏰', title: 'Payment Expired', desc: `The payment window for order ${orderId || ''} has expired.` },
-                'Underpaid': { icon: '⚠️', title: 'Payment Underpaid', desc: `The payment received for order ${orderId || ''} was less than the required amount.` },
-                'Cancelled': { icon: '🚫', title: 'Order Cancelled', desc: `Order ${orderId || ''} has been cancelled.` },
-                'Refunded': { icon: '↩️', title: 'Order Refunded', desc: `Order ${orderId || ''} has been refunded.` },
-                'ManualPending': { icon: '⏳', title: 'Manual Review Pending', desc: `Your payment proof for order ${orderId || ''} is under review.` },
+                'Failed': { icon: '✕', title: t('checkout.paymentFailedTitle'), desc: t('checkout.paymentFailedBody', { order: orderId || '' }) },
+                'Expired': { icon: '⏰', title: t('checkout.paymentExpiredTitle'), desc: t('checkout.paymentExpiredBody', { order: orderId || '' }) },
+                'Underpaid': { icon: '⚠️', title: t('checkout.paymentUnderpaidTitle'), desc: t('checkout.paymentUnderpaidBody', { order: orderId || '' }) },
+                'Cancelled': { icon: '🚫', title: t('checkout.orderCancelledTitle'), desc: t('checkout.orderCancelledBody', { order: orderId || '' }) },
+                'Refunded': { icon: '↩️', title: t('checkout.orderRefundedTitle'), desc: t('checkout.orderRefundedBody', { order: orderId || '' }) },
+                'ManualPending': { icon: '⏳', title: t('checkout.manualPendingTitle'), desc: t('checkout.manualPendingBody', { order: orderId || '' }) },
             };
-            const sm = statusMessages[paymentStatus] || { icon: '📋', title: `Order Status: ${paymentStatus}`, desc: `Order ${orderId || ''} is currently in "${paymentStatus}" status.` };
+            const sm = statusMessages[paymentStatus] || { icon: '📋', title: t('checkout.statusTitle', { status: paymentStatus }), desc: t('checkout.statusBody', { order: orderId || '', status: paymentStatus }) };
             return (
                 <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
                     <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
@@ -1017,8 +1017,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                             <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>{sm.title}</h2>
                             <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '24px' }}>{sm.desc}</p>
                             <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
-                                <Link to="/products" className="btn btn-primary">Browse Products</Link>
-                                <Link to="/" className="btn btn-outline">Back to Home</Link>
+                                <Link to="/products" className="btn btn-primary">{t('checkout.browseProducts')}</Link>
+                                <Link to="/" className="btn btn-outline">{t('checkout.backHome')}</Link>
                             </div>
                         </div>
                     </div>
@@ -1033,23 +1033,22 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     <div className="card is-static success-card-panel" style={{ padding: '40px' }}>
                         <div className="success-icon" style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: 'rgba(15, 118, 110, 0.1)', color: 'var(--accent-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', margin: '0 auto 24px auto' }}>✓</div>
                         <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
-                            {returnOrderId ? 'Waiting for Payment Confirmation' : 'Order Submitted Successfully'}
+                            {returnOrderId ? t('checkout.waitingConfirmTitle') : t('checkout.orderSubmittedTitle')}
                         </h2>
                         <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '24px' }}>
                             {returnOrderId
-                                ? <>Payment for order <strong style={{ color: 'var(--text-primary)' }}>{orderId}</strong> is still being confirmed by the payment provider. This page updates automatically.</>
-                                : <>Order <strong style={{ color: 'var(--text-primary)' }}>{orderId}</strong> has been saved successfully.</>}
+                                ? t('checkout.waitingConfirmBody', { order: orderId })
+                                : t('checkout.orderSavedBody', { order: orderId })}
                         </p>
 
                         {/* Referral sharing section */}
                         {customerRef && (
                             <div style={{ margin: '0 0 28px 0', padding: '24px', backgroundColor: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px dashed var(--border-light)' }}>
                                 <h4 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                    Share & Earn
+                                    {t('checkout.shareEarn')}
                                 </h4>
                                 <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px', lineHeight: '1.5' }}>
-                                    Your referral code <strong style={{ fontFamily: 'monospace', color: 'var(--text-primary)' }}>{customerRef}</strong> is active.
-                                    Share it with colleagues — they get a discount, and you earn rewards on future orders.
+                                    {t('checkout.referralActive', { code: customerRef })}
                                 </p>
                                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
                                     <button
@@ -1057,10 +1056,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         className="btn btn-primary btn-sm"
                                         onClick={() => {
                                             navigator.clipboard.writeText(shareLink);
-                                            showToast('Referral link copied!');
+                                            showToast(t('checkout.referralCopied'));
                                         }}
                                     >
-                                        Copy Referral Link
+                                        {t('checkout.copyReferral')}
                                     </button>
                                     {whatsappMsg && (
                                         <a
@@ -1070,7 +1069,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             className="btn btn-secondary btn-sm"
                                             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                                         >
-                                            Share via WhatsApp
+                                            {t('checkout.shareWhatsApp')}
                                         </a>
                                     )}
                                 </div>
@@ -1081,15 +1080,15 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         {!customerRef && !isPartnerLogged && (
                             <div style={{ margin: '0 0 28px 0', padding: '20px', backgroundColor: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px dashed var(--border-light)' }}>
                                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
-                                    Love our products? <strong>Become a partner</strong> — refer friends and earn commission on every order.
+                                    {t('checkout.partnerNudge')}
                                 </p>
-                                <Link to="/signup" className="btn btn-primary btn-sm">Join Partner Program</Link>
+                                <Link to="/signup" className="btn btn-primary btn-sm">{t('checkout.joinPartner')}</Link>
                             </div>
                         )}
 
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
-                            <Link to="/products" className="btn btn-primary">Browse More Peptides</Link>
-                            <Link to="/" className="btn btn-outline">Back to Home</Link>
+                            <Link to="/products" className="btn btn-primary">{t('checkout.browseMore')}</Link>
+                            <Link to="/" className="btn btn-outline">{t('checkout.backHome')}</Link>
                         </div>
                     </div>
                 </div>
@@ -1104,21 +1103,21 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 <div className="card is-static" style={{ padding: '60px 20px', textAlign: 'center' }}>
                     <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📋</div>
                     <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>
-                        You have an unpaid order
+                        {t('checkout.unpaidTitle')}
                     </h3>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '6px' }}>
-                        Order <strong style={{ color: 'var(--text-primary)' }}>{pendingRecovery.orderId}</strong>
+                        {pendingRecovery.orderId}
                     </p>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '24px' }}>
-                        ${parseFloat(pendingRecovery.finalTotal || 0).toFixed(2)} USD via {pendingRecovery.paymentMethod}
-                        {pendingRecovery.paymentStatus === 'ProofSubmitted' ? ' — Awaiting review' : ' — Payment pending'}
+                        {t('checkout.unpaidMeta', { amount: parseFloat(pendingRecovery.finalTotal || 0).toFixed(2), method: pendingRecovery.paymentMethod })}
+                        {pendingRecovery.paymentStatus === 'ProofSubmitted' ? t('checkout.awaitingReviewSuffix') : t('checkout.paymentPendingSuffix')}
                     </p>
                     <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
                         <button onClick={handleResumeRecovery} className="btn btn-primary">
-                            {pendingRecovery.paymentStatus === 'ProofSubmitted' ? 'View Progress' : 'Complete Payment'}
+                            {pendingRecovery.paymentStatus === 'ProofSubmitted' ? t('checkout.viewProgress') : t('checkout.completePayment')}
                         </button>
                         <button onClick={handleDismissRecovery} className="btn btn-secondary">
-                            Start New Order
+                            {t('checkout.startNew')}
                         </button>
                     </div>
                 </div>
@@ -1176,7 +1175,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <span style={{ fontSize: '1.1rem' }}>🔒</span>
                                 <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.9rem' }}>
-                                    {paymentIframeUrl ? `Secure Payment — Order ${redirectingModal.orderNumber}` : 'Redirecting to Secure Payment'}
+                                    {paymentIframeUrl ? t('checkout.securePaymentOrder', { order: redirectingModal.orderNumber }) : t('checkout.redirectingPayment')}
                                 </span>
                             </div>
                             <button
@@ -1217,7 +1216,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     🔒
                                 </div>
                                 <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                                    Preparing Secure Payment
+                                    {t('checkout.preparingPayment')}
                                 </h3>
                                 <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '20px' }}>
                                     {redirectingModal.status}
@@ -1227,19 +1226,19 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     borderRadius: 'var(--border-radius-md)', marginBottom: '20px',
                                     fontSize: '0.85rem', border: '1px solid var(--border-color)'
                                 }}>
-                                    <div style={{ color: 'var(--text-muted)', marginBottom: '4px' }}>Order Reference:</div>
+                                    <div style={{ color: 'var(--text-muted)', marginBottom: '4px' }}>{t('checkout.orderReference')}</div>
                                     <div style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.1rem', fontFamily: 'monospace' }}>
                                         {redirectingModal.orderNumber}
                                     </div>
                                     {redirectingModal.finalTotal && (
                                         <div style={{ color: 'var(--text-primary)', marginTop: '6px', fontWeight: 600 }}>
-                                            Amount Due: ${redirectingModal.finalTotal.toFixed(2)} USD
+                                            {t('checkout.amountDue')} ${redirectingModal.finalTotal.toFixed(2)} USD
                                         </div>
                                     )}
                                 </div>
                                 <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                                     <span className="spinner-border" style={{ display: 'inline-block', width: '12px', height: '12px', border: '2px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
-                                    Generating payment portal link...
+                                    {t('checkout.generatingLink')}
                                 </div>
                             </div>
                         )}
@@ -1293,8 +1292,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     <div style={{ marginBottom: '20px', padding: '14px 18px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
                                         
                                         <span>
-                                            <strong style={{ color: 'var(--text-primary)' }}>Resuming unpaid order {renewOrderId}.</strong>
-                                            {' '}You can modify the form below before submitting.
+                                            <strong style={{ color: 'var(--text-primary)' }}>{t('checkout.resumeUnpaid', { order: renewOrderId })}</strong>
+                                            {' '}{t('checkout.editBeforeSubmit')}
                                         </span>
                                     </div>
                                 )}
@@ -1316,10 +1315,12 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         flexWrap: 'wrap'
                                     }}>
                                         <span>
-                                            You have an unpaid order{' '}
-                                            <strong style={{ color: 'var(--text-primary)' }}>{pendingRecovery.orderId}</strong>
-                                            {' '}({pendingRecovery.paymentMethod}, ${parseFloat(pendingRecovery.finalTotal || 0).toFixed(2)}
-                                            {pendingRecovery.paymentStatus === 'ProofSubmitted' ? ', awaiting review' : ''})
+                                            {t('checkout.unpaidBanner', {
+                                                order: pendingRecovery.orderId,
+                                                method: pendingRecovery.paymentMethod,
+                                                amount: parseFloat(pendingRecovery.finalTotal || 0).toFixed(2),
+                                                review: pendingRecovery.paymentStatus === 'ProofSubmitted' ? t('checkout.reviewShort') : '',
+                                            })}
                                         </span>
                                         <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
                                             <button
@@ -1337,7 +1338,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                     whiteSpace: 'nowrap'
                                                 }}
                                             >
-                                                Resume
+                                                {t('checkout.resume')}
                                             </button>
                                             <button
                                                 type="button"
@@ -1354,7 +1355,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                     whiteSpace: 'nowrap'
                                                 }}
                                             >
-                                                ✕ Dismiss
+                                                {t('checkout.dismiss')}
                                             </button>
                                         </div>
                                     </div>
@@ -1424,7 +1425,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                                         {/* Searchable Country Selector Dropdown */}
                                         <div className="form-group" style={{ position: 'relative' }} ref={dropdownRef}>
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}> Please Select Your Country *</label>
+                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>{t('checkout.selectCountry')}</label>
                                             <div
                                                 className="search-country-input-wrap"
                                                 style={{ position: 'relative', display: 'flex', alignItems: 'center' }}
@@ -1480,7 +1481,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 >
                                                     {filteredCountries.length === 0 ? (
                                                         <div style={{ padding: '12px', fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-                                                            No matching country found
+                                                            {t('checkout.noCountry')}
                                                         </div>
                                                     ) : (
                                                         filteredCountries.map((c) => (
@@ -1502,7 +1503,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                                 tabIndex={0}
                                                                 role="option"
                                                             >
-                                                                {c.name.split(' (')[0]} {c.zone === 'high-risk' && <span style={{ float: 'right', fontSize: '0.75rem', color: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>Stealth Clearance</span>}
+                                                                {c.name.split(' (')[0]} {c.zone === 'high-risk' && <span style={{ float: 'right', fontSize: '0.75rem', color: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>{t('checkout.stealth')}</span>}
                                                             </div>
                                                         ))
                                                     )}
@@ -1567,10 +1568,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         </div>
                                         <div style={{ fontSize: '0.85rem', marginTop: isMobile ? '0px' : '20px' }}>
                                             {isValidatingPromo ? (
-                                                <span style={{ color: 'var(--text-secondary)' }}>Validating...</span>
+                                                <span style={{ color: 'var(--text-secondary)' }}>{t('checkout.validating')}</span>
                                             ) : appliedPromo ? (
                                                 <span style={{ color: 'var(--accent-ink)', fontWeight: 600 }}>
-                                                    ✓ Verified: {Math.round(appliedPromo.discountRate * 100)}% Off ({appliedPromo.partnerName})
+                                                    {t('checkout.verifiedOff', { rate: Math.round(appliedPromo.discountRate * 100), partner: appliedPromo.partnerName })}
                                                 </span>
                                             ) : promoError ? (
                                                 <span style={{ color: '#ef4444', fontWeight: 600 }}>
@@ -1578,7 +1579,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 </span>
                                             ) : referrerCode ? (
                                                 <span style={{ color: '#ef4444', fontWeight: 600 }}>
-                                                    ⚠ Invalid Code
+                                                    {t('checkout.invalidCode')}
                                                 </span>
                                             ) : null}
                                         </div>
@@ -1586,7 +1587,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                                     {/* Special Instructions Textarea */}
                                     <div className="form-group" style={{ marginBottom: '24px' }}>
-                                        <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>Special Delivery Instructions (Optional)</label>
+                                        <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.specialInstructions')}</label>
                                         <textarea
                                             className="form-input"
                                             rows="3"
@@ -1625,7 +1626,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         color: 'var(--accent-ink)',
                                         textAlign: 'center'
                                     }}>
-                                        Not 99%+ Pure? Full Refund. Instantly.
+                                        {t('checkout.pureRefund')}
                                     </div>
 
                                     {/* Centered Submit Button */}
@@ -1649,7 +1650,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             {isLoadingPayment ? (
                                                 <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                                     <span className="spinner-border" style={{ display: 'inline-block', width: '14px', height: '14px', border: '2px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
-                                                    Processing Order...
+                                                    {t('checkout.processingOrder')}
                                                 </span>
                                             ) : (t('checkout.continue'))}
                                         </button>
@@ -1718,25 +1719,25 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 {/* Bill Totals Breakdown Panel */}
                                 <div className="table-footer-summary" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                                        <span>Cart Subtotal:</span>
+                                        <span>{t('checkout.cartSubtotal')}</span>
                                         <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>${cartTotalPrice.toFixed(2)}</span>
                                     </div>
                                     {appliedPromo && discountAmount > 0 && (
                                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-primary)' }}>
-                                            <span>Promo Discount ({Math.round(appliedPromo.discountRate * 100)}%):</span>
+                                            <span>{t('checkout.promoDiscount', { rate: Math.round(appliedPromo.discountRate * 100) })}</span>
                                             <span style={{ fontWeight: 600 }}>-${discountAmount.toFixed(2)}</span>
                                         </div>
                                     )}
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                                        <span>Total Weight:</span>
+                                        <span>{t('checkout.totalWeight')}</span>
                                         <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{totalWeight.toFixed(2)} kg</span>
                                     </div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                                        <span>Estimated Shipping:</span>
+                                        <span>{t('checkout.estimatedShipping')}</span>
                                         {shippingFee !== null ? (
                                             <div style={{ textAlign: 'right' }}>
                                                 <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
-                                                    {shippingInfo?.isFreeShipping ? 'FREE' : `$${shippingFee.toFixed(2)}`}
+                                                    {shippingInfo?.isFreeShipping ? t('checkout.free') : `$${shippingFee.toFixed(2)}`}
                                                 </span>
                                                 {shippingInfo?.rule && (
                                                     <small style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem', marginTop: '2px' }}>
@@ -1746,7 +1747,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             </div>
                                         ) : (
                                             <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'right', maxWidth: '200px' }}>
-                                                [Please select country to calculate shipping]
+                                                {t('checkout.selectCountryShipping')}
                                             </span>
                                         )}
                                     </div>
@@ -1762,11 +1763,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                                 <label htmlFor="apply-credit-cb" style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                    Offset with Store Credit
+                                                    {t('checkout.offsetCredit')}
                                                     {partnerBalanceLoaded ? (
-                                                        <span>({partnerBalance > 0 ? `$${partnerBalance.toFixed(2)}` : 'No balance'})</span>
+                                                        <span>({partnerBalance > 0 ? `$${partnerBalance.toFixed(2)}` : t('checkout.noBalance')})</span>
                                                     ) : (
-                                                        <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>Loading from D1...</span>
+                                                        <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>{t('checkout.loadingBalance')}</span>
                                                     )}
                                                 </label>
                                                 <input
@@ -1780,21 +1781,21 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             </div>
                                             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
                                                 {partnerBalanceLoaded
-                                                    ? (partnerBalance > 0 ? 'Deduct order using your earned commissions.' : 'Earn commissions first by referring customers.')
-                                                    : 'Syncing balance from database...'}
+                                                    ? (partnerBalance > 0 ? t('checkout.deductCommissions') : t('checkout.earnCommissions'))
+                                                    : t('checkout.syncingBalance')}
                                             </div>
                                         </div>
                                     )}
 
                                     {useCredit && creditOffset > 0 && (
                                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 600 }}>
-                                            <span>Store Credit Applied:</span>
+                                            <span>{t('checkout.storeCreditApplied')}</span>
                                             <span>-${creditOffset.toFixed(2)}</span>
                                         </div>
                                     )}
 
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px', borderTop: '1px dashed var(--border-light)', paddingTop: '16px' }}>
-                                        <span>Total Price:</span>
+                                        <span>{t('checkout.totalPrice')}</span>
                                         <span style={{ color: 'var(--text-primary)' }}>${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                     </div>
                                 </div>
@@ -1820,22 +1821,20 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     boxShadow: 'var(--shadow-md)', border: '1px solid var(--border-light)'
                 }}>
                     <h3 style={{ margin: '0 0 8px 0', fontFamily: 'var(--font-heading)', fontSize: '1.3rem' }}>
-                        Merge Shopping Carts?
+                        {t('checkout.mergeCartsTitle')}
                     </h3>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '20px', lineHeight: 1.6 }}>
-                        You have <strong>{mergeDialog.localItems.length} item(s)</strong> in your
-                        current cart and <strong>{mergeDialog.remoteItems.length} item(s)</strong>
-                        {' '}from your saved cart. How would you like to proceed?
+                        {t('checkout.mergeBody', { local: mergeDialog.localItems.length, remote: mergeDialog.remoteItems.length })}
                     </p>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         <button onClick={mergeDialog.onMerge} className="btn btn-primary" style={{ width: '100%' }}>
-                            Merge Both (Keep Higher Qty)
+                            {t('checkout.mergeBoth')}
                         </button>
                         <button onClick={mergeDialog.onReplace} className="btn btn-secondary" style={{ width: '100%' }}>
-                            Replace with Saved Cart
+                            {t('checkout.mergeReplace')}
                         </button>
                         <button onClick={mergeDialog.onKeep} className="btn btn-outline" style={{ width: '100%' }}>
-                            Keep Current Cart
+                            {t('checkout.mergeKeep')}
                         </button>
                     </div>
                 </div>
@@ -1847,6 +1846,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
 // PollingPaymentContent — shows pay link + polls every 5s for payment status
 function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, onClose, showToast, clearCart }) {
+    const { t } = useI18n();
     const [paymentStatus, setPaymentStatus] = useState('polling'); // polling | paid | failed
     const pollRef = useRef(null);
 
@@ -1864,7 +1864,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                         if (pollRef.current) clearInterval(pollRef.current);
                         // Payment confirmed — clean up the cart (it was kept until now).
                         if (clearCart) clearCart();
-                        showToast('✅ Payment received! Thank you.');
+                        showToast(t('checkout.paymentReceivedToast'));
                         return;
                     } else if (status === 'Failed' || status === 'Expired' || status === 'Underpaid' || status === 'ManualPending' || status === 'ProofSubmitted' || status === 'ProofRejected') {
                         setPaymentStatus(status.toLowerCase());
@@ -1874,7 +1874,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                         // Unrecognized non-pending status — stop polling and show the status
                         setPaymentStatus(status.toLowerCase());
                         if (pollRef.current) clearInterval(pollRef.current);
-                        showToast(`Order status: ${status}`);
+                        showToast(t('checkout.orderStatusToast', { status }));
                         return;
                     }
                 }
@@ -1906,10 +1906,10 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     ✓
                 </div>
                 <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '10px' }}>
-                    Payment Successful!
+                    {t('checkout.paymentSuccessful')}
                 </h3>
                 <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '20px' }}>
-                    Thank you! Your payment for order <strong style={{ color: 'var(--text-primary)' }}>{orderNumber}</strong> has been confirmed.
+                    {t('checkout.thankYouPaid', { order: orderNumber })}
                 </p>
                 <div style={{
                     backgroundColor: 'var(--bg-tertiary)', padding: '16px 20px',
@@ -1918,28 +1918,28 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     textAlign: 'left'
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                        <span style={{ color: 'var(--text-muted)' }}>Order:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{t('checkout.order')}</span>
                         <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>{orderNumber}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--text-muted)' }}>Amount Paid:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountPaid')}</span>
                         <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${finalTotal?.toFixed(2) || '0.00'} USD</span>
                     </div>
                 </div>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.5, maxWidth: '400px', margin: '0 auto 24px auto' }}>
-                    Your order is being prepared for shipment. You will receive a tracking number via email once dispatched.
+                    {t('checkout.orderPreparing')}
                 </p>
                 <div style={{ marginBottom: '16px', padding: '16px 18px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', textAlign: 'left', maxWidth: '400px', margin: '0 auto 16px auto' }}>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px' }}>Share &amp; earn</div>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px' }}>{t('checkout.shareEarn')}</div>
                     <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 10px 0' }}>
-                        Refer a friend and you <strong>both</strong> get a discount. Peptide stock moves fast — earn on your network:
+                        {t('checkout.shareEarnDesc')}
                     </p>
                     <a href="/partner" target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
-                        Become a Partner &amp; Start Saving →
+                        {t('checkout.becomePartner')}
                     </a>
                 </div>
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.6 }}>
-                    Reorder anytime from our <a href="/products" style={{ color: 'var(--text-primary)', fontWeight: 600, textDecoration: 'underline' }}>catalogue</a>. Questions? Reply to your order email or reach support.
+                    {t('checkout.reorder')}
                 </p>
                 <button
                     type="button"
@@ -1947,7 +1947,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     onClick={onClose}
                     style={{ padding: '12px 32px', fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer' }}
                 >
-                    Continue Browsing
+                    {t('checkout.continueBrowsing')}
                 </button>
             </div>
         );
@@ -1966,10 +1966,10 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     ✕
                 </div>
                 <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                    Payment Failed
+                    {t('checkout.paymentFailedTitle')}
                 </h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
-                    The payment for order <strong>{orderNumber}</strong> was not completed. You can try again or contact support.
+                    {t('checkout.paymentFailedBody', { order: orderNumber })}
                 </p>
                 <button
                     type="button"
@@ -1977,7 +1977,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     onClick={onClose}
                     style={{ padding: '12px 32px', fontSize: '0.95rem', cursor: 'pointer' }}
                 >
-                    Close
+                    {t('checkout.close')}
                 </button>
             </div>
         );
@@ -1986,15 +1986,15 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
     // Handle other non-polling terminal statuses (expired, underpaid, cancelled, refunded, manualpending, proofsubmitted, proofrejected, etc.)
     if (paymentStatus !== 'polling') {
         const statusLabels = {
-            'expired': 'Payment Expired',
-            'underpaid': 'Payment Underpaid',
-            'cancelled': 'Order Cancelled',
-            'refunded': 'Order Refunded',
-            'manualpending': 'Manual Review Pending',
-            'proofsubmitted': 'Proof Submitted',
-            'proofrejected': 'Proof Rejected',
+            'expired': t('checkout.paymentExpiredTitle'),
+            'underpaid': t('checkout.paymentUnderpaidTitle'),
+            'cancelled': t('checkout.orderCancelledTitle'),
+            'refunded': t('checkout.orderRefundedTitle'),
+            'manualpending': t('checkout.manualPendingTitle'),
+            'proofsubmitted': t('checkout.proofSubmitted'),
+            'proofrejected': t('checkout.proofRejected'),
         };
-        const label = statusLabels[paymentStatus] || `Order Status: ${paymentStatus}`;
+        const label = statusLabels[paymentStatus] || t('checkout.statusTitle', { status: paymentStatus });
         return (
             <div style={{ padding: '36px 24px', textAlign: 'center' }}>
                 <div style={{
@@ -2010,7 +2010,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     {label}
                 </h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
-                    Order <strong>{orderNumber}</strong> is no longer pending payment. Current status: <strong>{paymentStatus}</strong>.
+                    {t('checkout.statusNoPending', { order: orderNumber, status: paymentStatus })}
                 </p>
                 <button
                     type="button"
@@ -2018,7 +2018,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     onClick={onClose}
                     style={{ padding: '12px 32px', fontSize: '0.95rem', cursor: 'pointer' }}
                 >
-                    Close
+                    {t('checkout.close')}
                 </button>
             </div>
         );
@@ -2038,10 +2038,10 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                 <span className="spinner-border" style={{ display: 'inline-block', width: '20px', height: '20px', border: '2px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
             </div>
             <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
-                Payment Required
+                {t('checkout.paymentRequired')}
             </h3>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: 1.5 }}>
-                Your order <strong style={{ color: 'var(--text-primary)' }}>{orderNumber}</strong> is ready for payment.
+                {t('checkout.orderReady', { order: orderNumber })}
             </p>
             <div style={{
                 backgroundColor: 'var(--bg-tertiary)', padding: '16px 20px',
@@ -2050,12 +2050,12 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                 textAlign: 'left'
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Order:</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{t('checkout.order')}</span>
                     <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace' }}>{orderNumber}</span>
                 </div>
                 {finalTotal && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--text-muted)' }}>Amount Due:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountDue')}</span>
                         <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${finalTotal.toFixed(2)} USD</span>
                     </div>
                 )}
@@ -2074,15 +2074,20 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     marginBottom: '16px'
                 }}
             >
-                Pay Now via OxaPay
+                {t('checkout.payNow')}
             </a>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.5, maxWidth: '400px', margin: '0 auto' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '4px' }}>
                     <span className="spinner-border" style={{ display: 'inline-block', width: '10px', height: '10px', border: '2px solid var(--border-color)', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }}></span>
-                    <span>Waiting for payment confirmation...</span>
+                    <span>{t('checkout.waitingPayment')}</span>
                 </div>
-                <p style={{ margin: '0' }}>Auto-detects payment every 5 seconds. The page will update automatically once confirmed.</p>
+                <p style={{ margin: '0' }}>{t('checkout.autoDetect')}</p>
             </div>
         </div>
     );
 }
+
+
+
+
+

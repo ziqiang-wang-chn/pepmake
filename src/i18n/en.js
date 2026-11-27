@@ -1,4 +1,9 @@
+import { checkoutExtra } from './checkoutExtra.js';
+import { miscExtra } from './miscExtra.js';
+
 export default {
+    ...checkoutExtra.en,
+    ...miscExtra.en,
     // ---------- Common ----------
     'common.cart': 'Cart',
     'common.theme': 'Toggle theme',
@@ -775,4 +780,6 @@ export default {
     'press.disclaimer': 'Coverage concerns the cited peptide medications and studies; logos belong to their owners and imply no PEPMAKE endorsement.',
     'products.englishDossier': 'The technical dossier for this product is currently available in English.',
 };
+
+
 

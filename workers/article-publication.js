@@ -40,8 +40,27 @@ function nextBatch(items) {
             if (match) queue.push(match);
         }
     }
-    return queue.slice(0, 3);
+    // A single article has five locales; run them together so one post finishes
+    // in one tick instead of five minutes.
+    return queue.slice(0, 5);
 }
+
+async function pool(items, limit) {
+    const queue = [...items];
+    const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+        while (queue.length) {
+            const item = queue.shift();
+            await item();
+        }
+    });
+    await Promise.all(workers);
+}
+
+async function isCancelled(env, id) {
+    const row = await env.DB.prepare('SELECT status FROM article_publications WHERE id = ?').bind(id).first();
+    return !row || row.status === 'cancelled';
+}
+
 
 export async function runArticlePublication(env) {
     const publication = await env.DB.prepare(`UPDATE article_publications SET lease_until = unixepoch() + 300, error = NULL
@@ -54,6 +73,7 @@ export async function runArticlePublication(env) {
         const current = await env.DB.prepare('SELECT status FROM article_publications WHERE id = ?').bind(id).first();
         if (!current || current.status === 'cancelled') return;
         const { items } = await publicationProgress(env.DB, id);
+        if (await isCancelled(env, id)) return;
         const next = nextBatch(items);
         if (!next.length) {
             const failed = items.filter(item => item.errorInfo);
@@ -75,7 +95,9 @@ export async function runArticlePublication(env) {
             .map(slug => preparePublicationExcerpt(env, id, slug)));
         const failedExcerpt = excerpts.find(result => result.status === 'rejected');
         if (failedExcerpt) throw failedExcerpt.reason;
-        await Promise.allSettled(next.map(item => translatePublicationItem(env, id, item.slug, item.locale)));
+        if (await isCancelled(env, id)) return;
+        await pool(next.map(item => () => translatePublicationItem(env, id, item.slug, item.locale)), 3);
+        if (await isCancelled(env, id)) return;
     } catch (error) {
         await env.DB.prepare("UPDATE article_publications SET status = 'failed', error = ? WHERE id = ? AND status <> 'published'")
             .bind(error.message, id).run();

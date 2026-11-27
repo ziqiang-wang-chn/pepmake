@@ -159,17 +159,9 @@ export async function onRequestPost({ request, env }) {
             return errorResponse(error.message, error.status || 500, error.message);
         }
     }
-    if (body.action === 'validate-batch') {
-        try {
-            const articles = await validatePublication(env.DB, body.articles);
-            return jsonResponse({ articles: articles.map(({ slug, title }) => ({ slug, title })) });
-        } catch (error) {
-            return errorResponse(error.message, 400);
-        }
-    }
-    if (body.action === 'publish-batch' || body.action === 'publish') {
-        const articles = body.action === 'publish' ? [body] : body.articles;
-        if (body.action === 'publish' && !body.slug && typeof body.title === 'string') {
+    if (body.action === 'publish') {
+        const articles = [body];
+        if (!body.slug && typeof body.title === 'string') {
             body.slug = body.title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || crypto.randomUUID();
         }
         const id = body.publicationId ?? crypto.randomUUID();

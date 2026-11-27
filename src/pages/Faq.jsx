@@ -95,7 +95,7 @@ export default function Faq() {
 
             <section className="page-hero">
                 <div className="section-container">
-                    <span className="page-eyebrow">Answers</span>
+                    <span className="page-eyebrow">{t('faq.eyebrow')}</span>
                     <h1 className="page-title">{t('faq.title')}</h1>
                     <p className="page-subtitle">{t('faq.subtitle')}</p>
                 </div>
