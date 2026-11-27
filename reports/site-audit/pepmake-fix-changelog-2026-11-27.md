@@ -12,7 +12,8 @@
 | P1-2 | 商品详情 title 为空 | 同上改成模板字符串；本地化详情补英文说明条 | `src/pages/Products.jsx` |
 | P1-3 | 本地化首页 title 仍是英文 | 新增 `seo.homeTitle` 五语键，首页改为 `t('seo.homeTitle')` | `src/i18n/*.js`、`src/pages/Home.jsx` |
 | P1-4 | FAQ title 仍是英文 | 新增 `seo.faqTitle`、`seo.faqDesc` 五语键 | 同上 + `src/pages/Faq.jsx` |
-| P1-5/P1-6/P1-7 | 首页评价、About、FAQ 整段英文 | About 页所有硬编码英文迁入 `about.*` 五语键；FAQ 合作伙伴区与页脚 CTA 迁入 `faq.*` 五语键；博客免责迁入 `press.disclaimer` 五语键 | `src/pages/About.jsx`、`Faq.jsx`、`src/components/PressMarquee.jsx`、`src/i18n/*.js` |
+| P1-5 | 首页评价（`src/data/feedback.js`）只有 en/es | 新增 `src/data/feedback-l10n.js`，为 9 条评价补齐 pt/fr/de 的标题、客户原话、正文、alt 与图注；`feedback.js` 在模块加载时合并，首页卡片与 `/feedback` 同时生效。合并时逐语言累加（首版按原始 entry 展开导致后一语言覆盖前一语言，已修正） | `src/data/feedback-l10n.js`、`src/data/feedback.js` |
+| P1-6/P1-7 | About、FAQ 整段英文 | About 页所有硬编码英文迁入 `about.*` 五语键；FAQ 合作伙伴区与页脚 CTA 迁入 `faq.*` 五语键；博客免责迁入 `press.disclaimer` 五语键 | `src/pages/About.jsx`、`Faq.jsx`、`src/components/PressMarquee.jsx`、`src/i18n/*.js` |
 | P1-8 | `/checkout` 整页英文 | 标题、H1、空态标题/说明/按钮接入 `checkout.*` 键；空态按钮链接改 locale 路径 | `src/pages/Checkout.jsx`、`src/i18n/*.js` |
 | P1-9 | 商品详情约 90% 英文无提示 | 非英文详情页标题下新增"技术资料当前为英文"提示条（`products.englishDossier` 五语键） | `src/pages/Products.jsx`、`src/styles/pages/products.css` |
 | P1-10 | 移动端购物车 FAB 被 Cookie 条遮挡 | Cookie 条存在时 FAB 上移 170px（`body:has(.cookie-bar)`），脱离遮挡区 | `src/index.css` |
@@ -34,7 +35,6 @@
 
 | 报告 ID | 事项 | 原因 | 已做的工程准备 |
 |---|---|---|---|
-| P1-5 | 客户评价正文（`src/data/feedback.js`）只有 en/es | 涉及客户原话与批次测试描述，属可发布内容，需人工翻译与合规复核 | 页面已有语言回退逻辑；补 pt/fr/de 字段即生效 |
 | P1-8 | Checkout 其余字段/错误提示仍为英文 | 支付与地址字段文案需与 OxaPay 流程、各地地址格式核对 | 61 个 `checkout.*` 键已具备，可直接续接 |
 | P1-9 | 商品详情研究文案（约 40 SKU × 4 语言） | 科研表述（纯度、批次、复溶）不宜机器翻译 | 已加英文提示条 + `noindex` 保持 |
 | P2-4 | 全站仅 USD、单位英文 | 是否上本地货币属定价/汇率策略 | — |
@@ -49,9 +49,11 @@
 2. 本地 `dist/prerender/*.html` 抽查：`privacy/terms/shipping/products/*` 的 `<title>` 非空。
 3. 待部署后线上复验清单：
    - 5 语言 `/feedback` 首屏有内容且 console 无 `localePath` 报错；
+   - `/pt` `/fr` `/de` `/es` 的 `/feedback` 与首页评价卡片均为本地语言（本地 Dev 实测 `/pt` `/fr` `/de` `/es` 英文段计数 = 0）；
    - 5 语言 `/privacy` `/terms` `/shipping` `/products/retatrutide` title 非空；
    - `/es` `/pt` `/fr` `/de` 首页 title 为本地语言；
    - `/products/rt` 301 到 `/products/retatrutide`；
    - 390 视口 `/de/products` 的 FAB 命中测试返回 FAB 自身；
    - `/de` 首页不再请求 404 的 `tirzepatide.webp`；
    - `/pt/blog` 有文章且显示英文回退提示。
+

@@ -45,7 +45,9 @@
 //   * Quote in the customer's own words. Translate, do not embellish.
 // ---------------------------------------------------------------------------
 
-const FEEDBACK = [
+import { L10N } from './feedback-l10n';
+
+const RAW_FEEDBACK = [
     {
         id: 'fb-br-20261126',
         country: 'BR',
@@ -293,5 +295,32 @@ const FEEDBACK = [
         }
     },
 ];
+
+// pt / fr / de copy lives in feedback-l10n.js; merge it in once at module load so
+// every consumer (home cards, /feedback, lightbox alt text) sees the same object.
+const LOCALIZED_CODES = ['pt', 'fr', 'de'];
+
+function localize(entry) {
+    let out = entry;
+    for (const code of LOCALIZED_CODES) {
+        const tr = L10N[code]?.[entry.id];
+        if (!tr) continue;
+        out = {
+            ...out,
+            heading: tr.heading ? { ...out.heading, [code]: tr.heading } : out.heading,
+            quote: tr.quote ? { ...out.quote, [code]: tr.quote } : out.quote,
+            body: tr.body ? { ...out.body, [code]: tr.body } : out.body,
+            alt: tr.alt ? { ...out.alt, [code]: tr.alt } : out.alt,
+            gallery: tr.captions
+                ? out.gallery.map((item, index) => (tr.captions[index]
+                    ? { ...item, caption: { ...item.caption, [code]: tr.captions[index] } }
+                    : item))
+                : out.gallery,
+        };
+    }
+    return out;
+}
+
+const FEEDBACK = RAW_FEEDBACK.map(localize);
 
 export default FEEDBACK;
