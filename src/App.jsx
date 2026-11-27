@@ -6,7 +6,7 @@ import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
 import AgeGate from './components/AgeGate';
 import { SUPPORT_EMAIL } from './config/contactConfig';
-import { LOCALES, localeFromPath, localePath, stripLocale } from './config/locales';
+import { localePath, stripLocale } from './config/locales';
 import { useI18n } from './i18n';
 import Home from './pages/Home';
 
@@ -502,36 +502,22 @@ function App({ initialPage, initialProducts }) {
     // Detect active route for Header active state
     const currentPath = location.pathname;
 
-    // Locale-aware canonical & hreflang URLs. Every locale shares the same path
-    // set, so alternates are only emitted for pages whose copy really is
-    // localized — product detail pages fall back to English editorial text and
-    // stay canonicalised to English until their content is translated.
+    // English-only canonical URL. Retired locale prefixes are redirected at
+    // the edge, so no hreflang alternates are emitted any more.
     const basePath = stripLocale(currentPath).replace(/\/+$/, '') || '/';
-    const articleDetail = /^\/blog\/[^/]+$/.test(basePath);
-    const productDetail = /^\/products\/[^/]+$/.test(basePath);
-    const localized = !productDetail;
-    const selfUrl = SITE_URL + localePath(lang, basePath);
-    const englishUrl = SITE_URL + localePath('en', basePath);
-    const canonicalUrl = articleDetail ? SITE_URL + currentPath.replace(/\/+$/, '')
-        : !localized && lang !== 'en' ? englishUrl
-            : selfUrl;
-    const pageSetsShareTitle = ['/','/faq','/feedback','/blog'].includes(basePath) || productDetail;
+    const canonicalUrl = SITE_URL + basePath;
+    const pageSetsShareTitle = ['/','/faq','/feedback','/blog'].includes(basePath) || /^\/products\/[^/]+$/.test(basePath);
 
     return (
         <>
             <AgeGate />
-            <Helmet htmlAttributes={{ lang: lang === 'pt' ? 'pt-BR' : lang }}>
+            <Helmet htmlAttributes={{ lang: 'en' }}>
                 <link rel="canonical" href={canonicalUrl} />
-                {localized && !articleDetail && LOCALES.map(({ code }) => (
-                    <link key={code} rel="alternate" hreflang={code} href={SITE_URL + localePath(code, basePath)} />
-                ))}
-                {localized && !articleDetail && <link rel="alternate" hreflang="x-default" href={englishUrl} />}
-                {!localized && lang !== 'en' && <meta name="robots" content="noindex, follow" />}
                 {basePath === '/' && <link rel="preload" as="image" type="image/webp" href="/images/hero_pepmake_lab_kit.webp" fetchPriority="high" />}
 
                 {/* Open Graph — shared default (per-page og:image/title are set by the page, e.g. Products.jsx) */}
                 <meta property="og:type" content="website" />
-                <meta property="og:locale" content={({ en: 'en_US', es: 'es_ES', pt: 'pt_BR', fr: 'fr_FR', de: 'de_DE' })[lang] || 'en_US'} />
+                <meta property="og:locale" content="en_US" />
                 <meta property="og:site_name" content="PEPMAKE" />
                 {!pageSetsShareTitle && <meta property="og:title" content="PEPMAKE | Research Peptides & Custom Synthesis" />}
                 <meta property="og:description" content="Research-grade peptides with batch HPLC & mass spectrometry verification, batch COAs and custom synthesis from partner GMP manufacturers." />
@@ -595,9 +581,6 @@ function App({ initialPage, initialProducts }) {
             <main style={{ minHeight: '80vh' }}>
                 <div key={location.pathname} className="page-transition-wrapper">
                     <Routes>
-                        {['es', 'pt', 'fr', 'de'].map(code => (
-                            <Route key={code} path={`/${code}/*`} element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
-                        ))}
                         <Route path="/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
                     </Routes>
                 </div>

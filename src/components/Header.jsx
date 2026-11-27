@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useI18n, LanguageSwitcher } from '../i18n';
+import { useI18n } from '../i18n';
 import { stripLocale, localePath } from '../config/locales';
 import { categoryName } from '../data/categoryMeta';
 
@@ -15,9 +15,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
     const navigate = useNavigate();
     const resourcesRef = useRef(null);
 
-    // Nav highlighting works on the English site and on every localized prefix.
     const navPath = stripLocale(currentPath);
-    const hasArticleLanguages = /^\/blog(?:\/|$)/.test(navPath);
     const isProducts = navPath.startsWith('/products');
     const isCustom = navPath.startsWith('/custom');
     const isQuality = navPath.startsWith('/quality');
@@ -34,8 +32,8 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
         const timer = setTimeout(() => {
             const query = searchQuery.trim();
             const url = query
-                ? `/api/products?q=${encodeURIComponent(query)}&locale=${lang}`
-                : `/api/products?locale=${lang}`;
+                ? `/api/products?q=${encodeURIComponent(query)}`
+                : '/api/products';
 
             fetch(url)
                 .then(res => res.json())
@@ -183,14 +181,13 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             {resourceLinks}
                             {contactLink}
                             <div className="header-drawer-settings">
-                                {!hasArticleLanguages && <LanguageSwitcher />}
                                 {themeButton}
                             </div>
                         </div>
                     </nav>
 
                     <div className="header-actions">
-                        <div className="header-desktop-tools">{!hasArticleLanguages && <LanguageSwitcher />}</div>
+                        <div className="header-desktop-tools">{contactLink}</div>
                         {/* Quick Instant Search Button */}
                         <button 
                             type="button" 

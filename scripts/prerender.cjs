@@ -24,13 +24,6 @@ const { createHash } = require('node:crypto');
 const ROUTES = [];
 const outDir = process.env.PRERENDER_OUT_DIR || 'dist';
 
-// Locale implied by the URL prefix → value React writes to <html lang>.
-const LOCALE_LANGS = { en: 'en', es: 'es', pt: 'pt-BR', fr: 'fr', de: 'de' };
-
-function routeLocale(route) {
-    const prefix = route.match(/^(es|pt|fr|de)(?:\/|$)/);
-    return prefix ? prefix[1] : 'en';
-}
 
 function collectRoutes() {
     const xml = fs.readFileSync('public/sitemap.xml', 'utf8');
@@ -63,7 +56,7 @@ async function main() {
     // Local verification against a reduced dataset: detail URLs that the local
     // catalogue does not know (404) are reported and skipped instead of aborting.
     const skipUnavailable = process.env.PRERENDER_SKIP_UNAVAILABLE === '1';
-    const DETAIL_ROUTE = /^(?:(?:es|pt|fr|de)\/)?(?:products|category)\/[^/]+$/;
+    const DETAIL_ROUTE = /^(?:products|category)\/[^/]+$/;
 
     const browser = await chromium.launch({ headless: true, channel });
     // Ask the live Worker to skip its existing snapshots so this run captures the
@@ -100,21 +93,19 @@ async function main() {
                 }
                 throw new Error(`HTTP ${response?.status() || 'unavailable'}`);
             }
-            // Wait until React has applied the language implied by the URL prefix
-            // (pt uses the pt-BR tag), otherwise a slow switch would bake the
-            // previous locale into the snapshot.
-            const expectedLang = LOCALE_LANGS[routeLocale(route)];
+            // Every route is now English; wait for React to set <html lang="en">.
+            const expectedLang = 'en';
             await page.waitForFunction(
                 lang => document.documentElement.lang === lang,
                 expectedLang,
                 { timeout: 15000 },
             );
-            if (/^(?:(?:es|pt|fr|de)\/)?blog\/[^/]+$/.test(route)) {
+            if (/^blog\/[^/]+$/.test(route)) {
                 await page.waitForFunction(() => Boolean(window.__PEPMAKE_ARTICLE__?.content), null, { timeout: 15000 });
-            } else if (/^(?:(?:es|pt|fr|de)\/)?blog$/.test(route)) {
+            } else if (/^blog$/.test(route)) {
                 await page.locator('.blog-article-card, .blog-empty').first().waitFor({ timeout: 15000 });
-            } else if (/^(?:(?:es|pt|fr|de)\/)?products$/.test(route) ||
-                /^(?:(?:es|pt|fr|de)\/)?category\/[^/]+$/.test(route)) {
+            } else if (/^products$/.test(route) ||
+                /^category\/[^/]+$/.test(route)) {
                 try {
                     await page.locator('.product-card').first().waitFor({ timeout: 15000 });
                 } catch (error) {

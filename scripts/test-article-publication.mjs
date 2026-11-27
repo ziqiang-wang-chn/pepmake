@@ -3,7 +3,6 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { stagePublication, publicationProgress } from '../functions/_utils/article-publication.js';
-import { translateArticle } from '../functions/_utils/article-translation.js';
 import worker from '../workers/article-publication.js';
 import { onRequestGet } from '../functions/api/articles/index.js';
 import { onRequestGet as adminGet, onRequestPost as adminPost } from '../functions/api/pepadm.js';
@@ -17,7 +16,7 @@ const sourceArticle = {
 
 function testDatabase() {
     const sqlite = new DatabaseSync(':memory:');
-    for (const file of ['schema.sql', 'migrate-article-publication.sql', 'migrate-article-publication-add-pt.sql']) {
+    for (const file of ['schema.sql', 'migrate-article-publication.sql', 'migrate-article-publication-add-pt.sql', 'migrate-article-publication-en-only.sql']) {
         sqlite.exec(readFileSync(new URL('../sql/' + file, import.meta.url), 'utf8'));
     }
     const database = {
@@ -46,77 +45,51 @@ function testDatabase() {
     return { database, sqlite };
 }
 
-test('publication is atomic across articles and languages, including retries and commit conflicts', async context => {
+test('English publication stages one item per article and commits atomically', async context => {
     const { database, sqlite } = testDatabase();
     context.after(() => sqlite.close());
     const template = { ...sourceArticle };
     const generatedExcerpt = 'An overview of the article and its limitations.';
     let summaryCalls = 0;
-    const env = { DB: database, DEEPSEEK_API_KEY: 'test-key', ARTICLE_RETRY_DELAY_MS: '0' };
-    let failFrench = false;
+    const env = { DB: database, DEEPSEEK_API_KEY: 'test-key' };
     context.mock.method(globalThis, 'fetch', async (_url, options) => {
         const request = JSON.parse(options.body);
-        if (failFrench && request.messages[0].content.includes('French for France')) {
-            return new Response(null, { status: 429 });
-        }
-        const source = JSON.parse(request.messages[1].content);
-        if (request.max_tokens === 512) {
-            summaryCalls++;
-            assert.equal(source.content, template.content);
-            return Response.json({ choices: [{ finish_reason: 'stop', message: {
-                content: JSON.stringify({ excerpt: generatedExcerpt }),
-            } }] });
-        }
-        assert.equal(source.excerpt, generatedExcerpt);
-        const translation = {
-            title: 'Localized title', excerpt: 'Summary', content: source.content.replace('Introduction', 'Localized heading'),
-            cover_alt: '', seo_title: 'Localized SEO', search_description: 'Description',
-            seo_keywords: '', faq_json: [], review_notes: [],
-        };
-        return Response.json({
-            choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(translation) } }],
-        });
+        assert.equal(request.max_tokens, 512);
+        summaryCalls++;
+        return Response.json({ choices: [{ finish_reason: 'stop', message: {
+            content: JSON.stringify({ excerpt: generatedExcerpt }),
+        } }] });
     });
 
     const count = table => sqlite.prepare('SELECT count(*) AS n FROM ' + table).get().n;
     const settle = async name => {
-        for (let tick = 0; tick < 24; tick++) {
+        for (let tick = 0; tick < 8; tick++) {
             const state = await publicationProgress(database, name);
             if (['failed', 'published', 'cancelled'].includes(state.status)) return state;
             await worker.scheduled(null, env);
         }
         throw new Error('publication did not settle: ' + name);
     };
+
     await stagePublication(database, 'test', [template, { ...template, slug: 'second' }]);
-    await worker.scheduled(null, env);
-    assert.equal(count('articles'), 0);
-    failFrench = true;
-    // The worker processes one batch per tick; run it until the queue settles.
-    const failedState = await settle('test');
-    assert.equal(failedState.status, 'failed');
-    assert.equal(count('articles'), 0);
-    assert.equal(count('article_translations'), 0);
-    // Same reset the retry-publication endpoint performs.
-    sqlite.prepare("UPDATE article_publications SET status = 'queued', error = NULL WHERE id = ?").run('test');
-    sqlite.prepare("UPDATE article_publication_items SET error = NULL, started_at = NULL WHERE publication_id = ? AND content_json IS NULL").run('test');
-    failFrench = false;
     const publishedState = await settle('test');
     assert.equal(publishedState.status, 'published');
     assert.equal(summaryCalls, 2);
     assert.equal(sqlite.prepare('SELECT excerpt FROM articles WHERE slug = ?').get(template.slug).excerpt, generatedExcerpt);
     assert.equal(count('articles'), 2);
-    assert.equal(count('article_translations'), 8);
-    assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM article_publication_items WHERE publication_id = ?').get('test').n, 10);
+    assert.equal(count('article_translations'), 0);
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM article_publication_items WHERE publication_id = ?').get('test').n, 2);
 
-    for (const locale of ['es', 'pt', 'fr', 'de']) {
-        const response = await onRequestGet({
-            request: new Request('https://example.com/api/articles?locale=' + locale + '&slug=' + template.slug), env,
-        });
-        const { article } = await response.json();
-        assert.equal(article.seo_title, 'Localized SEO');
-        assert.deepEqual(article.heading_ids, ['introduction']);
-        assert.equal(article.versions.length, 5);
-    }
+    const response = await onRequestGet({
+        request: new Request('https://example.com/api/articles?locale=en&slug=' + template.slug), env,
+    });
+    const { article } = await response.json();
+    assert.equal(article.seo_title, 'Example');
+    assert.match(article.content, /Introduction/);
+    assert.deepEqual(article.versions, ['en']);
+    assert.equal((await onRequestGet({
+        request: new Request('https://example.com/api/articles?locale=es&slug=' + template.slug), env,
+    })).status, 404);
 
     const old = sqlite.prepare('SELECT id, slug, editor_updated_at FROM articles WHERE slug = ?').get(template.slug);
     await stagePublication(database, 'conflict', [
@@ -124,11 +97,9 @@ test('publication is atomic across articles and languages, including retries and
         { ...template, slug: 'late-conflict' },
     ]);
     sqlite.prepare("INSERT INTO articles (slug, title, excerpt, content, author) VALUES ('late-conflict','Other','','Old','Test')").run();
-    // The commit attempt trips the version check once every item is ready.
     assert.equal((await settle('conflict')).status, 'failed');
     assert.equal(sqlite.prepare('SELECT slug, title FROM articles WHERE id = ?').get(old.id).slug, template.slug);
     assert.equal(sqlite.prepare("SELECT title FROM articles WHERE slug = 'late-conflict'").get().title, 'Other');
-    assert.equal(count('article_translations'), 8);
 });
 
 test('authenticated publish accepts one article and joins a repeated submission', async context => {
@@ -153,7 +124,8 @@ test('authenticated publish accepts one article and joins a repeated submission'
     const status = await adminGet({ request: new Request(url + '?publication=' + body.publicationId, { headers }), env });
     const { publication } = await status.json();
     assert.equal(publication.status, 'queued');
-    assert.equal(publication.items.filter(item => item.complete).length, 1);
+    assert.equal(publication.items.length, 1);
+    assert.equal(publication.items[0].locale, 'en');
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM article_publications').get().n, 1);
     // A second publish click with a fresh UUID but the same English draft must join
     // the queued task instead of creating a duplicate.
@@ -165,44 +137,3 @@ test('authenticated publish accepts one article and joins a repeated submission'
     assert.deepEqual((await history.json()).publications.map(job => job.id), [body.publicationId]);
     assert.equal((await adminGet({ request: new Request(url + '?publications'), env })).status, 401);
 });
-
-test('Portuguese translation carries the glossary, and dropped acronyms are rejected', async context => {
-    const source = {
-        title: 'COA review', excerpt: 'Batch COA notes', content: '## Overview\n\nHPLC purity 99.2%',
-        seo_title: 'COA', search_description: 'COA notes', seo_keywords: '', faq_json: [], cover_alt: '',
-    };
-    let systemPrompt = '';
-    let dropAcronym = false;
-    context.mock.method(globalThis, 'fetch', async (_url, options) => {
-        const request = JSON.parse(options.body);
-        systemPrompt = request.messages[0].content;
-        const sent = JSON.parse(request.messages[1].content);
-        const content = dropAcronym ? sent.content.replace('HPLC ', '') : sent.content;
-        return Response.json({
-            choices: [{
-                finish_reason: 'stop',
-                message: {
-                    content: JSON.stringify({
-                        title: 'Análise de COA', excerpt: 'Resumo', content,
-                        cover_alt: '', seo_title: 'COA', search_description: 'Notas de COA',
-                        seo_keywords: '', faq_json: [], review_notes: [],
-                    }),
-                },
-            }],
-        });
-    });
-
-    const result = await translateArticle({ DEEPSEEK_API_KEY: 'test-key' }, source, 'pt');
-    assert.match(systemPrompt, /Brazilian Portuguese/);
-    assert.match(systemPrompt, /frasco-ampola/);
-    assert.equal(result.heading_ids[0], 'overview');
-
-    dropAcronym = true;
-    // Missing acronyms are a review note, not a hard failure: the dialog shows it
-    // and the batch still publishes.
-    const warned = await translateArticle({ DEEPSEEK_API_KEY: 'test-key' }, source, 'pt');
-    assert.match(warned.review_notes.join(' '), /专业缩写/);
-    assert.doesNotMatch(warned.content, /HPLC/);
-});
-
-

@@ -8,10 +8,7 @@ import { articlePage, articleSitemap } from './_utils/article-pages.js';
  */
 import { getConfig } from './_utils/site-config.js';
 import { PRERENDER_BUILD, PRERENDER_ROUTES } from './_utils/prerender-routes.js';
-import { DEFAULT_LOCALE, LOCALE_PREFIXES, isLocaleCode, localePath, stripLocale } from '../src/config/locales.js';
-
-// `/es|pt|fr|de` without the leading slash, for regexes below.
-const LOCALE_ALT = LOCALE_PREFIXES.map(prefix => prefix.slice(1)).join('|');
+import { LOCALE_PREFIX_PATTERN } from '../src/config/locales.js';
 
 
 let _origin = null;
@@ -47,6 +44,19 @@ export async function onRequest(context) {
         return Response.redirect(url, ['GET', 'HEAD'].includes(context.request.method) ? 301 : 308);
     }
 
+    // The storefront used to be localized. Permanently send retired locale
+    // prefixes to the equivalent English path (language content is removed).
+    if (LOCALE_PREFIX_PATTERN.test(url.pathname)) {
+        const englishPath = url.pathname.replace(LOCALE_PREFIX_PATTERN, '') || '/';
+        return new Response(null, {
+            status: ['GET', 'HEAD'].includes(context.request.method) ? 301 : 308,
+            headers: {
+                Location: `https://${url.host}${englishPath}${url.search}`,
+                'Cache-Control': 'public, max-age=86400',
+            },
+        });
+    }
+
     // Serve prerendered HTML snapshots at their original URLs (no redirects).
     // Direct access to the /prerender/ tree is blocked to prevent duplicate indexing.
     if (url.pathname.startsWith('/prerender/')) {
@@ -61,7 +71,7 @@ export async function onRequest(context) {
     // their exact case because object keys on R2 are case-sensitive.
     //   /products/retatrutide/  -> /products/retatrutide
     //   /Products/RETATRUTIDE   -> /products/retatrutide
-    if (url.pathname !== '/' && new RegExp(`^\\/(?:${LOCALE_ALT}\\/)?(?:products|category|blog|about|after-sales|contact|custom|faq|feedback|partner|partner-signup|privacy|quality|shipping|terms)(?:\\/|$)|^\\/(?:${LOCALE_ALT})\\/*$`, 'i').test(url.pathname)) {
+    if (url.pathname !== '/' && /^\/(?:products|category|blog|about|after-sales|contact|custom|faq|feedback|partner|partner-signup|privacy|quality|shipping|terms)(?:\/|$)/i.test(url.pathname)) {
         const normalized = url.pathname.replace(/\/+$/, '').toLowerCase();
         if (normalized !== url.pathname && normalized.length > 0) {
             return new Response(null, {
@@ -84,7 +94,7 @@ export async function onRequest(context) {
     const segments = (r) => r.replace(/^\//, '').split('/');
     for (const r of PRERENDER_ROUTES) {
         const parts = segments(r);
-        const top = isLocaleCode(parts[0]) ? parts[1] : parts[0];
+        const top = parts[0];
         if (top) KNOWN_TOP.push(top);
     }
     const ASSET_PREFIX = ['/assets/','/images/','/fonts/','/r2/','/research/','/chejian/','/prerender/'];
@@ -92,7 +102,6 @@ export async function onRequest(context) {
     if (!url.pathname.startsWith('/api/')) {
         const seg = url.pathname.replace(/^\//, '').split('/');
         let known = seg[0];
-        if (isLocaleCode(known)) known = seg[1] || '';
         const isAsset = ASSET_PREFIX.some(p => url.pathname.startsWith(p)) || STATIC_FILES.includes(url.pathname) || url.pathname.endsWith('.pdf');
         if (!isAsset && known && !KNOWN_TOP.includes(known)) {
             return notFoundPage(context.request);
@@ -104,7 +113,7 @@ export async function onRequest(context) {
     // from assets skips the D1 article lookup that used to run on every request
     // (300-600ms of dead latency for pages that can never change between builds).
     const staticRoute = PRERENDER_ROUTES.has(routeKey);
-    const isBlogAdmin = /^(?:\/es)?\/blogadm(?:\/preview)?\/?$/.test(url.pathname);
+    const isBlogAdmin = /^\/blogadm(?:\/preview)?\/?$/.test(url.pathname);
     if (url.pathname === '/sitemap.xml' && context.env.DB) {
         const base = await context.next();
         try {
@@ -183,7 +192,7 @@ export async function onRequest(context) {
     };
 
     // Static routes need no database round-trip: serve the snapshot immediately.
-    if (staticRoute && !bypassSnapshot && !isBlogAdmin && !new RegExp(`^\\/(?:${LOCALE_ALT}\\/)?blog\\/`).test(url.pathname)) {
+    if (staticRoute && !bypassSnapshot && !isBlogAdmin && !/^\/blog\//.test(url.pathname)) {
         return await servePage();
     }
 
@@ -230,27 +239,13 @@ export async function onRequest(context) {
     // Strict 404 for invented detail slugs. Without this, /products/<anything>
     // or /blog/<anything> falls through to the SPA shell, which answers 200 with
     // an empty <title> — an infinite soft-404 space crawlers can index.
-    // Localized detail pages are client-rendered, so their 404 decision is skipped.
-    if (!LOCALE_PREFIXES.some(prefix => url.pathname.startsWith(prefix + '/'))) {
-        const detail = url.pathname.match(/^\/(products|category|blog)\/([^/]+)$/);
-        if (detail && !PRERENDER_ROUTES.has(routeKey)) {
-            return notFoundPage(context.request, detail[1] === 'blog');
-        }
+    const detail = url.pathname.match(/^\/(products|category|blog)\/([^/]+)$/);
+    if (detail && !PRERENDER_ROUTES.has(routeKey)) {
+        return notFoundPage(context.request, detail[1] === 'blog');
     }
 
     const response = await servePage();
-    // Localized product detail pages still carry English editorial text; keep them
-    // out of the index and point the canonical at the English page until the
-    // catalog copy for that locale is translated.
-    const localizedProductDetail = url.pathname.match(/^\/[^/]+\/products\/[^/]+$/);
-    if (localizedProductDetail && isLocaleCode(url.pathname.split('/')[1]) && response.ok) {
-        const englishPath = localePath(DEFAULT_LOCALE, stripLocale(url.pathname));
-        const headers = new Headers(response.headers);
-        headers.set('X-Robots-Tag', 'noindex, follow');
-        headers.set('Link', `<https://${url.host}${englishPath}>; rel="canonical"`);
-        return new Response(response.body, { status: response.status, headers });
-    }
-    if (/^(?:\/es)?\/blogadm(?:\/preview)?\/?$/.test(url.pathname)) {
+    if (/^\/blogadm(?:\/preview)?\/?$/.test(url.pathname)) {
         const headers = new Headers(response.headers);
         headers.set('X-Robots-Tag', 'noindex');
         return new Response(response.body, { status: response.status, headers });

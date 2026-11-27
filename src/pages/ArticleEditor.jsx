@@ -140,39 +140,12 @@ function ArticleWorkspace({ onLogout }) {
     const [submittingPublication, setSubmittingPublication] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(null);
     const [jobHistory, setJobHistory] = useState([]);
-    const [gaps, setGaps] = useState(null);
-    const [gapBusy, setGapBusy] = useState(false);
 
     async function loadJobHistory() {
         try {
             const { publications } = await requestArticle('?publications');
             setJobHistory(publications);
         } catch (problem) { setError(problem.message); }
-    }
-
-    async function scanTranslationGaps() {
-        setGapBusy(true);
-        try {
-            const { gaps: report } = await requestArticle('?translation-gaps');
-            setGaps(report);
-            setMessage('扫描完成：' + report.totals.incomplete + ' 篇文章存在缺译，共 ' + report.totals.missingTranslations + ' 条缺口。');
-        } catch (problem) { setError(problem.message); }
-        finally { setGapBusy(false); }
-    }
-
-    async function backfillMissingTranslations(limit = 5) {
-        setGapBusy(true);
-        try {
-            const result = await requestArticle('', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'backfill-translations', limit }),
-            });
-            if (result.gaps) setGaps(result.gaps);
-            setMessage('补译完成：成功 ' + result.done.length + ' 条，失败 ' + result.failed.length + ' 条，剩余 ' + result.remaining + ' 条。');
-            if (result.failed.length) setError(result.failed.map(item => item.slug + ' / ' + item.locale + '：' + item.error).join('；'));
-        } catch (problem) { setError(problem.message); }
-        finally { setGapBusy(false); }
     }
 
     useEffect(() => {
@@ -233,7 +206,7 @@ function ArticleWorkspace({ onLogout }) {
     }
 
     async function cancelPublication() {
-        if (!window.confirm('取消后本批不会发布，已完成的其他语言译文保留在任务里。确定取消吗？')) return;
+        if (!window.confirm('取消后本批不会发布。确定取消吗？')) return;
         setBusy(true);
         setError('');
         try {
@@ -440,18 +413,6 @@ function ArticleWorkspace({ onLogout }) {
                             }}>{job.created_at} · {job.id.slice(0, 8)}</button>
                         </li>)}</ul>
                     </details>
-                    <details onToggle={event => { if (event.currentTarget.open && !gaps) scanTranslationGaps(); }}>
-                        <summary>历史文章补译</summary>
-                        {gapBusy && <p role="status">正在处理…</p>}
-                        {gaps && <p>已发布 {gaps.totals.articles} 篇 · 译文完整 {gaps.totals.complete} 篇 · 缺译 {gaps.totals.missingTranslations} 条 · 早于英文更新 {gaps.totals.staleTranslations} 条</p>}
-                        <button type="button" disabled={gapBusy} onClick={scanTranslationGaps}>重新扫描缺译文章</button>
-                        <button type="button" disabled={gapBusy} onClick={() => backfillMissingTranslations(5)}>补译 5 条</button>
-                        <button type="button" disabled={gapBusy} onClick={() => backfillMissingTranslations(20)}>补译 20 条</button>
-                        {gaps?.articles.length > 0 && <ul>{gaps.articles.slice(0, 8).map(item => <li key={item.id}>
-                            {item.slug} · 缺 {item.missing.join('/') || '—'}{item.stale.length ? ' · 早于英文更新 ' + item.stale.join('/') : ''}
-                        </li>)}</ul>}
-                        {gaps?.articles.length > 8 && <p>其余 {gaps.articles.length - 8} 篇见报告文件 reports/article-translation-gaps.json。</p>}
-                    </details>
                     {publicationId && !dialogOpen && (
                         <button type="button" className="article-editor-taskbar" onClick={() => {
                             setDialogDismissed(false);
@@ -553,7 +514,7 @@ function ArticleWorkspace({ onLogout }) {
                         <div className="article-editor-actions">
                             {!draft.is_published && <button className="btn btn-outline" type="submit" value="save">保存草稿</button>}
                             <button className="btn btn-primary" type="submit" value="publish" disabled={publishLocked}>
-                                {publicationRunning ? '正在发布…' : '提交五语发布（生成 ES / PT / FR / DE 译文）'}
+                                {publicationRunning ? '正在发布…' : '发布英文文章'}
                             </button>
                             {!!draft.is_published && <a href={'/blog/' + encodeURIComponent(draft.slug)} className="btn btn-primary">查看文章</a>}
                             {!!draft.id && <button className="btn btn-outline article-editor-delete" type="button" onClick={remove}>删除文章</button>}

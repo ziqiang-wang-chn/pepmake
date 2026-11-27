@@ -1,32 +1,29 @@
 /**
- * Single source of truth for the storefront languages.
+ * The storefront is English-only. The exports below keep their historical
+ * names so routing helpers, middleware and the prerender script stay in sync.
  *
- * Imported by the React app, the Pages Functions (middleware, article pages,
- * sitemap) and the prerender script, so URL prefixes, labels, `lang` attributes
- * and hreflang codes can never drift apart again.
- *
- * English keeps the unprefixed URLs; every other locale lives under its prefix.
+ * Old localized URLs are still recognized for redirects: `/es/...`, `/pt/...`,
+ * `/fr/...` and `/de/...` permanently redirect to the unprefixed English path.
  */
 export const DEFAULT_LOCALE = 'en';
 
 export const LOCALES = [
     { code: 'en', label: 'English', htmlLang: 'en', prefix: '' },
-    { code: 'es', label: 'Español', htmlLang: 'es', prefix: '/es' },
-    { code: 'pt', label: 'Português', htmlLang: 'pt-BR', prefix: '/pt' },
-    { code: 'fr', label: 'Français', htmlLang: 'fr', prefix: '/fr' },
-    { code: 'de', label: 'Deutsch', htmlLang: 'de', prefix: '/de' },
 ];
 
 export const LOCALE_CODES = LOCALES.map(locale => locale.code);
-export const TRANSLATED_LOCALES = LOCALE_CODES.filter(code => code !== DEFAULT_LOCALE);
 
-const PREFIXED_LOCALES = LOCALES.filter(locale => locale.prefix);
+/** Languages that used to exist; only used to redirect legacy URLs. */
+export const RETIRED_LOCALE_CODES = ['es', 'pt', 'fr', 'de'];
+export const RETIRED_LOCALE_PREFIXES = RETIRED_LOCALE_CODES.map(code => '/' + code);
 
-/** `/es`, `/pt`, `/fr`, `/de` — the prefixes that may lead a pathname. */
-export const LOCALE_PREFIXES = PREFIXED_LOCALES.map(locale => locale.prefix);
+/** No translated locales remain. */
+export const TRANSLATED_LOCALES = [];
+
+export const LOCALE_PREFIXES = [];
 
 /** Matches `/es`, `/pt/…` etc. at the start of a pathname (not `/estimate`). */
-export const LOCALE_PREFIX_PATTERN = new RegExp(`^/(?:${PREFIXED_LOCALES.map(locale => locale.code).join('|')})(?=/|$)`);
+export const LOCALE_PREFIX_PATTERN = new RegExp(`^/(?:${RETIRED_LOCALE_CODES.join('|')})(?=/|$)`);
 
 export const localeEntry = code => LOCALES.find(locale => locale.code === code) || LOCALES[0];
 
@@ -36,13 +33,12 @@ export const localeLabel = code => localeEntry(code).label;
 
 export const htmlLang = code => localeEntry(code).htmlLang;
 
-/** Locale implied by a pathname; unprefixed paths belong to English. */
-export function localeFromPath(pathname = '/') {
-    const match = String(pathname || '/').match(LOCALE_PREFIX_PATTERN);
-    return match ? match[0].slice(1) : DEFAULT_LOCALE;
+/** English-only: every pathname is served without a locale prefix. */
+export function localeFromPath() {
+    return DEFAULT_LOCALE;
 }
 
-/** The same pathname without its locale prefix (`/es/products` → `/products`). */
+/** Strip a retired locale prefix (`/es/products` → `/products`). */
 export function stripLocale(pathname = '/') {
     const value = String(pathname || '/');
     const stripped = value.replace(LOCALE_PREFIX_PATTERN, '');
@@ -50,34 +46,21 @@ export function stripLocale(pathname = '/') {
     return stripped || '/';
 }
 
-/** Path for a locale, built from an unprefixed path. */
-export function localePath(code, pathname = '/') {
-    const prefix = localeEntry(isLocaleCode(code) ? code : DEFAULT_LOCALE).prefix;
-    const base = stripLocale(pathname);
-    if (base === '/') return prefix || '/';
-    return prefix + base;
+/** Path for a locale. Only English remains, so the prefix is always empty. */
+export function localePath(_code, pathname = '/') {
+    return stripLocale(pathname);
 }
 
-/** Article URL for a locale, keeping the unprefixed `/blog` catalogue intact. */
-export function localizedArticlePath(code, slug) {
-    const base = localePath(isLocaleCode(code) ? code : DEFAULT_LOCALE, '/blog');
+/** Article URL. English only. */
+export function localizedArticlePath(_code, slug) {
+    const base = '/blog';
     return slug ? base + '/' + encodeURIComponent(slug) : base;
 }
 
-/**
- * First supported language the browser asks for, honouring the order of
- * `navigator.languages`. Region variants collapse to their primary subtag
- * (`es-MX` → `es`, `pt-BR` → `pt`, `fr-CA` → `fr`, `de-CH` → `de`).
- */
-export function matchBrowserLocale(languages, language) {
-    const list = Array.isArray(languages) ? languages.filter(Boolean) : [];
-    const candidates = list.length ? list : (language ? [language] : []);
-    for (const tag of candidates) {
-        const primary = String(tag).trim().toLowerCase().split(/[-_]/)[0];
-        if (isLocaleCode(primary)) return primary;
-    }
+/** The site no longer auto-switches language; kept for callers. */
+export function matchBrowserLocale() {
     return DEFAULT_LOCALE;
 }
 
-/** Locale codes a page can advertise as alternates (everything but English). */
-export const alternateLocales = TRANSLATED_LOCALES;
+/** Locale codes a page can advertise as alternates (none). */
+export const alternateLocales = [];

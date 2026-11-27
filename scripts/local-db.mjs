@@ -1,5 +1,5 @@
 /**
- * Build the local SQLite mirror used for offline QA of the five-language
+ * Build the local SQLite mirror used for offline QA of the English
  * storefront (products, articles, translation tables).
  *
  * Everything happens on this machine: schema.sql + the article-publication
@@ -20,6 +20,7 @@ const DB_PATH = process.env.PEPMAKE_DB || path.join(ROOT, 'data', 'pepmake-local
 const FILES = [
     'migrate-article-publication.sql',
     'migrate-article-publication-add-pt.sql',
+    'migrate-article-publication-en-only.sql',
     'migrate-article-seo-keywords.sql',
     'seed-site-config.sql',
     'import_products_only.sql',

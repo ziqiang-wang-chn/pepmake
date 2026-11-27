@@ -6,7 +6,6 @@ import { Helmet } from 'react-helmet-async';
 import { articleImageUrl, DEFAULT_ARTICLE_COVER } from '../data/articleImages';
 import SimpleMarkdownRenderer from '../components/SimpleMarkdownRenderer';
 import { useI18n } from '../i18n';
-import { LOCALES, LOCALE_CODES, DEFAULT_LOCALE, htmlLang, localeFromPath, localePath, localizedArticlePath } from '../config/locales';
 
 // --- SAMPLE HIGH-QUALITY RESEARCH ARTICLES DATABASE ---
 const ARTICLES_DATABASE = [
@@ -196,36 +195,14 @@ const safeParseJson = (value) => {
     }
 };
 
-function ArticleLanguages({ locale, slug, versions = ['en'] }) {
-    const { t } = useI18n();
-    const missingLabels = LOCALES.filter(({ code }) => !versions.includes(code)).map(({ label }) => label).join(' / ');
-    return <>
-        <nav className="article-languages" aria-label={t('blog.languages')}>
-            {LOCALES.map(({ code, label }) => {
-                if (!versions.includes(code)) {
-                    return <span key={code} aria-disabled="true" lang={htmlLang(code)}>{label}</span>;
-                }
-                return <a key={code} href={localizedArticlePath(code, slug)} aria-current={code === locale ? 'page' : undefined} lang={htmlLang(code)}>{label}</a>;
-            })}
-        </nav>
-        {slug && missingLabels && (
-            <p className="article-languages-note">
-                {t('lang.articleMissing', { language: missingLabels })}{' '}
-                <a href={localizedArticlePath(DEFAULT_LOCALE, slug)} lang="en">{t('lang.articleMissingLink')}</a>
-            </p>
-        )}
-    </>;
-}
-
 export default function Blog() {
     const { t } = useI18n();
-    const locale = localeFromPath(location.pathname);
-    const blogPath = localePath(locale, '/blog');
+    const blogPath = '/blog';
     const [searchParams, setSearchParams] = useSearchParams();
     const { slug: slugParam } = useParams();
     const [articles, setArticles] = useState(() => {
         const data = document.getElementById('pepmake-article-snapshot')?.textContent;
-        const article = locale === 'en' && data && safeParseJson(data);
+        const article = data && safeParseJson(data);
         return article?.slug && article.content ? [article] : [];
     });
     const [loadingArticles, setLoadingArticles] = useState(true);
@@ -270,9 +247,8 @@ export default function Blog() {
 
     // Fetch articles dynamically from Cloudflare D1 API (/api/articles)
     useEffect(() => {
-        // A locale without its own translations still deserves a populated library:
-        // fall back to the English originals and mark them so the UI can say so.
-        const adapt = (a, foreign = false) => ({
+        // English article catalogue.
+        const adapt = (a) => ({
             id: a.slug,
             slug: a.slug,
             title: a.title,
@@ -291,25 +267,14 @@ export default function Blog() {
             image: articleImageUrl(a.cover_image) || (a.cover_alt == null ? DEFAULT_ARTICLE_COVER : null),
             relatedProducts: a.related_products || '',
             faq: a.faq_json ? (typeof a.faq_json === 'string' ? safeParseJson(a.faq_json) : a.faq_json) : [],
-            foreign
         });
 
         const fetchD1Articles = async () => {
             setLoadingArticles(true);
             try {
-                const res = await fetch('/api/articles?locale=' + locale);
+                const res = await fetch('/api/articles?locale=en');
                 const data = await res.json();
-                let formatted = data.success && Array.isArray(data.articles) ? data.articles.map(a => adapt(a)) : [];
-
-                if (!formatted.length && locale !== 'en') {
-                    try {
-                        const enRes = await fetch('/api/articles?locale=en');
-                        const enData = await enRes.json();
-                        if (enData.success && Array.isArray(enData.articles)) {
-                            formatted = enData.articles.map(a => adapt(a, true));
-                        }
-                    } catch { /* keep the empty state */ }
-                }
+                const formatted = data.success && Array.isArray(data.articles) ? data.articles.map(a => adapt(a)) : [];
 
                 if (formatted.length) {
                     // Merge instead of replace: a slower list response must not
@@ -327,11 +292,11 @@ export default function Blog() {
                         return [...merged, ...prev.filter(item => item.content && !listed.has(item.slug))];
                     });
                 } else {
-                    setArticles(prev => (prev && prev.length ? prev : locale === 'en' ? ARTICLES_DATABASE : []));
+                    setArticles(prev => (prev && prev.length ? prev : ARTICLES_DATABASE));
                 }
             } catch (e) {
                 console.warn('[Blog] D1 API fetch failed, using fallback articles:', e);
-                setArticles(prev => (prev && prev.length ? prev : locale === 'en' ? ARTICLES_DATABASE : []));
+                setArticles(prev => (prev && prev.length ? prev : ARTICLES_DATABASE));
             } finally {
                 setLoadingArticles(false);
             }
@@ -345,7 +310,7 @@ export default function Blog() {
         setMissingArticle(false);
         const fetchSingleArticle = async (retries = 3) => {
             try {
-                const res = await fetch(`/api/articles?locale=${locale}&slug=${encodeURIComponent(selectedSlug)}`);
+                const res = await fetch(`/api/articles?locale=en&slug=${encodeURIComponent(selectedSlug)}`);
                 if (res.status === 404) {
                     setMissingArticle(true);
                     return;
@@ -370,7 +335,6 @@ export default function Blog() {
                             coverAlt: a.cover_alt,
                             indexable: a.indexable !== 0,
                             content: a.content,
-                            versions: a.versions,
                             sourceHeadingIds: a.heading_ids,
                             category: a.category || 'Peptide Science',
                             author: a.author,
@@ -417,7 +381,7 @@ export default function Blog() {
             const schemaData = {
                 '@context': 'https://schema.org',
                 '@type': 'BlogPosting',
-                'inLanguage': locale,
+                'inLanguage': 'en',
                 'mainEntityOfPage': 'https://pepmake.com' + blogPath + '/' + encodeURIComponent(activeArticle.slug),
                 'headline': activeArticle.title,
                 'description': activeArticle.excerpt,
@@ -521,9 +485,6 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
             
             <Helmet>
                 <title>{pageTitle}</title>
-                {activeArticle?.versions && activeArticle.indexable && [...activeArticle.versions, 'x-default'].map(code =>
-                    <link key={code} rel="alternate" hreflang={code}
-                        href={'https://pepmake.com' + localizedArticlePath(code === 'x-default' ? DEFAULT_LOCALE : code, activeArticle.slug)} />)}
                 <meta name="description" content={pageDescription} />
                 {activeArticle?.seoKeywords && <meta name="keywords" content={activeArticle.seoKeywords} />}
                 <meta property="og:title" content={pageTitle} />
@@ -579,7 +540,6 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             </div>
 
                             <h1 className="page-title">{activeArticle.title}</h1>
-                            <ArticleLanguages locale={locale} slug={activeArticle.slug} versions={activeArticle.versions} />
 
                             <div className="meta-row" style={{ justifyContent: 'center', borderBottom: 'none', paddingBottom: 0, marginTop: '18px' }}>
                                 <strong>{activeArticle.author}</strong>
@@ -670,7 +630,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: '0 auto 20px auto', maxWidth: '600px' }}>
                             {t('blog.ctaDesc')}
                         </p>
-                        <Link to={localePath(locale, '/products')} className="btn btn-outline">
+                        <Link to="/products" className="btn btn-outline">
                             {t('blog.ctaButton')} &rarr;
                         </Link>
                     </div>
@@ -697,7 +657,6 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             </span>
                             <h1 className="page-title">{t('blog.listTitle')}</h1>
                             <p className="page-subtitle">{t('blog.listSubtitle')}</p>
-                            <ArticleLanguages locale={locale} versions={LOCALE_CODES} />
                         </div>
                     </section>
 
@@ -770,9 +729,6 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             </div>
                         ) : (
                             <div>
-                            {articles.some(a => a.foreign) && (
-                                <p className="blog-lang-notice" role="status">{t('blog.englishFallback')}</p>
-                            )}
                             <div className="blog-article-grid">
                                 {paginatedArticles.map(art => (
                                     <article key={art.id} className="card blog-article-card">
@@ -794,7 +750,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                                 <span>{art.readTime}</span>
                                             </div>
                                             <h2 className="blog-article-title">
-                                                <Link to={art.foreign ? `${localePath('en', '/blog')}/${encodeURIComponent(art.slug)}` : `${blogPath}/${encodeURIComponent(art.slug)}`}>
+                                                <Link to={`${blogPath}/${encodeURIComponent(art.slug)}`}>
                                                     {art.title}
                                                 </Link>
                                             </h2>
@@ -820,7 +776,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
 
                                             {/* Article Action Footer */}
                                             <div className="blog-article-footer">
-                                                <Link to={art.foreign ? `${localePath('en', '/blog')}/${encodeURIComponent(art.slug)}` : `${blogPath}/${encodeURIComponent(art.slug)}`}>
+                                                <Link to={`${blogPath}/${encodeURIComponent(art.slug)}`}>
                                                     Read Article &rarr;
                                                 </Link>
                                             </div>

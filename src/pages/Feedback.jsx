@@ -14,12 +14,12 @@ const SOURCE_LABEL = {
 };
 
 const RELATED_PAGES = {
-    'fb-001': { path: '/quality#batch-certificates', en: 'Browse batch certificates of analysis', es: 'Consultar certificados de análisis por lote' },
-    'fb-003': { path: '/shipping', en: 'Read the shipping policy', es: 'Consultar la política de envíos' },
-    'fb-004': { path: '/custom', en: 'Explore custom vial and packaging options', es: 'Consultar opciones de viales y embalaje personalizado' },
-    'fb-006': { path: '/products', en: 'Browse the research peptide catalog', es: 'Consultar el catálogo de péptidos de investigación' },
-    'fb-007': { path: '/products/retatrutide', en: 'View Retatrutide pack specifications', es: 'Consultar las presentaciones de retatrutida' },
-    'fb-009': { path: '/contact', en: 'Contact the customer support team', es: 'Contactar con el equipo de atención al cliente' },
+    'fb-001': { path: '/quality#batch-certificates', label: 'Browse batch certificates of analysis' },
+    'fb-003': { path: '/shipping', label: 'Read the shipping policy' },
+    'fb-004': { path: '/custom', label: 'Explore custom vial and packaging options' },
+    'fb-006': { path: '/products', label: 'Browse the research peptide catalog' },
+    'fb-007': { path: '/products/retatrutide', label: 'View Retatrutide pack specifications' },
+    'fb-009': { path: '/contact', label: 'Contact the customer support team' },
 };
 
 function regionName(code, lang) {
@@ -156,8 +156,8 @@ export default function Feedback() {
                                                 )}
                                                 {RELATED_PAGES[e.id] && (
                                                     <p className="fb-paragraph">
-                                                        <Link to={localePath(lang, RELATED_PAGES[e.id].path)}>
-                                                            {RELATED_PAGES[e.id][lang]}
+                                                        <Link to={RELATED_PAGES[e.id].path}>
+                                                            {RELATED_PAGES[e.id].label}
                                                         </Link>
                                                     </p>
                                                 )}

@@ -1,4 +1,5 @@
-import { articleTranslationModel, articleTranslationPromptVersion, summarizeEnglishArticle, translateArticle, translationLocales } from './article-translation.js';import { articleImageUrl, isArticleR2Image } from '../../src/data/articleImages.js';
+import { summarizeEnglishArticle } from './article-summary.js';
+import { articleImageUrl, isArticleR2Image } from '../../src/data/articleImages.js';
 import { articleMarkdownStructure } from './article-markdown.js';
 
 export async function validatePublication(db, articles) {
@@ -71,14 +72,12 @@ export async function stagePublication(db, id, articles) {
 }
 
 export async function stageValidatedPublication(db, id, snapshots) {
-    const locales = ['en', ...Object.keys(translationLocales)];
     await db.batch([
         db.prepare("INSERT INTO article_publications (id, status) VALUES (?, 'queued')").bind(id),
         db.prepare(`INSERT INTO article_publication_items (publication_id, slug, locale, content_json)
-            SELECT ?, json_extract(source.value, '$.slug'), locales.value,
-                CASE WHEN locales.value = 'en' THEN source.value ELSE NULL END
-            FROM json_each(?) AS source CROSS JOIN json_each(?) AS locales`)
-            .bind(id, JSON.stringify(snapshots), JSON.stringify(locales)),
+            SELECT ?, json_extract(source.value, '$.slug'), 'en', source.value
+            FROM json_each(?) AS source`)
+            .bind(id, JSON.stringify(snapshots)),
     ]);
 }
 
@@ -94,53 +93,9 @@ export async function preparePublicationExcerpt(env, id, slug) {
             WHERE publication_id = ? AND slug = ? AND locale = 'en' AND content_json = ?`)
             .bind(JSON.stringify(article), id, slug, source.content_json).run();
     } catch (error) {
-        throw new Error(slug + ' 英文摘要生成失败：' + error.message);
-    }
-}
-
-export async function translatePublicationItem(env, id, slug, locale) {
-    const source = await env.DB.prepare(`SELECT content_json FROM article_publication_items
-        WHERE publication_id = ? AND slug = ? AND locale = 'en'`).bind(id, slug).first();
-    if (!source) throw new Error('找不到英文原稿');
-    const target = await env.DB.prepare(`SELECT content_json FROM article_publication_items
-        WHERE publication_id = ? AND slug = ? AND locale = ?`).bind(id, slug, locale).first();
-    if (!target || !Object.hasOwn(translationLocales, locale)) throw new Error('找不到翻译任务');
-    if (target.content_json) return;
-    const running = await env.DB.prepare('SELECT status FROM article_publications WHERE id = ?').bind(id).first();
-    if (!running || running.status === 'cancelled') return;
-    await env.DB.prepare(`UPDATE article_publication_items SET started_at = CURRENT_TIMESTAMP, error = NULL
-        WHERE publication_id = ? AND slug = ? AND locale = ? AND content_json IS NULL`).bind(id, slug, locale).run();
-    try {
-        const result = await translateArticle(env, JSON.parse(source.content_json), locale);
-        const current = await env.DB.prepare('SELECT status FROM article_publications WHERE id = ?').bind(id).first();
-        if (!current || current.status === 'cancelled') return;
-        await env.DB.prepare(`UPDATE article_publication_items SET content_json = ?, error = NULL, prompt_version = ?, model = ?
-            WHERE publication_id = ? AND slug = ? AND locale = ? AND content_json IS NULL`)
-            .bind(JSON.stringify(result), articleTranslationPromptVersion, articleTranslationModel(env), id, slug, locale).run();
-    } catch (error) {
-        // A missing API key is a configuration fault, not a content fault: publish
-        // the English source for that locale rather than dead-ending the queue.
-        if (error.code === 'PROVIDER_CONFIG' && env.ARTICLE_ALLOW_ENGLISH_FALLBACK !== 'false') {
-            const fallback = { ...JSON.parse(source.content_json), fallback_locale: 'en' };
-            const notes = Array.isArray(fallback.review_notes) ? fallback.review_notes : [];
-            fallback.review_notes = [...notes, '英文兜底发布：翻译服务未配置。'];
-            await env.DB.prepare(`UPDATE article_publication_items SET content_json = ?, error = NULL, prompt_version = ?, model = ?
-                WHERE publication_id = ? AND slug = ? AND locale = ? AND content_json IS NULL`)
-                .bind(JSON.stringify(fallback), 'english-fallback', 'copy-en', id, slug, locale).run();
-            return;
-        }
-        // Persist a structured reason, not a bare sentence: the dialog shows the code,
-        // the offending numbers/FAQ entry and whether a repair pass was attempted.
-        const payload = JSON.stringify({
-            code: error.code || 'TRANSLATION_FAILED',
-            message: error.message || '译文生成失败',
-            detail: error.detail || {},
-            attempts: error.detail?.attempts ?? null,
-        });
-        await env.DB.prepare(`UPDATE article_publication_items SET error = ?
-            WHERE publication_id = ? AND slug = ? AND locale = ? AND content_json IS NULL`)
-            .bind(payload, id, slug, locale).run();
-        throw error;
+        // The excerpt is optional. Publishing must not require an AI provider now
+        // that translations are gone; keep the editor's excerpt (possibly empty).
+        console.warn('[ARTICLE EXCERPT]', slug, error.message);
     }
 }
 
@@ -193,20 +148,16 @@ export async function publicationProgress(db, id) {
     const publication = await db.prepare('SELECT * FROM article_publications WHERE id = ?')
         .bind(id).first();
     if (!publication) return null;
-    const { results } = await db.prepare(`SELECT slug, locale, content_json IS NOT NULL AS complete, error, started_at,
-        CASE WHEN locale <> 'en' THEN json_extract(content_json, '$.review_notes') END AS review_notes,
-        json_extract(content_json, '$.fallback_locale') AS fallback_locale
+    const { results } = await db.prepare(`SELECT slug, locale, content_json IS NOT NULL AS complete, error, started_at
         FROM article_publication_items WHERE publication_id = ? ORDER BY slug, locale`).bind(id).all();
     const active = publication.status === 'queued' && publication.lease_until > Date.now() / 1000;
-    return { ...publication, active, items: results.map(({ review_notes, fallback_locale, error, ...item }) => {
+    return { ...publication, active, items: results.map(({ error, ...item }) => {
         const { error: cleaned, errorInfo } = decodeItemError(error);
         return {
             ...item,
             error: cleaned,
             errorInfo,
-            fallback: fallback_locale || null,
             processing: active && !item.complete && !errorInfo && !!item.started_at,
-            reviewNotes: review_notes ? JSON.parse(review_notes) : [],
         };
     }) };
 }

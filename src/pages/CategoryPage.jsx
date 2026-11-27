@@ -6,7 +6,6 @@ import { coaForPack, getProductDetails, parseSpec } from '../data/productDetails
 import '../styles/pages/products.css';
 
 import { categoryMeta } from '../data/categoryMeta';
-import { localePath } from '../config/locales';
 
 const LEGACY_CATEGORIES = {
     'glp-1-research': 'glp-1-agonists',
@@ -31,8 +30,7 @@ export default function CategoryPage() {
     const { category } = useParams();
     const { lang, t } = useI18n();
     const meta = categoryMeta(lang, category);
-    const p = (path) => localePath(lang, path);
-    const prefix = localePath(lang, '/') === '/' ? '' : localePath(lang, '/');
+    const prefix = '';
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
@@ -40,7 +38,7 @@ export default function CategoryPage() {
 
     useEffect(() => {
         let mounted = true;
-        fetch(`/api/products?locale=${lang}`)
+        fetch('/api/products')
             .then(res => {
                 if (!res.ok) throw new Error('Catalog unavailable');
                 return res.json();

@@ -13,7 +13,7 @@ import { getProductDetails, coaForPack, parseSpec, formatMoney, productPhoto, pr
 
 export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const { t, lang } = useI18n();
-    const catalogPath = localePath(lang, '/products');
+    const catalogPath = '/products';
     const [searchParams] = useSearchParams();
     const { hash } = useLocation();
     const { productId: productIdParam } = useParams();
@@ -22,7 +22,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const [selectedSpecs, setSelectedSpecs] = useState({});
 
     useEffect(() => {
-        fetch(`/api/products?locale=${lang}`)
+        fetch('/api/products')
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
@@ -53,7 +53,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const activeProduct = productKey && products.find((p) =>
         [p.slug, p.id, p.name].some((value) => value?.toLowerCase() === productKey));
     const productDetails = getProductDetails(activeProduct?.id);
-    const description = (lang !== 'en' && activeProduct?.desc) || productDetails?.description || activeProduct?.desc;
+    const description = productDetails?.description || activeProduct?.desc;
     const activeSpecIndex = selectedSpecs[activeProduct?.id] || 0;
     const activeSpec = activeProduct?.specs?.[activeSpecIndex];
     const detailImage = activeProduct ? productPhoto(activeProduct, activeSpec) : null;
@@ -304,9 +304,6 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                     <div className="detail-header-meta"><span className="product-purity">{t('products.catalogPurity', { purity: activeProduct.purity })}</span></div>
                                 )}
                                 <h1 className="detail-product-title">{activeProduct.name}</h1>
-                                {lang !== 'en' && (
-                                    <p className="detail-lang-note" role="note">{t('products.englishDossier')}</p>
-                                )}
                                 {activeSpec && (
                                     <fieldset className="detail-pack-picker">
                                         <legend>{t('products.selectPack')}</legend>

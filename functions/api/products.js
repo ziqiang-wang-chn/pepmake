@@ -8,33 +8,13 @@
 import { cleanProductName, slugifyProductName } from '../_utils/product-slug.js';
 import { getSiteUrl } from '../_utils/site-config.js';
 import descriptions from '../../content/product-descriptions.json' with { type: 'json' };
-import descriptionsEs from '../../content/product-descriptions.es.json' with { type: 'json' };
-import descriptionsPt from '../../content/product-descriptions.pt.json' with { type: 'json' };
-import descriptionsFr from '../../content/product-descriptions.fr.json' with { type: 'json' };
-import descriptionsDe from '../../content/product-descriptions.de.json' with { type: 'json' };
 
-/** Per-locale product short descriptions; English is the fallback. */
-const LOCALIZED_DESCRIPTIONS = {
-    en: descriptions,
-    es: descriptionsEs,
-    pt: descriptionsPt,
-    fr: descriptionsFr,
-    de: descriptionsDe,
-};
-
+/** English labels for generated catalogue copy. */
 const CHEMICAL_LABELS = {
-    en: { supply: 'Laboratory Consumable', blend: 'Pre-measured Research Blend', compound: 'Research Compound' },
-    es: { supply: 'Consumible de laboratorio', blend: 'Mezcla de investigación pre-medida', compound: 'Compuesto de investigación' },
-    pt: { supply: 'Consumível de laboratório', blend: 'Mistura de pesquisa pré-medida', compound: 'Composto de pesquisa' },
-    fr: { supply: 'Consommable de laboratoire', blend: 'Mélange de recherche pré-dosé', compound: 'Composé de recherche' },
-    de: { supply: 'Laborverbrauchsmaterial', blend: 'Vordosierte Forschungsmischung', compound: 'Forschungsverbindung' },
+    supply: 'Laboratory Consumable',
+    blend: 'Pre-measured Research Blend',
+    compound: 'Research Compound',
 };
-
-/** "pt-BR" / "es-MX" / "de-CH" -> "pt" / "es" / "de"; unknown -> "en". */
-function normalizeLocale(raw) {
-    const code = String(raw || '').trim().toLowerCase().split(/[-_]/)[0];
-    return LOCALIZED_DESCRIPTIONS[code] ? code : 'en';
-}
 
 export async function onRequestGet(context) {
     try {
@@ -42,8 +22,7 @@ export async function onRequestGet(context) {
         const siteUrl = await getSiteUrl(env);
         const url = new URL(request.url);
         const queryParam = (url.searchParams.get('q') || url.searchParams.get('search') || '').trim().toLowerCase();
-        const locale = normalizeLocale(url.searchParams.get('locale'));
-        const descriptionSet = LOCALIZED_DESCRIPTIONS[locale] || descriptions;
+        const descriptionSet = descriptions;
 
         let productsStmt;
         if (queryParam) {
@@ -101,10 +80,10 @@ export async function onRequestGet(context) {
                 isPowder: p.is_powder === 1,
                 image: imageUrl,
                 chemical: isSupply
-                    ? CHEMICAL_LABELS[locale].supply
+                    ? CHEMICAL_LABELS.supply
                     : isBlend
-                        ? CHEMICAL_LABELS[locale].blend
-                        : `${CHEMICAL_LABELS[locale].compound} (${cleanAbbr || p.id})`,
+                        ? CHEMICAL_LABELS.blend
+                        : `${CHEMICAL_LABELS.compound} (${cleanAbbr || p.id})`,
                 purity: isSupply ? null : p.purity || null,
                 tag: p.tag || '',
                 desc: descriptionSet[p.id] || descriptions[p.id] || (p.description || '').replace(/[一-龥]/g, '').trim(),

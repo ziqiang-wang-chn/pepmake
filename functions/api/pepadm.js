@@ -5,7 +5,6 @@ import { findReusablePublication, publicationProgress, stageValidatedPublication
 import { articleImageUrl, isArticleR2Image } from '../../src/data/articleImages.js';
 import { articleMarkdownStructure } from '../_utils/article-markdown.js';
 import { runArticlePublication } from '../../workers/article-publication.js';
-import { backfillTranslations, translationGaps } from '../_utils/article-backfill.js';
 
 const fields = ['title', 'content', 'cover_image', 'cover_alt', 'search_description', 'seo_title', 'related_products'];
 
@@ -84,11 +83,7 @@ export async function onRequestGet({ request, env }) {
             slug, locale, content: JSON.parse(content_json).content,
         })) });
     }
-    // Read-only inventory of published articles missing (or stale for) a translation.
-    if (params.has('translation-gaps')) {
-        const gaps = await translationGaps(env.DB);
-        return jsonResponse({ gaps });
-    }
+    // Read-only article list.
     const id = params.get('id');
     if (id) {
         const article = await env.DB.prepare('SELECT * FROM articles WHERE id = ?').bind(id).first();
@@ -146,18 +141,6 @@ export async function onRequestPost({ request, env }) {
         const result = await env.DB.prepare(`UPDATE article_publications SET status = 'cancelled', error = '已人工取消'
             WHERE id = ? AND status IN ('queued', 'ready', 'translating')`).bind(body.id).run();
         return result.meta.changes ? jsonResponse({ publicationId: body.id, cancelled: true }) : errorResponse('任务已结束，无法取消。', 409);
-    }
-    if (body.action === 'backfill-translations') {
-        try {
-            const result = await backfillTranslations(env, {
-                slugs: Array.isArray(body.slugs) ? body.slugs : undefined,
-                locales: Array.isArray(body.locales) ? body.locales : undefined,
-                limit: body.limit,
-            });
-            return jsonResponse(result, result.failed.length ? 207 : 200);
-        } catch (error) {
-            return errorResponse(error.message, error.status || 500, error.message);
-        }
     }
     if (body.action === 'publish') {
         const articles = [body];

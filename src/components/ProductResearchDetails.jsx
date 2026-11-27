@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useI18n } from '../i18n';
 import {
     getProductDetails,
     categoryLabel,
@@ -20,7 +19,6 @@ import {
  * product record itself — nothing is copied into per-product prose.
  */
 export default function ProductResearchDetails({ product, products = [], selectedSpecIndex = 0 }) {
-    const { lang } = useI18n();
     const details = getProductDetails(product.id);
     const [articles, setArticles] = useState([]);
 
