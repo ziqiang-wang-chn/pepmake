@@ -126,7 +126,7 @@ export async function findReusablePublication(db, snapshots) {
     const { results } = await db.prepare(`SELECT publication.id, item.slug, item.content_json
         FROM article_publications AS publication
         JOIN article_publication_items AS item ON item.publication_id = publication.id
-        WHERE item.locale = 'en' AND publication.status IN ('queued', 'ready', 'translating')`)
+        WHERE item.locale = 'en' AND publication.status IN ('queued', 'ready')`)
         .all();
     const active = new Map();
     for (const row of results) {

@@ -3,7 +3,6 @@ import { localizedArticlePath } from '../config/locales';
 
 const STATUS_TEXT = {
     queued: '排队中',
-    translating: '正在生成并校验',
     ready: '正在提交',
     published: '已发布',
     failed: '本批未发布，线上保留原版本',
@@ -24,7 +23,7 @@ export default function PublicationDialog({
 }) {
     const panelRef = useRef(null);
     const status = publication?.status || 'queued';
-    const running = ['queued', 'ready', 'translating'].includes(status);
+    const running = ['queued', 'ready'].includes(status);
     const totals = useMemo(() => {
         if (!publication) return { items: 0, done: 0, failed: 0 };
         return {

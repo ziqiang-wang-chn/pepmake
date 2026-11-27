@@ -16,7 +16,7 @@ const sourceArticle = {
 
 function testDatabase() {
     const sqlite = new DatabaseSync(':memory:');
-    for (const file of ['schema.sql', 'migrate-article-publication.sql', 'migrate-article-publication-add-pt.sql', 'migrate-article-publication-en-only.sql']) {
+    for (const file of ['schema.sql', 'migrate-article-publication.sql', 'migrate-article-publication-en-only.sql', 'migrate-article-publication-en-only-cleanup.sql']) {
         sqlite.exec(readFileSync(new URL('../sql/' + file, import.meta.url), 'utf8'));
     }
     const database = {
@@ -77,7 +77,7 @@ test('English publication stages one item per article and commits atomically', a
     assert.equal(summaryCalls, 2);
     assert.equal(sqlite.prepare('SELECT excerpt FROM articles WHERE slug = ?').get(template.slug).excerpt, generatedExcerpt);
     assert.equal(count('articles'), 2);
-    assert.equal(count('article_translations'), 0);
+    assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='article_translations'").get().n, 0);
     assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM article_publication_items WHERE publication_id = ?').get('test').n, 2);
 
     const response = await onRequestGet({
@@ -106,7 +106,7 @@ test('authenticated publish accepts one article and joins a repeated submission'
     const { database, sqlite } = testDatabase();
     context.after(() => sqlite.close());
     const env = { DB: database, BLOG_ADM_PASS: 'test-password', JWT_SECRET: 'test-secret' };
-    const token = await createToken({ role: 'blog_admin' }, env.JWT_SECRET, 1800);
+    const token = await createToken({ role: 'blog_admin' }, env.JWT_SECRET, 86400);
     const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
     const url = 'https://example.com/api/pepadm';
     const post = body => adminPost({ request: new Request(url, {

@@ -7,6 +7,7 @@ import { articleMarkdownStructure } from '../_utils/article-markdown.js';
 import { runArticlePublication } from '../../workers/article-publication.js';
 
 const fields = ['title', 'content', 'cover_image', 'cover_alt', 'search_description', 'seo_title', 'related_products'];
+const BLOG_ADMIN_SESSION_TTL_SECONDS = 24 * 60 * 60;
 
 async function login(request, env) {
     const secret = env.ADMIN_JWT_SECRET || env.JWT_SECRET;
@@ -22,7 +23,7 @@ async function login(request, env) {
         }
         const [provided, expected] = await Promise.all([sha256Hex(body.password), sha256Hex(env.BLOG_ADM_PASS)]);
         if (!(await timingSafeEqualHex(provided, expected))) return errorResponse('密码错误。', 401);
-        const token = await createToken({ role: 'blog_admin' }, secret, 1800);
+        const token = await createToken({ role: 'blog_admin' }, secret, BLOG_ADMIN_SESSION_TTL_SECONDS);
         return jsonResponse({ token });
     } catch (error) {
         return errorResponse('登录暂不可用，请重试。', 500, error.message);
@@ -139,7 +140,7 @@ export async function onRequestPost({ request, env }) {
     }
     if (body.action === 'cancel-publication') {
         const result = await env.DB.prepare(`UPDATE article_publications SET status = 'cancelled', error = '已人工取消'
-            WHERE id = ? AND status IN ('queued', 'ready', 'translating')`).bind(body.id).run();
+            WHERE id = ? AND status IN ('queued', 'ready')`).bind(body.id).run();
         return result.meta.changes ? jsonResponse({ publicationId: body.id, cancelled: true }) : errorResponse('任务已结束，无法取消。', 409);
     }
     if (body.action === 'publish') {

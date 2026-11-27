@@ -222,6 +222,19 @@ function App({ initialPage, initialProducts }) {
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isCartBouncing, setIsCartBouncing] = useState(false);
 
+    // Keyboard escape hatch for the cart drawer: close on Esc and hand focus
+    // back to the trigger, so keyboard users are never trapped in the panel.
+    useEffect(() => {
+        if (!isCartOpen) return;
+        const onKeyDown = (event) => {
+            if (event.key !== 'Escape') return;
+            setIsCartOpen(false);
+            document.querySelector('.btn-cart-nav')?.focus?.();
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [isCartOpen]);
+
     // Toast Notification State
     const [toastMessage, setToastMessage] = useState(null);
 
@@ -569,6 +582,8 @@ function App({ initialPage, initialProducts }) {
                 </script>
             </Helmet>
 
+            <a href="#main-content" className="skip-link">Skip to content</a>
+
             <Header
                 currentPath={currentPath}
                 cartCount={totalCartItems}
@@ -578,7 +593,7 @@ function App({ initialPage, initialProducts }) {
                 isMobile={isMobile}
             />
 
-            <main style={{ minHeight: '80vh' }}>
+            <main id="main-content" style={{ minHeight: '80vh' }}>
                 <div key={location.pathname} className="page-transition-wrapper">
                     <Routes>
                         <Route path="/*" element={<AppRoutes initialPage={initialPage} initialProducts={initialProducts} addToCart={addToCart} cart={cart} cartTotalPrice={cartTotalPrice} clearCart={() => setCart([])} restoreCart={restoreCart} showToast={showToast} checkoutNow={checkoutNow} />} />
@@ -683,9 +698,9 @@ function App({ initialPage, initialProducts }) {
 
             {/* Shopping Cart Drawer */}
             <div className={`cart-drawer-overlay ${isCartOpen ? 'active' : ''}`} onClick={() => setIsCartOpen(false)}>
-                <div className="cart-drawer" onClick={(e) => e.stopPropagation()}>
+                <div className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" onClick={(e) => e.stopPropagation()}>
                     <div className="cart-drawer-header">
-                        <h3 className="cart-drawer-title">{t('cart.title', { count: totalCartItems })}</h3>
+                        <h3 className="cart-drawer-title" id="cart-drawer-title">{t('cart.title', { count: totalCartItems })}</h3>
                         <button className="cart-drawer-close" onClick={() => setIsCartOpen(false)} aria-label={t('cart.close')}>&times;</button>
                     </div>
 

@@ -233,6 +233,10 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         const pdfLinkLabel = t('products.archivedReport');
         const imageCaption = productDetails?.photoPack ? t('products.photoShows', { pack: productDetails.photoPack }) : t('products.representativePhoto', { name: activeProduct.name });
         const prices = activeProduct.specs.map((spec) => parseSpec(spec).price).filter((price) => Number.isFinite(price) && price > 0);
+        // Availability mirrors the catalogue's real stock flag instead of assuming
+        // everything is sellable; one sellable pack keeps the aggregate in stock.
+        const availableSpecs = activeProduct.specs.filter((spec) => (spec.stockStatus || 'in_stock') !== 'out_of_stock');
+        const priceValidUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
         const imageUrl = detailImage && new URL(detailImage, pageUrl).href;
         const specCoa = coaForPack(productDetails, activeSpec?.qty);
         const qaSubject = encodeURIComponent(`Lot documentation request for ${activeProduct.name} (${activeProduct.id})`);
@@ -267,9 +271,13 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                 highPrice: Math.max(...prices),
                                 offerCount: prices.length,
                                 priceCurrency: 'USD',
-                                availability: 'https://schema.org/InStock',
+                                availability: availableSpecs.length
+                                    ? 'https://schema.org/InStock'
+                                    : 'https://schema.org/OutOfStock',
+                                priceValidUntil: priceValidUntil,
                                 itemCondition: 'https://schema.org/NewCondition',
                                 url: pageUrl,
+                                seller: { '@type': 'Organization', name: 'PEPMAKE', url: 'https://pepmake.com' },
                             } : undefined,
                         })}
                     </script>

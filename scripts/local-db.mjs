@@ -19,8 +19,8 @@ const DB_PATH = process.env.PEPMAKE_DB || path.join(ROOT, 'data', 'pepmake-local
 
 const FILES = [
     'migrate-article-publication.sql',
-    'migrate-article-publication-add-pt.sql',
     'migrate-article-publication-en-only.sql',
+    'migrate-article-publication-en-only-cleanup.sql',
     'migrate-article-seo-keywords.sql',
     'seed-site-config.sql',
     'import_products_only.sql',
@@ -73,7 +73,8 @@ if (!process.argv.includes('--stats')) {
             db.exec(sql);
             console.log('applied  ', file);
         } catch (error) {
-            console.error('FAILED   ', file, '→', error.message);
+            if (!/duplicate column|already exists/i.test(error.message)) console.error('FAILED   ', file, '→', error.message);
+            else console.log('skipped  ', file, '(already applied by schema.sql)');
         }
     }
     console.log('\ncounts:', JSON.stringify(stats(db)));

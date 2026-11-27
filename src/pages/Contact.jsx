@@ -185,7 +185,7 @@ export default function Contact() {
                                             <a key={gi} href={c.url} target="_blank" rel="noopener noreferrer" className="contact-channel-card">
                                                 <ChannelIcon platform={group.platform} color={group.color} />
                                                 <div className="contact-channel-main">
-                                                    <h4 className="contact-channel-name">{c.label}</h4>
+                                                    <h3 className="contact-channel-name">{c.label}</h3>
                                                     <span className="contact-channel-value">{c.value}</span>
                                                     {c.subtitle && <p className="contact-channel-sub">{c.subtitle}</p>}
                                                 </div>
@@ -211,7 +211,7 @@ export default function Contact() {
                                                 }}>
                                                 <ChannelIcon platform={group.platform} color={group.color} />
                                                 <div className="contact-channel-main">
-                                                    <h4 className="contact-channel-name">{group.label}</h4>
+                                                    <h3 className="contact-channel-name">{group.label}</h3>
                                                     <span className="contact-channel-value">{group.contacts.length} contacts</span>
                                                 </div>
                                                 <span className="contact-channel-caret" aria-hidden="true">▼</span>
@@ -222,7 +222,7 @@ export default function Contact() {
                                                     {group.contacts.map((c, ci) => (
                                                         <a key={ci} href={c.url} target="_blank" rel="noopener noreferrer" className="contact-channel-card is-sub">
                                                             <div className="contact-channel-main">
-                                                                <h4 className="contact-channel-name">{c.label}</h4>
+                                                                <h3 className="contact-channel-name">{c.label}</h3>
                                                                 <span className="contact-channel-value">{c.value}</span>
                                                                 {c.subtitle && <p className="contact-channel-sub">{c.subtitle}</p>}
                                                             </div>
@@ -248,37 +248,46 @@ export default function Contact() {
 
                                     <form onSubmit={handleSubmit} noValidate className="contact-form">
                                         <div className="contact-field">
-                                            <label className="contact-label">{t('contact.nameLabel')}</label>
-                                            <input type="text" className="contact-input" placeholder={t('contact.namePlaceholder')} value={name}
+                                            <label className="contact-label" htmlFor="contact-name">{t('contact.nameLabel')}</label>
+                                            <input id="contact-name" type="text" className="contact-input" placeholder={t('contact.namePlaceholder')} value={name}
+                                                required aria-required="true"
+                                                aria-invalid={Boolean(fieldErrors.name)}
+                                                aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                                                 onChange={e => { setName(e.target.value); setFieldErrors(prev => ({ ...prev, name: '' })); }} />
-                                            {fieldErrors.name && <div className="contact-field-error">{fieldErrors.name}</div>}
+                                            {fieldErrors.name && <div className="contact-field-error" id="contact-name-error" role="alert">{fieldErrors.name}</div>}
                                         </div>
                                         <div className="contact-field">
-                                            <label className="contact-label">{t('contact.emailLabel')}</label>
-                                            <input type="email" className="contact-input" placeholder={t('contact.emailHandlePlaceholder')} value={email}
+                                            <label className="contact-label" htmlFor="contact-email">{t('contact.emailLabel')}</label>
+                                            <input id="contact-email" type="email" className="contact-input" placeholder={t('contact.emailHandlePlaceholder')} value={email}
+                                                required aria-required="true"
+                                                aria-invalid={Boolean(fieldErrors.email)}
+                                                aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
                                                 onChange={e => { setEmail(e.target.value); setFieldErrors(prev => ({ ...prev, email: '' })); }} />
-                                            {fieldErrors.email && <div className="contact-field-error">{fieldErrors.email}</div>}
+                                            {fieldErrors.email && <div className="contact-field-error" id="contact-email-error" role="alert">{fieldErrors.email}</div>}
                                         </div>
                                         <div className="contact-field-row">
                                             <div className="contact-field">
-                                                <label className="contact-label">{t('contact.viaLabel')}</label>
-                                                <select className="contact-select" value={socialType} onChange={e => setSocialType(e.target.value)}>
+                                                <label className="contact-label" htmlFor="contact-channel">{t('contact.viaLabel')}</label>
+                                                <select id="contact-channel" className="contact-select" value={socialType} onChange={e => setSocialType(e.target.value)}>
                                                     <option value="WhatsApp">WhatsApp</option>
                                                     <option value="Telegram">Telegram</option>
                                                     <option value="Email">{t('contact.viaEmail')}</option>
                                                 </select>
                                             </div>
                                             <div className="contact-field">
-                                                <label className="contact-label">{t('contact.handleLabel')}</label>
-                                                <input type="text" className="contact-input" placeholder={getHandlePlaceholder()} value={handle}
+                                                <label className="contact-label" htmlFor="contact-handle">{t('contact.handleLabel')}</label>
+                                                <input id="contact-handle" type="text" className="contact-input" placeholder={getHandlePlaceholder()} value={handle}
                                                     onChange={e => setHandle(e.target.value)} />
                                             </div>
                                         </div>
                                         <div className="contact-field">
-                                            <label className="contact-label">{t('contact.messageLabel')}</label>
-                                            <textarea rows="5" className="contact-textarea" placeholder={t('contact.messagePlaceholder')} value={message}
+                                            <label className="contact-label" htmlFor="contact-message">{t('contact.messageLabel')}</label>
+                                            <textarea id="contact-message" rows="5" className="contact-textarea" placeholder={t('contact.messagePlaceholder')} value={message}
+                                                required aria-required="true"
+                                                aria-invalid={Boolean(fieldErrors.message)}
+                                                aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
                                                 onChange={e => { setMessage(e.target.value); setFieldErrors(prev => ({ ...prev, message: '' })); }} />
-                                            {fieldErrors.message && <div className="contact-field-error">{fieldErrors.message}</div>}
+                                            {fieldErrors.message && <div className="contact-field-error" id="contact-message-error" role="alert">{fieldErrors.message}</div>}
                                         </div>
                                         <button type="submit" className="btn btn-primary contact-submit">
                                             {t('contact.submit')}
@@ -350,8 +359,8 @@ export default function Contact() {
                                             />
                                         </div>
                                         <div className="contact-field">
-                                            <label className="contact-label">{t('contact.partnerSelect')} *</label>
-                                            <select className="contact-select" value={partnerId} onChange={(e) => setPartnerId(e.target.value)} disabled={!partnerCountry}>
+                                            <label className="contact-label" htmlFor="partner-select">{t('contact.partnerSelect')} *</label>
+                                            <select id="partner-select" className="contact-select" value={partnerId} onChange={(e) => setPartnerId(e.target.value)} disabled={!partnerCountry}>
                                                 <option value="">{t('contact.partnerSelectPlaceholder')}</option>
                                                 {partners.filter(p => p.country === partnerCountry).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                                             </select>
@@ -376,30 +385,30 @@ export default function Contact() {
 
                                     <div className="contact-field-row">
                                         <div className="contact-field">
-                                            <label className="contact-label">{t('contact.name')} *</label>
-                                            <input type="text" className="contact-input" value={pName} onChange={(e) => setPName(e.target.value)} />
+                                            <label className="contact-label" htmlFor="partner-name">{t('contact.name')} *</label>
+                                            <input id="partner-name" type="text" className="contact-input" value={pName} onChange={(e) => setPName(e.target.value)} />
                                         </div>
                                         <div className="contact-field">
-                                            <label className="contact-label">{t('contact.email')} *</label>
-                                            <input type="email" className="contact-input" value={pEmail} onChange={(e) => setPEmail(e.target.value)} />
+                                            <label className="contact-label" htmlFor="partner-email">{t('contact.email')} *</label>
+                                            <input id="partner-email" type="email" className="contact-input" value={pEmail} onChange={(e) => setPEmail(e.target.value)} />
                                         </div>
                                     </div>
 
                                     <div className="contact-field-row">
                                         <div className="contact-field">
-                                            <label className="contact-label">{t('contact.whatsapp')} *</label>
-                                            <input type="tel" className="contact-input" value={pWhatsapp} onChange={(e) => setPWhatsapp(e.target.value)} placeholder="+1 234 567 890" />
+                                            <label className="contact-label" htmlFor="partner-whatsapp">{t('contact.whatsapp')} *</label>
+                                            <input id="partner-whatsapp" type="tel" className="contact-input" value={pWhatsapp} onChange={(e) => setPWhatsapp(e.target.value)} placeholder="+1 234 567 890" />
                                         </div>
                                         <div className="contact-field">
-                                            <label className="contact-label">{t('contact.telegram')}</label>
-                                            <input type="text" className="contact-input" value={pTelegram} onChange={(e) => setPTelegram(e.target.value)} placeholder="@username" />
+                                            <label className="contact-label" htmlFor="partner-telegram">{t('contact.telegram')}</label>
+                                            <input id="partner-telegram" type="text" className="contact-input" value={pTelegram} onChange={(e) => setPTelegram(e.target.value)} placeholder="@username" />
                                         </div>
                                     </div>
                                     <p className="contact-form-note">{t('contact.contactTypeHint')}</p>
 
                                     <div className="contact-field">
-                                        <label className="contact-label">{t('contact.requirement')} *</label>
-                                        <textarea rows="5" className="contact-textarea" value={pRequirement} onChange={(e) => setPRequirement(e.target.value)} placeholder={t('contact.requirementPlaceholder')} />
+                                        <label className="contact-label" htmlFor="partner-requirement">{t('contact.requirement')} *</label>
+                                        <textarea id="partner-requirement" rows="5" className="contact-textarea" value={pRequirement} onChange={(e) => setPRequirement(e.target.value)} placeholder={t('contact.requirementPlaceholder')} />
                                     </div>
 
                                     {/* Honeypot (hidden from humans) */}

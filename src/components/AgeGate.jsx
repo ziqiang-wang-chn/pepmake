@@ -62,7 +62,14 @@ export default function AgeGate() {
                     <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 'var(--border-radius-md)', padding: '16px 18px', marginBottom: '4px' }}>
                         <div style={{ fontSize: '1.4rem', marginBottom: '6px' }}>🚫</div>
                         <p style={{ fontSize: '0.9rem', fontWeight: 700, color: '#ef4444', margin: '0 0 6px 0' }}>{t('agegate.blockedTitle')}</p>
-                        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0' }}>{t('agegate.blockedBody')}</p>
+                        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 12px 0' }}>{t('agegate.blockedBody')}</p>
+                        <button
+                            type="button"
+                            onClick={() => { window.location.replace('about:blank'); }}
+                            style={{ minHeight: '44px', padding: '10px 18px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', background: 'none', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', color: 'var(--text-secondary)' }}
+                        >
+                            Leave this site
+                        </button>
                     </div>
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

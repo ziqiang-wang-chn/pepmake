@@ -43,7 +43,7 @@ function htmlFilePath(route) {
 
 async function main() {
     collectRoutes();
-    const concurrency = Number(process.env.PRERENDER_CONCURRENCY || 4);
+    const concurrency = Number(process.env.PRERENDER_CONCURRENCY || 2);
     if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
         throw new Error('PRERENDER_CONCURRENCY must be a positive integer.');
     }
@@ -53,17 +53,33 @@ async function main() {
     const baseUrl = (process.env.PRERENDER_BASE_URL || 'https://pepmake.com').replace(/\/+$/, '');
     const delayMs = Number(process.env.PRERENDER_DELAY_MS || 1500);
     const channel = process.env.PRERENDER_CHROME_CHANNEL || 'chrome';
+    // Chrome follows the Windows system proxy by default. A dead local proxy
+    // (common when Clash/V2Ray is stopped) yields ERR_CONNECTION_CLOSED for every
+    // page, so use a direct connection unless explicitly asked to keep the proxy.
+    const useProxy = process.env.PRERENDER_USE_PROXY === '1';
     // Local verification against a reduced dataset: detail URLs that the local
     // catalogue does not know (404) are reported and skipped instead of aborting.
     const skipUnavailable = process.env.PRERENDER_SKIP_UNAVAILABLE === '1';
     const DETAIL_ROUTE = /^(?:products|category)\/[^/]+$/;
 
-    const browser = await chromium.launch({ headless: true, channel });
+    const browser = await chromium.launch({
+        headless: true,
+        channel,
+        args: useProxy ? [] : ['--no-proxy-server'],
+    });
     // Ask the live Worker to skip its existing snapshots so this run captures the
-    // bundle that was just deployed rather than the one being replaced.
+    // bundle that was just deployed rather than the one being replaced. Only
+    // document requests need this header; sending it to third-party analytics
+    // requests makes their CORS preflight fail.
     const context = await browser.newContext({
         viewport: { width: 1280, height: 900 },
-        extraHTTPHeaders: { 'x-prerender-fresh': '1' },
+    });
+    const baseOrigin = new URL(baseUrl).origin;
+    await context.route(`${baseOrigin}/**`, route => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        return route.continue({
+            headers: { ...route.request().headers(), 'x-prerender-fresh': '1' },
+        });
     });
 
     // Dismiss the client-side AgeGate before capture so crawler snapshots don't
@@ -84,7 +100,7 @@ async function main() {
     async function renderRoute(page, route) {
         const url = `${baseUrl}/${route === '/' ? '' : route}`;
         try {
-            const response = await page.goto(url, { waitUntil: 'load', timeout: 90000 });
+            const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
             if (!response?.ok()) {
                 if (skipUnavailable && DETAIL_ROUTE.test(route) && response?.status() === 404) {
                     skipped.push(route);
@@ -98,23 +114,32 @@ async function main() {
             await page.waitForFunction(
                 lang => document.documentElement.lang === lang,
                 expectedLang,
-                { timeout: 15000 },
+                { timeout: 30000 },
             );
+            // Helmet sets the title after the route component mounts. Waiting for
+            // it prevents snapshots (shipping, faq, privacy, …) from shipping with
+            // an empty <title> and no social/SEO metadata.
+            await page.waitForFunction(() => document.title.trim().length > 0, null, { timeout: 30000 });
             if (/^blog\/[^/]+$/.test(route)) {
-                await page.waitForFunction(() => Boolean(window.__PEPMAKE_ARTICLE__?.content), null, { timeout: 15000 });
+                await page.waitForFunction(() => Boolean(window.__PEPMAKE_ARTICLE__?.content), null, { timeout: 30000 });
             } else if (/^blog$/.test(route)) {
-                await page.locator('.blog-article-card, .blog-empty').first().waitFor({ timeout: 15000 });
-            } else if (/^products$/.test(route) ||
-                /^category\/[^/]+$/.test(route)) {
+                await page.locator('.blog-article-card, .blog-empty').first().waitFor({ timeout: 30000 });
+            } else if (/^products$/.test(route) || /^category\/[^/]+$/.test(route)) {
                 try {
-                    await page.locator('.product-card').first().waitFor({ timeout: 15000 });
+                    await page.locator('.product-card').first().waitFor({ timeout: 30000 });
                 } catch (error) {
-                    if (skipUnavailable && route.includes('/category/')) {
+                    // An empty category is a valid page: keep its "no products" state
+                    // instead of dropping the snapshot and letting the SPA shell answer.
+                    if (route.startsWith('category/') &&
+                        await page.locator('.catalog-empty-search').count()) {
+                        // Continue with the empty-state snapshot.
+                    } else if (skipUnavailable && route.startsWith('category/')) {
                         skipped.push(route);
                         console.warn(`[PRERENDER] ${route}: no products on this dataset — snapshot skipped`);
                         return true;
+                    } else {
+                        throw error;
                     }
-                    throw error;
                 }
             } else if (/^products\/[^/]+$/.test(route)) {
                 // A sitemap entry can outlive the product it points at (dataset drift
@@ -122,7 +147,7 @@ async function main() {
                 // a "Product unavailable" page: report and skip it instead of failing
                 // the whole run.
                 try {
-                    await page.locator('.detail-product-title').first().waitFor({ timeout: 15000 });
+                    await page.locator('.detail-product-title').first().waitFor({ timeout: 30000 });
                 } catch {
                     const unavailable = await page.evaluate(() => Boolean(document.querySelector('h1')) &&
                         /unavailable/i.test(document.querySelector('h1')?.textContent || ''));
@@ -161,6 +186,10 @@ async function main() {
                     data.textContent = JSON.stringify(window.__PEPMAKE_ARTICLE__).replace(/</g, '\\u003c');
                     copy.querySelector('body').append(data);
                 }
+                // These controls receive their event handlers when React replaces the snapshot.
+                for (const control of copy.querySelectorAll('#root button, #root input, #root select, #root textarea')) {
+                    control.disabled = true;
+                }
                 return '<!DOCTYPE html>\n' + copy.outerHTML;
             });
             // Pre-paint guard for browser visitors: hide #root until the React age
@@ -186,10 +215,6 @@ async function main() {
     try {
         const pages = await Promise.all(Array.from({ length: pageCount }, () => context.newPage()));
         await Promise.all(pages.map(async page => {
-                // These controls receive their event handlers when React replaces the snapshot.
-                for (const control of copy.querySelectorAll('#root button, #root input, #root select, #root textarea')) {
-                    control.disabled = true;
-                }
             while (nextRoute < ROUTES.length) {
                 const route = ROUTES[nextRoute++];
                 for (let attempt = 0; attempt < 2; attempt++) {
@@ -208,8 +233,33 @@ async function main() {
         if (!produced.length) throw new Error('No snapshots were produced.');
     }
 
-    // Generate the route list consumed by functions/_middleware.js
-    const buildKey = createHash('sha256').update(fs.readFileSync(path.join(outDir, 'index.html'))).digest('hex').slice(0, 16);
+    // Remove snapshots that this run did not produce (retired locales, old
+    // article slugs). Without this, deleted routes keep shipping stale HTML.
+    const prerenderDir = path.join(outDir, 'prerender');
+    const keep = new Set(produced.map(htmlFilePath));
+    const listHtml = dir => {
+        if (!fs.existsSync(dir)) return [];
+        return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+            const full = path.join(dir, entry.name);
+            return entry.isDirectory() ? listHtml(full) : (entry.name.endsWith('.html') ? [full] : []);
+        });
+    };
+    for (const file of listHtml(prerenderDir)) {
+        if (!keep.has(file)) {
+            fs.rmSync(file);
+            console.log(`[PRERENDER] removed stale snapshot ${path.relative(outDir, file)}`);
+        }
+    }
+
+    // Generate the route list consumed by functions/_middleware.js. Include the
+    // snapshot bytes, not just the shell, so a snapshot-only change (title/meta)
+    // gets a new edge-cache key instead of serving the previous HTML for 10 min.
+    const buildHash = createHash('sha256').update(fs.readFileSync(path.join(outDir, 'index.html')));
+    for (const route of produced) {
+        buildHash.update(route);
+        buildHash.update(fs.readFileSync(htmlFilePath(route)));
+    }
+    const buildKey = buildHash.digest('hex').slice(0, 16);
     const routesSource = `// Auto-generated by scripts/prerender.cjs — do not edit manually.\n` +
         `export const PRERENDER_BUILD = ${JSON.stringify(buildKey)};\n` +
         `export const PRERENDER_ROUTES = new Set([\n` +

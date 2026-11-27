@@ -5,11 +5,11 @@ import DISPATCHES from '../data/dispatches';
 
 // Human-readable badge per record type. Kept local so the data file stays pure.
 const TAG_LABEL = {
-    packing: { en: 'Packing', es: 'Embalaje' },
-    label: { en: 'Carrier label', es: 'Etiqueta de transporte' },
-    parcel: { en: 'Parcel', es: 'Paquete' },
-    receipt: { en: 'Receipt', es: 'Recepción' },
-    bulk: { en: 'Batch', es: 'Lote' },
+    packing: 'Packing',
+    label: 'Carrier label',
+    parcel: 'Parcel',
+    receipt: 'Receipt',
+    bulk: 'Batch',
 };
 
 function regionName(code, lang) {
@@ -60,7 +60,7 @@ export default function RecentDispatches({ dispatches = DISPATCHES }) {
             item: {
                 '@type': 'ImageObject',
                 contentUrl: `https://pepmake.com/r2/images/proof/${d.base}-1440.webp`,
-                name: (d.alt && (d.alt[lang] || d.alt.en)) || d.id || 'Dispatch photo',
+                name: d.alt || d.id || 'Dispatch photo',
                 datePublished: d.date,
                 width: d.w,
                 height: d.h,
@@ -93,8 +93,8 @@ export default function RecentDispatches({ dispatches = DISPATCHES }) {
                 }}
             >
                 {sorted.map(d => {
-                    const alt = (d.alt && (d.alt[lang] || d.alt.en)) || d.id || 'Dispatch';
-                    const tagLabel = TAG_LABEL[d.tag] ? (TAG_LABEL[d.tag][lang] || TAG_LABEL[d.tag].en) : null;
+                    const alt = d.alt || d.id || 'Dispatch';
+                    const tagLabel = TAG_LABEL[d.tag] || null;
                     // Small source photos are never upscaled, so the 960/1440
                     // files can be narrower than their nominal width. Declare the
                     // real width in the descriptor to keep srcset honest.

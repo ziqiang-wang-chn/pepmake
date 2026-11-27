@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
 import { localePath } from '../config/locales';
 import FEEDBACK from '../data/feedback';
+import { feedbackParagraphs, pickFeedbackText } from '../lib/feedbackText';
 import '../styles/pages/feedback.css';
 
 const SOURCE_LABEL = {
@@ -33,20 +34,14 @@ function regionName(code, lang) {
 
 
 
-/** Pick the language variant of a field that may be a string or { en, es }. */
+/** Pick a field that may be a plain string/array or a legacy { en, es } object. */
 function pick(field, lang) {
-    if (!field) return '';
-    if (typeof field === 'string') return field;
-    return field[lang] || field.en || '';
+    return pickFeedbackText(field, lang);
 }
 
 /** Body may be one string or an array of paragraphs. */
 function paragraphs(field, lang) {
-    if (!field) return [];
-    if (typeof field === 'string') return [field];
-    const value = field[lang] || field.en;
-    if (!value) return [];
-    return Array.isArray(value) ? value : [value];
+    return feedbackParagraphs(field, lang);
 }
 
 export default function Feedback() {
@@ -138,7 +133,7 @@ export default function Feedback() {
                                                     <blockquote className="fb-quote">&ldquo;{pick(e.quote, lang)}&rdquo;</blockquote>
                                                 )}
 
-                                                {(pick(e.quote, lang) ? [] : paragraphs(e.body, lang)).map((p, i) => (
+                                                {paragraphs(e.body, lang).map((p, i) => (
                                                     <p className="fb-paragraph" key={i}>{p}</p>
                                                 ))}
                                                 {e.gallery && (

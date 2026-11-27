@@ -291,27 +291,6 @@
         min-height: 32px;
     }
 }
-.article-languages {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem 1rem;
-    margin-block: 1rem;
-}
-
-.article-languages a {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-}
-
-.article-languages a[aria-current] {
-    font-weight: 700;
-}
-
-.article-languages span[aria-disabled] {
-    color: var(--text-muted);
-}
-
 .markdown-table-wrapper {
     max-width: 100%;
     overflow-x: auto;

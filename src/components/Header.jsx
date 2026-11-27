@@ -176,7 +176,6 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             </summary>
                             <div className="header-resources-links">{resourceLinks}</div>
                         </details>
-                        <div className="header-desktop-tools">{contactLink}</div>
                         <div className="header-drawer-tools">
                             {resourceLinks}
                             {contactLink}

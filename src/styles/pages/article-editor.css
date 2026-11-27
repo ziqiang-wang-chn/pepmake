@@ -239,33 +239,6 @@
     color: var(--text-secondary);
 }
 
-.publication-dialog-locales {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.publication-chip {
-    padding: 4px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-.publication-chip.is-ok {
-    border-color: rgba(27, 127, 95, 0.45);
-    background: rgba(27, 127, 95, 0.1);
-    color: #1b7f5f;
-}
-
-.publication-chip.is-failed {
-    border-color: rgba(185, 63, 63, 0.5);
-    background: rgba(185, 63, 63, 0.1);
-    color: #b93f3f;
-}
-
 .publication-dialog-items {
     display: grid;
     gap: 6px;

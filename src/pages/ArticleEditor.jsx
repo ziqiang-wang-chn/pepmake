@@ -4,6 +4,7 @@ import SimpleMarkdownRenderer from '../components/SimpleMarkdownRenderer';
 import PublicationDialog from '../components/PublicationDialog';
 import { articleImageUrl, isArticleR2Image } from '../data/articleImages';
 import { downloadArticleVersions } from '../data/articleImport.js';
+import { isTokenExpired, tokenExpiresAt } from '../lib/adminSession';
 import '../styles/pages/blog.css';
 import '../styles/pages/article-editor.css';
 
@@ -66,17 +67,46 @@ async function requestArticle(query = '', options) {
     const data = await response.json();
     if (response.status === 401 && query !== '?action=login') {
         sessionStorage.removeItem(sessionKey);
-        throw new Error('登录已过期。请刷新页面重新登录，刷新前可复制未保存的内容。');
+        window.dispatchEvent(new Event('pepmake:admin-session-expired'));
+        throw new Error('登录已过期，请重新登录。');
     }
     if (!response.ok) throw new Error(data.error || '文章请求失败，请重试。');
     return data;
 }
 
 export default function ArticleEditor() {
-    const [authenticated, setAuthenticated] = useState(() => Boolean(sessionStorage.getItem(sessionKey)));
+    const initialToken = sessionStorage.getItem(sessionKey);
+    const initialExpired = Boolean(initialToken && isTokenExpired(initialToken));
+    const [authenticated, setAuthenticated] = useState(() => {
+        if (initialExpired) sessionStorage.removeItem(sessionKey);
+        return Boolean(initialToken && !initialExpired);
+    });
     const [password, setPassword] = useState('');
-    const [loginError, setLoginError] = useState('');
+    const [loginError, setLoginError] = useState(initialExpired ? '登录已过期，请重新登录。' : '');
     const [loggingIn, setLoggingIn] = useState(false);
+
+    // A 24-hour JWT must not leave a stale workspace on screen after expiry.
+    useEffect(() => {
+        if (!authenticated) return undefined;
+        const token = sessionStorage.getItem(sessionKey);
+        if (!token || isTokenExpired(token)) {
+            sessionStorage.removeItem(sessionKey);
+            setLoginError('登录已过期，请重新登录。');
+            setAuthenticated(false);
+            return undefined;
+        }
+        const timer = setTimeout(() => {
+            sessionStorage.removeItem(sessionKey);
+            setLoginError('登录已过期，请重新登录。');
+            setAuthenticated(false);
+        }, Math.max(0, tokenExpiresAt(token) - Date.now()));
+        const onSessionExpired = () => setAuthenticated(false);
+        window.addEventListener('pepmake:admin-session-expired', onSessionExpired);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener('pepmake:admin-session-expired', onSessionExpired);
+        };
+    }, [authenticated]);
 
     async function login(event) {
         event.preventDefault();
@@ -175,10 +205,10 @@ function ArticleWorkspace({ onLogout }) {
     // (fresh submit, page reload, or returning from the "background" state).
     useEffect(() => {
         if (!publication || dialogDismissed) return;
-        if (['queued', 'ready', 'translating', 'failed'].includes(publication.status)) setDialogOpen(true);
+        if (['queued', 'ready', 'failed'].includes(publication.status)) setDialogOpen(true);
     }, [publication, dialogDismissed]);
 
-    const publicationRunning = Boolean(publication && ['queued', 'ready', 'translating'].includes(publication.status));
+    const publicationRunning = Boolean(publication && ['queued', 'ready'].includes(publication.status));
     const publishLocked = busy || publicationRunning || submittingPublication;
 
     async function downloadVersions() {

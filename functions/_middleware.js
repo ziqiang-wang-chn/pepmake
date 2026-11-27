@@ -13,6 +13,31 @@ import { LOCALE_PREFIX_PATTERN } from '../src/config/locales.js';
 
 let _origin = null;
 
+// Document-level policy for HTML rendered by this function. Mirrors the
+// static policy in public/_headers, because Cloudflare Pages `_headers` only
+// applies to static files: middleware-built documents would otherwise ship
+// without CSP at all.
+const DOC_CSP = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googleadservices.com https://*.google.com",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https:",
+    "connect-src 'self' https://api.oxapay.com https://api.resend.com https://static.cloudflareinsights.com https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://*.g.doubleclick.net https://*.googleadservices.com https://*.google.com",
+    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://api.oxapay.com https://oxapay.com https://maps.google.com https://www.google.com https://*.googletagmanager.com https://*.doubleclick.net",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+].join('; ');
+const DOC_PERMISSIONS = 'camera=(), microphone=(), geolocation=(), payment=()';
+
+function applyDocumentHeaders(headers) {
+    headers.set('Content-Security-Policy', DOC_CSP);
+    headers.set('Permissions-Policy', DOC_PERMISSIONS);
+    headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+    headers.set('Cross-Origin-Resource-Policy', 'same-site');
+    return headers;
+}
+
 async function getOrigin(env) {
     if (!_origin) {
         _origin = env?.ALLOWED_ORIGIN || await getConfig(env, 'ALLOWED_ORIGIN') || 'https://pepmake.com';
@@ -138,9 +163,9 @@ export async function onRequest(context) {
     // bundle hash. scripts/prerender.cjs sends this header on every request.
     const bypassSnapshot = context.request.headers.get('x-prerender-fresh') === '1';
     // Edge cache TTL for HTML snapshots. The shell is static, prices live in the
-    // API payload, so a 10-minute s-maxage is safe and turns a ~600ms origin
-    // round-trip into a ~30ms edge hit for every visitor after the first.
-    const SNAPSHOT_TTL = 600;
+    // API payload, so a short s-maxage keeps a price edit from serving stale
+    // numbers for long: 60s caps the mismatch window a repricing can create.
+    const SNAPSHOT_TTL = 60;
     const edgeCache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
     const servePage = async (allowSnapshot = true) => {
         // Serve prerendered snapshots to every client: browsers get instant first
@@ -161,6 +186,7 @@ export async function onRequest(context) {
                         const headers = new Headers(hit.headers);
                         headers.set('Cache-Control', `public, max-age=0, s-maxage=${SNAPSHOT_TTL}, stale-while-revalidate=86400`);
                         headers.set('X-PM-Cache', 'HIT');
+                        applyDocumentHeaders(headers);
                         return new Response(hit.body, { status: hit.status, headers });
                     }
                 } catch { /* cache read is best-effort */ }
@@ -169,17 +195,18 @@ export async function onRequest(context) {
             try {
                 const asset = await context.env.ASSETS.fetch(new Request(assetUrl));
                 if (asset.ok) {
+                    const documentHeaders = applyDocumentHeaders(new Headers({
+                        'Content-Type': 'text/html; charset=utf-8',
+                        'X-Content-Type-Options': 'nosniff',
+                        'X-Frame-Options': 'DENY',
+                        'Referrer-Policy': 'strict-origin-when-cross-origin',
+                        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+                        'Cache-Control': `public, max-age=0, s-maxage=${SNAPSHOT_TTL}, stale-while-revalidate=86400`,
+                        'X-PM-Cache': edgeCache ? 'MISS' : 'OFF',
+                    }));
                     const snapshot = new Response(asset.body, {
                         status: 200,
-                        headers: {
-                            'Content-Type': 'text/html; charset=utf-8',
-                            'X-Content-Type-Options': 'nosniff',
-                            'X-Frame-Options': 'DENY',
-                            'Referrer-Policy': 'strict-origin-when-cross-origin',
-                            'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
-                            'Cache-Control': `public, max-age=0, s-maxage=${SNAPSHOT_TTL}, stale-while-revalidate=86400`,
-                            'X-PM-Cache': edgeCache ? 'MISS' : 'OFF',
-                        },
+                        headers: documentHeaders,
                     });
                     if (edgeCache && context.waitUntil && context.request.method === 'GET'
                         && PRERENDER_ROUTES.has(routeKey)) {
@@ -256,9 +283,28 @@ export async function onRequest(context) {
     }
 
     const response = await servePage();
-    if (/^\/blogadm(?:\/preview)?\/?$/.test(url.pathname)) {
+
+    // An unmatched /api/* path must not fall through to the SPA shell: a 200
+    // HTML answer reads as success to integrations and hides real 404s.
+    if (url.pathname.startsWith('/api/')) {
+        const type = response.headers.get('Content-Type') || '';
+        if (type.includes('text/html')) {
+            return new Response(JSON.stringify({ success: false, error: 'Not found' }), {
+                status: 404,
+                headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Cache-Control': 'no-store',
+                    'X-Content-Type-Options': 'nosniff',
+                },
+            });
+        }
+    }
+
+    // Private surfaces are blocked in robots.txt, but that is advisory only.
+    // Keep a header-level noindex so a robots.txt edit cannot expose them.
+    if (/^\/(?:blogadm(?:\/preview)?|admin|bossx)(?:\/.*)?\/?$/.test(url.pathname)) {
         const headers = new Headers(response.headers);
-        headers.set('X-Robots-Tag', 'noindex');
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
         return new Response(response.body, { status: response.status, headers });
     }
 

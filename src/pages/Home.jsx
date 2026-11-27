@@ -5,6 +5,7 @@ import { useI18n } from '../i18n';
 import { localePath } from '../config/locales';
 import feedback from '../data/feedback';
 import CustomerMap from '../components/CustomerMap';
+import { pickFeedbackText } from '../lib/feedbackText';
 import '../styles/pages/home.css';
 
 const featuredFeedback = feedback.filter(({ id }) => ['fb-br-20261126', 'fb-001', 'fb-003', 'fb-004'].includes(id));
@@ -65,9 +66,8 @@ const hotProductsData = [
 export default function Home({ addToCart, showToast, checkoutNow }) {
     const { t, lang } = useI18n();
     const localized = (path) => localePath(lang, path);
-    // Editorial feedback copy is stored per language; a locale without its own
-    // text falls back to English instead of rendering an empty card.
-    const pick = (field) => field?.[lang] ?? field?.en;
+    // Feedback copy is plain English; legacy { en, es } rows still fall back cleanly.
+    const pick = (field) => pickFeedbackText(field, lang);
     const [batchIndex, setBatchIndex] = useState(0);
     const [certificate, setCertificate] = useState(null);
 

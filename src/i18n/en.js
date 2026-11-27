@@ -99,7 +99,6 @@ export default {
     'products.catSupplies': 'Supplies',
     'products.count': '{count} products available',
     'products.found': 'Found {count} products matching "{query}"',
-    'products.clearSearch': 'Clear Search',
     'products.browseCategories': 'Browse by research category',
     'products.backToCatalog': 'Back to Catalog',
     'products.purity': 'Purity',
@@ -187,7 +186,6 @@ export default {
 
     // ---------- Checkout ----------
     'checkout.title': 'Secure Checkout | PEPMAKE — Complete Your Peptide Order',
-    'checkout.desc': 'Complete your peptide order securely. Review your cart, enter shipping details, apply promo codes, and pay via encrypted OxaPay gateway.',
     'checkout.contactInfo': 'Contact Information',
     'checkout.shippingInfo': 'Shipping Information',
     'checkout.name': 'Full Name',
@@ -212,7 +210,6 @@ export default {
     'cookie.accept': 'Accept',
     'cookie.decline': 'Decline',
     'cookie.details': 'Customize preferences',
-    'cookie.hideDetails': '← Hide details',
 
     // ---------- FAQ Q&A ----------
     'faq.q1': 'What are research peptides and what are they used for?',
@@ -240,7 +237,7 @@ export default {
     'faq.q12': 'How are customs clearance and import duties handled?',
     'faq.a12': "All shipments are labeled as 'Research Peptides — Not for Human Consumption' with full HS customs codes and commercial invoices. Import duties, taxes, and customs clearance fees are the buyer's responsibility. We recommend checking your country's import regulations before placing an order. Customer in South America — especially Paraguay — please contact our support team before ordering for customs guidance. We can provide customs clearance assistance upon request.",
     'faq.q13': 'What payment methods do you accept?',
-    'faq.a13': 'We accept cryptocurrency payments via OxaPay (BTC, ETH, USDT, and more), bank wire transfers via Wise, and PayPal transfers. All transactions are processed through encrypted payment gateways. Institutional purchase orders may be available for accredited universities and research organizations upon approval.',
+    'faq.a13': 'We accept cryptocurrency payments via OxaPay (BTC, ETH, USDT, and more). Every transaction is processed through the encrypted OxaPay gateway and confirmed on-chain before an order is released. If you need a bank transfer arrangement, contact support before placing the order so the amount and reference can be issued for your order. Institutional purchase orders may be available for accredited universities and research organizations upon approval.',
     'faq.q14': 'What is your return and refund policy?',
     'faq.a14': 'Due to the temperature-sensitive and analytical nature of our products, we do not accept returns of shipped peptides. However, if a quality discrepancy is identified and verified through independent third-party HPLC or MS analysis, we will issue a full refund or re-synthesize the batch at no cost. Claims must be submitted within 14 days of delivery with supporting analytical evidence.',
     'faq.q15': 'Do you offer academic or institutional discounts?',
@@ -604,11 +601,8 @@ export default {
     'feedback.close': 'Close',
     'feedback.screenshotAlt': 'Customer message screenshot',
 
-    // ---------- Five-language rollout: storefront chrome ----------
+    // ---------- Storefront chrome ----------
     'common.undo': 'Undo',
-    'lang.switcherLabel': 'Change language',
-    'lang.articleMissing': 'This article has not been published in {language} yet.',
-    'lang.articleMissingLink': 'Read the English original',
     'cart.title': 'Shopping Cart ({count})',
     'cart.empty': 'Your cart is empty.',
     'cart.browse': 'Browse Catalog',
@@ -717,7 +711,6 @@ export default {
     'faq.countSearch': ' for "{query}"',
     'faq.noMatch': 'No FAQ found matching your filter criteria.',
     'faq.reset': 'Reset Filters',
-    'blog.languages': 'Article languages',
     'blog.clearSearch': 'Clear article search',
     'blog.found': '{count} article(s) found',
     'blog.count': '{count} research article(s)',
@@ -759,7 +752,6 @@ export default {
     'contact.phonePlaceholder': 'e.g. +1 234 567 8900',
     'contact.telegramPlaceholder': 'e.g. @username_handle',
     'contact.emailHandlePlaceholder': 'e.g. name@institution.com',
-    'blog.englishFallback': 'These articles are currently available in English only.',
 
     // ---------- About page ----------
     'about.kicker': 'ABOUT PEPMAKE',
@@ -778,7 +770,6 @@ export default {
     'about.contactDesc': 'Questions about a product, a bulk order, or verification? We answer quickly.',
     'about.contactCta': 'Go to Contact Page',
     'press.disclaimer': 'Coverage concerns the cited peptide medications and studies; logos belong to their owners and imply no PEPMAKE endorsement.',
-    'products.englishDossier': 'The technical dossier for this product is currently available in English.',
 };
 
 

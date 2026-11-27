@@ -17,7 +17,7 @@ INSERT OR REPLACE INTO site_config (key, value, description) VALUES
 
 ('EXCHANGE_RATE_USD_RMB', '6.75', 'USD to RMB exchange rate for profit calculator'),
 
-('ADMIN_JWT_TTL', '1800', 'Admin JWT token TTL in seconds (1800 = 30 min)'),
+('ADMIN_JWT_TTL', '86400', 'Admin JWT token TTL in seconds (86400 = 24 hours)'),
 ('PARTNER_SESSION_TTL_HOURS', '24', 'Partner login session TTL in hours'),
 ('MIN_PASSWORD_LENGTH', '6', 'Minimum partner password length'),
 ('LOGIN_RATE_MAX', '5', 'Max admin login attempts per window'),

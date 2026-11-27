@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { mapLocations } from '../data/mapLocations';
 import feedbackEntries from '../data/feedback';
+import { pickFeedbackText } from '../lib/feedbackText';
+import { isTokenExpired, tokenExpiresAt } from '../lib/adminSession';
 import { Helmet } from 'react-helmet-async';
 
 // Country code to Chinese Country Name mapping
@@ -93,6 +95,21 @@ export default function Admin() {
     const [authError, setAuthError] = useState('');
     const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'shipping' | 'partners' | 'calculator'
 
+    const clearAdminSession = () => {
+        sessionStorage.removeItem('pepmake_admin_token');
+        sessionStorage.removeItem('pepmake_is_super');
+        localStorage.removeItem('pepmake_admin_token');
+        localStorage.removeItem('pepmake_is_super');
+        setIsAuthenticated(false);
+        setIsSuperAdmin(false);
+        setPasswordInput('');
+    };
+
+    const expireAdminSession = () => {
+        clearAdminSession();
+        setAuthError('登录已过期，请重新登录。');
+    };
+
     // Orders state
     const [orders, setOrders] = useState([]);
     const [orderFilter, setOrderFilter] = useState('all');
@@ -138,6 +155,7 @@ export default function Admin() {
             const res = await fetch('/api/admin/product-costs', { headers: getAuthHeaders() });
             const data = await res.json();
             if (data.success) {
+                EXCHANGE_RATE = data.exchangeRate ?? 6.75;
                 setProductSpecs(data.specs || []);
                 const map = new Map();
                 (data.specs || []).forEach(s => map.set(s.id, s));
@@ -155,7 +173,6 @@ export default function Admin() {
 
     const showToast = (msg) => {
         setToast(msg);
-                EXCHANGE_RATE = data.exchangeRate ?? 6.75;
         setTimeout(() => setToast(null), 4000);
     };
 
@@ -167,14 +184,39 @@ export default function Admin() {
 
         const savedToken = sessionStorage.getItem('pepmake_admin_token');
         const savedIsSuper = sessionStorage.getItem('pepmake_is_super') === 'true';
-        if (savedToken) {
+        if (savedToken && !isTokenExpired(savedToken)) {
             setIsAuthenticated(true);
             setIsSuperAdmin(savedIsSuper);
         } else {
+            if (savedToken) {
+                sessionStorage.removeItem('pepmake_admin_token');
+                sessionStorage.removeItem('pepmake_is_super');
+                setAuthError('登录已过期，请重新登录。');
+            }
             setIsAuthenticated(false);
             setIsSuperAdmin(false);
         }
     }, []);
+
+    // Return to the login screen exactly when the 24-hour token expires.
+    useEffect(() => {
+        if (!isAuthenticated) return undefined;
+        const token = sessionStorage.getItem('pepmake_admin_token');
+        if (!token || isTokenExpired(token)) {
+            expireAdminSession();
+            return undefined;
+        }
+        const expiry = tokenExpiresAt(token);
+        const timer = setTimeout(expireAdminSession, Math.max(0, expiry - Date.now()));
+        const onVisibilityChange = () => {
+            if (document.visibilityState === 'visible' && isTokenExpired(token)) expireAdminSession();
+        };
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        return () => {
+            clearTimeout(timer);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+        };
+    }, [isAuthenticated]);
 
     // Load tab data when authenticated
     useEffect(() => {
@@ -317,13 +359,8 @@ export default function Admin() {
     };
 
     const handleLogout = () => {
-        sessionStorage.removeItem('pepmake_admin_token');
-        sessionStorage.removeItem('pepmake_is_super');
-        localStorage.removeItem('pepmake_admin_token');
-        localStorage.removeItem('pepmake_is_super');
-        setIsAuthenticated(false);
-        setIsSuperAdmin(false);
-        setPasswordInput('');
+        clearAdminSession();
+        setAuthError('');
         showToast('已成功安全退出管理员控制台。');
     };
 
@@ -1170,7 +1207,7 @@ export default function Admin() {
                         <label><input type="checkbox" checked={rpForm.show_on_map} onChange={e => setRpForm({ ...rpForm, show_on_map: e.target.checked })} /> 在首页地图显示</label>
                         <label>关联反馈文章 <select value={rpForm.feedback_id} onChange={e => setRpForm({ ...rpForm, feedback_id: e.target.value })} style={inputStyle}>
                             <option value="">无</option>
-                            {feedbackEntries.map(entry => <option key={entry.id} value={entry.id}>{entry.heading?.en || entry.id}</option>)}
+                            {feedbackEntries.map(entry => <option key={entry.id} value={entry.id}>{pickFeedbackText(entry.heading) || entry.id}</option>)}
                         </select></label>
                         <input placeholder="国家" value={rpForm.country} onChange={e => setRpForm({ ...rpForm, country: e.target.value })} style={inputStyle} />
                         <input placeholder="地区" value={rpForm.region} onChange={e => setRpForm({ ...rpForm, region: e.target.value })} style={inputStyle} />

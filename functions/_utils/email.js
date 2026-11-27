@@ -61,9 +61,10 @@ export function normalizeOrder(order) {
 
 // ── Send ─────────────────────────────────────────────
 
-export async function sendEmail({ env, to, subject, htmlText }) {
+export async function sendEmail({ env, to, subject, htmlText, replyTo }) {
     const apiKey = env.RESEND_API_KEY;
     const fromEmail = env.RESEND_FROM_EMAIL || await getConfig(env, 'RESEND_FROM_EMAIL');
+    const replyToEmail = replyTo || env.SUPPORT_EMAIL || await getConfig(env, 'SUPPORT_EMAIL') || 'support@pepmake.com';
 
     if (!apiKey) {
         console.warn('[RESEND] RESEND_API_KEY not configured. Email skipped.');
@@ -80,7 +81,13 @@ export async function sendEmail({ env, to, subject, htmlText }) {
         const res = await fetch(resendUrl, {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ from: fromEmail, to: Array.isArray(to) ? to : [to], subject, html: htmlText })
+            body: JSON.stringify({
+                from: fromEmail,
+                to: Array.isArray(to) ? to : [to],
+                subject,
+                html: htmlText,
+                ...(replyToEmail ? { reply_to: replyToEmail } : {}),
+            })
         });
         const data = await res.json();
         if (res.ok) { console.log(`[RESEND] Sent to ${Array.isArray(to) ? to.join(',') : to} (ID:${data.id})`); return { success: true, id: data.id }; }

@@ -8,6 +8,8 @@ import { createToken } from '../../_utils/crypto.js';
 import { getNumber } from '../../_utils/site-config.js';
 import { checkRateLimit } from '../../_utils/rate-limit.js';
 
+const ADMIN_SESSION_TTL_SECONDS = 24 * 60 * 60;
+
 function constantTimeEqual(a, b) {
     const sa = String(a || '');
     const sb = String(b || '');
@@ -61,9 +63,8 @@ export async function onRequestPost({ request, env }) {
             return errorResponse('Invalid password.', 401);
         }
 
-        // Generate signed JWT (expiry from site config)
-        const ttl = await getNumber(env, 'ADMIN_JWT_TTL');
-        const safeTtl = Number.isFinite(ttl) ? ttl : 1800;
+        // Generate a signed JWT valid for one day. The client also enforces the
+        // same expiry and returns to the login screen when it passes.
         const token = await createToken(
             {
                 sub: 'admin',
@@ -72,7 +73,7 @@ export async function onRequestPost({ request, env }) {
                 role: isSuperAdmin ? 'super_admin' : 'admin',
             },
             adminJwtSecret,
-            safeTtl
+            ADMIN_SESSION_TTL_SECONDS
         );
 
         return jsonResponse({

@@ -5,7 +5,7 @@ import { mapLocations } from '../../src/data/mapLocations.js';
 export async function onRequestGet({ env }) {
     try {
         const { results } = await env.DB.prepare(`
-            SELECT id, name, UPPER(TRIM(code)) AS code, region, description, phone,
+            SELECT id, UPPER(TRIM(code)) AS code, region, description, phone,
                    languages, record_type, feedback_id
             FROM regional_partners
             WHERE is_active = 1 AND show_on_map = 1

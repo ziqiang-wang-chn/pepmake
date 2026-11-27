@@ -42,11 +42,23 @@ export async function onRequestGet(context) {
 
         const products = await productsStmt.all();
 
-        // Fetch all specs in one query
-        const specs = await env.DB.prepare(
-            `SELECT id, product_id, specification, price, original_price, unit_weight
-             FROM product_specs ORDER BY id`
-        ).all();
+        // Fetch all specs in one query. stock_status is additive: if the
+        // migration has not been applied yet, fall back to the legacy column set
+        // so the catalogue never 500s over an optional field.
+        let specs;
+        try {
+            specs = await env.DB.prepare(
+                `SELECT id, product_id, specification, price, original_price, unit_weight,
+                        COALESCE(stock_status, 'in_stock') AS stock_status
+                 FROM product_specs ORDER BY id`
+            ).all();
+        } catch (error) {
+            console.warn('[PRODUCTS] stock_status unavailable, using default in-stock:', error.message);
+            specs = await env.DB.prepare(
+                `SELECT id, product_id, specification, price, original_price, unit_weight
+                 FROM product_specs ORDER BY id`
+            ).all();
+        }
 
         // Group specs by product_id
         const specsByProduct = {};
@@ -60,6 +72,7 @@ export async function onRequestGet(context) {
                 price: spec.price,
                 originalPrice: spec.original_price,
                 unitWeight: spec.unit_weight,
+                stockStatus: spec.stock_status,
             });
         }
 
@@ -99,6 +112,7 @@ export async function onRequestGet(context) {
                     price: s.price,
                     originalPrice: s.originalPrice,
                     unitWeight: s.unitWeight,
+                    stockStatus: s.stockStatus,
                     abbreviation: p.abbreviation || '',
                     image: null,
                 })),

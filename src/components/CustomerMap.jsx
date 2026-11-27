@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import feedback from '../data/feedback';
 import { mapLocations } from '../data/mapLocations';
+import { feedbackParagraphs } from '../lib/feedbackText';
 import CountryFlagSVG from './CountryFlagSVG';
 import { useI18n } from '../i18n';
 import { localePath } from '../config/locales';
@@ -35,6 +36,7 @@ export default function CustomerMap({ lang }) {
     const [activeId, setActiveId] = useState(null);
     const names = new Intl.DisplayNames([lang], { type: 'region' });
     const markers = placeMarkers(records);
+    const countryCodes = Array.from(new Set(records.map(record => record.code).filter(Boolean)));
     const active = markers.find(marker => marker.person.id === activeId);
     const entry = active && feedbackById.get(active.person.feedback_id);
 
@@ -70,7 +72,7 @@ export default function CustomerMap({ lang }) {
                     <button key={person.id} id={'home-map-marker-' + person.id} type="button"
                         className={'home-map-marker' + (person.record_type === 'customer' ? ' home-map-marker-customer' : '')}
                         style={{ left: `${x / world.width * 100}%`, top: `${y / world.height * 100}%`, '--map-pin-delay': `-${index * 0.35}s` }}
-                        aria-label={person.name + ', ' + names.of(person.code)}
+                        aria-label={names.of(person.code)}
                         aria-expanded={activeId === person.id}
                         aria-controls={activeId === person.id ? 'home-map-info' : undefined}
                         onClick={() => setActiveId(current => current === person.id ? null : person.id)} />
@@ -89,9 +91,8 @@ export default function CustomerMap({ lang }) {
                         }}>×</button>
                     </div>
                     <div className="home-map-partner">
-                        <strong>{active.person.name}</strong>
                         {active.person.region && <p>{active.person.region}</p>}
-                        {(active.person.description || entry) && <p>{active.person.description || entry.body?.[lang]?.[0]}</p>}
+                        {(active.person.description || entry) && <p>{active.person.description || feedbackParagraphs(entry.body)[0]}</p>}
                         {active.person.phone && (
                             <p className="home-map-phone">
                                 <span>{t('common.phone')}</span>
@@ -106,10 +107,8 @@ export default function CustomerMap({ lang }) {
                 </div>}
             </div>
             <ul>
-                {markers.map(({ person }) => (
-                    <li key={person.id} className={person.record_type === 'customer' ? 'home-map-customer' : undefined}>
-                        {person.name} · {names.of(person.code)}
-                    </li>
+                {countryCodes.map(code => (
+                    <li key={code}>{names.of(code)}</li>
                 ))}
             </ul>
         </section>

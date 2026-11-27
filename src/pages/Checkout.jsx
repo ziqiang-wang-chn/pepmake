@@ -1369,8 +1369,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 <form className="inquiry-form" onSubmit={handleFormSubmit}>
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                                         <div className="form-group">
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.name')}</label>
+                                            <label className="form-label" htmlFor="co-name" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.name')} *</label>
                                             <input
+                                                id="co-name"
                                                 type="text"
                                                 className="form-input"
                                                 placeholder={t('checkout.phName')}
@@ -1381,8 +1382,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             />
                                         </div>
                                         <div className="form-group">
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.email')}</label>
+                                            <label className="form-label" htmlFor="co-email" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.email')} *</label>
                                             <input
+                                                id="co-email"
                                                 type="email"
                                                 className="form-input"
                                                 placeholder={t('checkout.phEmail')}
@@ -1411,8 +1413,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                                         <div className="form-group">
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.phone')}</label>
+                                            <label className="form-label" htmlFor="co-phone" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.phone')} *</label>
                                             <input
+                                                id="co-phone"
                                                 type="tel"
                                                 className="form-input"
                                                 placeholder={t('checkout.phPhone')}
@@ -1431,10 +1434,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 style={{ position: 'relative', display: 'flex', alignItems: 'center' }}
                                             >
                                                 <input
+                                                    id="checkout-country"
                                                     type="text"
                                                     className="form-input"
                                                     placeholder={t('checkout.phCountry')}
-                                                    id="checkout-country"
+                                                    role="combobox"
+                                                    aria-expanded={isDropdownOpen}
+                                                    aria-autocomplete="list"
                                                     value={isDropdownOpen ? countrySearch : (selectedCountry ? `${selectedCountry.flag || ''} ${selectedCountry.name.split(' (')[0]}` : '')}
                                                     onChange={(e) => {
                                                         setCountrySearch(e.target.value);
@@ -1515,8 +1521,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                                         <div className="form-group">
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.postal')}</label>
+                                            <label className="form-label" htmlFor="co-postal" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.postal')} *</label>
                                             <input
+                                                id="co-postal"
                                                 type="text"
                                                 className="form-input"
                                                 placeholder={t('checkout.phPostal')}
@@ -1527,8 +1534,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             />
                                         </div>
                                         <div className="form-group">
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.address')}</label>
+                                            <label className="form-label" htmlFor="co-address" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.address')} *</label>
                                             <input
+                                                id="co-address"
                                                 type="text"
                                                 className="form-input"
                                                 placeholder={t('checkout.phAddress')}
@@ -1543,9 +1551,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     {/* Row 4: Referral Code */}
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px', alignItems: 'center' }}>
                                         <div className="form-group">
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.promo')}</label>
+                                            <label className="form-label" htmlFor="co-promo" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.promo')}</label>
                                             <div style={{ position: 'relative' }}>
                                                 <input
+                                                    id="co-promo"
                                                     type="text"
                                                     className="form-input"
                                                     placeholder={t('checkout.phPromo')}
@@ -1588,8 +1597,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                                     {/* Special Instructions Textarea */}
                                     <div className="form-group" style={{ marginBottom: '24px' }}>
-                                        <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.specialInstructions')}</label>
+                                        <label className="form-label" htmlFor="co-note" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.specialInstructions')}</label>
                                         <textarea
+                                            id="co-note"
                                             className="form-input"
                                             rows="3"
                                             placeholder={t('checkout.phNote')}
@@ -1796,7 +1806,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     )}
 
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px', borderTop: '1px dashed var(--border-light)', paddingTop: '16px' }}>
-                                        <span>{t('checkout.totalPrice')}</span>
+                                        <span>
+                                            {t('checkout.totalPrice')}
+                                            {!selectedCountry && (
+                                                <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, color: 'var(--text-secondary)' }}>
+                                                    excl. shipping — select a country to see the delivered total
+                                                </span>
+                                            )}
+                                        </span>
                                         <span style={{ color: 'var(--text-primary)' }}>${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                     </div>
                                 </div>

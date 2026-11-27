@@ -6,12 +6,12 @@ const FEEDBACK = [
         "id": "fb-br-20261126",
         "country": "BR",
         "source": "whatsapp",
-        "heading": "Brazil customer case study: eight samples, all above 99% purity",
+        "heading": "Brazil buyer, eight vials, eight NexGen results above 99% purity",
         "body": [
-            "A customer in Brazil sent samples from one delivery to an independent laboratory, NexGen Lab. Eight catalogue items were tested and every one came back above 99% purity.",
-            "Each row is one sample: product and fill size, lot code, laboratory, test type, target peptide and result. Two figures are reported — purity as a percentage and net peptide mass in milligrams. Purity is the share of the sample that matches the target sequence; net mass is how much peptide was actually measured in the vial. Several vials hold more than the label states (BPC-157 10 mg measured 11.95 mg, Ipamorelin 10 mg measured 12.89 mg); that is normal overfill, not a promise of extra potency.",
-            "The lot codes are what make these results checkable: BC1126 for BPC-157, GHK1001126 for GHK-Cu, IP101126 for Ipamorelin, MS401126 for MOTS-c, GLP2601126 for GLP TZ, GLP3401126 for GLP RT, SS101126 for SS-31 and TSM101126 for Tesamorelin. A buyer can quote any of them and receive the same document.",
-            "The customer’s reaction is in the last screenshot: “Being honest I’m very happy with the results. Can wait to place the next order.” The same thread shows they will retest the parcel arriving that week and mentions a 100 kg peptide shipment inbound. That is the useful part of this case: the buyer does not take our word for it, they test every delivery, and the order volume follows the test result. The weakest result in the set is 99.17%, and we publish the range rather than the best vial."
+            "A Brazilian buyer did not take our word for the batch. They pulled eight catalogue items from one delivery, kept every lot code with its vial, and sent the set to an independent laboratory, NexGen Lab. Eight results came back; every one cleared 99% purity.",
+            "The report reads like a lab ledger: product and fill size, lot code, laboratory, test type, target peptide, purity percentage and net peptide mass in milligrams. BPC-157 10 mg, lot BC1126, measured 99.89% purity and 11.95 mg net peptide; Ipamorelin 10 mg, lot IP101126, measured 12.89 mg. The small overfill is normal fill tolerance, not a promise of extra potency.",
+            "The lot codes are what make every line traceable: BC1126 for BPC-157, GHK1001126 for GHK-Cu, IP101126 for Ipamorelin, MS401126 for MOTS-c, GLP2601126 for GLP TZ, GLP3401126 for GLP RT, SS101126 for SS-31 and TSM101126 for Tesamorelin. Quote any one of them and the same document can be pulled again.",
+            "Then came the message that mattered: “Being honest I’m very happy with the results. Can wait to place the next order.” The same thread says the next parcel would be retested and mentions a 100 kg peptide shipment inbound. The weakest result in the set was 99.17%; we publish the range, not only the best-looking vial."
         ],
         "gallery": [
             {
@@ -51,11 +51,11 @@ const FEEDBACK = [
     {
         "id": "fb-001",
         "source": "whatsapp",
-        "heading": "Research peptide sample testing: purity and net mass",
+        "heading": "Six lab results, two numbers the buyer trusted: purity and net mass",
         "quote": "great great great purity and net mass",
         "body": [
-            "After receiving six test results, the buyer highlighted two measurements: purity and net mass. Their WhatsApp message records positive feedback on both.",
-            "The buyer’s wording is emphatic: “great great great purity and net mass.” They also said they intended to place a larger order after a few weeks. The message gives a specific reason for their enthusiasm, with praise directed at the two measurements."
+            "After six results landed, the buyer did not talk about packaging or speed. They went straight to the two measurements on the report: purity and net mass.",
+            "Their WhatsApp reply was short and emphatic: “great great great purity and net mass.” They added that a larger order would follow in a few weeks, turning a lab result into a repeat order."
         ],
         "base": "feedback-001",
         "w": 739,
@@ -65,11 +65,11 @@ const FEEDBACK = [
     {
         "id": "fb-003",
         "source": "whatsapp",
-        "heading": "Research peptide delivery: parcel received in good condition",
+        "heading": "A parcel that arrived in “great condition” — and a next order already in mind",
         "quote": "Parcel received in great condition, thank you so much!",
         "body": [
-            "After receiving the parcel, the buyer wrote that it arrived in great condition and said they were already looking forward to their next order.",
-            "The screenshot starts with a carrier update. The buyer later confirms receipt in their own words, specifically mentioning the condition of the parcel. Their next line looks ahead to another order."
+            "The thread starts with a carrier update, then the buyer’s own confirmation: the parcel arrived in great condition.",
+            "The thank-you is followed by a line about the next order. For a buyer, condition on arrival is the last checkpoint; for us, it is the start of the next conversation."
         ],
         "base": "feedback-003-parcel",
         "w": 921,
@@ -79,11 +79,11 @@ const FEEDBACK = [
     {
         "id": "fb-004",
         "source": "whatsapp",
-        "heading": "Research peptide vial packaging in a WhatsApp photo",
+        "heading": "Boxed vials, readable labels, one-word reply: “Perfect”",
         "quote": "Perfect",
         "body": [
-            "The WhatsApp exchange includes a photo of boxed research vials with visible labels. The customer replied “Perfect” after the photo was shared.",
-            "The photo shows several boxes together, including clear cases with the vial caps visible and labels on the outside. The buyer’s brief reply comes immediately after the picture, so readers can see what prompted it."
+            "The photo shows several boxes of research vials stacked together: clear cases, caps visible, labels legible on the outside.",
+            "The buyer replied “Perfect” right after the image. No long review, no qualifier — just confirmation that what arrived matched what was promised."
         ],
         "base": "feedback-004",
         "w": 828,
@@ -93,11 +93,11 @@ const FEEDBACK = [
     {
         "id": "fb-007",
         "source": "whatsapp",
-        "heading": "Retatrutide customer feedback and a question about sourcing",
+        "heading": "Portuguese buyer: “People here really like your Retatrutide”",
         "quote": "People here really like your Retatrutide.",
         "body": [
-            "In a Portuguese-language WhatsApp exchange, the buyer shared a favorable opinion about Retatrutide and asked which laboratory supplied it.",
-            "The buyer said people in their group liked the Retatrutide and compared it favorably with others they had sold. They then confirmed that they were referring to this product when asked to clarify."
+            "The conversation came in Portuguese, but the product name needed no translation. The buyer said people in their group really liked our Retatrutide.",
+            "They compared it favourably with other Retatrutide they had sold, then asked which laboratory supplied it. The praise was useful; the sourcing question was the next step."
         ],
         "base": "feedback-007",
         "w": 1243,
@@ -107,10 +107,10 @@ const FEEDBACK = [
     {
         "id": "fb-006",
         "source": "whatsapp",
-        "heading": "A buyer’s follow-up on two catalog products",
+        "heading": "Two catalog products, a thumbs-up, and an honest “no lab test yet”",
         "body": [
-            "The buyer followed up on WhatsApp with personal impressions of two products from the catalog. The exchange continued with a question about whether the buyer had obtained any test results.",
-            "They gave both products a thumbs-up and asked the team to keep it up. When asked whether they had obtained test results, they answered no and explained that their comments came from personal experience."
+            "The buyer returned to WhatsApp with impressions of two catalog products: both got a thumbs-up and a request to keep it up.",
+            "When asked whether they had test results, they said no. Their comments came from personal experience, not a laboratory report. We publish both kinds of feedback and label them clearly."
         ],
         "base": "feedback-006",
         "w": 946,
@@ -120,10 +120,10 @@ const FEEDBACK = [
     {
         "id": "fb-008",
         "source": "whatsapp",
-        "heading": "Feedback passed along in a buyer conversation",
+        "heading": "Feedback passed along — and a group that is growing",
         "body": [
-            "In this WhatsApp exchange, the buyer passed along favorable comments received from others and said their group was growing.",
-            "The buyer added that the positive feedback reflected well on the team, too. The team replied that it was glad to hear the positive review."
+            "This buyer did not only speak for themselves. They passed along positive comments from their group and said the group was growing.",
+            "They added that the feedback reflected well on our team. We replied that we were glad the products and support were landing well."
         ],
         "base": "feedback-008",
         "w": 739,
@@ -133,10 +133,10 @@ const FEEDBACK = [
     {
         "id": "fb-009",
         "source": "whatsapp",
-        "heading": "Customer feedback on communication and ongoing support",
+        "heading": "A forwarded note about guidance, not just product",
         "body": [
-            "The WhatsApp exchange includes a message forwarded by a buyer. In it, the writer thanks the team for guidance and ongoing support.",
-            "The forwarded note specifically mentions guidance and ongoing support alongside its praise of the products. The buyer shared it as a message from someone in their group, which explains whose words are shown in the screenshot."
+            "One message arrived forwarded from a buyer: a thank-you for the guidance and support, not only the product.",
+            "The writer singled out two things, clear guidance and ongoing support. The buyer passed it on as a note from their group, which is why the screenshot reads like a conversation inside a conversation."
         ],
         "base": "feedback-009",
         "w": 739,
@@ -146,10 +146,10 @@ const FEEDBACK = [
     {
         "id": "fb-010",
         "source": "whatsapp",
-        "heading": "Customer follow-up in a WhatsApp conversation",
+        "heading": "A returning customer, a short update, a clear “Yes very good”",
         "body": [
-            "This screenshot shows a customer returning to the conversation to share personal feedback after an earlier exchange.",
-            "After the earlier exchange, the customer came back with an update and responded “Yes very good.” The team replied to the update and expressed confidence in its product quality."
+            "This is a follow-up, not a first impression. The customer came back to the same thread with an update after an earlier exchange.",
+            "Their verdict was three words: “Yes very good.” We replied to the update and restated our confidence in the batch quality."
         ],
         "base": "feedback-010",
         "w": 739,

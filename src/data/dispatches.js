@@ -23,10 +23,7 @@ const DISPATCHES = [
         base: 'dispatch-001',
         w: 1440,
         h: 1920,
-        alt: {
-            en: 'Cartons of sealed vials packed into a shipping box',
-            es: 'Cajas de viales sellados embaladas en una caja de envío',
-        },
+        alt: 'Cartons of sealed vials packed into a shipping box',
     },
     {
         id: 'PM-2609-02',
@@ -37,10 +34,7 @@ const DISPATCHES = [
         base: 'dispatch-002',
         w: 1440,
         h: 1440,
-        alt: {
-            en: 'Sealed carton with a dated label and vials ready for dispatch',
-            es: 'Caja sellada con etiqueta fechada y viales listos para el envío',
-        },
+        alt: 'Sealed carton with a dated label and vials ready for dispatch',
     },
     {
         id: 'PM-2609-03',
@@ -51,10 +45,7 @@ const DISPATCHES = [
         base: 'dispatch-003',
         w: 842,
         h: 1280,
-        alt: {
-            en: 'Twenty sealed boxes laid out for a Colombia-bound order',
-            es: 'Veinte cajas selladas preparadas para un pedido con destino a Colombia',
-        },
+        alt: 'Twenty sealed boxes laid out for a Colombia-bound order',
     },
     {
         id: 'PM-2611-04',
@@ -65,10 +56,7 @@ const DISPATCHES = [
         base: 'dispatch-004',
         w: 1440,
         h: 1920,
-        alt: {
-            en: 'Vials arranged inside an open shipping box before sealing',
-            es: 'Viales colocados dentro de una caja abierta antes de sellarla',
-        },
+        alt: 'Vials arranged inside an open shipping box before sealing',
     },
     {
         id: 'PM-2610-05',
@@ -79,10 +67,7 @@ const DISPATCHES = [
         base: 'dispatch-005',
         w: 849,
         h: 1280,
-        alt: {
-            en: 'Parcels in a sorting basket awaiting hand-off to the carrier',
-            es: 'Paquetes en una cesta de clasificación a la espera de la entrega al transportista',
-        },
+        alt: 'Parcels in a sorting basket awaiting hand-off to the carrier',
     },
     {
         id: 'PM-2610-06',
@@ -93,10 +78,7 @@ const DISPATCHES = [
         base: 'dispatch-006',
         w: 1279,
         h: 1706,
-        alt: {
-            en: 'Several cartons stacked and ready for international dispatch',
-            es: 'Varias cajas apiladas y listas para el envío internacional',
-        },
+        alt: 'Several cartons stacked and ready for international dispatch',
     },
     {
         id: 'PM-2609-07',
@@ -107,10 +89,7 @@ const DISPATCHES = [
         base: 'dispatch-007',
         w: 1001,
         h: 1554,
-        alt: {
-            en: 'Vials set out beside the dispatch paperwork',
-            es: 'Viales colocados junto a la documentación del envío',
-        },
+        alt: 'Vials set out beside the dispatch paperwork',
     },
     {
         id: 'PM-2610-08',
@@ -121,10 +100,7 @@ const DISPATCHES = [
         base: 'dispatch-008',
         w: 1440,
         h: 1920,
-        alt: {
-            en: 'A full tray of sealed vials before packing',
-            es: 'Una bandeja completa de viales sellados antes del embalaje',
-        },
+        alt: 'A full tray of sealed vials before packing',
     },
 ];
 
