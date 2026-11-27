@@ -71,9 +71,19 @@ export async function onRequest(context) {
     // their exact case because object keys on R2 are case-sensitive.
     //   /products/retatrutide/  -> /products/retatrutide
     //   /Products/RETATRUTIDE   -> /products/retatrutide
-    if (url.pathname !== '/' && /^\/(?:products|category|blog|about|after-sales|contact|custom|faq|feedback|partner|partner-signup|privacy|quality|shipping|terms)(?:\/|$)/i.test(url.pathname)) {
-        const normalized = url.pathname.replace(/\/+$/, '').toLowerCase();
-        if (normalized !== url.pathname && normalized.length > 0) {
+    // Blog article slugs are case-sensitive data (D1 stores them exactly as
+    // authored), so only the /blog prefix is normalized here. A duplicate with a
+    // different slug casing is 301'd by the article lookup once it resolves.
+    const CRAWLABLE_ROOT = /^\/(?:products|category|about|after-sales|contact|custom|faq|feedback|partner|partner-signup|privacy|quality|shipping|terms)(?:\/|$)/i;
+    if (url.pathname !== '/') {
+        const trimmed = url.pathname.replace(/\/+$/, '');
+        let normalized = null;
+        if (/^\/blog(?:\/|$)/i.test(trimmed)) {
+            normalized = '/blog' + trimmed.slice(5);
+        } else if (CRAWLABLE_ROOT.test(trimmed)) {
+            normalized = trimmed.toLowerCase();
+        }
+        if (normalized && normalized !== url.pathname && normalized.length > 0) {
             return new Response(null, {
                 status: 301,
                 headers: {
@@ -227,11 +237,12 @@ export async function onRequest(context) {
             }
         } catch (error) {
             console.error('[ARTICLE PAGE]', error);
-            // A transient D1 error must not turn an invented blog slug into a 200
-            // SPA shell; only genuinely prerendered routes may fall back.
-            const detailPath = url.pathname.match(/^\/(products|category|blog)\/([^/]+)$/);
-            if (detailPath && !PRERENDER_ROUTES.has(routeKey)) {
-                return notFoundPage(context.request, detailPath[1] === 'blog');
+            // A failed lookup cannot establish that an article is missing.
+            if (!PRERENDER_ROUTES.has(routeKey)) {
+                return new Response('Service Unavailable', {
+                    status: 503,
+                    headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' },
+                });
             }
             return fallbackPage || servePage();
         }

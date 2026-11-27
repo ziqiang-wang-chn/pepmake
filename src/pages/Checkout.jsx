@@ -1425,7 +1425,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
                                         {/* Searchable Country Selector Dropdown */}
                                         <div className="form-group" style={{ position: 'relative' }} ref={dropdownRef}>
-                                            <label className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>{t('checkout.selectCountry')}</label>
+                                            <label htmlFor="checkout-country" className="form-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>{t('checkout.selectCountry')}</label>
                                             <div
                                                 className="search-country-input-wrap"
                                                 style={{ position: 'relative', display: 'flex', alignItems: 'center' }}
@@ -1434,6 +1434,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                     type="text"
                                                     className="form-input"
                                                     placeholder={t('checkout.phCountry')}
+                                                    id="checkout-country"
                                                     value={isDropdownOpen ? countrySearch : (selectedCountry ? `${selectedCountry.flag || ''} ${selectedCountry.name.split(' (')[0]}` : '')}
                                                     onChange={(e) => {
                                                         setCountrySearch(e.target.value);
@@ -1444,7 +1445,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                         setCountrySearch('');
                                                     }}
                                                     required
-                                                    autocomplete="country-name"
+                                                    autoComplete="country-name"
                                                 />
                                                 {selectedCountry && (
                                                     <button

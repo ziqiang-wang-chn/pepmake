@@ -45,17 +45,7 @@ const getCountryCnName = (str) => {
 };
 
 // Shorthand Cost & Selling Price Dictionary
-let EXCHANGE_RATE = 6.75; // fallback, overwritten by site-config fetch
-
-const fetchExchangeRate = async () => {
-    try {
-        const res = await fetch('/api/site-config');
-        const data = await res.json();
-        if (data.success && data.config) {
-            EXCHANGE_RATE = parseFloat(data.config.EXCHANGE_RATE_USD_RMB) || 6.75;
-        }
-    } catch {}
-};
+let EXCHANGE_RATE = 6.75; // fallback until authenticated product costs load
 
 const calculateOrderCostAndProfit = (order, productSpecsMap) => {
     let itemCostRmb = 0;
@@ -165,6 +155,7 @@ export default function Admin() {
 
     const showToast = (msg) => {
         setToast(msg);
+                EXCHANGE_RATE = data.exchangeRate ?? 6.75;
         setTimeout(() => setToast(null), 4000);
     };
 

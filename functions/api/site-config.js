@@ -1,22 +1,19 @@
 /**
  * GET /api/site-config
  * Returns public site configuration values for the frontend.
- * No auth required — only non-sensitive keys are exposed.
+ * No auth required — only non-sensitive, display-level keys are exposed.
+ * Payment endpoints and personal receiving accounts must never live here:
+ * they are resolved server-side per order, not handed to any visitor.
  */
 import { jsonResponse } from '../_utils/response.js';
 import { getConfig } from '../_utils/site-config.js';
 
 const PUBLIC_KEYS = [
+    'SITE_NAME',
+    'SITE_URL',
     'DEFAULT_DISCOUNT_RATE',
     'DEFAULT_COMMISSION_RATE',
     'MAX_TOTAL_ALLOCATION',
-    'MAX_SINGLE_RATE',
-    'EXCHANGE_RATE_USD_RMB',
-    'SITE_NAME',
-    'SITE_URL',
-    'PAYPAL_ACCOUNT',
-    'WISE_PAY_LINK',
-    'WISE_TAG',
 ];
 
 export async function onRequestGet({ env }) {

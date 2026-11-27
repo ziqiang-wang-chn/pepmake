@@ -48,3 +48,5 @@
 # under a .js URL.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+/checkout
+  X-Robots-Tag: noindex, follow

@@ -1,5 +1,8 @@
 import { notFoundPage } from './not-found.js';
 import { articleImageUrl } from '../../src/data/articleImages.js';
+import { createElement } from 'react';
+import { renderToReadableStream } from 'react-dom/server.edge';
+import SimpleMarkdownRenderer from '../../src/components/SimpleMarkdownRenderer.jsx';
 const site = 'https://pepmake.com';
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -17,9 +20,9 @@ export async function articlePage(context, url, servePage) {
     if (!slug) return;
 
     const article = await context.env.DB.prepare(`
-        SELECT id, slug, title, seo_title, seo_keywords, search_description, excerpt, cover_image, indexable, editor_updated_at
+        SELECT id, slug, title, content, seo_title, seo_keywords, search_description, excerpt, cover_image, indexable, editor_updated_at
         FROM articles WHERE is_published = 1
-        AND (slug = ? OR id = (SELECT article_id FROM article_slug_aliases WHERE slug = ?))
+        AND (lower(slug) = lower(?) OR id = (SELECT article_id FROM article_slug_aliases WHERE lower(slug) = lower(?)))
     `).bind(slug, slug).first();
     if (!article && url.pathname === '/blog/peptide-injection-safety-manual') return;
     if (!article) return notFoundPage(context.request, true);
@@ -59,6 +62,20 @@ export async function articlePage(context, url, servePage) {
         .on('head title', { element(node) { node.remove(); } })
         .on('html', { element(node) { node.setAttribute('lang', 'en'); } })
         .on('head link[rel="canonical"]', { element(node) { node.remove(); } });
+    if (!headers.has('X-PM-Cache') && article.content) {
+        const body = await renderToReadableStream(createElement('main', { id: 'main-content' },
+            createElement('a', { href: '/blog' }, 'Back to Research Library'),
+            createElement('article', null,
+                createElement('h1', null, article.title),
+                createElement(SimpleMarkdownRenderer, { content: article.content }),
+            ),
+        ));
+        rewriter.on('#root', {
+            element(node) {
+                node.setInnerContent(body, { html: true });
+            },
+        });
+    }
     for (const [attr, key] of tags) {
         rewriter.on(`meta[${attr}="${key}"]`, { element(node) { node.remove(); } });
     }

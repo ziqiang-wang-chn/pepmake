@@ -186,6 +186,10 @@ async function main() {
     try {
         const pages = await Promise.all(Array.from({ length: pageCount }, () => context.newPage()));
         await Promise.all(pages.map(async page => {
+                // These controls receive their event handlers when React replaces the snapshot.
+                for (const control of copy.querySelectorAll('#root button, #root input, #root select, #root textarea')) {
+                    control.disabled = true;
+                }
             while (nextRoute < ROUTES.length) {
                 const route = ROUTES[nextRoute++];
                 for (let attempt = 0; attempt < 2; attempt++) {
