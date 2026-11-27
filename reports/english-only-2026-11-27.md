@@ -44,6 +44,7 @@ npx wrangler d1 execute pepmake-db --remote --file=sql/migrate-article-publicati
 - `/es`、`/pt/products`、`/fr/blog`、`/de/faq` 均 301 到对应英文路径。
 - 线上 sitemap：126 个 URL，语言前缀 0，`hreflang` 0。
 - 构建产物中不再含“自动翻译 / 历史文章补译 / 其他语言译文 / 翻译任务”等后台文案。
+- `dist/prerender` 下 `es/pt/fr/de` 旧语种快照目录已删除并重新部署；线上 `/prerender/es/...` 等路径均 404。
 
 ## 部署中修复的问题
 
