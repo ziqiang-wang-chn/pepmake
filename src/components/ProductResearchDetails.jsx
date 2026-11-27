@@ -57,11 +57,6 @@ export default function ProductResearchDetails({ product, products = [], selecte
     const identityRows = specSheetRows(product);
     const faqs = [...productPackFaqs(product, selectedSpec), ...specSheetFaqs(product)];
 
-    // The technical dossier is authored in English only. On localized pages the
-    // localized catalogue description carries the product copy, and the notice
-    // above the page states that the dossier is in English.
-    if (lang !== 'en') return null;
-
     return (
         <div className="section-container product-research-details">
             <section aria-labelledby="compound-identity">
