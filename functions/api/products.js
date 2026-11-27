@@ -5,6 +5,7 @@
  * Enhanced with Cloudflare Cache API for server-side caching.
  * Cache is invalidated when products are updated (via wrangler deploy or manual purge).
  */
+import { cleanProductName, slugifyProductName } from '../_utils/product-slug.js';
 import { getSiteUrl } from '../_utils/site-config.js';
 import descriptions from '../../content/product-descriptions.json' with { type: 'json' };
 import descriptionsEs from '../../content/product-descriptions.es.json' with { type: 'json' };
@@ -33,22 +34,6 @@ const CHEMICAL_LABELS = {
 function normalizeLocale(raw) {
     const code = String(raw || '').trim().toLowerCase().split(/[-_]/)[0];
     return LOCALIZED_DESCRIPTIONS[code] ? code : 'en';
-}
-
-/**
- * Generates a clean URL slug from a product display name, e.g.
- * "BPC157" -> "bpc-157", "CJC-1295 DAC" -> "cjc-1295-dac", "IGF-1LR3" -> "igf-1-lr3".
- */
-function slugifyProductName(name) {
-    return String(name || '')
-        .toLowerCase()
-        .replace(/\+/g, ' plus ')
-        .replace(/([a-z])(\d)/g, '$1-$2')
-        .replace(/(\d)([a-z])/g, '$1-$2')
-        .replace(/\s+/g, '-')
-        .replace(/[^a-z0-9-]/g, '')
-        .replace(/-+/g, '-')
-        .replace(/^-|-$/g, '');
 }
 
 export async function onRequestGet(context) {
@@ -102,7 +87,7 @@ export async function onRequestGet(context) {
         // Merge products with specs and resolve image URLs
         const result = products.results.map(p => {
             const imageUrl = `/r2/product/${p.id}.webp?v=3`;
-            const cleanName = (p.name || '').replace(/[一-龥]/g, '').trim();
+            const cleanName = cleanProductName(p.name);
             const cleanAbbr = (p.abbreviation || '').replace(/[一-龥]/g, '').trim();
             const isSupply = p.category === 'lab-supplies';
             const isBlend = /blend/i.test(cleanName);

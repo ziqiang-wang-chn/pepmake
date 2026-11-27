@@ -1,4 +1,5 @@
 import { notFoundPage } from './_utils/not-found.js';
+import { cleanProductName, slugifyProductName } from './_utils/product-slug.js';
 import { articlePage, articleSitemap } from './_utils/article-pages.js';
 /**
  * Cloudflare Pages Functions middleware.
@@ -184,6 +185,24 @@ export async function onRequest(context) {
     // Static routes need no database round-trip: serve the snapshot immediately.
     if (staticRoute && !bypassSnapshot && !isBlogAdmin && !new RegExp(`^\\/(?:${LOCALE_ALT}\\/)?blog\\/`).test(url.pathname)) {
         return await servePage();
+    }
+
+    // A live product can exist before its first snapshot has been generated.
+    const productDetail = url.pathname.match(/^\/products\/([a-z0-9-]+)$/);
+    if (productDetail && !staticRoute && context.env.DB) {
+        const key = productDetail[1];
+        try {
+            const { results } = await context.env.DB.prepare('SELECT id, name FROM products').all();
+            const exists = results.some(({ id, name }) => {
+                const cleanName = cleanProductName(name);
+                return String(id).toLowerCase() === key || cleanName.toLowerCase() === key ||
+                    slugifyProductName(cleanName) === key;
+            });
+            return exists ? servePage(false) : notFoundPage(context.request);
+        } catch (error) {
+            console.error('[PRODUCT PAGE]', error);
+            return new Response('Service Unavailable', { status: 503 });
+        }
     }
 
     if (context.env.DB) {
