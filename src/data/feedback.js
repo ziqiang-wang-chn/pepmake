@@ -52,31 +52,61 @@ const RAW_FEEDBACK = [
         id: 'fb-br-20261126',
         country: 'BR',
         source: 'whatsapp',
-        heading: { en: 'Brazil customer case study: all samples passed batch testing', es: 'Caso de un cliente de Brasil: todas las muestras superaron los análisis' },
+        heading: { en: 'Brazil customer case study: eight samples, all above 99% purity', es: 'Caso de un cliente de Brasil: ocho muestras, todas por encima del 99 %' },
         body: {
             en: [
-                'A customer in Brazil submitted multiple research peptide samples for laboratory testing and reported that all samples in this batch passed.',
-                'The five result screenshots document the samples individually or in groups. The tables show two separate measurements: purity as a percentage and net peptide mass in milligrams. Purity describes the proportion attributed to the target peptide, while net mass shows the measured amount of peptide in the sample.',
-                'The two WhatsApp screenshots show the exchange of the lab results and the customer’s response. After reviewing the results, the customer said they were very happy and looked forward to placing another order.',
+                'A customer in Brazil sent samples from one delivery to an independent laboratory, NexGen Lab. Eight catalogue items were tested and every one came back above 99% purity.',
+                'Each row is one sample: product and fill size, lot code, laboratory, test type, target peptide and result. Two figures are reported — purity as a percentage and net peptide mass in milligrams. Purity is the share of the sample that matches the target sequence; net mass is how much peptide was actually measured in the vial. Several vials hold more than the label states (BPC-157 10 mg measured 11.95 mg, Ipamorelin 10 mg measured 12.89 mg); that is normal overfill, not a promise of extra potency.',
+                'The lot codes are what make these results checkable: BC1126 for BPC-157, GHK1001126 for GHK-Cu, IP101126 for Ipamorelin, MS401126 for MOTS-c, GLP2601126 for GLP TZ, GLP3401126 for GLP RT, SS101126 for SS-31 and TSM101126 for Tesamorelin. A buyer can quote any of them and receive the same document.',
+                'The customer’s reaction is in the last screenshot: “Being honest I’m very happy with the results. Can wait to place the next order.” The same thread shows they will retest the parcel arriving that week and mentions a 100 kg peptide shipment inbound. That is the useful part of this case: the buyer does not take our word for it, they test every delivery, and the order volume follows the test result. The weakest result in the set is 99.17%, and we publish the range rather than the best vial.',
             ],
             es: [
-                'Un cliente de Brasil envió varias muestras de péptidos de investigación a un laboratorio e informó que todas las muestras de este lote superaron los análisis.',
-                'Las cinco capturas de resultados documentan las muestras de forma individual o en grupos. Las tablas muestran dos mediciones: la pureza como porcentaje y la masa neta de péptido en miligramos. La pureza indica la proporción atribuida al péptido objetivo y la masa neta indica la cantidad medida en la muestra.',
-                'Las dos capturas de WhatsApp muestran el intercambio de resultados y la respuesta del cliente. Tras revisar los resultados, el cliente expresó su satisfacción y sus ganas de hacer otro pedido.',
+                'Un cliente de Brasil envió muestras de un mismo envío a un laboratorio independiente, NexGen Lab. Se analizaron ocho referencias del catálogo y todas superaron el 99 % de pureza.',
+                'Cada fila corresponde a una muestra: producto y formato, código de lote, laboratorio, tipo de análisis, péptido objetivo y resultado. Se informan dos cifras: la pureza en porcentaje y la masa neta de péptido en miligramos. La pureza es la proporción de la muestra que coincide con la secuencia objetivo; la masa neta es la cantidad realmente medida en el vial. Varios viales contienen más de lo indicado en la etiqueta (BPC-157 10 mg medido 11,95 mg; Ipamorelin 10 mg medido 12,89 mg); se trata del sobrellenado habitual, no de una promesa de mayor potencia.',
+                'Los códigos de lote son lo que hace verificables estos resultados: BC1126 (BPC-157), GHK1001126 (GHK-Cu), IP101126 (Ipamorelin), MS401126 (MOTS-c), GLP2601126 (GLP TZ), GLP3401126 (GLP RT), SS101126 (SS-31) y TSM101126 (Tesamorelin). Cualquier comprador puede citarlos y recibir el mismo documento.',
+                'La reacción del cliente aparece en la última captura: «Being honest I’m very happy with the results. Can wait to place the next order». En la misma conversación indica que volverá a analizar el paquete que llegaba esa semana y menciona un envío de 100 kg de péptidos. Eso es lo relevante: el comprador no se fía de nuestra palabra, analiza cada entrega y el volumen crece cuando el resultado lo respalda. El dato más bajo del conjunto es 99,17 % y lo publicamos tal cual, sin quedarnos con el mejor vial.',
             ],
         },
         gallery: [1, 3, 4, 5, 6, 2, 7].map((number, index) => ({
             src: `/images/feedback/batch-testing-${number}.webp`,
-            caption: index < 5
-                ? { en: `Laboratory results (${index + 1} of 5)`, es: `Resultados de laboratorio (${index + 1} de 5)` }
-                : index === 5
-                    ? { en: 'Sharing the laboratory results', es: 'Intercambio de resultados del laboratorio' }
-                    : { en: 'Customer response after reviewing the results', es: 'Respuesta del cliente tras revisar los resultados' },
+            caption: [
+                {
+                    en: 'BPC-157 10 mg, lot BC1126 — 99.89% purity, 11.95 mg net peptide',
+                    es: 'BPC-157 10 mg, lote BC1126: 99,89 % de pureza, 11,95 mg de masa neta',
+                },
+                {
+                    en: 'GHK-Cu 100 mg, Ipamorelin 10 mg and MOTS-c 40 mg — 99.40–99.96% purity',
+                    es: 'GHK-Cu 100 mg, Ipamorelin 10 mg y MOTS-c 40 mg: 99,40–99,96 % de pureza',
+                },
+                {
+                    en: 'GHK-Cu row enlarged — 99.40% purity, 97.00 mg net peptide',
+                    es: 'Fila de GHK-Cu ampliada: 99,40 % de pureza, 97,00 mg de masa neta',
+                },
+                {
+                    en: 'GLP TZ, lot GLP2601126 — 99.95% purity, 65.80 mg net peptide',
+                    es: 'GLP TZ, lote GLP2601126: 99,95 % de pureza, 65,80 mg de masa neta',
+                },
+                {
+                    en: 'GLP RT, SS-31 and Tesamorelin — 99.17–99.95% purity',
+                    es: 'GLP RT, SS-31 y Tesamorelin: 99,17–99,95 % de pureza',
+                },
+                {
+                    en: 'Result tables sent in the chat thread before the customer replied',
+                    es: 'Tablas de resultados enviadas en el chat antes de la respuesta del cliente',
+                },
+                {
+                    en: '“Very happy with the results” — next order and a 100 kg shipment inbound',
+                    es: '«Muy contento con los resultados»: próximo pedido y 100 kg en camino',
+                },
+            ][index],
         })),
         base: 'feedback-br-20261126',
         w: 828,
         h: 1792,
-        alt: { en: 'WhatsApp feedback from a customer in Brazil', es: 'Opinión por WhatsApp de un cliente de Brasil' },
+        alt: {
+            en: 'Five NexGen Lab result tables and the Brazilian buyer’s WhatsApp reply',
+            es: 'Cinco tablas de resultados de NexGen Lab y la respuesta del comprador brasileño por WhatsApp',
+        },
     },
     {
         id: 'fb-001',

@@ -6,21 +6,22 @@
 
 const PT = {
     'fb-br-20261126': {
-        heading: 'Estudo de caso de cliente no Brasil: todas as amostras passaram nos testes de lote',
+        heading: 'Estudo de caso de cliente no Brasil: oito amostras, todas acima de 99% de pureza',
         body: [
-            'Um cliente no Brasil enviou várias amostras de peptídeos de pesquisa para análise laboratorial e informou que todas as amostras deste lote passaram.',
-            'As cinco capturas de resultados documentam as amostras individualmente ou em grupos. As tabelas mostram duas medições: pureza em percentual e massa líquida de peptídeo em miligramas. A pureza indica a proporção atribuída ao peptídeo-alvo; a massa líquida, a quantidade medida na amostra.',
-            'As duas capturas de WhatsApp mostram o envio dos resultados e a resposta do cliente. Após revisar os resultados, o cliente disse estar muito satisfeito e com vontade de fazer um novo pedido.',
+            'Um cliente no Brasil enviou amostras de uma mesma remessa para um laboratório independente, o NexGen Lab. Oito itens do catálogo foram analisados e todos ficaram acima de 99% de pureza.',
+            'Cada linha é uma amostra: produto e volume, código do lote, laboratório, tipo de análise, peptídeo-alvo e resultado. São reportados dois números: a pureza em porcentagem e a massa líquida de peptídeo em miligramas. A pureza é a fração da amostra que corresponde à sequência-alvo; a massa líquida é quanto foi efetivamente medido no frasco. Vários frascos têm mais do que o rótulo indica (BPC-157 10 mg mediu 11,95 mg; Ipamorelin 10 mg mediu 12,89 mg); isso é sobre-enchimento normal, não promessa de mais potência.',
+            'Os códigos de lote tornam os resultados verificáveis: BC1126 (BPC-157), GHK1001126 (GHK-Cu), IP101126 (Ipamorelin), MS401126 (MOTS-c), GLP2601126 (GLP TZ), GLP3401126 (GLP RT), SS101126 (SS-31) e TSM101126 (Tesamorelin). O comprador pode citar qualquer um deles e receber o mesmo documento.',
+            'A reação do cliente está na última captura: “Being honest I’m very happy with the results. Can wait to place the next order”. Na mesma conversa ele diz que vai reanalisar o pacote que chegava naquela semana e menciona uma remessa de 100 kg de peptídeos. O ponto útil é esse: o comprador não confia na nossa palavra, testa cada entrega, e o volume acompanha o resultado. O menor valor do conjunto é 99,17% — publicamos a faixa, não o melhor frasco.',
         ],
-        alt: 'Opinião por WhatsApp de um cliente no Brasil',
+        alt: 'Cinco tabelas de resultados do NexGen Lab e a resposta do comprador brasileiro no WhatsApp',
         captions: [
-            'Resultados de laboratório (1 de 5)',
-            'Resultados de laboratório (2 de 5)',
-            'Resultados de laboratório (3 de 5)',
-            'Resultados de laboratório (4 de 5)',
-            'Resultados de laboratório (5 de 5)',
-            'Compartilhando os resultados do laboratório',
-            'Resposta do cliente após revisar os resultados',
+            'BPC-157 10 mg, lote BC1126: 99,89% de pureza, 11,95 mg de massa líquida',
+            'GHK-Cu 100 mg, Ipamorelin 10 mg e MOTS-c 40 mg: 99,40–99,96% de pureza',
+            'Linha do GHK-Cu ampliada: 99,40% de pureza, 97,00 mg de massa líquida',
+            'GLP TZ, lote GLP2601126: 99,95% de pureza, 65,80 mg de massa líquida',
+            'GLP RT, SS-31 e Tesamorelin: 99,17–99,95% de pureza',
+            'Tabelas de resultados enviadas no chat antes da resposta do cliente',
+            '“Muito feliz com os resultados”: próximo pedido e 100 kg a caminho',
         ],
     },
     'fb-001': {
@@ -95,21 +96,22 @@ const PT = {
 
 const FR = {
     'fb-br-20261126': {
-        heading: 'Étude de cas client au Brésil : tous les échantillons ont passé les tests de lot',
+        heading: 'Étude de cas client au Brésil : huit échantillons, tous au-dessus de 99 % de pureté',
         body: [
-            'Un client au Brésil a envoyé plusieurs échantillons de peptides de recherche à un laboratoire et indiqué que tous les échantillons de ce lot avaient passé.',
-            'Les cinq captures de résultats documentent les échantillons individuellement ou par groupes. Les tableaux présentent deux mesures : la pureté en pourcentage et la masse nette de peptide en milligrammes. La pureté indique la part attribuée au peptide cible ; la masse nette, la quantité mesurée dans l’échantillon.',
-            'Les deux captures WhatsApp montrent l’échange des résultats et la réponse du client. Après avoir examiné les résultats, le client s’est dit très satisfait et impatient de passer une nouvelle commande.',
+            'Un client brésilien a envoyé les échantillons d’une même livraison à un laboratoire indépendant, NexGen Lab. Huit références du catalogue ont été analysées et toutes dépassent 99 % de pureté.',
+            'Chaque ligne correspond à un échantillon : produit et format, code de lot, laboratoire, type d’analyse, peptide cible et résultat. Deux chiffres sont publiés : la pureté en pourcentage et la masse nette de peptide en milligrammes. La pureté est la part de l’échantillon qui correspond à la séquence cible ; la masse nette est la quantité réellement mesurée dans le flacon. Plusieurs flacons contiennent davantage que l’étiquette (BPC-157 10 mg mesuré 11,95 mg ; Ipamorelin 10 mg mesuré 12,89 mg) : c’est un sur-remplissage habituel, pas la promesse d’une puissance supérieure.',
+            'Les codes de lot rendent ces résultats vérifiables : BC1126 (BPC-157), GHK1001126 (GHK-Cu), IP101126 (Ipamorelin), MS401126 (MOTS-c), GLP2601126 (GLP TZ), GLP3401126 (GLP RT), SS101126 (SS-31) et TSM101126 (Tesamorelin). L’acheteur peut citer n’importe lequel et recevoir le même document.',
+            'La réaction du client figure sur la dernière capture : « Being honest I’m very happy with the results. Can wait to place the next order ». Dans la même conversation, il précise qu’il refera analyser le colis attendu cette semaine-là et mentionne une livraison de 100 kg de peptides. C’est l’intérêt de ce dossier : l’acheteur ne nous croit pas sur parole, il teste chaque livraison, et le volume suit le résultat. La valeur la plus basse du lot est 99,17 % — nous publions la fourchette, pas le meilleur flacon.',
         ],
-        alt: 'Avis WhatsApp d’un client au Brésil',
+        alt: 'Cinq tableaux de résultats NexGen Lab et la réponse WhatsApp de l’acheteur brésilien',
         captions: [
-            'Résultats de laboratoire (1 sur 5)',
-            'Résultats de laboratoire (2 sur 5)',
-            'Résultats de laboratoire (3 sur 5)',
-            'Résultats de laboratoire (4 sur 5)',
-            'Résultats de laboratoire (5 sur 5)',
-            'Partage des résultats du laboratoire',
-            'Réponse du client après examen des résultats',
+            'BPC-157 10 mg, lot BC1126 : 99,89 % de pureté, 11,95 mg de masse nette',
+            'GHK-Cu 100 mg, Ipamorelin 10 mg et MOTS-c 40 mg : 99,40–99,96 % de pureté',
+            'Ligne GHK-Cu agrandie : 99,40 % de pureté, 97,00 mg de masse nette',
+            'GLP TZ, lot GLP2601126 : 99,95 % de pureté, 65,80 mg de masse nette',
+            'GLP RT, SS-31 et Tesamorelin : 99,17–99,95 % de pureté',
+            'Tableaux de résultats envoyés dans la conversation avant la réponse du client',
+            '« Très content des résultats » : prochaine commande et 100 kg en route',
         ],
     },
     'fb-001': {
@@ -184,21 +186,22 @@ const FR = {
 
 const DE = {
     'fb-br-20261126': {
-        heading: 'Fallstudie aus Brasilien: alle Proben haben die Chargentests bestanden',
+        heading: 'Fallstudie aus Brasilien: acht Proben, alle über 99 % Reinheit',
         body: [
-            'Ein Kunde in Brasilien reichte mehrere Forschungspeptid-Proben zur Laboranalyse ein und meldete, dass alle Proben dieser Charge bestanden wurden.',
-            'Die fünf Ergebnis-Screenshots dokumentieren die Proben einzeln oder in Gruppen. Die Tabellen zeigen zwei Messwerte: Reinheit in Prozent und Netto-Peptidmasse in Milligramm. Die Reinheit beschreibt den Anteil des Zielpeptids, die Netto-Masse die gemessene Menge in der Probe.',
-            'Die beiden WhatsApp-Screenshots zeigen die Übermittlung der Ergebnisse und die Antwort des Kunden. Nach Durchsicht der Ergebnisse sagte der Kunde, er sei sehr zufrieden und freue sich auf eine weitere Bestellung.',
+            'Ein Kunde aus Brasilien schickte Proben aus einer Lieferung an ein unabhängiges Labor, NexGen Lab. Acht Katalogpositionen wurden geprüft, alle lagen über 99 % Reinheit.',
+            'Jede Zeile ist eine Probe: Produkt und Füllmenge, Chargencode, Labor, Testart, Zielpeptid und Ergebnis. Angegeben werden zwei Werte: die Reinheit in Prozent und die Nettomasse des Peptids in Milligramm. Die Reinheit ist der Anteil der Probe, der der Zielsequenz entspricht; die Nettomasse ist die tatsächlich in der Vial gemessene Menge. Mehrere Vials enthalten mehr als auf dem Etikett steht (BPC-157 10 mg gemessen 11,95 mg; Ipamorelin 10 mg gemessen 12,89 mg) – das ist übliche Überfüllung, kein Versprechen höherer Wirkung.',
+            'Erst die Chargencodes machen die Ergebnisse prüfbar: BC1126 (BPC-157), GHK1001126 (GHK-Cu), IP101126 (Ipamorelin), MS401126 (MOTS-c), GLP2601126 (GLP TZ), GLP3401126 (GLP RT), SS101126 (SS-31) und TSM101126 (Tesamorelin). Ein Käufer kann jeden davon nennen und erhält dasselbe Dokument.',
+            'Die Reaktion des Kunden steht auf dem letzten Screenshot: „Being honest I’m very happy with the results. Can wait to place the next order“. Im selben Verlauf kündigt er an, das in dieser Woche eintreffende Paket erneut testen zu lassen, und nennt eine eingehende 100-kg-Peptidlieferung. Das ist der brauchbare Teil: Der Käufer glaubt uns nicht aufs Wort, er testet jede Lieferung, und das Volumen folgt dem Testergebnis. Der niedrigste Wert im Satz ist 99,17 % – wir zeigen die Spanne, nicht die beste Vial.',
         ],
-        alt: 'WhatsApp-Rückmeldung eines Kunden aus Brasilien',
+        alt: 'Fünf Ergebnistabellen von NexGen Lab und die WhatsApp-Antwort des brasilianischen Käufers',
         captions: [
-            'Laborergebnisse (1 von 5)',
-            'Laborergebnisse (2 von 5)',
-            'Laborergebnisse (3 von 5)',
-            'Laborergebnisse (4 von 5)',
-            'Laborergebnisse (5 von 5)',
-            'Weitergabe der Laborergebnisse',
-            'Antwort des Kunden nach Durchsicht der Ergebnisse',
+            'BPC-157 10 mg, Charge BC1126: 99,89 % Reinheit, 11,95 mg Nettomasse',
+            'GHK-Cu 100 mg, Ipamorelin 10 mg und MOTS-c 40 mg: 99,40–99,96 % Reinheit',
+            'GHK-Cu-Zeile vergrößert: 99,40 % Reinheit, 97,00 mg Nettomasse',
+            'GLP TZ, Charge GLP2601126: 99,95 % Reinheit, 65,80 mg Nettomasse',
+            'GLP RT, SS-31 und Tesamorelin: 99,17–99,95 % Reinheit',
+            'Ergebnistabellen im Chatverlauf, vor der Antwort des Kunden',
+            '„Sehr zufrieden mit den Ergebnissen“: nächste Bestellung und 100 kg unterwegs',
         ],
     },
     'fb-001': {

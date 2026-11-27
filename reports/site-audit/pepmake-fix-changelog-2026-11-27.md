@@ -13,6 +13,8 @@
 | P1-3 | 本地化首页 title 仍是英文 | 新增 `seo.homeTitle` 五语键，首页改为 `t('seo.homeTitle')` | `src/i18n/*.js`、`src/pages/Home.jsx` |
 | P1-4 | FAQ title 仍是英文 | 新增 `seo.faqTitle`、`seo.faqDesc` 五语键 | 同上 + `src/pages/Faq.jsx` |
 | P1-5 | 首页评价（`src/data/feedback.js`）只有 en/es | 新增 `src/data/feedback-l10n.js`，为 9 条评价补齐 pt/fr/de 的标题、客户原话、正文、alt 与图注；`feedback.js` 在模块加载时合并，首页卡片与 `/feedback` 同时生效。合并时逐语言累加（首版按原始 entry 展开导致后一语言覆盖前一语言，已修正） | `src/data/feedback-l10n.js`、`src/data/feedback.js` |
+| P1-9 | 巴西批次案例的图注只是"Laboratory results (1 of 5)"一类占位文案，正文也没说明表格该怎么读 | 逐张识图后重写：7 张图注改为带 SKU、批号、纯度与净肽质量的具体说明；正文扩为四段（送检事实、表格读法含纯度和净重与灌装余量的区别、批号可追溯清单、客户"先自测再下单/100 kg 在途"的决策逻辑），并给出整套结果 99.17–99.96% 的区间而非只挑最好的一支；五语同步 | `src/data/feedback.js`、`src/data/feedback-l10n.js` |
+| P1-10 | 评价画廊里手机长截图被按原比例铺开，单张占近 1800 px 高，旁边还留大片空白 | 画廊图片限高 620 px、宽度按内容自适应、按钮宽度改为 `fit-content`，`figure` 加 `min-width: 0` 防网格撑破 | `src/styles/pages/feedback.css` |
 | P1-6/P1-7 | About、FAQ 整段英文 | About 页所有硬编码英文迁入 `about.*` 五语键；FAQ 合作伙伴区与页脚 CTA 迁入 `faq.*` 五语键；博客免责迁入 `press.disclaimer` 五语键 | `src/pages/About.jsx`、`Faq.jsx`、`src/components/PressMarquee.jsx`、`src/i18n/*.js` |
 | P1-8 | `/checkout` 整页英文 | 标题、H1、空态标题/说明/按钮接入 `checkout.*` 键；空态按钮链接改 locale 路径 | `src/pages/Checkout.jsx`、`src/i18n/*.js` |
 | P1-9 | 商品详情约 90% 英文无提示 | 非英文详情页标题下新增"技术资料当前为英文"提示条（`products.englishDossier` 五语键） | `src/pages/Products.jsx`、`src/styles/pages/products.css` |
