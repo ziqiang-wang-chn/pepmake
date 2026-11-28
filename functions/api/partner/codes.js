@@ -48,15 +48,24 @@ export async function onRequestPost({ request, env }) {
             return errorResponse('Suffix can only contain letters, numbers, and hyphens (max 30 chars).', 400);
         }
 
-        // Validate rates (from site config)
-        const defaultRate = await getNumber(env, 'DEFAULT_COMMISSION_RATE');
+        // Validate rates (from site config). Discount and commission are independent:
+        // 0 is a legitimate value (e.g. 15% commission / 0% discount), so never
+        // fall back to a default just because the number is falsy.
+        const defaultDiscount = await getNumber(env, 'DEFAULT_DISCOUNT_RATE');
+        const defaultCommission = await getNumber(env, 'DEFAULT_COMMISSION_RATE');
         const maxTotal = await getNumber(env, 'MAX_TOTAL_ALLOCATION');
         const maxSingle = await getNumber(env, 'MAX_SINGLE_RATE');
-        const safeDefault = Number.isFinite(defaultRate) ? defaultRate : 0.10;
-        const safeMaxTotal = Number.isFinite(maxTotal) ? maxTotal : 0.20;
+        const safeDiscDefault = Number.isFinite(defaultDiscount) ? defaultDiscount : 0.10;
+        const safeCommDefault = Number.isFinite(defaultCommission) ? defaultCommission : 0.05;
+        const safeMaxTotal = Number.isFinite(maxTotal) ? maxTotal : 0.15;
         const safeMaxSingle = Number.isFinite(maxSingle) ? maxSingle : 0.20;
-        const disc = parseFloat(discountRate) || safeDefault;
-        const comm = parseFloat(commissionRate) || safeDefault;
+        const toRate = (raw, fallback) => {
+            if (raw === undefined || raw === null || raw === '') return fallback;
+            const value = Number(raw);
+            return Number.isFinite(value) ? value : fallback;
+        };
+        const disc = toRate(discountRate, safeDiscDefault);
+        const comm = toRate(commissionRate, safeCommDefault);
         if (disc + comm > safeMaxTotal + 0.0001) {
             return errorResponse(`Total margin (discount + commission) cannot exceed ${Math.round(safeMaxTotal * 100)}%.`, 400);
         }

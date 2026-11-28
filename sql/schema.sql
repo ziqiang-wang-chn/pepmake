@@ -78,6 +78,11 @@ CREATE TABLE IF NOT EXISTS orders (
     referrer_code TEXT,                     -- The specific campaign_code used
     partner_id INTEGER,                     -- Master partner credited for this order
     partner_commission_amount REAL DEFAULT 0.0,
+    discount_amount REAL DEFAULT 0,          -- Discount actually granted on subtotal
+    partner_discount_rate REAL DEFAULT 0,    -- Rate snapshot at order time
+    partner_commission_rate REAL DEFAULT 0,  -- Rate snapshot at order time
+    self_referral_blocked INTEGER DEFAULT 0, -- 1 when the referral was suppressed
+    customer_ip TEXT,                        -- Abuse review only, never used for pricing
     session_id TEXT,
     order_status TEXT NOT NULL DEFAULT 'Pending',
     fulfillment_status TEXT NOT NULL DEFAULT 'Unfulfilled',

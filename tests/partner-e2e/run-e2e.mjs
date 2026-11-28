@@ -421,17 +421,37 @@ async function main() {
 
   let ctaVisible = false;
   {
-    const cta = buyerPage.getByRole('link', { name: /become a partner/i }).first();
-    ctaVisible = await cta.isVisible().catch(() => false);
+    const bodyText = await buyerPage.locator('body').innerText();
+    ctaVisible = /become a partner/i.test(bodyText);
+    const ctaLink = buyerPage.locator('a[href="/signup"]').first();
+    const ctaCount = await ctaLink.count();
+    const ctaHref = ctaCount ? await ctaLink.getAttribute('href') : null;
     const footer = buyerPage.getByRole('link', { name: /partner program/i }).first();
     const footerHref = await footer.count() ? await footer.getAttribute('href') : null;
     const file = await shot(buyerPage, 'a2-checkout-cta');
-    if (ctaVisible) {
-      record('A2 checkout shows the Become a partner CTA', 'PASS', 'href=' + (await cta.getAttribute('href')), [file]);
+    if (ctaVisible && ctaHref) {
+      record('A2 checkout shows the Become a partner CTA', 'PASS', 'CTA block visible, link href=' + ctaHref + ' (footer link ' + footerHref + ')', [file]);
     } else {
-      record('A2 checkout shows the Become a partner CTA', 'FAIL', 'no CTA on /checkout; only footer link "Partner Program" href=' + footerHref + ' (P2: partner entry point missing where the brief expects it)', [file]);
+      record('A2 checkout shows the Become a partner CTA', 'FAIL', 'no CTA block on /checkout (body has "become a partner": ' + ctaVisible + ', /signup link: ' + ctaHref + '); only footer link "Partner Program" href=' + footerHref, [file]);
     }
   }
+
+  await step('UI04 the total amount renders on a single line', buyerPage, async () => {
+    const info = await buyerPage.evaluate(() => {
+      const rows = [...document.querySelectorAll('div')]
+        .filter((d) => /Total Price/i.test(d.textContent || '') && d.children.length === 2);
+      const row = rows[rows.length - 1];
+      if (!row) return null;
+      const amount = row.lastElementChild;
+      const cs = getComputedStyle(amount);
+      const h = amount.getBoundingClientRect().height;
+      const fs = parseFloat(cs.fontSize) || 20;
+      return { text: (amount.textContent || '').trim(), height: h, fontSize: fs, whiteSpace: cs.whiteSpace, oneLine: h <= fs * 1.6 };
+    });
+    if (!info) throw new Error('total amount element not found');
+    if (!info.oneLine) throw new Error('amount wraps: "' + info.text + '" height ' + info.height + 'px at font ' + info.fontSize + 'px (white-space ' + info.whiteSpace + ')');
+    return 'amount "' + info.text + '" is one line (' + info.height + 'px, white-space ' + info.whiteSpace + ')';
+  });
 
   await step('A3 partner entry link reaches the partner signup page', buyerPage, async () => {
     const href = await buyerPage.getByRole('link', { name: /partner program|become a partner|custom synthesis/i }).first().getAttribute('href');
@@ -493,8 +513,19 @@ async function main() {
   await step('partner sets the split and generates a campaign code', partnerPage, async () => {
     await partnerPage.getByRole('button', { name: /my campaign links/i }).first().click();
     await partnerPage.waitForTimeout(600);
-    const slider = partnerPage.locator('input[type="range"]').first();
-    await slider.evaluate((el) => { el.value = '10'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+    const setRange = (selector, value) => partnerPage.locator(selector).evaluate((el, v) => {
+      el.value = String(v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, value);
+    // Discount and commission are set on their own sliders.
+    await setRange('#rate-discount', 10);
+    await partnerPage.waitForTimeout(200);
+    await setRange('#rate-commission', 5);
+    await partnerPage.waitForTimeout(200);
+    const disc = await partnerPage.locator('#rate-discount').inputValue();
+    const comm = await partnerPage.locator('#rate-commission').inputValue();
+    if (disc !== '10' || comm !== '5') throw new Error('sliders did not take 10/5, got ' + disc + '/' + comm);
     await partnerPage.locator('input[placeholder*="VIP" i]').first().fill('E2E' + RUN.slice(-4));
     await partnerPage.getByRole('button', { name: /generate/i }).first().click();
     await partnerPage.waitForTimeout(2000);
@@ -503,7 +534,7 @@ async function main() {
     if (!match) throw new Error('generated code not visible in the links table');
     STATE.campaignCode = match[0];
     STATE.shareLink = BASE + '/products?ref=' + STATE.campaignCode;
-    return STATE.campaignCode + ' → ' + STATE.shareLink;
+    return STATE.campaignCode + ' (discount ' + disc + '% / commission ' + comm + '%) → ' + STATE.shareLink;
   });
 
   // ---- D. a new buyer uses the share link ----------------------------------
@@ -590,10 +621,20 @@ async function main() {
     return 'order ' + data.orderNumber + ' commission=0 isSelfReferral=' + data.isSelfReferral + ' discountApplied=' + data.discountApplied + ' promoRow=' + totals.hasPromoRow + ' finalTotal=' + facts.final_total;
   });
 
-  if (STATE.ownOrder && STATE.ownOrder.discountApplied === true) {
-    record('R5 self-referral still receives the customer discount', 'FAIL',
-      'order ' + STATE.ownOrder.orderNumber + ' flagged isSelfReferral=true yet discountApplied=true and the checkout showed a ' + (STATE.ownOrder.totals && STATE.ownOrder.totals.promoRate) + ' promo row; commission was 0 but the buyer still paid the discounted subtotal ' + (STATE.ownOrder.facts && STATE.ownOrder.facts.subtotal) + ' (rule: self-referral pays full price, promoBlocked must be non-empty). API response carries no promoBlocked field at all.',
-      null);
+  if (STATE.ownOrder) {
+    const o = STATE.ownOrder;
+    const blocked = o.data && o.data.promoBlocked;
+    const noDiscount = !o.data || o.data.discountApplied === false;
+    const discountAmount = Number((o.facts && o.facts.discount_amount) || 0);
+    if (blocked && noDiscount && discountAmount === 0) {
+      record('R5 self-referral is blocked (no discount, no commission, promoBlocked set)', 'PASS',
+        'order ' + o.orderNumber + ' promoBlocked="' + blocked + '" discountApplied=false discount_amount=0 commission=' + o.facts.partner_commission_amount + ' finalTotal=' + o.facts.final_total,
+        null);
+    } else {
+      record('R5 self-referral still receives the customer discount', 'FAIL',
+        'order ' + o.orderNumber + ' isSelfReferral=' + (o.data && o.data.isSelfReferral) + ' discountApplied=' + (o.data && o.data.discountApplied) + ' promoBlocked=' + JSON.stringify(blocked) + ' discount_amount=' + discountAmount + ' (rule: self-referral pays full price and must return a non-empty promoBlocked)',
+        null);
+    }
   }
 
   // ---- F. store credit only on full-price orders --------------------------
@@ -669,21 +710,25 @@ async function main() {
     return 'order ' + data.orderNumber;
   });
 
-  await step('H1 unpaid referral order does not consume the code usage', null, async () => {
+  await step('H1 unpaid referral orders do not consume the code usage', null, async () => {
     if (!STATE.campaignCode) throw new Error('no campaign code');
     const code = partnerCodeFacts(STATE.campaignCode);
     if (!code) throw new Error('code row not readable');
     STATE.usage = code.usage_count;
-    return 'usage_count=' + code.usage_count + ' usage_limit=' + (code.usage_limit ?? 'none') + ' (orders created with this code so far: referred + self + alias, none paid)';
+    const paidCount = d1One('SELECT COUNT(*) AS n FROM orders WHERE referrer_code=' + sqlStr(STATE.campaignCode) + " AND payment_status='Paid'");
+    STATE.paidWithCode = Number((paidCount && paidCount.n) || 0);
+    return 'usage_count=' + code.usage_count + ' usage_limit=' + (code.usage_limit ?? 'none') + ' ; paid orders on this code=' + STATE.paidWithCode + ' (referred + self + alias orders were created, none paid)';
   });
 
-  if (Number(STATE.usage) > 0) {
-    record('H3 usage is counted before payment', 'FAIL',
-      'partner_codes.usage_count=' + STATE.usage + ' while none of the orders that used this code are Paid; rule 6 says a code only counts after a successful payment, so abandoned or unpaid checkouts burn a limited code',
-      null);
+  if (Number(STATE.usage) === 0 && STATE.paidWithCode === 0) {
+    record('H1 limited-use code is not counted before payment', 'PASS',
+      'partner_codes.usage_count stayed 0 after three unpaid orders were created with this code; the quota is only consumed on payment', null);
+  } else {
+    record('H1 usage is counted before payment', 'FAIL',
+      'partner_codes.usage_count=' + STATE.usage + ' with ' + STATE.paidWithCode + ' paid order(s) on this code; rule 6 says a code only counts after a successful payment, so abandoned or unpaid checkouts burn a limited code', null);
   }
 
-  await step('C3/C4 rate allocation slider stays within the 15% cap', partnerPage, async () => {
+  await step('C3 independent discount and commission controls, total capped at 15%', partnerPage, async () => {
     await gotoPage(partnerPage, BASE + '/partner');
     await partnerPage.waitForTimeout(1200);
     await partnerPage.getByRole('button', { name: /my campaign links/i }).first().click();
@@ -691,56 +736,60 @@ async function main() {
     const ranges = partnerPage.locator('input[type="range"]');
     const count = await ranges.count();
     STATE.sliderCount = count;
-    if (count < 1) throw new Error('no allocation slider on the campaign tab');
-    const slider = ranges.first();
-    const maxAttr = await slider.getAttribute('max');
-    const minAttr = await slider.getAttribute('min');
-    await slider.evaluate((el) => { el.value = el.max; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
-    await partnerPage.waitForTimeout(400);
-    const label = (await partnerPage.locator('body').innerText()).match(/(\d+(?:\.\d+)?)% Discount \/ (\d+(?:\.\d+)?)% Commission/i);
-    const name = 'E2EBOUND' + RUN.slice(-4);
-    await partnerPage.locator('input[placeholder*="VIP" i]').first().fill(name);
-    let codeStatus = null;
-    const handler = async (res) => { if (res.url().includes('/api/partner/codes') && res.request().method() === 'POST') codeStatus = res.status(); };
-    partnerPage.on('response', handler);
-    try {
-      await partnerPage.getByRole('button', { name: /generate/i }).first().click();
-      for (let i = 0; i < 10 && !codeStatus; i += 1) await partnerPage.waitForTimeout(1000);
-    } finally { partnerPage.off('response', handler); }
-    STATE.boundary = { name, codeStatus, maxAttr, minAttr, label: label ? label[0] : null };
-    if (!codeStatus) throw new Error('no POST /api/partner/codes fired for the boundary code');
-    if (codeStatus >= 400) return 'max allocation rejected with HTTP ' + codeStatus + ' (slider max=' + maxAttr + ')';
-    const rows = d1One('SELECT campaign_code,campaign_name,customer_discount_rate,partner_commission_rate FROM partner_codes WHERE campaign_name=' + sqlStr(name));
-    const total = rows ? Number(rows.customer_discount_rate) + Number(rows.partner_commission_rate) : null;
-    if (total !== null && total > 0.1501) throw new Error('allocation ' + total + ' exceeds MAX_TOTAL_ALLOCATION 0.15');
-    return 'slider count=' + count + ' min=' + minAttr + ' max=' + maxAttr + ' label="' + (STATE.boundary.label || '?') + '" accepted, stored total=' + total + ' (no separate commission control: commission is derived from the single allocation slider)';
+    if (count < 2) throw new Error('expected two independent rate sliders, found ' + count);
+    const discMax = await partnerPage.locator('#rate-discount').getAttribute('max');
+    const commMax = await partnerPage.locator('#rate-commission').getAttribute('max');
+    const token = await partnerPage.evaluate(() => localStorage.getItem('pepmake_partner_session'));
+    const mainCode = await partnerPage.evaluate(() => localStorage.getItem('pepmake_partner_code'));
+    const status = await partnerPage.evaluate(async ({ t, c }) => {
+      const res = await fetch('/api/partner/codes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: JSON.stringify({ mainCode: c, suffix: 'E2EOVER' + Date.now().toString().slice(-4), discountRate: 0.10, commissionRate: 0.10 }),
+      });
+      return res.status;
+    }, { t: token, c: mainCode });
+    STATE.boundary = { status, discMax, commMax };
+    if (status >= 400) return 'two sliders (#rate-discount max=' + discMax + ', #rate-commission max=' + commMax + '); 10%+10% API request rejected with HTTP ' + status;
+    throw new Error('10% discount + 10% commission was accepted despite the 15% cap (HTTP ' + status + ')');
   });
 
   await step('C4 slider input beyond the cap is clamped', partnerPage, async () => {
-    const ranges = partnerPage.locator('input[type="range"]');
-    if (!(await ranges.count())) throw new Error('slider gone after the boundary attempt');
-    await ranges.first().evaluate((el) => { el.value = '0.30'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+    const setRange = (selector, value) => partnerPage.locator(selector).evaluate((el, v) => {
+      el.value = String(v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, value);
+    await setRange('#rate-discount', 30);
     await partnerPage.waitForTimeout(400);
-    const label = (await partnerPage.locator('body').innerText()).match(/(\d+(?:\.\d+)?)% Discount \/ (\d+(?:\.\d+)?)% Commission/i);
-    const stored = await ranges.first().inputValue();
-    if (!label) throw new Error('no split label after forcing 30%');
-    const total = Number(label[1]) + Number(label[2]);
-    if (total > 15) throw new Error('label still shows ' + label[0] + ' (> 15%) — cap not enforced');
-    return 'forced 0.30 → slider value ' + stored + ', label ' + label[0] + ' (clamped under the 15% cap)';
+    const disc = Number(await partnerPage.locator('#rate-discount').inputValue());
+    const comm = Number(await partnerPage.locator('#rate-commission').inputValue());
+    const total = disc + comm;
+    if (disc > 15) throw new Error('discount slider accepted ' + disc + '% (> 15%) — cap not enforced');
+    if (total > 15) throw new Error('discount ' + disc + '% + commission ' + comm + '% = ' + total + '% exceeds the 15% cap');
+    return 'forced discount 30% → slider shows ' + disc + '%, commission ' + comm + '%, total ' + total + '% / 15%';
   });
 
   await step('C5 duplicate campaign suffix is rejected', partnerPage, async () => {
-    if (!STATE.boundary || !STATE.boundary.name) throw new Error('no boundary attempt to duplicate');
-    await partnerPage.locator('input[placeholder*="VIP" i]').first().fill(STATE.boundary.name);
-    let status = null;
-    const handler = async (res) => { if (res.url().includes('/api/partner/codes') && res.request().method() === 'POST') status = res.status(); };
-    partnerPage.on('response', handler);
-    try {
-      await partnerPage.getByRole('button', { name: /generate/i }).first().click();
-      for (let i = 0; i < 10 && !status; i += 1) await partnerPage.waitForTimeout(1000);
-    } finally { partnerPage.off('response', handler); }
-    if (status && status >= 400) return 'duplicate suffix "' + STATE.boundary.name + '" rejected with HTTP ' + status;
-    throw new Error('duplicate suffix was not rejected (HTTP ' + String(status) + ')');
+    const suffix = 'E2EDUP' + RUN.slice(-4);
+    const token = await partnerPage.evaluate(() => localStorage.getItem('pepmake_partner_session'));
+    const mainCode = await partnerPage.evaluate(() => localStorage.getItem('pepmake_partner_code'));
+    const codes = await partnerPage.evaluate(async ({ t, c, s }) => {
+      const post = async () => {
+        const res = await fetch('/api/partner/codes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+          body: JSON.stringify({ mainCode: c, suffix: s, discountRate: 0.10, commissionRate: 0.05 }),
+        });
+        return res.status;
+      };
+      return { first: await post(), second: await post() };
+    }, { t: token, c: mainCode, s: suffix });
+    STATE.duplicate = codes;
+    if (codes.first === 200 && codes.second >= 400) {
+      return 'first create HTTP ' + codes.first + ', duplicate suffix rejected with HTTP ' + codes.second;
+    }
+    throw new Error('duplicate suffix handling wrong: first=' + codes.first + ' second=' + codes.second);
   });
 
   await step('I2 dashboard numbers match the D1 commission', partnerPage, async () => {

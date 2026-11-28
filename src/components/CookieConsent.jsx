@@ -12,7 +12,7 @@ import { loadGoogleTag, readConsent } from '../lib/analytics';
  * panel only when the visitor asks for it. Preference is stored for 365 days;
  * the Google Ads tag is only injected once marketing consent is granted.
  */
-export default function CookieConsent() {
+export default function CookieConsent({ suspended = false }) {
     const { t, lang } = useI18n();
     const [visible, setVisible] = useState(false);
     const [preferences, setPreferences] = useState({ necessary: true, analytics: false, marketing: false });
@@ -64,7 +64,7 @@ export default function CookieConsent() {
         if (preferences.marketing) loadGoogleTag();
     };
 
-    if (!visible) return null;
+    if (!visible || suspended) return null;
 
     return (
         <div

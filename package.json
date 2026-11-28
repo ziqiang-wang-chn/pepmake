@@ -12,7 +12,11 @@
     "deploy": "node scripts/deploy.cjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "proof:images": "node scripts/process-proof-images.mjs"
+    "proof:images": "node scripts/process-proof-images.mjs",
+    "test:rules": "node --test tests/partner-rules.test.mjs",
+    "test:wiring": "node --test tests/partner-wiring.test.mjs",
+    "test:e2e:partner": "node tests/partner-e2e/run-e2e.mjs",
+    "test:e2e:activate": "node tests/partner-e2e/activate-partner.mjs"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

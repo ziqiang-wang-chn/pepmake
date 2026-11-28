@@ -4,7 +4,9 @@ import {
     validateEmail, validatePhone, validateName,
     validatePostalCode, validateCountryCode, validateAddress,
 } from './validation.js';
-import { generateUUID, generateSalt, sha256Hex, verifyToken } from './crypto.js';
+import { generateUUID, generateSalt, sha256Hex } from './crypto.js';
+import { authenticatePartnerSession } from './partner-session.js';
+import { creditGuard, decideReferralRates, selfReferralReason } from './partner-rules.js';
 import { appendCartCookie, getCartSession, isSameOriginRequest } from './cart-session.js';
 import { loadCart, loadCheckoutCart, replaceCartItems } from './cart.js';
 import { createOxaPayment } from './oxapay.js';
@@ -23,8 +25,12 @@ function sanitizePromoCode(value) {
     return cleaned.length >= 2 && cleaned.length <= 50 ? cleaned : null;
 }
 
-async function getPromotion(env, promoCode, customerEmail) {
-    if (!promoCode) return { discountRate: 0, commissionRate: 0, partnerId: null, campaignCode: null, isCustom: false, isSelfReferral: false };
+async function getPromotion(env, promoCode, customer = {}) {
+    const empty = {
+        discountRate: 0, commissionRate: 0, partnerId: null, campaignCode: null,
+        isCustom: false, isSelfReferral: false, blockedReason: null,
+    };
+    if (!promoCode) return empty;
 
     const campaign = await env.DB.prepare(`
         SELECT c.*, p.email AS partner_email, p.status AS partner_status
@@ -33,46 +39,65 @@ async function getPromotion(env, promoCode, customerEmail) {
         WHERE c.campaign_code = ? LIMIT 1
     `).bind(promoCode).first();
 
+    let match = null;
     if (campaign && campaign.partner_status === 'active') {
         const timeValid = campaign.validity_type !== 'time-bound' || !campaign.valid_until || new Date(campaign.valid_until) >= new Date();
         const usageValid = !campaign.usage_limit || Number(campaign.usage_count || 0) < Number(campaign.usage_limit);
         if (timeValid && usageValid) {
-            return {
+            match = {
                 discountRate: Number(campaign.customer_discount_rate || 0),
                 commissionRate: Number(campaign.partner_commission_rate || 0),
                 partnerId: campaign.partner_id,
                 campaignCode: campaign.campaign_code,
                 isCustom: true,
-                isSelfReferral: String(campaign.partner_email || '').toLowerCase() === customerEmail,
+                partnerEmail: campaign.partner_email,
             };
         }
     }
 
-    const partner = await env.DB.prepare(
-        `SELECT id, email, main_code, status FROM partners WHERE main_code = ? LIMIT 1`
-    ).bind(promoCode).first();
-    if (!partner || partner.status !== 'active') {
-        return { discountRate: 0, commissionRate: 0, partnerId: null, campaignCode: null, isCustom: false, isSelfReferral: false };
+    if (!match) {
+        const partner = await env.DB.prepare(
+            `SELECT id, email, main_code, status FROM partners WHERE main_code = ? LIMIT 1`
+        ).bind(promoCode).first();
+        if (!partner || partner.status !== 'active') return empty;
+
+        const defaultDiscount = await getNumber(env, 'DEFAULT_DISCOUNT_RATE');
+        const defaultCommission = await getNumber(env, 'DEFAULT_COMMISSION_RATE');
+        match = {
+            discountRate: Number.isFinite(defaultDiscount) ? defaultDiscount : 0.10,
+            commissionRate: Number.isFinite(defaultCommission) ? defaultCommission : 0.05,
+            partnerId: partner.id,
+            campaignCode: null,
+            isCustom: false,
+            partnerEmail: partner.email,
+        };
     }
 
-    const defaultRate = await getNumber(env, 'DEFAULT_DISCOUNT_RATE');
-    const rate = Number.isFinite(defaultRate) ? defaultRate : 0.10;
+    const selfReason = selfReferralReason({
+        partnerEmail: match.partnerEmail,
+        customerEmail: customer.email,
+    });
+    const rates = decideReferralRates({
+        discountRate: match.discountRate,
+        commissionRate: match.commissionRate,
+        selfReason,
+    });
+
     return {
-        discountRate: rate,
-        commissionRate: rate,
-        partnerId: partner.id,
-        campaignCode: null,
-        isCustom: false,
-        isSelfReferral: String(partner.email || '').toLowerCase() === customerEmail,
+        discountRate: rates.discountRate,
+        commissionRate: rates.commissionRate,
+        partnerId: match.partnerId,
+        campaignCode: match.campaignCode,
+        isCustom: match.isCustom,
+        isSelfReferral: Boolean(selfReason),
+        blockedReason: selfReason ? `self_referral:${selfReason}` : null,
     };
 }
 
 async function authenticateCreditPartner(request, env) {
-    const header = request.headers.get('Authorization');
-    if (!header?.startsWith('Bearer ')) return null;
-    if (!env.JWT_SECRET) throw new Error('Partner authentication is not configured.');
-    const payload = await verifyToken(header.slice(7), env.JWT_SECRET);
-    return payload?.partnerId ? Number(payload.partnerId) : null;
+    // Partner portal sessions use an opaque psk_ token stored in partner_sessions,
+    // not a JWT. Validating it as a JWT made store credit permanently unusable.
+    return authenticatePartnerSession(env, request);
 }
 
 async function applyPartnerCredit(env, order, partnerId, requestedCents) {
@@ -199,7 +224,12 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             return appendCartCookie(errorResponse('Pending order not found for this cart.', 409), session.setCookie);
         }
 
-        const promo = await getPromotion(env, sanitizePromoCode(body.promoCode), email.value);
+        const promo = await getPromotion(env, sanitizePromoCode(body.promoCode), {
+            email: email.value,
+            phone: phone.value,
+            address: address.value,
+            postal: postal.value,
+        });
         const baseSubtotalCents = cartItems.reduce((sum, item) => sum + item.unitPriceCents * item.quantity, 0);
         const discountCents = Math.round(baseSubtotalCents * promo.discountRate);
         const subtotalCents = baseSubtotalCents - discountCents;
@@ -210,6 +240,15 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
 
         let creditPartnerId = null;
         if (body.useCredit) {
+            // Store credit is commission, not a discount channel: refuse to stack it
+            // on a promo code or referral link so credit cannot buy discounted goods.
+            const guard = creditGuard({
+                useCredit: true,
+                promoCode: sanitizePromoCode(body.promoCode),
+                discountRate: promo.discountRate,
+            });
+            if (!guard.ok) return appendCartCookie(errorResponse(guard.error, 400), session.setCookie);
+
             creditPartnerId = await authenticateCreditPartner(request, env);
             if (!creditPartnerId) return appendCartCookie(errorResponse('Partner authentication is required to use credit.', 401), session.setCookie);
         }
@@ -222,15 +261,19 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                     shipping_country, shipping_address, postal_code, total_weight,
                     subtotal, shipping_fee, credit_offset, final_total,
                     partner_commission_amount, referrer_code, partner_id,
+                    discount_amount, partner_discount_rate, partner_commission_rate,
+                    self_referral_blocked, customer_ip,
                     payment_status, order_status, fulfillment_status,
                     session_id, checkout_attempt_id, payment_method, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?,
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                           'Pending', 'Pending', 'Unfulfilled', ?, ?, ?, datetime('now'), datetime('now'))
             `).bind(
                 orderNumber, name.value, email.value, phone.value,
                 country.value, address.value, postal.value, totalWeight,
                 dollars(subtotalCents), dollars(shippingCents), dollars(beforeCreditCents),
                 dollars(commissionCents), promo.campaignCode, promo.partnerId,
+                dollars(discountCents), promo.discountRate, promo.commissionRate,
+                promo.blockedReason ? 1 : 0, request.headers.get('CF-Connecting-IP') || null,
                 session.sessionId, checkoutAttemptId, paymentMethod,
             ).run();
         }
@@ -248,6 +291,8 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                     shipping_country = ?, shipping_address = ?, postal_code = ?,
                     total_weight = ?, subtotal = ?, shipping_fee = ?, credit_offset = 0,
                     final_total = ?, partner_commission_amount = ?, referrer_code = ?, partner_id = ?,
+                    discount_amount = ?, partner_discount_rate = ?, partner_commission_rate = ?,
+                    self_referral_blocked = ?, customer_ip = ?,
                     payment_status = 'Pending', fulfillment_status = 'Unfulfilled',
                     checkout_attempt_id = ?, pay_link = NULL, payment_id = NULL,
                     payment_access_token_hash = NULL, updated_at = datetime('now')
@@ -256,6 +301,8 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                 name.value, email.value, phone.value, country.value, address.value, postal.value,
                 totalWeight, dollars(subtotalCents), dollars(shippingCents), dollars(beforeCreditCents),
                 dollars(commissionCents), promo.campaignCode, promo.partnerId,
+                dollars(discountCents), promo.discountRate, promo.commissionRate,
+                promo.blockedReason ? 1 : 0, request.headers.get('CF-Connecting-IP') || null,
                 checkoutAttemptId, order.id,
             ),
             env.DB.prepare(`DELETE FROM order_items WHERE order_id = ?`).bind(order.id),
@@ -268,12 +315,8 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             `).bind(order.id, item.specId, item.productId, item.name, item.specName, dollars(item.unitPriceCents), item.quantity));
         }
-        if (!activeOrder && promo.isCustom && promo.campaignCode) {
-            statements.push(env.DB.prepare(`
-                UPDATE partner_codes SET usage_count = usage_count + 1
-                WHERE campaign_code = ? AND (usage_limit IS NULL OR usage_count < usage_limit)
-            `).bind(promo.campaignCode));
-        }
+        // Limited-use codes are counted when the order is actually paid (payment-settlement.js),
+        // not here: incrementing at creation let abandoned or failed checkouts burn the quota.
         await env.DB.batch(statements);
 
         const requestedCreditCents = body.useCredit ? beforeCreditCents : 0;
@@ -290,7 +333,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
 
         if (finalCents === 0) {
             const accessTokenHash = await sha256Hex(accessToken);
-            await env.DB.batch([
+            const settled = [
                 env.DB.prepare(`
                     UPDATE orders SET payment_status = 'Paid', order_status = 'Confirmed',
                         payment_access_token_hash = ?, payment_access_token_expires_at = ?,
@@ -302,7 +345,14 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                         (order_id, provider, amount_cents, currency, status, created_at, updated_at)
                     VALUES (?, 'StoreCredit', 0, 'USD', 'Paid', datetime('now'), datetime('now'))
                 `).bind(order.id),
-            ]);
+            ];
+            // Fully-credit order is paid immediately, so count the limited-use code now.
+            if (promo.isCustom && promo.campaignCode) {
+                settled.push(env.DB.prepare(
+                    `UPDATE partner_codes SET usage_count = COALESCE(usage_count, 0) + 1 WHERE campaign_code = ?`
+                ).bind(promo.campaignCode));
+            }
+            await env.DB.batch(settled);
             // Order is fully covered (store credit) — clear the cart now, it's already Paid.
             const settledCart = await loadCart(env, session.sessionId);
             await replaceCartItems(env, session.sessionId, [], settledCart.version);
@@ -357,6 +407,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             paymentMethod,
             discountApplied: promo.discountRate > 0,
             isSelfReferral: promo.isSelfReferral,
+            promoBlocked: promo.blockedReason,
         })), session.setCookie);
     } catch (err) {
         console.error(JSON.stringify({ event: 'checkout_failed', error: err.message, stack: err.stack }));

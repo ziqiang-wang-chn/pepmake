@@ -60,7 +60,7 @@ CREATE TABLE orders (
     payment_status TEXT DEFAULT 'Pending',  -- Pending, Paid, Failed, Completed
     referrer_code TEXT,                     -- The specific campaign_code used
     partner_id INTEGER,                     -- Master partner credited for this order
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP, partner_commission_amount REAL DEFAULT 0.0, session_id TEXT, order_status TEXT NOT NULL DEFAULT 'Pending', fulfillment_status TEXT NOT NULL DEFAULT 'Unfulfilled', checkout_attempt_id TEXT, payment_access_token_hash TEXT, payment_access_token_expires_at INTEGER, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, abandoned_at DATETIME, confirmed_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP, partner_commission_amount REAL DEFAULT 0.0, discount_amount REAL DEFAULT 0, partner_discount_rate REAL DEFAULT 0, partner_commission_rate REAL DEFAULT 0, self_referral_blocked INTEGER DEFAULT 0, customer_ip TEXT, session_id TEXT, order_status TEXT NOT NULL DEFAULT 'Pending', fulfillment_status TEXT NOT NULL DEFAULT 'Unfulfilled', checkout_attempt_id TEXT, payment_access_token_hash TEXT, payment_access_token_expires_at INTEGER, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, abandoned_at DATETIME, confirmed_at DATETIME,
     admin_notes TEXT, carrier TEXT, tracking_number TEXT,
     FOREIGN KEY(partner_id) REFERENCES partners(id) ON DELETE SET NULL,
     FOREIGN KEY(referrer_code) REFERENCES partner_codes(campaign_code) ON DELETE SET NULL

@@ -99,7 +99,7 @@ export async function settlePaidAttempt(context, env, {
 
     const overpaid = amountCents > expected + safeTolerance;
 
-    const results = await env.DB.batch([
+    const batch = [
         statement,
         env.DB.prepare(`
             UPDATE payment_attempts SET status = 'Paid', updated_at = datetime('now')
@@ -111,9 +111,24 @@ export async function settlePaidAttempt(context, env, {
                 payment_id = ?, updated_at = datetime('now')
             WHERE id = ? AND order_status = 'Pending'
         `).bind(trackId, order.id),
-    ]);
+    ];
+    const results = await env.DB.batch(batch);
     if (!results[0]?.meta?.changes) return { settled: false, reason: 'duplicate', eventKey };
     if (!results[2]?.meta?.changes) return { settled: false, reason: 'order_not_pending', eventKey };
+
+    // Limited-use campaign codes are counted only once the payment has been
+    // confirmed (and only on the call that actually flipped the order), so
+    // retried webhooks and abandoned checkouts cannot burn the quota.
+    if (order.referrer_code) {
+        try {
+            await env.DB.prepare(`
+                UPDATE partner_codes SET usage_count = COALESCE(usage_count, 0) + 1
+                WHERE campaign_code = ?
+            `).bind(order.referrer_code).run();
+        } catch (err) {
+            console.error(JSON.stringify({ event: 'partner_usage_count_failed', orderNumber: order.order_number, error: err.message }));
+        }
+    }
 
     // Payment confirmed — the cart is no longer needed. Clear it now (not before payment).
     try {

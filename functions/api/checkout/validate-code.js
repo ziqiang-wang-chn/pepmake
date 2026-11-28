@@ -89,7 +89,7 @@ export async function onRequestGet({ request, env }) {
                 partnerId: masterPartner.id,
                 partnerName: masterPartner.name,
                 discountRate: (dr => Number.isFinite(dr) ? dr : 0.10)(await getNumber(env, 'DEFAULT_DISCOUNT_RATE')),
-                commissionRate: (cr => Number.isFinite(cr) ? cr : 0.10)(await getNumber(env, 'DEFAULT_COMMISSION_RATE')),
+                commissionRate: (cr => Number.isFinite(cr) ? cr : 0.05)(await getNumber(env, 'DEFAULT_COMMISSION_RATE')),
             });
         }
 

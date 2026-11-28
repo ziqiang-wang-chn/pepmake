@@ -14,6 +14,7 @@ const PUBLIC_KEYS = [
     'DEFAULT_DISCOUNT_RATE',
     'DEFAULT_COMMISSION_RATE',
     'MAX_TOTAL_ALLOCATION',
+    'MAX_SINGLE_RATE',
 ];
 
 export async function onRequestGet({ env }) {

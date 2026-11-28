@@ -1663,12 +1663,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                     placeholder={t('checkout.phPromo')}
                                                     value={referrerCode}
                                                     onChange={(e) => setReferrerCode(e.target.value.toUpperCase())}
-                                                    disabled={isRefPreFilled}
+                                                    disabled={isRefPreFilled || useCredit}
+                                                    title={useCredit ? t('checkout.creditRemovedCode') : undefined}
                                                     autocomplete="off"
                                                     style={{
                                                         paddingRight: '40px',
-                                                        backgroundColor: isRefPreFilled ? 'rgba(255,255,255,0.03)' : undefined,
-                                                        cursor: isRefPreFilled ? 'not-allowed' : 'text',
+                                                        backgroundColor: (isRefPreFilled || useCredit) ? 'rgba(255,255,255,0.03)' : undefined,
+                                                        cursor: (isRefPreFilled || useCredit) ? 'not-allowed' : 'text',
                                                         fontFamily: 'monospace'
                                                     }}
                                                 />
@@ -1680,7 +1681,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             </div>
                                         </div>
                                         <div style={{ fontSize: '0.85rem', marginTop: isMobile ? '0px' : '20px' }}>
-                                            {isValidatingPromo ? (
+                                            {useCredit ? (
+                                                <span style={{ color: 'var(--text-muted)' }}>{t('checkout.creditRemovedCode')}</span>
+                                            ) : isValidatingPromo ? (
                                                 <span style={{ color: 'var(--text-secondary)' }}>{t('checkout.validating')}</span>
                                             ) : appliedPromo ? (
                                                 <span style={{ color: 'var(--accent-ink)', fontWeight: 600 }}>
@@ -1891,7 +1894,17 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                     type="checkbox"
                                                     id="apply-credit-cb"
                                                     checked={useCredit}
-                                                    onChange={(e) => setUseCredit(e.target.checked)}
+                                                    onChange={(e) => {
+                                                        const checked = e.target.checked;
+                                                        setUseCredit(checked);
+                                                        // Credit only buys full-price goods: drop any code/referral link.
+                                                        if (checked && (referrerCode.trim() || appliedPromo)) {
+                                                            setReferrerCode('');
+                                                            setAppliedPromo(null);
+                                                            setPromoError('');
+                                                            localStorage.removeItem('pepmake_ref');
+                                                        }
+                                                    }}
                                                     disabled={!partnerBalanceLoaded || partnerBalance <= 0}
                                                     style={{ cursor: partnerBalance > 0 ? 'pointer' : 'not-allowed', width: '16px', height: '16px' }}
                                                 />
@@ -1900,6 +1913,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 {partnerBalanceLoaded
                                                     ? (partnerBalance > 0 ? t('checkout.deductCommissions') : t('checkout.earnCommissions'))
                                                     : t('checkout.syncingBalance')}
+                                            </div>
+                                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                                                {useCredit ? t('checkout.creditRemovedCode') : t('checkout.creditFullPriceOnly')}
                                             </div>
                                         </div>
                                     )}
@@ -1920,8 +1936,25 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 </span>
                                             )}
                                         </span>
-                                        <span style={{ color: 'var(--text-primary)' }}>${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                        <span style={{ color: 'var(--text-primary)', whiteSpace: 'nowrap', flexShrink: 0, marginLeft: '16px' }}>${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                     </div>
+
+                                    {!referrerCode.trim() && !loggedPartner && (
+                                        <div style={{
+                                            marginTop: '16px', padding: '16px',
+                                            border: '1px dashed var(--border-light)',
+                                            borderRadius: 'var(--border-radius-md)',
+                                            backgroundColor: 'var(--bg-primary)'
+                                        }}>
+                                            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                                                {t('checkout.becomePartnerTitle')}
+                                            </div>
+                                            <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '6px 0 12px' }}>
+                                                {t('checkout.becomePartnerBody')}
+                                            </p>
+                                            <Link to="/signup" className="btn btn-outline btn-sm">{t('checkout.becomePartnerCta')}</Link>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>

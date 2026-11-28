@@ -46,16 +46,29 @@ export async function onRequestGet({ request, env }) {
         ).bind(partnerId).first();
         const totalClicks = (partnerData.clicks_base || 0) + (clickResult?.cnt || 0);
 
-        // Orders (LIMIT 50 — schema ensures partner_commission_amount exists)
-        const ordersResult = await env.DB.prepare(
+        // Orders (LIMIT 50). Rate columns come from sql/migrate-partner-antiabuse.sql;
+        // fall back to the legacy projection if that migration has not run yet.
+        const orderQuery = (withRates) => env.DB.prepare(
             `SELECT o.order_number, o.created_at, o.subtotal, o.shipping_fee, o.final_total, o.payment_status,
                     o.customer_name, o.customer_phone, o.referrer_code,
-                    COALESCE(o.partner_commission_amount, 0) as partner_commission_amount
+                    COALESCE(o.partner_commission_amount, 0) as partner_commission_amount${withRates ? `,
+                    COALESCE(o.discount_amount, 0) as discount_amount,
+                    COALESCE(o.partner_discount_rate, 0) as partner_discount_rate,
+                    COALESCE(o.partner_commission_rate, 0) as partner_commission_rate,
+                    COALESCE(o.self_referral_blocked, 0) as self_referral_blocked` : ''}
              FROM orders o
              WHERE o.partner_id = ?
              ORDER BY o.created_at DESC
              LIMIT 50`
         ).bind(partnerId).all();
+
+        let ordersResult;
+        try {
+            ordersResult = await orderQuery(true);
+        } catch (err) {
+            console.error(JSON.stringify({ event: 'partner_dashboard_legacy_schema', error: err.message }));
+            ordersResult = await orderQuery(false);
+        }
 
         const orders = ordersResult.results.map(o => ({
             id: o.order_number,
@@ -64,6 +77,11 @@ export async function onRequestGet({ request, env }) {
             shipping: o.shipping_fee || 0,
             total: o.final_total,
             commission: o.partner_commission_amount || 0,
+            // Rates are stored per order, so a later code edit cannot rewrite history.
+            discount: o.discount_amount || 0,
+            discountRate: o.partner_discount_rate || 0,
+            commissionRate: o.partner_commission_rate || 0,
+            commissionBlocked: Boolean(o.self_referral_blocked),
             status: o.payment_status,
             customerName: o.customer_name,
             customerPhone: maskPhone(o.customer_phone),  // Privacy: mask PII

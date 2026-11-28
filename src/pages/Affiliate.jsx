@@ -29,9 +29,10 @@ export default function PartnerDashboard({ showToast }) {
     
     // Site config from D1 (loaded on mount)
     const [siteConfig, setSiteConfig] = useState({
-        maxTotalAllocation: 20,    // fallback
+        maxTotalAllocation: 15,    // fallback
+        maxSingleRate: 20,         // fallback
         defaultDiscountRate: 10,
-        defaultCommissionRate: 10,
+        defaultCommissionRate: 5,
     });
 
     // Fetch public site config on mount
@@ -41,20 +42,40 @@ export default function PartnerDashboard({ showToast }) {
             .then(data => {
                 if (data.success && data.config) {
                     const c = data.config;
+                    const total = Math.round((parseFloat(c.MAX_TOTAL_ALLOCATION) || 0.15) * 100);
+                    const single = Math.round((parseFloat(c.MAX_SINGLE_RATE) || 0.20) * 100);
+                    const disc = Math.round((parseFloat(c.DEFAULT_DISCOUNT_RATE) || 0.10) * 100);
+                    const comm = Math.round((parseFloat(c.DEFAULT_COMMISSION_RATE) || 0.05) * 100);
                     setSiteConfig({
-                        maxTotalAllocation: Math.round((parseFloat(c.MAX_TOTAL_ALLOCATION) || 0.20) * 100),
-                        defaultDiscountRate: Math.round((parseFloat(c.DEFAULT_DISCOUNT_RATE) || 0.10) * 100),
-                        defaultCommissionRate: Math.round((parseFloat(c.DEFAULT_COMMISSION_RATE) || 0.10) * 100),
+                        maxTotalAllocation: total,
+                        maxSingleRate: Math.max(single, total),
+                        defaultDiscountRate: disc,
+                        defaultCommissionRate: comm,
                     });
-                    setDiscountRate(Math.round((parseFloat(c.DEFAULT_DISCOUNT_RATE) || 0.10) * 100));
+                    setDiscountRate(Math.min(disc, total));
+                    setCommissionRate(Math.min(comm, Math.max(0, total - Math.min(disc, total))));
                 }
             })
             .catch(() => {});
     }, []);
 
-    // Custom Ratio model
+    // Rate model: discount and commission are set independently, each capped at
+    // MAX_SINGLE_RATE and together capped at MAX_TOTAL_ALLOCATION.
     const [discountRate, setDiscountRate] = useState(10); // overwritten by config fetch above
-    const commissionRate = siteConfig.maxTotalAllocation - discountRate;
+    const [commissionRate, setCommissionRate] = useState(5); // overwritten by config fetch above
+
+    const discountCeiling = Math.min(siteConfig.maxSingleRate, Math.max(0, siteConfig.maxTotalAllocation - commissionRate));
+    const commissionCeiling = Math.min(siteConfig.maxSingleRate, Math.max(0, siteConfig.maxTotalAllocation - discountRate));
+
+    const changeDiscountRate = (next) => {
+        const value = Math.max(0, Math.min(Number(next) || 0, discountCeiling));
+        setDiscountRate(value);
+    };
+
+    const changeCommissionRate = (next) => {
+        const value = Math.max(0, Math.min(Number(next) || 0, commissionCeiling));
+        setCommissionRate(value);
+    };
     const [validityType, setValidityType] = useState('permanent'); // permanent, time-bound, one-time
     const [validUntil, setValidUntil] = useState('');
     const [usageLimit, setUsageLimit] = useState('');
@@ -167,6 +188,11 @@ export default function PartnerDashboard({ showToast }) {
 
         if (validityType === 'time-bound' && !validUntil) {
             showToast('Please select a valid expiration date.');
+            return;
+        }
+
+        if (discountRate + commissionRate > siteConfig.maxTotalAllocation) {
+            showToast(`Discount + commission cannot exceed ${siteConfig.maxTotalAllocation}%. Lower one of the sliders.`);
             return;
         }
 
@@ -399,7 +425,21 @@ export default function PartnerDashboard({ showToast }) {
                                                 <td style={{ padding: '14px 8px', color: 'var(--text-secondary)' }}>{o.date}</td>
                                                 <td style={{ padding: '14px 8px', fontWeight: 600, color: 'var(--text-primary)' }}>{o.customerName || 'Anonymous'}</td>
                                                 <td style={{ padding: '14px 8px', fontWeight: 600 }}>${o.total.toFixed(2)}</td>
-                                                <td style={{ padding: '14px 8px', fontWeight: 700, color: 'var(--text-primary)' }}>${o.commission.toFixed(2)}</td>
+                                                <td style={{ padding: '14px 8px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                                                    ${o.commission.toFixed(2)}
+                                                    {(o.commissionRate > 0 || o.discountRate > 0) && (
+                                                        <span style={{ display: 'block', fontSize: '0.72rem', fontWeight: 500, color: 'var(--text-muted)' }}>
+                                                            {o.commissionRate > 0 ? `${Math.round(o.commissionRate * 100)}% commission` : ''}
+                                                            {o.commissionRate > 0 && o.discountRate > 0 ? ' · ' : ''}
+                                                            {o.discountRate > 0 ? `${Math.round(o.discountRate * 100)}% customer discount` : ''}
+                                                        </span>
+                                                    )}
+                                                    {o.commissionBlocked && (
+                                                        <span style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#f59e0b' }}>
+                                                            No payout: own or repeat purchase
+                                                        </span>
+                                                    )}
+                                                </td>
                                                 <td style={{ padding: '14px 8px' }}>
                                                     <span style={{ 
                                                         fontSize: '0.75rem', 
@@ -478,22 +518,49 @@ export default function PartnerDashboard({ showToast }) {
 
                             <form onSubmit={handleGenerateCode} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
-                                {/* Margin Allocation Slider */}
-                                <div>
-                                    <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                                        <span>Margin Allocation (Total {siteConfig.maxTotalAllocation}%)</span>
-                                        <span style={{ color: 'var(--text-secondary)' }}>{discountRate}% Discount / {commissionRate}% Commission</span>
-                                    </label>
-                                    <input
-                                        type="range"
-                                        min="0" max={siteConfig.maxTotalAllocation} step="1"
-                                        value={discountRate}
-                                        onChange={(e) => setDiscountRate(parseInt(e.target.value))}
-                                        style={{ width: '100%', cursor: 'pointer', accentColor: 'var(--text-primary)' }}
-                                    />
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '8px', fontWeight: 600 }}>
-                                        <span>Customer gets {discountRate}% Off</span>
-                                        <span>You earn {commissionRate}% Comm</span>
+                                {/* Customer discount + partner commission, set independently */}
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '18px' }}>
+                                    <div>
+                                        <label className="form-label" htmlFor="rate-discount" style={{ fontSize: '0.85rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                                            <span>Customer Discount</span>
+                                            <span style={{ color: 'var(--text-primary)' }}>{discountRate}% off</span>
+                                        </label>
+                                        <input
+                                            id="rate-discount"
+                                            type="range"
+                                            min="0" max={Math.min(siteConfig.maxSingleRate, siteConfig.maxTotalAllocation)} step="1"
+                                            value={discountRate}
+                                            onChange={(e) => changeDiscountRate(e.target.value)}
+                                            style={{ width: '100%', cursor: 'pointer', accentColor: 'var(--text-primary)' }}
+                                        />
+                                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+                                            Max {discountCeiling}% right now (single rate limit {siteConfig.maxSingleRate}%)
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="form-label" htmlFor="rate-commission" style={{ fontSize: '0.85rem', fontWeight: 600, display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                                            <span>My Commission</span>
+                                            <span style={{ color: 'var(--text-primary)' }}>{commissionRate}% earned</span>
+                                        </label>
+                                        <input
+                                            id="rate-commission"
+                                            type="range"
+                                            min="0" max={Math.min(siteConfig.maxSingleRate, siteConfig.maxTotalAllocation)} step="1"
+                                            value={commissionRate}
+                                            onChange={(e) => changeCommissionRate(e.target.value)}
+                                            style={{ width: '100%', cursor: 'pointer', accentColor: 'var(--text-primary)' }}
+                                        />
+                                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+                                            Max {commissionCeiling}% right now (single rate limit {siteConfig.maxSingleRate}%)
+                                        </div>
+                                    </div>
+
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 700, padding: '10px 12px', borderRadius: 'var(--border-radius-sm)', backgroundColor: 'var(--bg-tertiary)' }}>
+                                        <span>Total margin used</span>
+                                        <span style={{ color: discountRate + commissionRate > siteConfig.maxTotalAllocation ? '#ef4444' : 'var(--text-primary)' }}>
+                                            {discountRate + commissionRate}% / {siteConfig.maxTotalAllocation}%
+                                        </span>
                                     </div>
                                 </div>
 

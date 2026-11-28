@@ -186,6 +186,8 @@ function App({ initialPage, initialProducts }) {
                     body: JSON.stringify({
                         items: cart.map(item => ({
                             specId: item.specId || item.spec_id,
+                            id: item.id,
+                            spec: item.spec,
                             qty: item.qty,
                         })),
                         version: cartVersion
@@ -496,13 +498,17 @@ function App({ initialPage, initialProducts }) {
     };
 
     const checkoutNow = (product, selectedSpec) => {
+        const specId = selectedSpec.specId || selectedSpec.spec_id || selectedSpec.id || null;
         setCart([{
             id: product.id,
             name: product.name,
             chemical: product.chemical,
             spec: selectedSpec.qty,
+            spec_id: specId,
+            specId,
             price: typeof selectedSpec.price === 'string' ? parseFloat(selectedSpec.price.replace(/,/g, '')) : Number(selectedSpec.price),
             qty: 1,
+            unitWeight: Number(selectedSpec.unitWeight) || 0.12,
             image: product.image,
             abbreviation: selectedSpec.abbreviation || product.abbreviation || 'PEPM'
         }]);
@@ -694,7 +700,7 @@ function App({ initialPage, initialProducts }) {
             <Footer />
 
             {/* GDPR / CCPA Cookie Consent Banner */}
-            <CookieConsent />
+            <CookieConsent suspended={isCartOpen} />
 
             {/* Shopping Cart Drawer */}
             <div className={`cart-drawer-overlay ${isCartOpen ? 'active' : ''}`} onClick={() => setIsCartOpen(false)}>
