@@ -6,6 +6,32 @@ import { localePath } from '../config/locales';
 import { CONTACT_CONFIG, MESSENGER_USERNAME, getRandomWhatsAppAgent } from '../config/contactConfig';
 import '../styles/pages/checkout.css';
 
+// Remember the last paid order so a customer who refreshes /checkout (where the
+// cart has already been cleared) can still reach the success summary instead of
+// an empty quote list.
+function rememberPaidOrder(orderNumber, accessToken, amount) {
+    try {
+        if (!orderNumber) return;
+        localStorage.setItem('pepmake_last_paid', JSON.stringify({
+            orderId: orderNumber,
+            accessToken: accessToken || '',
+            amount: Number(amount || 0),
+            timestamp: Date.now(),
+        }));
+    } catch { /* storage unavailable */ }
+}
+
+function readLastPaidOrder() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('pepmake_last_paid') || 'null');
+        if (!saved || !saved.orderId) return null;
+        if (Date.now() - Number(saved.timestamp || 0) > 7 * 24 * 60 * 60 * 1000) return null;
+        return saved;
+    } catch {
+        return null;
+    }
+}
+
 // List of supported countries with shipping risk zones
 const countriesList = [
     { code: 'US', name: 'United States', zone: 'standard' },
@@ -167,7 +193,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         const confirmed = data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Completed';
                         setPaymentConfirmed(confirmed);
                         // Payment confirmed — the cart is no longer needed.
-                        if (confirmed) clearCart();
+                        if (confirmed) {
+                            clearCart();
+                            rememberPaidOrder(orderIdParam, accessToken, data.order.finalTotal);
+                        }
                         if (!confirmed && data.order.paymentStatus === 'Pending') {
                             statusTimer = window.setTimeout(checkReturnedPayment, 3000);
                         }
@@ -495,7 +524,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         const confirmed = data.order.paymentStatus === 'Paid' || data.order.paymentStatus === 'Completed';
                         setPaymentConfirmed(confirmed);
                         // Payment confirmed — the cart is no longer needed.
-                        if (confirmed) clearCart();
+                        if (confirmed) {
+                            clearCart();
+                            rememberPaidOrder(orderIdParam, accessToken, data.order.finalTotal);
+                        }
                         if (!confirmed && data.order.paymentStatus === 'Pending') {
                             statusTimer = window.setTimeout(checkReturnedPayment, 3000);
                         }
@@ -707,18 +739,25 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
         // Submit order to backend
         try {
-            // Sync cart before checkout — wait for it so the order reads the synced
-            // cart, but never block checkout on a sync failure.
-            await fetch('/api/cart/sync', {
+            const syncCart = () => fetch('/api/cart/sync', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     items: cart.map(item => ({
                         specId: item.specId || item.spec_id,
+                        id: item.id,
+                        spec: item.spec,
                         qty: item.qty,
                     })),
                 }),
-            }).catch(() => {});
+            });
+            let cartResponse = await syncCart();
+            // The background cart save may have completed concurrently.
+            if (cartResponse.status === 409) cartResponse = await syncCart();
+            const savedCart = await cartResponse.json();
+            if (!cartResponse.ok || !savedCart.success) {
+                throw new Error('Could not save your cart. Please try again before continuing to payment.');
+            }
 
             const payload = {
                 customerName: name,
@@ -1134,12 +1173,25 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 </div>
             );
         }
+        const lastPaid = readLastPaidOrder();
         return (
             <div className="card is-static" style={{ padding: '60px 20px', textAlign: 'center' }}>
                 <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🛒</div>
                 <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '8px' }}>{t('checkout.emptyTitle')}</h3>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>{t('checkout.emptyBody')}</p>
                 <Link to={localePath(lang, '/products')} className="btn btn-primary">{t('checkout.browse')}</Link>
+                {lastPaid && (
+                    <p style={{ marginTop: '20px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                        Payment already made for{' '}
+                        <strong>{lastPaid.orderId}</strong> —{' '}
+                        <Link
+                            style={{ color: 'var(--accent-primary)', fontWeight: 600 }}
+                            to={localePath(lang, `/checkout?status=return&orderId=${encodeURIComponent(lastPaid.orderId)}&accessToken=${encodeURIComponent(lastPaid.accessToken)}`)}
+                        >
+                            view the order summary
+                        </Link>
+                    </p>
+                )}
             </div>
         );
     };

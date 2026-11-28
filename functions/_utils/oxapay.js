@@ -16,6 +16,11 @@ export async function createOxaPayment({ request, env, order, accessToken, descr
     // Site prices and order totals are USD-denominated; a configurable currency
     // would break the webhook's amount/currency checks, so it stays fixed.
     const currency = 'USD';
+    // OPTIONAL: set site_config OXAPAY_SANDBOX = 1 to request sandbox invoices
+    // from a live merchant account. Off by default so a production key cannot
+    // silently start issuing test invoices.
+    const sandboxFlag = String(await getConfig(env, 'OXAPAY_SANDBOX') || '').trim().toLowerCase();
+    const sandbox = sandboxFlag === '1' || sandboxFlag === 'true';
 
     try {
         const response = await fetch(oxaPayUrl, {
@@ -29,6 +34,7 @@ export async function createOxaPayment({ request, env, order, accessToken, descr
                 description,
                 returnUrl: returnUrl.toString(),
                 callbackUrl: `${origin}/api/checkout/webhook`,
+                ...(sandbox ? { sandbox: true } : {}),
             }),
         });
 
