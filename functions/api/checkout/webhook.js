@@ -21,10 +21,43 @@ async function calculateHmac(secret, rawBody) {
 }
 
 function parsePayload(rawBody) {
+    let parsed;
     try {
-        return JSON.parse(rawBody);
+        parsed = JSON.parse(rawBody);
     } catch {
-        return Object.fromEntries(new URLSearchParams(rawBody));
+        parsed = Object.fromEntries(new URLSearchParams(rawBody));
+    }
+    // Some OxaPay payloads wrap the invoice fields in a `data` object.
+    if (parsed && typeof parsed.data === 'object' && parsed.data !== null && !parsed.status) {
+        return parsed.data;
+    }
+    return parsed || {};
+}
+
+/**
+ * Best-effort forensic record of every inbound callback. Kept tiny (body capped)
+ * so a rejected callback still leaves an audit trail: without this a bad HMAC,
+ * a missing orderId or a blocked network path all look identical (no event row).
+ */
+async function recordWebhookHit(env, request, fields) {
+    try {
+        await env.DB.prepare(`
+            INSERT INTO payment_webhook_debug
+                (received_at, ip, user_agent, signature, matched, reason, order_number, track_id, status, body)
+            VALUES (datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).bind(
+            request.headers.get('cf-connecting-ip') || '',
+            (request.headers.get('user-agent') || '').slice(0, 200),
+            (fields.signature || '').slice(0, 200),
+            fields.matched || null,
+            fields.reason || null,
+            fields.orderNumber || null,
+            fields.trackId || null,
+            fields.status || null,
+            (fields.body || '').slice(0, 1500),
+        ).run();
+    } catch (err) {
+        console.error(JSON.stringify({ event: 'webhook_debug_failed', error: err.message }));
     }
 }
 
@@ -44,51 +77,105 @@ async function queueReceipt(context, env, order, items, trackId) {
 
 export async function onRequestPost(context) {
     const { request, env } = context;
+    let rawBody = '';
+    let signature = '';
+    let matchedSecret = '';
+    const reject = (reason, status, extra = {}) => {
+        console.warn(JSON.stringify({
+            event: 'oxapay_webhook_rejected',
+            reason,
+            status,
+            hmacPresent: Boolean(signature),
+            matchedSecret: matchedSecret || undefined,
+            orderNumber: extra.orderNumber,
+            trackId: extra.trackId,
+            ray: request.headers.get('cf-ray') || undefined,
+        }));
+        const hit = recordWebhookHit(env, request, {
+            signature,
+            matched: matchedSecret,
+            reason: `${status} ${reason}`,
+            body: rawBody,
+            ...extra,
+        });
+        if (context.waitUntil) context.waitUntil(hit);
+        return errorResponse(reason, status);
+    };
     try {
-        if (!env.OXAPAY_WEBHOOK_SECRET) return errorResponse('Webhook is not configured.', 503);
+        rawBody = await request.text();
+        signature = request.headers.get('hmac') || request.headers.get('x-oxapay-signature') || '';
+
+        // OxaPay signs the raw body with the Merchant API Key (HMAC-SHA512).
+        // OXAPAY_WEBHOOK_SECRET stays as a second candidate so a deployment that
+        // stored a distinct shared secret keeps working; this is the one place
+        // where a wrong secret used to reject every real callback silently.
+        const candidates = [
+            ['merchant_key', env.OXAPAY_MERCHANT_KEY],
+            ['webhook_secret', env.OXAPAY_WEBHOOK_SECRET],
+        ].filter(([, value]) => typeof value === 'string' && value.length > 0);
+        if (!candidates.length) return reject('Webhook is not configured.', 503);
+
         await ensurePaymentCartSchema(env);
 
-        const signature = request.headers.get('hmac') || request.headers.get('x-oxapay-signature');
-        if (!signature) return errorResponse('Missing webhook signature.', 401);
-
-        const rawBody = await request.text();
-        const expectedSignature = await calculateHmac(env.OXAPAY_WEBHOOK_SECRET, rawBody);
-        if (!(await timingSafeEqualHex(signature, expectedSignature))) {
-            return errorResponse('Invalid webhook signature.', 401);
+        if (!signature) return reject('Missing webhook signature.', 401);
+        for (const [name, secret] of candidates) {
+            const expected = await calculateHmac(secret, rawBody);
+            if (await timingSafeEqualHex(signature, expected)) {
+                matchedSecret = name;
+                break;
+            }
         }
+        if (!matchedSecret) return reject('Invalid webhook signature.', 401);
 
         const payload = parsePayload(rawBody);
-        const orderNumber = normalizeOrderNumber(payload.orderId || payload.order_id);
+        const rawOrderNumber = payload.orderId || payload.order_id || payload.orderID;
         const trackId = String(payload.trackId || payload.track_id || payload.payment_id || '').trim();
         const status = String(payload.status || payload.payment_status || '').trim().toLowerCase();
-        if (!isValidOrderNumber(orderNumber) || !trackId || !status) {
-            return errorResponse('Invalid webhook payload.', 400);
+        if (!trackId || !status) return reject('Invalid webhook payload.', 400, { trackId, status });
+
+        // OxaPay does not always echo orderId back: fall back to the track ID,
+        // which is unique per payment attempt, to resolve the order.
+        let order = null;
+        let orderNumber = normalizeOrderNumber(rawOrderNumber);
+        if (isValidOrderNumber(orderNumber)) {
+            order = await env.DB.prepare(`SELECT * FROM orders WHERE order_number = ? LIMIT 1`)
+                .bind(orderNumber).first();
         }
+        let attempt = trackId ? await env.DB.prepare(`
+            SELECT * FROM payment_attempts WHERE track_id = ? LIMIT 1
+        `).bind(trackId).first() : null;
+        if (!order && attempt) {
+            order = await env.DB.prepare(`SELECT * FROM orders WHERE id = ? LIMIT 1`)
+                .bind(attempt.order_id).first();
+        }
+        if (!order) return reject('Order not found.', 404, { trackId, orderNumber, status });
+        orderNumber = order.order_number;
 
-        const order = await env.DB.prepare(`SELECT * FROM orders WHERE order_number = ? LIMIT 1`)
-            .bind(orderNumber).first();
-        if (!order) return errorResponse('Order not found.', 404);
+        if (!attempt) {
+            attempt = await env.DB.prepare(`
+                SELECT * FROM payment_attempts WHERE order_id = ? AND track_id = ? LIMIT 1
+            `).bind(order.id, trackId).first();
+        }
+        if (!attempt) return reject('Payment attempt not found.', 409, { trackId, orderNumber, status });
 
-        const attempt = await env.DB.prepare(`
-            SELECT * FROM payment_attempts WHERE order_id = ? AND track_id = ? LIMIT 1
-        `).bind(order.id, trackId).first();
-        if (!attempt) return errorResponse('Payment attempt not found.', 409);
-
-        if (status === 'waiting' || status === 'confirming') return new Response('ok');
+        if (status === 'waiting' || status === 'confirming' || status === 'paying' || status === 'new') {
+            return new Response('ok');
+        }
 
         const paidStatuses = new Set(['paid', 'completed', 'confirmed']);
         const failedStatuses = new Set(['failed', 'expired']);
-        if (!paidStatuses.has(status) && !failedStatuses.has(status)) {
-            return errorResponse('Unsupported payment status.', 400);
+        const underpaidStatuses = new Set(['underpaid', 'under_paid']);
+        if (!paidStatuses.has(status) && !failedStatuses.has(status) && !underpaidStatuses.has(status)) {
+            return reject('Unsupported payment status.', 400, { trackId, orderNumber, status });
         }
 
         const currency = String(payload.currency || '').toUpperCase();
         let amountCents = null;
-        if (paidStatuses.has(status)) {
+        if (paidStatuses.has(status) || underpaidStatuses.has(status)) {
             const amount = Number(payload.amount);
             const expectedCurrency = String(attempt.currency || 'USD').toUpperCase();
             if (!Number.isFinite(amount) || amount <= 0 || currency !== expectedCurrency) {
-                return errorResponse('Invalid payment amount or currency.', 400);
+                return reject('Invalid payment amount or currency.', 400, { trackId, orderNumber, status });
             }
             amountCents = Math.round(amount * 100);
         }
@@ -113,7 +200,7 @@ export async function onRequestPost(context) {
             const expected = Math.max(expectedCents, currentTotalCents);
             const tolerance = await getNumber(env, 'UNDERPAID_TOLERANCE_CENTS');
             const safeTolerance = Number.isFinite(tolerance) ? tolerance : 50;
-            if (amountCents < expected - safeTolerance) {
+            if (underpaidStatuses.has(status) || amountCents < expected - safeTolerance) {
                 const results = await env.DB.batch([
                     eventStatement,
                     env.DB.prepare(`
