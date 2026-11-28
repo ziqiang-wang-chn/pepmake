@@ -32,13 +32,6 @@ export const WHATSAPP_AGENTS = [
         greeting: 'Hi PEPMAKE, I have a question.'
     },
     {
-        id: 'calar',
-        label: 'Calar (Global Support)',
-        displayNumber: '+86 159 3353 ••••',
-        subtitle: 'Customs & logistics · 24h response',
-        greeting: 'Hi PEPMAKE, customs & logistics inquiry.'
-    },
-    {
         id: 'noah',
         label: 'Noah (Global Support)',
         displayNumber: '+44 7596 32 ••••',

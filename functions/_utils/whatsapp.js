@@ -16,7 +16,6 @@
 
 export const REAL_WHATSAPP_AGENTS = [
     { id: 'bella', number: '447784653904' },
-    { id: 'calar', number: '8615933534430' },
     { id: 'noah', number: '447596320669' },
     { id: 'aria', number: '447518748534' },
 ];
@@ -27,9 +26,6 @@ export const HIDDEN_ALIASES = [
     { alias: '447144506520', agentId: 'noah' },
     { alias: '447594995733', agentId: 'noah' },
     { alias: '447461268011', agentId: 'noah' },
-    { alias: '447926078916', agentId: 'calar' },
-    { alias: '447391328661', agentId: 'calar' },
-    { alias: '447394447643', agentId: 'calar' },
     { alias: '447908699906', agentId: 'bella' },
     { alias: '447340738129', agentId: 'bella' },
     { alias: '447261796881', agentId: 'bella' },
