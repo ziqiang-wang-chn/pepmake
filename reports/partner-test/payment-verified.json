@@ -1,0 +1,30 @@
+{
+  "order": {
+    "order_number": "PM-B75CA49A4AE4",
+    "referrer_code": "E2EPAR36-E2E1RLU",
+    "partner_id": 29,
+    "subtotal": 35.1,
+    "discount_amount": 3.9,
+    "final_total": 106.1,
+    "partner_commission_amount": 1.76,
+    "payment_status": "Pending",
+    "order_status": "Pending",
+    "confirmed_at": null,
+    "payment_id": "185949822"
+  },
+  "code": {
+    "campaign_code": "E2EPAR36-E2E1RLU",
+    "customer_discount_rate": 0.1,
+    "partner_commission_rate": 0.05,
+    "usage_limit": null,
+    "usage_count": 0
+  },
+  "partner": {
+    "id": 29,
+    "email": "e2e.partner.mx071rlu@example.com",
+    "earned": null,
+    "deducted": null
+  },
+  "balance": 0,
+  "paid": false
+}

@@ -1,0 +1,11 @@
+{
+  "createdAt": "2026-11-28T10:33:09.721Z",
+  "ref": "E2EPAR36-E2E1RLU",
+  "buyerEmail": "e2e.payable.MX09UQZX@example.com",
+  "orderNumber": "PM-11C5B17DD90D",
+  "finalTotal": 106.1,
+  "payLink": "https://pay.oxapay.com/11739336/190729285",
+  "discountApplied": true,
+  "isSelfReferral": false,
+  "promoBlocked": null
+}

@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-28T10:41:04.699Z",
+  "base": "https://pepmake.com",
+  "rows": [
+    {
+      "name": "credit pre-step: partner logs in to the portal",
+      "status": "PASS",
+      "detail": "session psk_d59b…"
+    },
+    {
+      "name": "G1 credit is refused on a discounted order (code + link stripped, discount removed)",
+      "status": "PASS",
+      "detail": "promoBefore=\"E2EPAR36-E2E1RLU\" promoRowBefore=true → promoAfter=\"\" promoRowAfter=false pepmake_ref=null totalAfter=undefined creditRow=true"
+    },
+    {
+      "name": "G2 full-price order is covered by store credit",
+      "status": "PASS",
+      "detail": "order PM-8D4ACDA6095B finalTotal=0 creditApplied=149 payLink=none label=\"Offset with Store Credit ($303.52)\" summary={\"total\":null,\"credit\":\"78.00\"}"
+    }
+  ]
+}

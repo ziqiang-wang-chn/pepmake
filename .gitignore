@@ -82,3 +82,9 @@ outputs/
 
 # Credentials and local-only data
 gsc.json
+
+# E2E screenshot artefacts (kept local, regenerate with the test scripts)
+reports/**/screens/
+reports/**/shots-after/
+*.png at repo root are probe captures
+/*.png
