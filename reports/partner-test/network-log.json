@@ -1,0 +1,819 @@
+[
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:05:17.408Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:05:21.416Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/site-config",
+    "status": 200,
+    "at": "2026-11-28T07:05:23.786Z",
+    "response": "{\"success\":true,\"config\":{\"SITE_NAME\":\"PEPMAKE\",\"SITE_URL\":\"https://pepmake.com\",\"DEFAULT_DISCOUNT_RATE\":\"0.10\",\"DEFAULT_COMMISSION_RATE\":\"0.05\",\"MAX_TOTAL_ALLOCATION\":\"0.15\"}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:05:24.112Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:05:27.775Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "POST",
+    "url": "/api/partner/signup",
+    "status": 200,
+    "at": "2026-11-28T07:05:29.705Z",
+    "request": "{\"name\":\"E2E Partner MX02FM9N\",\"email\":\"e2e.partner.MX02FM9N@example.com\",\"socialPlatform\":\"WhatsApp\",\"socialHandle\":\"@e2e_MX02FM9N\",\"password\":\"E2e-Partner-MX02FM9N\"}",
+    "response": "{\"success\":true,\"partnerName\":\"E2E Partner MX02FM9N\",\"pendingVerification\":true,\"message\":\"Verification email sent. Please confirm your email before logging in.\"}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/site-config",
+    "status": 200,
+    "at": "2026-11-28T07:05:30.225Z",
+    "response": "{\"success\":true,\"config\":{\"SITE_NAME\":\"PEPMAKE\",\"SITE_URL\":\"https://pepmake.com\",\"DEFAULT_DISCOUNT_RATE\":\"0.10\",\"DEFAULT_COMMISSION_RATE\":\"0.05\",\"MAX_TOTAL_ALLOCATION\":\"0.15\"}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/site-config",
+    "status": 200,
+    "at": "2026-11-28T07:05:35.680Z",
+    "response": "{\"success\":true,\"config\":{\"SITE_NAME\":\"PEPMAKE\",\"SITE_URL\":\"https://pepmake.com\",\"DEFAULT_DISCOUNT_RATE\":\"0.10\",\"DEFAULT_COMMISSION_RATE\":\"0.05\",\"MAX_TOTAL_ALLOCATION\":\"0.15\"}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:05:36.278Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "partner",
+    "method": "POST",
+    "url": "/api/partner/login",
+    "status": 200,
+    "at": "2026-11-28T07:05:39.001Z",
+    "request": "{\"email\":\"e2e.partner.MX02FM9N@example.com\",\"password\":\"E2e-Partner-MX02FM9N\"}",
+    "response": "{\"success\":true,\"token\":\"psk_c71a840e405a62e61c78d0505b2206863b789b19aa79957cd597d27feccfbc0d\",\"partner\":{\"id\":27,\"name\":\"E2E Partner MX02FM9N\",\"role\":\"Partner\",\"mainCode\":\"E2EPAR82\",\"clicksBase\":0,\"codes\":[]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/dashboard",
+    "status": 200,
+    "at": "2026-11-28T07:05:39.316Z",
+    "response": "{\"success\":true,\"partner\":{\"id\":27,\"name\":\"E2E Partner MX02FM9N\",\"role\":\"Partner\",\"mainCode\":\"E2EPAR82\",\"codes\":[],\"totalClicks\":0,\"totalEarned\":0,\"totalDeducted\":0,\"availableBalance\":0},\"orders\":[],\"deductions\":[]}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/codes?mainCode=E2EPAR82",
+    "status": 200,
+    "at": "2026-11-28T07:05:39.576Z",
+    "response": "{\"success\":true,\"codes\":[]}"
+  },
+  {
+    "tag": "partner",
+    "method": "POST",
+    "url": "/api/partner/codes",
+    "status": 200,
+    "at": "2026-11-28T07:05:42.869Z",
+    "request": "{\"mainCode\":\"E2EPAR82\",\"suffix\":\"E2EFM9N\",\"discountRate\":0.1,\"commissionRate\":0.05,\"validityType\":\"permanent\",\"validUntil\":null,\"usageLimit\":null}",
+    "response": "{\"success\":true,\"campaignCode\":\"E2EPAR82-E2EFM9N\"}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/codes?mainCode=E2EPAR82",
+    "status": 200,
+    "at": "2026-11-28T07:05:43.122Z",
+    "response": "{\"success\":true,\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\",\"customer_discount_rate\":0.1,\"partner_commission_rate\":0.05,\"validity_type\":\"permanent\",\"valid_until\":null,\"usage_limit\":null,\"usage_count\":0,\"created_at\":\"2026-11-28 07:05:43\"}]}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/validate-code?code=E2EPAR82-E2EFM9N",
+    "status": 200,
+    "at": "2026-11-28T07:05:45.196Z",
+    "response": "{\"success\":true,\"valid\":true,\"campaignCode\":\"E2EPAR82-E2EFM9N\",\"mainCode\":\"E2EPAR82\",\"partnerId\":27,\"partnerName\":\"E2E Partner MX02FM9N\",\"discountRate\":0.1,\"commissionRate\":0.05}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:05:45.739Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:05:49.757Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:05:53.156Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/validate-code?code=E2EPAR82-E2EFM9N",
+    "status": 200,
+    "at": "2026-11-28T07:05:53.362Z",
+    "response": "{\"success\":true,\"valid\":true,\"campaignCode\":\"E2EPAR82-E2EFM9N\",\"mainCode\":\"E2EPAR82\",\"partnerId\":27,\"partnerName\":\"E2E Partner MX02FM9N\",\"discountRate\":0.1,\"commissionRate\":0.05}"
+  },
+  {
+    "tag": "buyer",
+    "method": "POST",
+    "url": "/api/checkout/submit",
+    "status": 200,
+    "at": "2026-11-28T07:06:00.985Z",
+    "request": "{\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.MX02FM9N@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"promoCode\":\"E2EPAR82-E2EFM9N\",\"useCredit\":false,\"checkoutAttemptId\":\"ad744259-5529-43b3-a1cd-ad8569367015\",\"paymentMethod\":\"OxaPay\"}",
+    "response": "{\"success\":true,\"orderNumber\":\"PM-03C95BB0C2B4\",\"finalTotal\":141.2,\"creditApplied\":0,\"paymentStatus\":\"Pending\",\"orderStatus\":\"Pending\",\"payLink\":\"https://pay.oxapay.com/11739336/151755772\",\"paymentMethod\":\"OxaPay\",\"discountApplied\":true,\"isSelfReferral\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:08.244Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:08.244Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:11.283Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:33.723Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:33.723Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:33.723Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:33.723Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:36.265Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:41.870Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:46.260Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:51.277Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:06:57.201Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:01.247Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:42.475Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:42.475Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:42.475Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:42.475Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:42.475Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:42.475Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:42.475Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:42.476Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:46.260Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/site-config",
+    "status": 200,
+    "at": "2026-11-28T07:07:48.446Z",
+    "response": "{\"success\":true,\"config\":{\"SITE_NAME\":\"PEPMAKE\",\"SITE_URL\":\"https://pepmake.com\",\"DEFAULT_DISCOUNT_RATE\":\"0.10\",\"DEFAULT_COMMISSION_RATE\":\"0.05\",\"MAX_TOTAL_ALLOCATION\":\"0.15\"}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/dashboard",
+    "status": 200,
+    "at": "2026-11-28T07:07:48.521Z",
+    "response": "{\"success\":true,\"partner\":{\"id\":27,\"name\":\"E2E Partner MX02FM9N\",\"role\":\"Partner\",\"mainCode\":\"E2EPAR82\",\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\"}],\"totalClicks\":1,\"totalEarned\":0,\"totalDeducted\":0,\"availableBalance\":0},\"orders\":[{\"id\":\"PM-03C95BB0C2B4\",\"date\":\"2026-11-28 07:06:00\",\"subtotal\":70.2,\"shipping\":71,\"total\":141.2,\"commission\":3.51,\"status\":\"Pending\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerPhone\":\"+15****7788\",\"referrerCode\":\"E2EPAR82-E2EFM9N\"}],\"deductions\":[]}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:07:48.676Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/codes?mainCode=E2EPAR82",
+    "status": 200,
+    "at": "2026-11-28T07:07:48.762Z",
+    "response": "{\"success\":true,\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\",\"customer_discount_rate\":0.1,\"partner_commission_rate\":0.05,\"validity_type\":\"permanent\",\"valid_until\":null,\"usage_limit\":null,\"usage_count\":1,\"created_at\":\"2026-11-28 07:05:43\"}]}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:51.264Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/validate-code?code=E2EPAR82-E2EFM9N",
+    "status": 200,
+    "at": "2026-11-28T07:07:51.387Z",
+    "response": "{\"success\":true,\"valid\":true,\"campaignCode\":\"E2EPAR82-E2EFM9N\",\"mainCode\":\"E2EPAR82\",\"partnerId\":27,\"partnerName\":\"E2E Partner MX02FM9N\",\"discountRate\":0.1,\"commissionRate\":0.05}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:07:51.861Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:07:55.342Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:07:56.280Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/dashboard",
+    "status": 200,
+    "at": "2026-11-28T07:07:58.510Z",
+    "response": "{\"success\":true,\"partner\":{\"id\":27,\"name\":\"E2E Partner MX02FM9N\",\"role\":\"Partner\",\"mainCode\":\"E2EPAR82\",\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\"}],\"totalClicks\":2,\"totalEarned\":0,\"totalDeducted\":0,\"availableBalance\":0},\"orders\":[{\"id\":\"PM-03C95BB0C2B4\",\"date\":\"2026-11-28 07:06:00\",\"subtotal\":70.2,\"shipping\":71,\"total\":141.2,\"commission\":3.51,\"status\":\"Pending\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerPhone\":\"+15****7788\",\"referrerCode\":\"E2EPAR82-E2EFM9N\"}],\"deductions\":[]}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:07:58.668Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/validate-code?code=E2EPAR82-E2EFM9N",
+    "status": 200,
+    "at": "2026-11-28T07:07:59.030Z",
+    "response": "{\"success\":true,\"valid\":true,\"campaignCode\":\"E2EPAR82-E2EFM9N\",\"mainCode\":\"E2EPAR82\",\"partnerId\":27,\"partnerName\":\"E2E Partner MX02FM9N\",\"discountRate\":0.1,\"commissionRate\":0.05}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:01.538Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "POST",
+    "url": "/api/checkout/submit",
+    "status": 200,
+    "at": "2026-11-28T07:08:06.125Z",
+    "request": "{\"customerName\":\"E2E Partner MX02FM9N\",\"customerEmail\":\"e2e.partner.MX02FM9N@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"promoCode\":\"E2EPAR82-E2EFM9N\",\"useCredit\":false,\"checkoutAttemptId\":\"d67be1e7-12e1-457e-bd77-f4af9462c8ca\",\"paymentMethod\":\"OxaPay\"}",
+    "response": "{\"success\":true,\"orderNumber\":\"PM-D0CD361A7CC2\",\"finalTotal\":106.1,\"creditApplied\":0,\"paymentStatus\":\"Pending\",\"orderStatus\":\"Pending\",\"payLink\":\"https://pay.oxapay.com/11739336/118476421\",\"paymentMethod\":\"OxaPay\",\"discountApplied\":true,\"isSelfReferral\":true}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-03C95BB0C2B4&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:06.281Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":141.2,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-D0CD361A7CC2&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:06.608Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-D0CD361A7CC2\",\"customerName\":\"E2E Partner MX02FM9N\",\"customerEmail\":\"e2e.partner.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":106.1,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":35.1,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:05\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":1}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-D0CD361A7CC2&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:11.380Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-D0CD361A7CC2\",\"customerName\":\"E2E Partner MX02FM9N\",\"customerEmail\":\"e2e.partner.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":106.1,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":35.1,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:05\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":1}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:08:11.704Z",
+    "response": "{\"success\":true,\"hasPending\":true,\"order\":{\"orderNumber\":\"PM-03C95BB0C2B4\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 7788\",\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":70.2,\"shippingFee\":71,\"creditOffset\":0,\"finalTotal\":141.2,\"paymentStatus\":\"Pending\",\"orderStatus\":\"Pending\",\"createdAt\":\"2026-11-28 07:06:00\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":2}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/validate-code?code=E2EPAR82-E2EFM9N",
+    "status": 200,
+    "at": "2026-11-28T07:08:11.915Z",
+    "response": "{\"success\":true,\"valid\":true,\"campaignCode\":\"E2EPAR82-E2EFM9N\",\"mainCode\":\"E2EPAR82\",\"partnerId\":27,\"partnerName\":\"E2E Partner MX02FM9N\",\"discountRate\":0.1,\"commissionRate\":0.05}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:08:16.636Z",
+    "response": "{\"success\":true,\"hasPending\":true,\"order\":{\"orderNumber\":\"PM-D0CD361A7CC2\",\"customerName\":\"E2E Partner MX02FM9N\",\"customerEmail\":\"e2e.partner.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":35.1,\"shippingFee\":71,\"creditOffset\":0,\"finalTotal\":106.1,\"paymentStatus\":\"Pending\",\"orderStatus\":\"Pending\",\"createdAt\":\"2026-11-28 07:08:05\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":1}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:08:19.992Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/dashboard",
+    "status": 200,
+    "at": "2026-11-28T07:08:23.157Z",
+    "response": "{\"success\":true,\"partner\":{\"id\":27,\"name\":\"E2E Partner MX02FM9N\",\"role\":\"Partner\",\"mainCode\":\"E2EPAR82\",\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\"}],\"totalClicks\":2,\"totalEarned\":0,\"totalDeducted\":0,\"availableBalance\":0},\"orders\":[{\"id\":\"PM-D0CD361A7CC2\",\"date\":\"2026-11-28 07:08:05\",\"subtotal\":35.1,\"shipping\":71,\"total\":106.1,\"commission\":0,\"status\":\"Expired\",\"customerName\":\"E2E Partner MX02FM9N\",\"customerPhone\":\"+15****2030\",\"referrerCode\":\"E2EPAR82-E2EFM9N\"},{\"id\":\"PM-03C95BB0C2B4\",\"date\":\"2026-11-28 07:06:00\",\"subtotal\":70.2,\"shipping\":71,\"total\":141.2,\"commission\":3.51,\"status\":\"Expired\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerPhone\":\"+15****7788\",\"referrerCode\":\"E2EPAR82-E2EFM9N\"}],\"deductions\":[]}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:08:23.339Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:08:27.916Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:08:31.302Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "POST",
+    "url": "/api/checkout/submit",
+    "status": 200,
+    "at": "2026-11-28T07:08:36.749Z",
+    "request": "{\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.MX02FM9N@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"promoCode\":null,\"useCredit\":false,\"checkoutAttemptId\":\"aa9b292e-4b3d-4b70-9682-282c998e4a74\",\"paymentMethod\":\"OxaPay\"}",
+    "response": "{\"success\":true,\"orderNumber\":\"PM-8EACE7DA8E8B\",\"finalTotal\":188,\"creditApplied\":0,\"paymentStatus\":\"Pending\",\"orderStatus\":\"Pending\",\"payLink\":\"https://pay.oxapay.com/11739336/161197201\",\"paymentMethod\":\"OxaPay\",\"discountApplied\":false,\"isSelfReferral\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:40.312Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/validate-code?code=E2EPAR82-E2EFM9N",
+    "status": 200,
+    "at": "2026-11-28T07:08:41.824Z",
+    "response": "{\"success\":true,\"valid\":true,\"campaignCode\":\"E2EPAR82-E2EFM9N\",\"mainCode\":\"E2EPAR82\",\"partnerId\":27,\"partnerName\":\"E2E Partner MX02FM9N\",\"discountRate\":0.1,\"commissionRate\":0.05}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:42.023Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:08:42.317Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:08:46.098Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:47.020Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:08:49.379Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/validate-code?code=E2EPAR82-E2EFM9N",
+    "status": 200,
+    "at": "2026-11-28T07:08:49.728Z",
+    "response": "{\"success\":true,\"valid\":true,\"campaignCode\":\"E2EPAR82-E2EFM9N\",\"mainCode\":\"E2EPAR82\",\"partnerId\":27,\"partnerName\":\"E2E Partner MX02FM9N\",\"discountRate\":0.1,\"commissionRate\":0.05}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:52.014Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  },
+  {
+    "tag": "third",
+    "method": "POST",
+    "url": "/api/checkout/submit",
+    "status": 200,
+    "at": "2026-11-28T07:08:54.809Z",
+    "request": "{\"customerName\":\"E2E Alias MX02FM9N\",\"customerEmail\":\"e2e.alias.MX02FM9N@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"promoCode\":\"E2EPAR82-E2EFM9N\",\"useCredit\":false,\"checkoutAttemptId\":\"45f3b531-9527-4830-9194-61b57717e856\",\"paymentMethod\":\"OxaPay\"}",
+    "response": "{\"success\":true,\"orderNumber\":\"PM-269D8FA2339B\",\"finalTotal\":106.1,\"creditApplied\":0,\"paymentStatus\":\"Pending\",\"orderStatus\":\"Pending\",\"payLink\":\"https://pay.oxapay.com/11739336/125461697\",\"paymentMethod\":\"OxaPay\",\"discountApplied\":true,\"isSelfReferral\":false}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-269D8FA2339B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:55.293Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-269D8FA2339B\",\"customerName\":\"E2E Alias MX02FM9N\",\"customerEmail\":\"e2e.alias.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":106.1,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":35.1,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:54\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":1}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:08:59.132Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-269D8FA2339B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:03.265Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-269D8FA2339B\",\"customerName\":\"E2E Alias MX02FM9N\",\"customerEmail\":\"e2e.alias.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":106.1,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":35.1,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:54\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":1}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:03.265Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/site-config",
+    "status": 200,
+    "at": "2026-11-28T07:09:04.016Z",
+    "response": "{\"success\":true,\"config\":{\"SITE_NAME\":\"PEPMAKE\",\"SITE_URL\":\"https://pepmake.com\",\"DEFAULT_DISCOUNT_RATE\":\"0.10\",\"DEFAULT_COMMISSION_RATE\":\"0.05\",\"MAX_TOTAL_ALLOCATION\":\"0.15\"}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/dashboard",
+    "status": 200,
+    "at": "2026-11-28T07:09:04.129Z",
+    "response": "{\"success\":true,\"partner\":{\"id\":27,\"name\":\"E2E Partner MX02FM9N\",\"role\":\"Partner\",\"mainCode\":\"E2EPAR82\",\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\"}],\"totalClicks\":3,\"totalEarned\":0,\"totalDeducted\":0,\"availableBalance\":0},\"orders\":[{\"id\":\"PM-269D8FA2339B\",\"date\":\"2026-11-28 07:08:54\",\"subtotal\":35.1,\"shipping\":71,\"total\":106.1,\"commission\":1.76,\"status\":\"Pending\",\"customerName\":\"E2E Alias MX02FM9N\",\"customerPhone\":\"+15****2030\",\"referrerCode\":\"E2EPAR82-E2EFM9N\"},{\"id\":\"PM-D0CD361A7CC2\",\"date\":\"2026-11-28 07:08:05\",\"subtotal\":35.1,\"shipping\":71,\"total\":106.1,\"commission\":0,\"status\":\"Expired\",\"customerName\":\"E2E Partner MX02FM9N\",\"customerPhone\":\"+15****2030\",\"referrerCode\":\"E2EPAR82-E2EFM9N\"},{\"id\":\"PM-03C95BB0C2B4\",\"date\":\"2026-11-28 07:06:00\",\"subtotal\":70.2,\"shipping\":71,\"total\":141.2,\"commission\":3.51,\"status\":\"Expired\",\"customerName\":\"E2E Referred MX02FM9N\""
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:09:04.320Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/codes?mainCode=E2EPAR82",
+    "status": 200,
+    "at": "2026-11-28T07:09:04.363Z",
+    "response": "{\"success\":true,\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\",\"customer_discount_rate\":0.1,\"partner_commission_rate\":0.05,\"validity_type\":\"permanent\",\"valid_until\":null,\"usage_limit\":null,\"usage_count\":3,\"created_at\":\"2026-11-28 07:05:43\"}]}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-269D8FA2339B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:05.081Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-269D8FA2339B\",\"customerName\":\"E2E Alias MX02FM9N\",\"customerEmail\":\"e2e.alias.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":106.1,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":35.1,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:54\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":1}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:07.038Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "POST",
+    "url": "/api/partner/codes",
+    "status": 200,
+    "at": "2026-11-28T07:09:09.532Z",
+    "request": "{\"mainCode\":\"E2EPAR82\",\"suffix\":\"E2EBOUNDFM9N\",\"discountRate\":0.1,\"commissionRate\":0.05,\"validityType\":\"permanent\",\"validUntil\":null,\"usageLimit\":null}",
+    "response": "{\"success\":true,\"campaignCode\":\"E2EPAR82-E2EBOUNDFM9N\"}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/codes?mainCode=E2EPAR82",
+    "status": 200,
+    "at": "2026-11-28T07:09:09.760Z",
+    "response": "{\"success\":true,\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EBOUNDFM9N\",\"campaign_name\":\"E2EBOUNDFM9N\",\"customer_discount_rate\":0.1,\"partner_commission_rate\":0.05,\"validity_type\":\"permanent\",\"valid_until\":null,\"usage_limit\":null,\"usage_count\":0,\"created_at\":\"2026-11-28 07:09:09\"},{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\",\"customer_discount_rate\":0.1,\"partner_commission_rate\":0.05,\"validity_type\":\"permanent\",\"valid_until\":null,\"usage_limit\":null,\"usage_count\":3,\"created_at\":\"2026-11-28 07:05:43\"}]}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-269D8FA2339B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:10.078Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-269D8FA2339B\",\"customerName\":\"E2E Alias MX02FM9N\",\"customerEmail\":\"e2e.alias.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":106.1,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":35.1,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:54\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":1}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:13.465Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "POST",
+    "url": "/api/partner/codes",
+    "status": 400,
+    "at": "2026-11-28T07:09:14.432Z",
+    "request": "{\"mainCode\":\"E2EPAR82\",\"suffix\":\"E2EBOUNDFM9N\",\"discountRate\":0,\"commissionRate\":0.15,\"validityType\":\"permanent\",\"validUntil\":null,\"usageLimit\":null}",
+    "response": "{\"success\":false,\"error\":\"Total margin (discount + commission) cannot exceed 15%.\"}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-269D8FA2339B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:15.099Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-269D8FA2339B\",\"customerName\":\"E2E Alias MX02FM9N\",\"customerEmail\":\"e2e.alias.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":106.1,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":35.1,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:54\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":1}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:18.407Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/site-config",
+    "status": 200,
+    "at": "2026-11-28T07:09:19.156Z",
+    "response": "{\"success\":true,\"config\":{\"SITE_NAME\":\"PEPMAKE\",\"SITE_URL\":\"https://pepmake.com\",\"DEFAULT_DISCOUNT_RATE\":\"0.10\",\"DEFAULT_COMMISSION_RATE\":\"0.05\",\"MAX_TOTAL_ALLOCATION\":\"0.15\"}}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/dashboard",
+    "status": 200,
+    "at": "2026-11-28T07:09:19.212Z",
+    "response": "{\"success\":true,\"partner\":{\"id\":27,\"name\":\"E2E Partner MX02FM9N\",\"role\":\"Partner\",\"mainCode\":\"E2EPAR82\",\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\"},{\"campaign_code\":\"E2EPAR82-E2EBOUNDFM9N\",\"campaign_name\":\"E2EBOUNDFM9N\"}],\"totalClicks\":3,\"totalEarned\":0,\"totalDeducted\":0,\"availableBalance\":0},\"orders\":[{\"id\":\"PM-269D8FA2339B\",\"date\":\"2026-11-28 07:08:54\",\"subtotal\":35.1,\"shipping\":71,\"total\":106.1,\"commission\":1.76,\"status\":\"Pending\",\"customerName\":\"E2E Alias MX02FM9N\",\"customerPhone\":\"+15****2030\",\"referrerCode\":\"E2EPAR82-E2EFM9N\"},{\"id\":\"PM-D0CD361A7CC2\",\"date\":\"2026-11-28 07:08:05\",\"subtotal\":35.1,\"shipping\":71,\"total\":106.1,\"commission\":0,\"status\":\"Expired\",\"customerName\":\"E2E Partner MX02FM9N\",\"customerPhone\":\"+15****2030\",\"referrerCode\":\"E2EPAR82-E2EFM9N\"},{\"id\":\"PM-03C95BB0C2B4\",\"date\":\"2026-11-28 07:06:00\",\"subtotal\":70.2,\"shipping\":71,\"total\":141.2,\"c"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/checkout/pending",
+    "status": 200,
+    "at": "2026-11-28T07:09:19.400Z",
+    "response": "{\"success\":true,\"hasPending\":false}"
+  },
+  {
+    "tag": "partner",
+    "method": "GET",
+    "url": "/api/partner/codes?mainCode=E2EPAR82",
+    "status": 200,
+    "at": "2026-11-28T07:09:19.458Z",
+    "response": "{\"success\":true,\"codes\":[{\"campaign_code\":\"E2EPAR82-E2EBOUNDFM9N\",\"campaign_name\":\"E2EBOUNDFM9N\",\"customer_discount_rate\":0.1,\"partner_commission_rate\":0.05,\"validity_type\":\"permanent\",\"valid_until\":null,\"usage_limit\":null,\"usage_count\":0,\"created_at\":\"2026-11-28 07:09:09\"},{\"campaign_code\":\"E2EPAR82-E2EFM9N\",\"campaign_name\":\"E2EFM9N\",\"customer_discount_rate\":0.1,\"partner_commission_rate\":0.05,\"validity_type\":\"permanent\",\"valid_until\":null,\"usage_limit\":null,\"usage_count\":3,\"created_at\":\"2026-11-28 07:05:43\"}]}"
+  },
+  {
+    "tag": "third",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-269D8FA2339B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:20.082Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-269D8FA2339B\",\"customerName\":\"E2E Alias MX02FM9N\",\"customerEmail\":\"e2e.alias.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":106.1,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":35.1,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:54\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":1}]}}"
+  },
+  {
+    "tag": "buyer",
+    "method": "GET",
+    "url": "/api/checkout/status?orderId=PM-8EACE7DA8E8B&accessToken=",
+    "status": 200,
+    "at": "2026-11-28T07:09:22.035Z",
+    "response": "{\"success\":true,\"order\":{\"orderNumber\":\"PM-8EACE7DA8E8B\",\"customerName\":\"E2E Referred MX02FM9N\",\"customerEmail\":\"e2e.referred.mx02fm9n@example.com\",\"customerPhone\":\"+1 555 010 2030\",\"paymentStatus\":\"Pending\",\"paymentMethod\":\"OxaPay\",\"orderStatus\":\"Pending\",\"fulfillmentStatus\":\"Unfulfilled\",\"finalTotal\":188,\"shippingCountry\":\"US\",\"shippingAddress\":\"350 5th Ave\",\"postalCode\":\"10118\",\"subtotal\":117,\"shippingFee\":71,\"createdAt\":\"2026-11-28 07:08:36\",\"items\":[{\"specId\":176,\"spec_id\":176,\"id\":\"RT\",\"name\":\"Retatrutide\",\"spec\":\"5mg/vial x 10 vials\",\"price\":39,\"qty\":3}]}}"
+  }
+]
