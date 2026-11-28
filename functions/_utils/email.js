@@ -543,7 +543,7 @@ export function staffNewOrderNotifyHtml(order, items, note) {
         ['Subtotal', `$${(ord.subtotal || 0).toFixed(2)}`],
         ['Shipping', `$${(ord.shippingFee || 0).toFixed(2)}`],
         ['Store credit', ord.creditApplied > 0 ? `-$${ord.creditApplied.toFixed(2)}` : null],
-        ['Total', `<strong style="color:#10b981;font-size:15px;">$${(ord.finalTotal || 0).toFixed(2)} USD</strong>`],
+        ['Total', `$${(ord.finalTotal || 0).toFixed(2)} USD`],
     ]) + (itemsHtml ? `<table style="width:100%;margin-top:12px;border-collapse:collapse;color:#cbd5e1;font-size:12px;">${itemsHtml}</table>` : '')
       + (order.pay_link || order.payLink ? `<p style="margin-top:12px;font-size:12px;"><a href="${escapeHtml(order.pay_link || order.payLink)}" style="color:#38bdf8;">Open OxaPay payment link →</a></p>` : '')
       + (note ? `<div style="margin-top:14px;padding:12px 14px;background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;border-radius:6px;color:#fbbf24;font-size:13px;line-height:1.6;">${escapeHtml(note)}</div>` : '');

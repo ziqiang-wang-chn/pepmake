@@ -1,4 +1,4 @@
-import { jsonResponse, errorResponse } from '../../_utils/response.js';
+import { errorResponse } from '../../_utils/response.js';
 import { sha256Hex, timingSafeEqualHex } from '../../_utils/crypto.js';
 import { sendEmail, paymentReceivedEmail, staffNotifyPaymentHtml, sendStaffNotification } from '../../_utils/email.js';
 import { getConfig, getSiteUrl } from '../../_utils/site-config.js';
@@ -74,6 +74,8 @@ export async function onRequestPost(context) {
         `).bind(order.id, trackId).first();
         if (!attempt) return errorResponse('Payment attempt not found.', 409);
 
+        if (status === 'waiting' || status === 'confirming') return new Response('ok');
+
         const paidStatuses = new Set(['paid', 'completed', 'confirmed']);
         const failedStatuses = new Set(['failed', 'expired']);
         if (!paidStatuses.has(status) && !failedStatuses.has(status)) {
@@ -124,8 +126,8 @@ export async function onRequestPost(context) {
                                           WHERE pa.order_id = orders.id AND pa.id > ?)
                     `).bind(order.id, attempt.id),
                 ]);
-                if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
-                return jsonResponse({ success: true, message: 'Payment recorded as underpaid.' });
+                if (!results[0]?.meta?.changes) return new Response('ok');
+                return new Response('ok');
             }
 
             const overpaid = amountCents > expected + safeTolerance;
@@ -143,8 +145,8 @@ export async function onRequestPost(context) {
                     WHERE id = ? AND order_status = 'Pending'
                 `).bind(trackId, order.id),
             ]);
-            if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
-            if (!results[2]?.meta?.changes) return jsonResponse({ success: true, message: 'Order already processed.' });
+            if (!results[0]?.meta?.changes) return new Response('ok');
+            if (!results[2]?.meta?.changes) return new Response('ok');
 
             // Payment confirmed — the cart is no longer needed. Clear it now (not before payment).
             const paidCart = await loadCart(env, order.session_id);
@@ -169,7 +171,7 @@ export async function onRequestPost(context) {
                     `[STAFF] Overpayment - ${order.order_number} paid $${dollars(amountCents)} vs $${dollars(expected)}`,
                     overpayHtml);
             }
-            return jsonResponse({ success: true, message: 'Payment confirmed.' });
+            return new Response('ok');
         }
 
         const nextStatus = status === 'expired' ? 'Expired' : 'Failed';
@@ -185,8 +187,8 @@ export async function onRequestPost(context) {
                                   WHERE pa.order_id = orders.id AND pa.id > ?)
             `).bind(nextStatus, order.id, attempt.id),
         ]);
-        if (!results[0]?.meta?.changes) return jsonResponse({ success: true, message: 'Already processed.' });
-        return jsonResponse({ success: true, message: `Payment marked ${nextStatus}.` });
+        if (!results[0]?.meta?.changes) return new Response('ok');
+        return new Response('ok');
     } catch (err) {
         console.error(JSON.stringify({ event: 'webhook_failed', error: err.message, stack: err.stack }));
         return errorResponse('Webhook processing failed.', 500);
