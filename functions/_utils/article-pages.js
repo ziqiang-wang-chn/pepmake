@@ -3,6 +3,8 @@ import { articleImageUrl } from '../../src/data/articleImages.js';
 import { createElement } from 'react';
 import { renderToReadableStream } from 'react-dom/server.edge';
 import SimpleMarkdownRenderer from '../../src/components/SimpleMarkdownRenderer.jsx';
+import { articleSchema, articleBreadcrumbs } from '../../src/lib/articleSchema.js';
+import en from '../../src/i18n/en.js';
 const site = 'https://pepmake.com';
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -20,7 +22,8 @@ export async function articlePage(context, url, servePage) {
     if (!slug) return;
 
     const article = await context.env.DB.prepare(`
-        SELECT id, slug, title, content, seo_title, seo_keywords, search_description, excerpt, cover_image, indexable, editor_updated_at
+        SELECT id, slug, title, content, seo_title, seo_keywords, search_description, excerpt, cover_image,
+               author, author_role, published_at, indexable, editor_updated_at
         FROM articles WHERE is_published = 1
         AND (lower(slug) = lower(?) OR id = (SELECT article_id FROM article_slug_aliases WHERE lower(slug) = lower(?)))
     `).bind(slug, slug).first();
@@ -45,6 +48,14 @@ export async function articlePage(context, url, servePage) {
     const description = article.search_description || article.excerpt || '';
     const canonical = site + path;
     const image = article.cover_image ? new URL(articleImageUrl(article.cover_image), site).href : '';
+    const schemaArticle = {
+        slug: article.slug, title: article.title, excerpt: article.excerpt, image,
+        author: article.author, authorRole: article.author_role, publishedAt: article.published_at,
+    };
+    const schemas = [
+        ['jsonld-article-schema', articleSchema(schemaArticle)],
+        ['jsonld-breadcrumb-schema', articleBreadcrumbs(schemaArticle, en['blog.listTitle'])],
+    ];
     const tags = [
         ['name', 'description', description],
         ['name', 'keywords', article.seo_keywords],
@@ -79,11 +90,18 @@ export async function articlePage(context, url, servePage) {
     for (const [attr, key] of tags) {
         rewriter.on(`meta[${attr}="${key}"]`, { element(node) { node.remove(); } });
     }
+    for (const [id] of schemas) {
+        rewriter.on(`script[id="${id}"]`, { element(node) { node.remove(); } });
+    }
     return rewriter.on('head', {
         element(node) {
             node.append(`<title data-pepmake-snapshot>${escape(title)}</title><link data-pepmake-snapshot rel="canonical" href="${escape(canonical)}">`, { html: true });
             for (const [attr, key, value] of tags) {
                 if (value) node.append(`<meta data-pepmake-snapshot ${attr}="${key}" content="${escape(value)}">`, { html: true });
+            }
+            for (const [id, schema] of schemas) {
+                const json = JSON.stringify(schema).replace(/</g, '\\u003c');
+                node.append(`<script id="${id}" type="application/ld+json">${json}</script>`, { html: true });
             }
         },
     }).transform(response);

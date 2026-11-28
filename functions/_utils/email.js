@@ -61,38 +61,102 @@ export function normalizeOrder(order) {
 
 // ── Send ─────────────────────────────────────────────
 
+// Delivery log: every send (success, failure, skip) leaves one row so a missing
+// confirmation email can be diagnosed after the fact, and failures are retried with
+// backoff before they are reported. Without this, a Resend 5xx was a console line
+// and the customer simply never got an order confirmation.
+const EMAIL_LOG_DDL = `CREATE TABLE IF NOT EXISTS email_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    to_email TEXT NOT NULL,
+    subject TEXT,
+    status TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    provider_id TEXT,
+    error TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)`;
+
+const RETRY_DELAYS_MS = [400, 1500];
+
+async function logEmailDelivery(env, { to, subject, status, attempts, providerId, error }) {
+    if (!env?.DB) return;
+    try {
+        await env.DB.prepare(EMAIL_LOG_DDL).run();
+        await env.DB.prepare(
+            `INSERT INTO email_log (to_email, subject, status, attempts, provider_id, error)
+             VALUES (?, ?, ?, ?, ?, ?)`
+        ).bind(
+            (Array.isArray(to) ? to.join(',') : String(to || '')).slice(0, 500),
+            String(subject || '').slice(0, 300),
+            status,
+            attempts,
+            providerId || null,
+            error ? String(error).slice(0, 500) : null,
+        ).run();
+    } catch (logError) {
+        console.warn('[RESEND] email_log write failed:', logError.message);
+    }
+}
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 export async function sendEmail({ env, to, subject, htmlText, replyTo }) {
     const apiKey = env.RESEND_API_KEY;
     const fromEmail = env.RESEND_FROM_EMAIL || await getConfig(env, 'RESEND_FROM_EMAIL');
     const replyToEmail = replyTo || env.SUPPORT_EMAIL || await getConfig(env, 'SUPPORT_EMAIL') || 'support@pepmake.com';
+    const recipients = Array.isArray(to) ? to : [to];
 
     if (!apiKey) {
         console.warn('[RESEND] RESEND_API_KEY not configured. Email skipped.');
+        await logEmailDelivery(env, { to: recipients, subject, status: 'skipped', attempts: 0, error: 'RESEND_API_KEY missing' });
         return { success: false, skipped: true, reason: 'RESEND_API_KEY missing' };
     }
     if (!fromEmail) {
         console.warn('[RESEND] RESEND_FROM_EMAIL not configured in env or site_config. Email skipped.');
+        await logEmailDelivery(env, { to: recipients, subject, status: 'skipped', attempts: 0, error: 'RESEND_FROM_EMAIL missing' });
         return { success: false, skipped: true, reason: 'RESEND_FROM_EMAIL missing' };
     }
 
     const resendUrl = await getConfig(env, 'RESEND_API_URL') || 'https://api.resend.com/emails';
+    let lastError = '';
+    let attempts = 0;
 
-    try {
-        const res = await fetch(resendUrl, {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                from: fromEmail,
-                to: Array.isArray(to) ? to : [to],
-                subject,
-                html: htmlText,
-                ...(replyToEmail ? { reply_to: replyToEmail } : {}),
-            })
-        });
-        const data = await res.json();
-        if (res.ok) { console.log(`[RESEND] Sent to ${Array.isArray(to) ? to.join(',') : to} (ID:${data.id})`); return { success: true, id: data.id }; }
-        console.error(`[RESEND] Failed (${res.status})`); return { success: false, error: `Status ${res.status}` };
-    } catch (err) { console.error('[RESEND] Transport error:', err); return { success: false, error: err.message }; }
+    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+        attempts++;
+        try {
+            const res = await fetch(resendUrl, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    from: fromEmail,
+                    to: recipients,
+                    subject,
+                    html: htmlText,
+                    ...(replyToEmail ? { reply_to: replyToEmail } : {}),
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                console.log(`[RESEND] Sent to ${recipients.join(',')} (ID:${data.id}, attempts:${attempts})`);
+                await logEmailDelivery(env, { to: recipients, subject, status: 'sent', attempts, providerId: data.id });
+                return { success: true, id: data.id, attempts };
+            }
+            lastError = `Status ${res.status}${data?.message ? `: ${data.message}` : ''}`;
+            console.error(`[RESEND] Failed attempt ${attempts} (${res.status})`);
+            // 4xx other than rate limiting will not succeed on retry.
+            const retryable = res.status === 429 || res.status >= 500;
+            if (!retryable) break;
+        } catch (err) {
+            lastError = err.message;
+            console.error(`[RESEND] Transport error on attempt ${attempts}:`, err.message);
+        }
+        if (attempt < RETRY_DELAYS_MS.length) await sleep(RETRY_DELAYS_MS[attempt]);
+    }
+
+    console.error(`[RESEND] Giving up after ${attempts} attempt(s): ${lastError}`);
+    await logEmailDelivery(env, { to: recipients, subject, status: 'failed', attempts, error: lastError });
+    return { success: false, error: lastError, attempts };
 }
 
 export async function sendStaffNotification(ctx, env, subject, html) {

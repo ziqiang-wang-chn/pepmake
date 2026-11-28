@@ -1,6 +1,7 @@
 import { jsonResponse, errorResponse } from '../../_utils/response.js';
 import { getCartSession, isSameOriginRequest } from '../../_utils/cart-session.js';
 import { loadCart, replaceCartItems } from '../../_utils/cart.js';
+import { isValidOrderNumber, normalizeOrderNumber } from '../../_utils/order-number.js';
 
 function orderPayload(order, items) {
     return {
@@ -22,8 +23,8 @@ export async function onRequestPost({ request, env }) {
     try {
         if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
         const { orderId } = await request.json();
-        const orderNumber = String(orderId || '').trim();
-        if (!/^PM-[A-F0-9]{8,12}$/.test(orderNumber)) return errorResponse('Invalid order ID.', 400);
+        const orderNumber = normalizeOrderNumber(orderId);
+        if (!isValidOrderNumber(orderNumber)) return errorResponse('Invalid order ID.', 400);
 
         const session = await getCartSession(request, env);
         const order = await env.DB.prepare(`

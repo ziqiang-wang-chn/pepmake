@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import CONTACT_CONFIG from '../config/contactConfig';
 import '../styles/pages/custom.css';
@@ -8,6 +8,16 @@ import '../styles/pages/custom.css';
 const capChartPath = import.meta.env.DEV ? '/images/cap-chart-p01-13mm' : '/r2/images/cap-chart-p01-13mm';
 
 export default function Custom() {
+    const { hash } = useLocation();
+
+    useEffect(() => {
+        if (!hash) return;
+        const frame = requestAnimationFrame(() => {
+            document.getElementById(hash.slice(1))?.scrollIntoView();
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [hash]);
+
     const { t } = useI18n();
     const [userName, setUserName] = useState('');
     const [userEmail, setUserEmail] = useState('');
@@ -185,6 +195,19 @@ export default function Custom() {
                     </div>
                 </section>
 
+                <section id="bulk-procurement" className="section-y">
+                    <div className="section-container">
+                        <h2>Bulk Catalog Procurement</h2>
+                        <p>
+                            For bulk research peptides, share the catalog codes, pack sizes and quantities you need.
+                            If you are sourcing wholesale research peptides, use the inquiry form to ask about availability and ordering terms.
+                        </p>
+                        <Link to="/products">Browse catalog products</Link>
+                        {' · '}
+                        <a href="#custom-quote">Ask About Bulk Procurement</a>
+                    </div>
+                </section>
+
                 <section id="custom-quote" className="section-y">
                     <div className="section-container">
                         <div className="custom-main-grid">
@@ -192,10 +215,13 @@ export default function Custom() {
                             {/* LEFT COLUMN: Streamlined Core Request Form */}
                             <div className="card custom-form-card">
                                 <h2 className="custom-form-title">
-                                    Submit Custom Quote &amp; Specification
+                                    Request a Peptide Synthesis Quote
                                 </h2>
                                 <p className="custom-form-intro">
-                                    Enter your details and specifications below. Our lab director will review your inquiry and reply within 24 hours.
+                                    Share your project requirements, target quantity, and any packaging or documentation needs. Custom peptide synthesis cost depends on the project scope and requested options.
+                                </p>
+                                <p className="custom-form-intro">
+                                    <Link to="/quality#batch-certificates">Browse the peptide COA library</Link> for examples of available documentation.
                                 </p>
 
                                 {!isSubmitted ? (

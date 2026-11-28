@@ -69,6 +69,7 @@ export async function onRequestPost({ request, env }) {
             {
                 sub: 'admin',
                 isAdmin: true,
+                tokenType: 'admin',
                 isSuperAdmin,
                 role: isSuperAdmin ? 'super_admin' : 'admin',
             },

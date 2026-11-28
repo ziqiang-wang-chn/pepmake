@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
 
 const AGE_KEY = 'pepmake_age_verified';
@@ -17,6 +17,54 @@ export default function AgeGate() {
         catch { return 'show'; }
     });
     const [under21, setUnder21] = useState(false);
+    const dialogRef = useRef(null);
+
+    // Keyboard containment: a modal gate must own focus. Move focus into the
+    // first action, keep Tab cycling inside the panel, and lock page scroll so
+    // keyboard and screen-reader users cannot wander into the covered page.
+    useEffect(() => {
+        if (status !== 'show') return;
+        const node = dialogRef.current;
+        if (!node) return;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const focusables = () => Array.from(node.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+            .filter((el) => !el.disabled && el.getClientRects().length > 0);
+        // The overlay mounts before the prerender guard clears, so the first paint
+        // can still report zero client rects for the buttons and silently swallow
+        // focus(). Retry across a few frames instead of giving up on frame one.
+        let focusTimer = 0;
+        let attempts = 0;
+        const grabFocus = () => {
+            const target = focusables()[0];
+            if (target) {
+                target.focus();
+                if (document.activeElement === target) return;
+            }
+            if (attempts++ < 6) focusTimer = window.setTimeout(grabFocus, 50);
+        };
+        grabFocus();
+        const onKeyDown = (event) => {
+            if (event.key !== 'Tab') return;
+            const list = focusables();
+            if (!list.length) return;
+            const first = list[0];
+            const last = list[list.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+        node.addEventListener('keydown', onKeyDown);
+        return () => {
+            window.clearTimeout(focusTimer);
+            node.removeEventListener('keydown', onKeyDown);
+            document.body.style.overflow = prevOverflow;
+        };
+    }, [status]);
 
     // Prerendered snapshots ship with a guard attribute that hides #root until the
     // age-gate decision renders. Clear it once we mount so verified users see the
@@ -42,7 +90,7 @@ export default function AgeGate() {
             backgroundColor: 'rgba(8, 12, 20, 0.78)', backdropFilter: 'blur(6px)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
         }}>
-            <div role="dialog" aria-modal="true" aria-labelledby="agegate-title" style={{
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="agegate-title" style={{
                 background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
                 borderRadius: 'var(--border-radius-lg)', maxWidth: '420px', width: '100%',
                 maxHeight: 'min(92vh, 640px)', overflowY: 'auto',

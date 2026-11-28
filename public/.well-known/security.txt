@@ -1,0 +1,6 @@
+Contact: mailto:support@pepmake.com
+Contact: https://pepmake.com/contact
+Expires: 2027-11-28T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://pepmake.com/.well-known/security.txt
+Policy: https://pepmake.com/terms

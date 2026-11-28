@@ -82,6 +82,19 @@ export async function onRequest(context) {
         });
     }
 
+    // There is no standalone cart page (the cart is a drawer). This redirect lives
+    // here, not only in public/_redirects, because _redirects is evaluated after
+    // Functions middleware — which used to 404 /cart before the redirect ran.
+    if (url.pathname === '/cart' || url.pathname === '/cart/') {
+        return new Response(null, {
+            status: 301,
+            headers: {
+                Location: `https://${url.host}/products${url.search}`,
+                'Cache-Control': 'public, max-age=86400',
+            },
+        });
+    }
+
     // Serve prerendered HTML snapshots at their original URLs (no redirects).
     // Direct access to the /prerender/ tree is blocked to prevent duplicate indexing.
     if (url.pathname.startsWith('/prerender/')) {
@@ -133,11 +146,16 @@ export async function onRequest(context) {
         if (top) KNOWN_TOP.push(top);
     }
     const ASSET_PREFIX = ['/assets/','/images/','/fonts/','/r2/','/research/','/chejian/','/prerender/'];
-    const STATIC_FILES = ['/robots.txt','/sitemap.xml','/llms.txt','/favicon.svg','/favicon.ico','/index.html','/297eaa4c76b3442980a4d0740b132c61.txt','/price.pdf','/pepdoc.pdf','/wholesale.pdf'];
+    const STATIC_FILES = ['/robots.txt','/sitemap.xml','/llms.txt','/favicon.svg','/favicon.ico','/index.html','/297eaa4c76b3442980a4d0740b132c61.txt','/price.pdf','/pepdoc.pdf','/wholesale.pdf',
+        // PWA / icon / security metadata served from public/ at the site root.
+        '/apple-touch-icon.png','/favicon-32.png','/icon-192.png','/icon-512.png','/site.webmanifest','/.well-known/security.txt'];
     if (!url.pathname.startsWith('/api/')) {
         const seg = url.pathname.replace(/^\//, '').split('/');
         let known = seg[0];
-        const isAsset = ASSET_PREFIX.some(p => url.pathname.startsWith(p)) || STATIC_FILES.includes(url.pathname) || url.pathname.endsWith('.pdf');
+        // .pdf used to be exempted wholesale, which let any unknown /foo.pdf fall
+        // through to the SPA shell. Real PDFs live in STATIC_FILES or under an
+        // ASSET_PREFIX directory, so an unknown top-level name now 404s.
+        const isAsset = ASSET_PREFIX.some(p => url.pathname.startsWith(p)) || STATIC_FILES.includes(url.pathname);
         if (!isAsset && known && !KNOWN_TOP.includes(known)) {
             return notFoundPage(context.request);
         }
@@ -167,6 +185,17 @@ export async function onRequest(context) {
     // numbers for long: 60s caps the mismatch window a repricing can create.
     const SNAPSHOT_TTL = 60;
     const edgeCache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
+    // A usable snapshot is a fully rendered document: a non-empty <title> plus the
+    // prerender marker that scripts/prerender.cjs stamps on the head nodes. Anything
+    // else (the bare SPA shell, a truncated write) must never be served under a real
+    // URL nor cached there — that is how /category/* once answered 200 with a 3.6 KB
+    // page that had no title, no H1 and no content.
+    const SNAPSHOT_CACHE_VERSION = 2;
+    const looksLikeSnapshot = (html) => typeof html === 'string'
+        && html.length > 4096
+        && /<title[^>]*>\s*\S/i.test(html)
+        && html.includes('data-pepmake-snapshot');
+
     const servePage = async (allowSnapshot = true) => {
         // Serve prerendered snapshots to every client: browsers get instant first
         // paint from the static HTML, then React mounts over it. The snapshot embeds
@@ -175,19 +204,25 @@ export async function onRequest(context) {
         if (allowSnapshot && !bypassSnapshot && PRERENDER_ROUTES.has(routeKey) && context.env.ASSETS) {
             const assetPath = routeKey === '/' ? '/prerender/index.html' : `/prerender/${routeKey}.html`;
             const assetUrl = `https://${url.host}${assetPath}`;
-            const cacheKey = new Request(`${assetUrl}?build=${PRERENDER_BUILD}`, { method: 'GET' });
+            // v= keeps entries written before this validation out of the read path.
+            const cacheKey = new Request(`${assetUrl}?build=${PRERENDER_BUILD}&v=${SNAPSHOT_CACHE_VERSION}`, { method: 'GET' });
 
             if (edgeCache && context.request.method === 'GET') {
                 try {
                     const hit = await edgeCache.match(cacheKey);
                     if (hit) {
-                        // Re-apply browser-side policy: the cached copy is stored with a
-                        // long TTL so the Cache API keeps it, but browsers must revalidate.
-                        const headers = new Headers(hit.headers);
-                        headers.set('Cache-Control', `public, max-age=0, s-maxage=${SNAPSHOT_TTL}, stale-while-revalidate=86400`);
-                        headers.set('X-PM-Cache', 'HIT');
-                        applyDocumentHeaders(headers);
-                        return new Response(hit.body, { status: hit.status, headers });
+                        const cachedHtml = await hit.text();
+                        if (looksLikeSnapshot(cachedHtml)) {
+                            // Re-apply browser-side policy: the cached copy is stored with a
+                            // long TTL so the Cache API keeps it, but browsers must revalidate.
+                            const headers = new Headers(hit.headers);
+                            headers.set('Cache-Control', `public, max-age=0, s-maxage=${SNAPSHOT_TTL}, stale-while-revalidate=86400`);
+                            headers.set('X-PM-Cache', 'HIT');
+                            applyDocumentHeaders(headers);
+                            return new Response(cachedHtml, { status: 200, headers });
+                        }
+                        console.error(`[PRERENDER] cached snapshot for ${routeKey} is not a rendered page; evicting`);
+                        void edgeCache.delete(cacheKey).catch(() => {});
                     }
                 } catch { /* cache read is best-effort */ }
             }
@@ -195,6 +230,11 @@ export async function onRequest(context) {
             try {
                 const asset = await context.env.ASSETS.fetch(new Request(assetUrl));
                 if (asset.ok) {
+                    const html = await asset.text();
+                    if (!looksLikeSnapshot(html)) {
+                        console.error(`[PRERENDER] snapshot for ${routeKey} is not a rendered page; serving the live shell`);
+                        return context.next();
+                    }
                     const documentHeaders = applyDocumentHeaders(new Headers({
                         'Content-Type': 'text/html; charset=utf-8',
                         'X-Content-Type-Options': 'nosniff',
@@ -204,7 +244,7 @@ export async function onRequest(context) {
                         'Cache-Control': `public, max-age=0, s-maxage=${SNAPSHOT_TTL}, stale-while-revalidate=86400`,
                         'X-PM-Cache': edgeCache ? 'MISS' : 'OFF',
                     }));
-                    const snapshot = new Response(asset.body, {
+                    const snapshot = new Response(html, {
                         status: 200,
                         headers: documentHeaders,
                     });
@@ -337,7 +377,11 @@ export async function onRequest(context) {
     // .js/.css that returns index.html would be cached under the asset URL and
     // break the bundle; browsers also get HTML where they expect binary data.
     const ASSET_LIKE = /^\/(?:assets|images|fonts|r2|research|chejian)\/[^\s]+\.(?:js|mjs|css|woff2?|webp|avif|png|jpe?g|svg|ico|pdf)$/i;
-    if (ASSET_LIKE.test(url.pathname) && response.status === 200
+    const ASSET_LIKE_KEYED = /^\/r2\/[^\s]+$/i;
+    // Any asset-shaped path, plus every /r2/ key (objects are never extension-less
+    // pages), must not answer 200 with the SPA shell.
+    if ((ASSET_LIKE.test(url.pathname) || ASSET_LIKE_KEYED.test(url.pathname))
+        && response.status === 200
         && (response.headers.get('Content-Type') || '').includes('text/html')) {
         return new Response('Not Found', {
             status: 404,

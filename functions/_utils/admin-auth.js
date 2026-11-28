@@ -21,7 +21,12 @@ export async function authenticateAdmin(request, env) {
     }
 
     const payload = await verifyToken(token, adminJwtSecret);
-    if (!payload || !payload.isAdmin) {
+    // tokenType separates the admin realm from the customer realm. Both realms can
+    // end up signing with JWT_SECRET when ADMIN_JWT_SECRET is not configured, so the
+    // isAdmin flag alone would let any token minted with the same secret (e.g. a
+    // customer session) be replayed against /api/admin/*.
+    // Strict: tokens issued before this claim existed simply re-login (24h TTL).
+    if (!payload || !payload.isAdmin || payload.tokenType !== 'admin') {
         return { authenticated: false, error: 'Invalid or expired admin token.' };
     }
 

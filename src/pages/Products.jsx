@@ -239,6 +239,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         const priceValidUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
         const imageUrl = detailImage && new URL(detailImage, pageUrl).href;
         const specCoa = coaForPack(productDetails, activeSpec?.qty);
+        const batchDocsTitle = activeProduct.id === 'DS' ? 'DSIP COA & Lot Documentation' : t('products.batchDocs');
         const qaSubject = encodeURIComponent(`Lot documentation request for ${activeProduct.name} (${activeProduct.id})`);
         const qaBody = encodeURIComponent(`Hello PEPMAKE QA,\r\n\r\nPlease confirm the available documentation for this product.\r\n\r\nProduct: ${activeProduct.name} (${activeProduct.id})\r\nPack: ${activeSpec?.qty || '[enter pack]'}\r\nLot number, if known: [enter lot]\r\n`);
 
@@ -425,7 +426,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                     <p className="detail-photo-unavailable">{t('products.noPhoto')}</p>
                                 )}
                                 <div id="batch-documentation" className="detail-batch-documentation">
-                                    <h2>{t('products.batchDocs')}</h2>
+                                    <h2>{batchDocsTitle}</h2>
                                     {specCoa && (
                                         <p>
                                             <a href={specCoa.url} target="_blank" rel="noopener noreferrer">{pdfLinkLabel}</a>
@@ -492,6 +493,11 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                     <span className="page-eyebrow">{t('products.catalogEyebrow')}</span>
                     <h1 className="page-title">{t('products.catalogH1')}</h1>
                     <p className="page-subtitle">{t('products.catalogDesc')}</p>
+                    <p>
+                        <Link to="/quality#batch-certificates">Search the Peptide COA Library</Link>
+                        {' · '}
+                        <Link to="/custom#bulk-procurement">Ask About Bulk Procurement</Link>
+                    </p>
                 </div>
             </section>
 

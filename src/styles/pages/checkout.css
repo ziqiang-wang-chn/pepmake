@@ -5,6 +5,10 @@
 /* Checkout Page Section */
 .checkout-page-section {
     padding: 64px 0;
+    /* Fill the viewport from the first paint: the section is tall, so without this
+       the footer sits at the fold and is pushed out when the quote panel renders
+       (layout shift ~0.085). */
+    min-height: 100vh;
 }
 
 /* Checkout Modal Content */

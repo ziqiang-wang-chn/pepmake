@@ -1,3 +1,4 @@
+import { quoteShipping } from './shipping.js';
 import { jsonResponse, errorResponse } from './response.js';
 import {
     validateEmail, validatePhone, validateName,
@@ -10,6 +11,8 @@ import { createOxaPayment } from './oxapay.js';
 import { sendEmail, orderCreatedEmail, sendStaffNotification, staffNewOrderNotifyHtml } from './email.js';
 import { ensurePaymentCartSchema } from './schema.js';
 import { getNumber } from './site-config.js';
+import { generateOrderNumber } from './order-number.js';
+import { checkRateLimit } from './rate-limit.js';
 
 function dollars(cents) {
     return Number((cents / 100).toFixed(2));
@@ -62,32 +65,6 @@ async function getPromotion(env, promoCode, customerEmail) {
         isCustom: false,
         isSelfReferral: String(partner.email || '').toLowerCase() === customerEmail,
     };
-}
-
-async function calculateShippingCents(env, country, weight) {
-    let rule = await env.DB.prepare(`
-        SELECT base_weight, base_price, extra_weight_unit, extra_price
-        FROM shipping_rates WHERE country_code = ? AND is_active = 1 LIMIT 1
-    `).bind(country).first();
-    if (!rule) {
-        rule = await env.DB.prepare(`
-            SELECT base_weight, base_price, extra_weight_unit, extra_price
-            FROM shipping_rates WHERE country_code = 'DEFAULT' AND is_active = 1 LIMIT 1
-        `).first();
-    }
-    if (!rule) {
-        const usFallback = await getNumber(env, 'US_FALLBACK_SHIPPING_CENTS');
-        const intlFallback = await getNumber(env, 'INTL_FALLBACK_SHIPPING_CENTS');
-        return country === 'US' ? (Number.isFinite(usFallback) ? usFallback : 4800) : (Number.isFinite(intlFallback) ? intlFallback : 7000);
-    }
-
-    let fee = Number(rule.base_price);
-    if (weight > Number(rule.base_weight)) {
-        const unit = Number(rule.extra_weight_unit);
-        if (unit <= 0) throw new Error('Invalid shipping rate unit.');
-        fee += Math.ceil((weight - Number(rule.base_weight)) / unit) * Number(rule.extra_price);
-    }
-    return Math.round(fee * 100);
 }
 
 async function authenticateCreditPartner(request, env) {
@@ -170,6 +147,17 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
     const { request, env } = context;
     try {
         if (!isSameOriginRequest(request)) return errorResponse('Invalid request origin.', 403);
+        // Unauthenticated POST that creates orders and triggers payment links and
+        // emails: without a cap a script can flood the orders table and the mail
+        // provider. Renewals (requestedOrderNumber set) are exempt so a customer
+        // retrying a payment link is never locked out.
+        if (!requestedOrderNumber) {
+            const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+            const allowed = await checkRateLimit(env, 'checkout-submit', ip, 8, 600);
+            if (!allowed) {
+                return errorResponse('Too many checkout attempts. Please wait a few minutes and try again.', 429);
+            }
+        }
         await ensurePaymentCartSchema(env);
         const body = await request.json();
         const session = await getCartSession(request, env);
@@ -216,7 +204,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         const discountCents = Math.round(baseSubtotalCents * promo.discountRate);
         const subtotalCents = baseSubtotalCents - discountCents;
         const totalWeight = Number(cartItems.reduce((sum, item) => sum + item.unitWeight * item.quantity, 0).toFixed(2));
-        const shippingCents = await calculateShippingCents(env, country.value, totalWeight);
+        const shippingCents = (await quoteShipping(env, country.value, totalWeight)).cents;
         const beforeCreditCents = subtotalCents + shippingCents;
         const commissionCents = promo.isSelfReferral ? 0 : Math.round(subtotalCents * promo.commissionRate);
 
@@ -226,7 +214,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             if (!creditPartnerId) return appendCartCookie(errorResponse('Partner authentication is required to use credit.', 401), session.setCookie);
         }
 
-        const orderNumber = activeOrder?.order_number || `PM-${generateUUID().slice(0, 12).toUpperCase()}`;
+        const orderNumber = activeOrder?.order_number || generateOrderNumber(generateUUID());
         if (!activeOrder) {
             await env.DB.prepare(`
                 INSERT OR IGNORE INTO orders (

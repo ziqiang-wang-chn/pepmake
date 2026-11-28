@@ -34,8 +34,24 @@
 /images/proof/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
-# Direct PDF files (price.pdf, pepdoc.pdf, wholesale.pdf)
-/*.pdf
+# Direct PDF files (price.pdf, pepdoc.pdf, wholesale.pdf) — listed explicitly:
+# a wildcard rule also stamps "application/pdf" on SPA-shell responses for
+# nonexistent *.pdf URLs, which made soft-404s look like real PDFs.
+/price.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self' https://pepmake.com
+  Access-Control-Allow-Origin: https://pepmake.com
+  Cache-Control: public, max-age=86400, must-revalidate
+/pepdoc.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self' https://pepmake.com
+  Access-Control-Allow-Origin: https://pepmake.com
+  Cache-Control: public, max-age=86400, must-revalidate
+/wholesale.pdf
   Content-Type: application/pdf
   Content-Disposition: inline
   X-Frame-Options: SAMEORIGIN

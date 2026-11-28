@@ -150,7 +150,6 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                 <meta property="og:title" content={t('seo.homeTitle')} />
                 <meta name="twitter:title" content={t('seo.homeTitle')} />
                 <meta name="description" content={t('home.heroSubtitle')} />
-                <meta name="keywords" content="peptides, BPC-157, TB-500, Semaglutide, Tirzepatide, custom peptide synthesis, research peptides, HPLC verified" />
             </Helmet>
             {/* Hero Section */}
             <section className="hero">
@@ -172,6 +171,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             <div className="hero-actions">
                                 <Link to={localized("/products")} className="btn btn-primary">{t('home.heroCta1')}</Link>
                                 <Link to={localized("/custom")} className="btn btn-secondary">{t('home.heroCta2')}</Link>
+                                <Link to={localized("/quality#batch-certificates")} className="btn btn-secondary">{t('home.heroCoa')}</Link>
                             </div>
                             <div className="hero-features">
                                 <div className="hero-feature-item">
@@ -387,7 +387,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         <p>{t('home.inquiryDesc')}</p>
                     </div>
                     <div className="home-section-links">
-                        <Link className="btn btn-primary" to={localized('/custom')}>{t('home.inquiryQuote')}</Link>
+                        <Link className="btn btn-primary" to={localized('/custom#custom-quote')}>{t('home.inquiryQuote')}</Link>
                         <Link to={localized('/contact?tab=partner')}>{t('home.inquiryPartner')}</Link>
                     </div>
                 </div>

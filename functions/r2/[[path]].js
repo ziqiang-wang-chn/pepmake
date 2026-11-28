@@ -70,7 +70,11 @@ export async function onRequestGet({ request, params, env }) {
             const url = new URL(request.url);
             const staticAssetUrl = new URL(`/${key}`, url.origin);
             const staticAssetResponse = await env.ASSETS.fetch(new Request(staticAssetUrl, request));
-            if (staticAssetResponse.status === 200) {
+            // Only serve a real file. Pages answers unmatched paths with the SPA
+            // shell (index.html, status 200), which would turn a missing R2 object
+            // into a fake 200 HTML page instead of a 404.
+            const assetType = staticAssetResponse.headers.get('Content-Type') || '';
+            if (staticAssetResponse.status === 200 && !assetType.includes('text/html')) {
                 return staticAssetResponse;
             }
         } catch (err) {

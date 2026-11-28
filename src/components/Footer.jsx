@@ -33,7 +33,7 @@ export default function Footer() {
                         <ul className="footer-nav-list">
                             <li><Link to={p('/products')} className="footer-nav-link">{t('category.breadcrumbProducts')}</Link></li>
                             <li><Link to={p('/custom')} className="footer-nav-link">{t('custom.h1')}</Link></li>
-                            <li><Link to={p('/custom')} className="footer-nav-link">{t('footer.bulk')}</Link></li>
+                            <li><Link to={p('/custom#bulk-procurement')} className="footer-nav-link">{t('footer.bulk')}</Link></li>
                         </ul>
                     </div>
 

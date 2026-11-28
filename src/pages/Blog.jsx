@@ -1,3 +1,4 @@
+import { articleSchema, articleBreadcrumbs } from '../lib/articleSchema.js';
 import { PressMarquee } from '../components/PressMarquee';
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -378,30 +379,7 @@ export default function Blog() {
                 document.head.appendChild(scriptJsonLd);
             }
 
-            const schemaData = {
-                '@context': 'https://schema.org',
-                '@type': 'BlogPosting',
-                'inLanguage': 'en',
-                'mainEntityOfPage': 'https://pepmake.com' + blogPath + '/' + encodeURIComponent(activeArticle.slug),
-                'headline': activeArticle.title,
-                'description': activeArticle.excerpt,
-                'image': [activeArticle.image],
-                'datePublished': activeArticle.publishedAt,
-                'author': {
-                    '@type': 'Person',
-                    'name': activeArticle.author,
-                    'jobTitle': activeArticle.authorRole
-                },
-                'publisher': {
-                    '@id': 'https://pepmake.com/#organization',
-                    '@type': 'Organization',
-                    'name': 'PEPMAKE',
-                    'logo': {
-                        '@type': 'ImageObject',
-                        'url': 'https://pepmake.com/r2/favicon.svg'
-                    }
-                }
-            };
+            const schemaData = articleSchema(activeArticle, blogPath);
 
             scriptJsonLd.textContent = JSON.stringify(schemaData);
 
@@ -413,15 +391,7 @@ export default function Blog() {
                 breadcrumbScript.type = 'application/ld+json';
                 document.head.appendChild(breadcrumbScript);
             }
-            breadcrumbScript.textContent = JSON.stringify({
-                '@context': 'https://schema.org',
-                '@type': 'BreadcrumbList',
-                'itemListElement': [
-                    { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://pepmake.com/' },
-                    { '@type': 'ListItem', 'position': 2, 'name': t('blog.listTitle'), 'item': 'https://pepmake.com' + blogPath },
-                    { '@type': 'ListItem', 'position': 3, 'name': activeArticle.title, 'item': 'https://pepmake.com' + blogPath + '/' + encodeURIComponent(activeArticle.slug) }
-                ]
-            });
+            breadcrumbScript.textContent = JSON.stringify(articleBreadcrumbs(activeArticle, t('blog.listTitle'), blogPath));
 
             // FAQPage schema for generative engine optimization (GEO)
             let faqScript = document.getElementById('jsonld-faq-schema');

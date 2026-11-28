@@ -132,6 +132,15 @@
    2. Batch COA certificates - search, library, PDF viewer
    -------------------------------------------------------------------------- */
 
+#batch-certificates,
+#production-process {
+    scroll-margin-top: 100px;
+}
+
+.coa-lookup-intro {
+    margin-bottom: 16px;
+}
+
 .coa-showcase-section .unified-search-wrapper {
     margin-bottom: 28px;
 }

@@ -22,6 +22,7 @@ function toCartItem(row) {
         spec: row.specification,
         price: Number(row.price),
         qty: Number(row.quantity),
+        unitWeight: Number(row.unit_weight || 0.12),
         abbreviation: row.abbreviation || '',
         chemical: '',
         image: `/r2/product/${row.product_id}.webp`,
@@ -38,7 +39,7 @@ export async function loadCart(env, sessionId) {
 
     const itemResult = await env.DB.prepare(`
         SELECT ci.spec_id, ci.quantity, ps.product_id, ps.specification, ps.price,
-               p.name AS product_name, p.abbreviation
+               ps.unit_weight, p.name AS product_name, p.abbreviation
         FROM cart_items ci
         JOIN product_specs ps ON ps.id = ci.spec_id
         JOIN products p ON p.id = ps.product_id

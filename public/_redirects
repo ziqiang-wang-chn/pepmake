@@ -8,6 +8,12 @@
 # Compliance rewrite: old injection/dosing manual -> laboratory protocol
 /blog/peptide-injection-safety-manual /blog/peptide-reconstitution-handling-protocol 301
 
+# No standalone cart page exists: the cart is a drawer. Send stale links to the catalogue.
+/cart /products 301
+
+# Browsers still probe /favicon.ico; serve the PNG icon instead of the HTML shell.
+/favicon.ico /favicon-32.png 302
+
 # Product slug aliases: short SKU ids must not compete with the canonical slug
 /products/rt /products/retatrutide 301
 

@@ -1,6 +1,6 @@
 import ProductionProcess from '../components/ProductionProcess';
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
 import CONTACT_CONFIG from '../config/contactConfig';
@@ -58,61 +58,16 @@ export default function Quality() {
                 <title>{t('quality.title')}</title>
                 <meta name="description" content={t('quality.desc')} />
             </Helmet>
-            {/* 1. CERTIFIED FACTORY & LABORATORY TOUR */}
             <section className="page-hero">
                 <div className="section-container">
                     <span className="page-eyebrow">
                         <span className="eyebrow-num">01</span>
-                        Facility &amp; Quality Evidence
+                        Certificates &amp; Quality Documentation
                     </span>
                     <h1 className="page-title">{t('quality.h1')}</h1>
                     <p className="page-subtitle">
-                        Take a 100% transparent look inside our automated Fmoc solid-phase synthesis line, HPLC/MS analytical release testing lab, aseptic cleanroom packaging, and cold-chain dispatch center.
+                        {t('quality.desc')}
                     </p>
-                </div>
-            </section>
-
-            <ProductionProcess />
-
-            {/* 1b. FACILITY & LABORATORY VIDEO TOUR */}
-            <section className="section-y facility-videos-section">
-                <div className="section-container">
-                    <div className="video-grid">
-                        {CONTACT_CONFIG.factoryVideos.map((video, idx) => {
-                            const isPlaying = playingVideoId === video.id;
-                            const youtubeThumbnail = video.poster;
-
-                            return (
-                                <div key={video.id} className="card video-card">
-                                    {isPlaying ? (
-                                        <div className="video-frame">
-                                            <iframe
-                                                className="video-embed"
-                                                src={'https://www.youtube.com/embed/' + video.youtubeId + '?autoplay=1&rel=0'}
-                                                title={'PEPMAKE Factory Video ' + (idx + 1)}
-                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                                allowFullScreen
-                                            />
-                                            <button type="button" className="video-close" onClick={() => setPlayingVideoId(null)}>
-                                                Close
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            className="video-cover"
-                                            onClick={() => setPlayingVideoId(video.id)}
-                                            aria-label={'Play PEPMAKE factory video ' + (idx + 1)}
-                                        >
-                                            <img src={youtubeThumbnail} alt={'Video ' + (idx + 1)} />
-                                            <span className="video-play" aria-hidden="true">&#9654;</span>
-                                            <span className="video-num">Video #{idx + 1}</span>
-                                        </button>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
                 </div>
             </section>
 
@@ -120,6 +75,11 @@ export default function Quality() {
             <section id="batch-certificates" className="coa-showcase-section section-y">
                 <div className="section-container">
 
+                    <h2>{t('quality.lookupTitle')}</h2>
+                    <p className="coa-lookup-intro">
+                        {t('quality.lookupIntro')}{' '}
+                        <Link to="/products">Browse the research peptide catalog</Link>.
+                    </p>
                     <div className="unified-search-wrapper">
                         <input
                             type="text"
@@ -184,7 +144,7 @@ export default function Quality() {
                                     <div className="coa-viewer-head">
                                         <div>
                                             <h3 className="coa-viewer-title">{activeCoa?.name || 'COA'}</h3>
-                                            <span className="coa-viewer-sub">Batch-verified analytical certificate</span>
+                                            <span className="coa-viewer-sub">Certificate of analysis (PDF)</span>
                                         </div>
                                         <a href={activePdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
                                             Download PDF
@@ -219,6 +179,50 @@ export default function Quality() {
                             )}
                         </div>
 
+                    </div>
+                </div>
+            </section>
+
+            <ProductionProcess />
+
+            {/* 1b. FACILITY & LABORATORY VIDEO TOUR */}
+            <section className="section-y facility-videos-section">
+                <div className="section-container">
+                    <div className="video-grid">
+                        {CONTACT_CONFIG.factoryVideos.map((video, idx) => {
+                            const isPlaying = playingVideoId === video.id;
+                            const youtubeThumbnail = video.poster;
+
+                            return (
+                                <div key={video.id} className="card video-card">
+                                    {isPlaying ? (
+                                        <div className="video-frame">
+                                            <iframe
+                                                className="video-embed"
+                                                src={'https://www.youtube.com/embed/' + video.youtubeId + '?autoplay=1&rel=0'}
+                                                title={'PEPMAKE Factory Video ' + (idx + 1)}
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                allowFullScreen
+                                            />
+                                            <button type="button" className="video-close" onClick={() => setPlayingVideoId(null)}>
+                                                Close
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            className="video-cover"
+                                            onClick={() => setPlayingVideoId(video.id)}
+                                            aria-label={'Play PEPMAKE factory video ' + (idx + 1)}
+                                        >
+                                            <img src={youtubeThumbnail} alt={'Video ' + (idx + 1)} />
+                                            <span className="video-play" aria-hidden="true">&#9654;</span>
+                                            <span className="video-num">Video #{idx + 1}</span>
+                                        </button>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </section>

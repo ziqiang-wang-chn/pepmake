@@ -5,6 +5,7 @@ import { getConfig, getSiteUrl } from '../../_utils/site-config.js';
 import { ensurePaymentCartSchema } from '../../_utils/schema.js';
 import { getNumber } from '../../_utils/site-config.js';
 import { loadCart, replaceCartItems } from '../../_utils/cart.js';
+import { isValidOrderNumber, normalizeOrderNumber } from '../../_utils/order-number.js';
 
 function dollars(cents) {
     return Number((cents / 100).toFixed(2)).toFixed(2);
@@ -57,10 +58,10 @@ export async function onRequestPost(context) {
         }
 
         const payload = parsePayload(rawBody);
-        const orderNumber = String(payload.orderId || payload.order_id || '').trim();
+        const orderNumber = normalizeOrderNumber(payload.orderId || payload.order_id);
         const trackId = String(payload.trackId || payload.track_id || payload.payment_id || '').trim();
         const status = String(payload.status || payload.payment_status || '').trim().toLowerCase();
-        if (!/^PM-[A-F0-9]{8,12}$/.test(orderNumber) || !trackId || !status) {
+        if (!isValidOrderNumber(orderNumber) || !trackId || !status) {
             return errorResponse('Invalid webhook payload.', 400);
         }
 

@@ -43,11 +43,12 @@ export default {
 
     // ---------- Home ----------
     'home.badge': 'RESEARCH-GRADE PEPTIDE SUPPLIER',
-    'home.heroTitle1': 'High-Purity Custom Peptide Synthesis',
-    'home.heroTitle2': '& Research Peptides (99%+ Purity)',
-    'home.heroSubtitle': 'Sourced from partner GMP manufacturers and verified by analytical HPLC & ESI-MS mass spectrometry. Custom sequences and catalog peptides.',
-    'home.heroCta1': 'Browse Peptides',
-    'home.heroCta2': 'Custom Synthesis',
+    'home.heroTitle1': 'PEPMAKE Research Peptides',
+    'home.heroTitle2': '& Custom Synthesis',
+    'home.heroSubtitle': 'Browse research peptides, request a custom synthesis quote, or find a certificate of analysis.',
+    'home.heroCta1': 'Browse the Research Peptide Catalog',
+    'home.heroCta2': 'Custom Peptide Synthesis',
+    'home.heroCoa': 'Search the COA Library',
     'home.heroStat1': 'HPLC & MS Verified',
     'home.heroStat2': 'GMP-Grade Partners',
     'home.heroStat3': 'Worldwide Shipping',
@@ -80,7 +81,7 @@ export default {
     'home.partnerViaPepmake': 'Inquiries routed via PEPMAKE',
 
     // ---------- Products ----------
-    'products.catalogTitle': 'Research Peptides and Laboratory Supplies | PEPMAKE',
+    'products.catalogTitle': 'Research Peptide Catalog | PEPMAKE',
     'products.catalogDesc': 'Compare research peptides, blends and laboratory supplies by catalog code, pack size and box price. Product pages list available sample reports and provide a contact for lot documentation.',
     'products.catalogH1': 'Research Peptide Catalog',
     'products.searchPlaceholder': 'Search by peptide name, abbreviation, chemical, or tag (e.g. BPC-157, RET, SEMA, Epitalon)...',
@@ -150,9 +151,11 @@ export default {
     'faq.tabCompliance': 'Compliance',
 
     // ---------- Quality / About / Contact / Custom ----------
-    'quality.title': 'Certificate of Analysis (COA) Portal | PEPMAKE — Batch-Verified Purity',
-    'quality.desc': 'Verify peptide batch purity with our COA portal. HPLC chromatograms, ESI-MS data, and full analytical release documentation for every batch.',
-    'quality.h1': 'Quality Control & COA Verification',
+    'quality.title': 'Peptide COA Library & Batch Documentation | PEPMAKE',
+    'quality.desc': 'Search PEPMAKE’s peptide COA library by certificate title and find out how to request documentation for the specific lot you’re reviewing.',
+    'quality.h1': 'Peptide COA Library & Batch Documentation',
+    'quality.lookupTitle': 'Peptide COA Lookup',
+    'quality.lookupIntro': 'Search by certificate title. Check the product, pack size and lot on the certificate before using it for verification. For current-lot documentation, open the product page and use its lot documentation contact.',
     'about.h1': 'About Our Laboratory',
     'about.title': 'About Us | PEPMAKE — Premium Peptide Quality & Research Standards',
     'about.desc': 'PEPMAKE is a research peptide trading company sourcing from partner GMP manufacturers, with HPLC & MS verification and worldwide logistics.',
@@ -179,10 +182,10 @@ export default {
     'contact.partnerSuccess': 'Request received. Our team will connect you with the regional partner after review.',
     'contact.partnerError': 'Failed to submit the request. Please try again.',
     'contact.atLeastOneContact': 'Please provide your WhatsApp or Telegram number.',
-    'custom.title': 'Custom Peptide Synthesis Service | PEPMAKE — GMP-Grade, HPLC Verified',
-    'custom.desc': 'Custom peptide synthesis from milligram to kilogram scale, produced with our partner GMP manufacturers. HPLC purification, MS verification — COA available on request.',
+    'custom.title': 'Custom Peptide Synthesis Services & Quotes | PEPMAKE',
+    'custom.desc': 'Request a custom peptide synthesis quote and tell PEPMAKE about your research project, documentation and packaging needs.',
     'custom.h1': 'Custom Peptide Synthesis',
-    'custom.cta': 'Request a Quote',
+    'custom.cta': 'Request a Custom Synthesis Quote',
 
     // ---------- Checkout ----------
     'checkout.title': 'Secure Checkout | PEPMAKE — Complete Your Peptide Order',
@@ -721,7 +724,7 @@ export default {
     'blog.ctaButton': 'View Product Catalog',
 
     // ---------- SEO titles (page <title>, kept separate from on-page headings) ----------
-    'seo.homeTitle': 'PEPMAKE | Premium Peptides & Custom Synthesis — Research-Grade Quality',
+    'seo.homeTitle': 'PEPMAKE | Research Peptides, Custom Synthesis & COAs',
     'seo.faqTitle': 'FAQ — Research Peptides, Shipping, Quality & Ordering | PEPMAKE',
     'seo.checkoutTitle': 'Secure Checkout | PEPMAKE — Complete Your Peptide Order',
     'seo.faqDesc': 'Find answers to common questions about research peptides — purity testing, shipping, custom synthesis, payment methods, storage protocols, compliance, and more.',

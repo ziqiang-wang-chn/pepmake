@@ -327,6 +327,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
     // Searchable dropdown state
     const [countrySearch, setCountrySearch] = useState('');
+    const [countryOption, setCountryOption] = useState(-1);
     const [selectedCountry, setSelectedCountry] = useState(null);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
@@ -354,17 +355,23 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         const discountAmt = appliedPromo ? cartTotalPrice * appliedPromo.discountRate : 0;
         const subtotal = Math.max(0, cartTotalPrice - discountAmt);
 
-        fetch(`/api/shipping/rates?country=${encodeURIComponent(countryCode)}&subtotal=${subtotal}&weight=${totalWeight}`)
+        const controller = new AbortController();
+        setShippingInfo(null);
+        fetch(`/api/shipping/rates?country=${encodeURIComponent(countryCode)}&subtotal=${subtotal}&weight=${totalWeight.toFixed(2)}`, { signal: controller.signal })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    setShippingInfo(data);
+                    if (!controller.signal.aborted) setShippingInfo(data);
                 }
             })
-            .catch(err => console.error("Error loading shipping rates:", err));
+            .catch(err => {
+                if (!controller.signal.aborted) console.error("Error loading shipping rates:", err);
+            });
+        return () => controller.abort();
     }, [selectedCountry, cartTotalPrice, totalWeight, appliedPromo]);
 
-    const shippingFee = shippingInfo ? shippingInfo.shippingFee : (selectedCountry ? 15.0 : null);
+    const shippingFee = shippingInfo?.countryCode === selectedCountry?.code
+        && shippingInfo?.weight === Number(totalWeight.toFixed(2)) ? shippingInfo.shippingFee : null;
 
     // Calculate discounts dynamically
     const discountAmount = appliedPromo ? cartTotalPrice * appliedPromo.discountRate : 0;
@@ -394,7 +401,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         if (selectedCountry && shippingInfo) {
             const feeMsg = shippingInfo.isFreeShipping 
                 ? `🎉 Free Shipping Applied for ${shippingInfo.rule.countryName}!`
-                : `Shipping calculated (${shippingInfo.rule.channelName}): $${shippingInfo.shippingFee.toFixed(2)}`;
+                : `Shipping calculated${shippingInfo.rule ? ` (${shippingInfo.rule.channelName})` : ''}: $${shippingInfo.shippingFee.toFixed(2)}`;
             showToast(feeMsg);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -671,6 +678,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         e.preventDefault();
         if (!selectedCountry) {
             showToast("Please select your shipping destination from the list!");
+            return;
+        }
+        if (shippingFee === null) {
+            showToast('Shipping is unavailable. Please select your destination again to refresh the quote.');
             return;
         }
         if (!ruoAccepted) {
@@ -1441,9 +1452,43 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                     role="combobox"
                                                     aria-expanded={isDropdownOpen}
                                                     aria-autocomplete="list"
+                                                    aria-controls={isDropdownOpen ? 'checkout-country-options' : undefined}
+                                                    aria-activedescendant={isDropdownOpen && filteredCountries[countryOption]
+                                                        ? 'checkout-country-option-' + filteredCountries[countryOption].code : undefined}
+                                                    onKeyDown={event => {
+                                                        if (event.key === 'Escape' && isDropdownOpen) {
+                                                            event.preventDefault();
+                                                            setIsDropdownOpen(false);
+                                                            setCountryOption(-1);
+                                                        } else if (event.key === 'Tab') {
+                                                            setIsDropdownOpen(false);
+                                                            setCountryOption(-1);
+                                                        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                                                            event.preventDefault();
+                                                            setIsDropdownOpen(true);
+                                                            if (!filteredCountries.length) return;
+                                                            const count = filteredCountries.length;
+                                                            const next = event.key === 'ArrowDown'
+                                                                ? (countryOption + 1) % count
+                                                                : countryOption <= 0 ? count - 1 : countryOption - 1;
+                                                            setCountryOption(next);
+                                                            requestAnimationFrame(() => {
+                                                                document.getElementById('checkout-country-option-' + filteredCountries[next].code)
+                                                                    ?.scrollIntoView({ block: 'nearest' });
+                                                            });
+                                                        } else if (event.key === 'Enter' && isDropdownOpen) {
+                                                            event.preventDefault();
+                                                            if (filteredCountries[countryOption]) {
+                                                                setSelectedCountry({ ...filteredCountries[countryOption] });
+                                                                setIsDropdownOpen(false);
+                                                                setCountryOption(-1);
+                                                            }
+                                                        }
+                                                    }}
                                                     value={isDropdownOpen ? countrySearch : (selectedCountry ? `${selectedCountry.flag || ''} ${selectedCountry.name.split(' (')[0]}` : '')}
                                                     onChange={(e) => {
                                                         setCountrySearch(e.target.value);
+                                                        setCountryOption(-1);
                                                         if (!isDropdownOpen) setIsDropdownOpen(true);
                                                     }}
                                                     onFocus={() => {
@@ -1471,6 +1516,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             {isDropdownOpen && (
                                                 <div 
                                                     className="country-dropdown-popup"
+                                                    id="checkout-country-options"
+                                                    role="listbox"
+                                                    aria-label={t('checkout.selectCountry')}
                                                     style={{
                                                         position: 'absolute',
                                                         top: '100%',
@@ -1491,24 +1539,27 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                             {t('checkout.noCountry')}
                                                         </div>
                                                     ) : (
-                                                        filteredCountries.map((c) => (
+                                                        filteredCountries.map((c, index) => (
                                                             <div 
                                                                 key={c.code}
+                                                                id={'checkout-country-option-' + c.code}
+                                                                onMouseDown={event => event.preventDefault()}
                                                                 onClick={() => {
-                                                                    setSelectedCountry(c);
+                                                                    setSelectedCountry({ ...c });
                                                                     setIsDropdownOpen(false);
+                                                                    setCountryOption(-1);
                                                                 }}
                                                                 style={{
                                                                     padding: '10px 14px',
                                                                     fontSize: '0.9rem',
                                                                     cursor: 'pointer',
                                                                     borderBottom: '1px solid var(--border-light)',
-                                                                    backgroundColor: selectedCountry?.code === c.code ? 'rgba(15, 118, 110, 0.08)' : 'transparent',
+                                                                    backgroundColor: selectedCountry?.code === c.code || countryOption === index ? 'rgba(15, 118, 110, 0.08)' : 'transparent',
                                                                     transition: 'background-color 0.2s'
                                                                 }}
                                                                 className="country-option"
-                                                                tabIndex={0}
                                                                 role="option"
+                                                                aria-selected={selectedCountry?.code === c.code}
                                                             >
                                                                 {c.name.split(' (')[0]} {c.zone === 'high-risk' && <span style={{ float: 'right', fontSize: '0.75rem', color: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>{t('checkout.stealth')}</span>}
                                                             </div>
@@ -1698,6 +1749,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         </span>
                                     )}
                                 </div>
+                                <p style={{ fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)', background: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-sm)', padding: '8px 10px', margin: '0 0 14px 0' }}>
+                                    Payment method: cryptocurrency via OxaPay — currently the only payment method offered at checkout. You will be redirected to the secure OxaPay page to choose BTC, ETH, USDT or another coin.
+                                </p>
 
                                 {/* Render items: Always show on desktop, Collapsible on Mobile */}
                                 {(!isMobile || isSummaryExpanded) && (
@@ -1743,7 +1797,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         <span>{t('checkout.totalWeight')}</span>
                                         <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{totalWeight.toFixed(2)} kg</span>
                                     </div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', minHeight: '44px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                                         <span>{t('checkout.estimatedShipping')}</span>
                                         {shippingFee !== null ? (
                                             <div style={{ textAlign: 'right' }}>
@@ -1752,13 +1806,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 </span>
                                                 {shippingInfo?.rule && (
                                                     <small style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem', marginTop: '2px' }}>
-                                                        {shippingInfo.rule.channelName} (${shippingInfo.rule.basePrice.toFixed(2)} / {shippingInfo.rule.baseWeight}kg + ${shippingInfo.rule.extraPrice.toFixed(2)} / {shippingInfo.rule.extraWeightUnit}kg)
+                                                        {shippingInfo.rule.channelName} · {totalWeight.toFixed(2)} kg
                                                     </small>
                                                 )}
                                             </div>
                                         ) : (
                                             <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'right', maxWidth: '200px' }}>
-                                                {t('checkout.selectCountryShipping')}
+                                                {selectedCountry ? 'Shipping quote pending or unavailable' : t('checkout.selectCountryShipping')}
                                             </span>
                                         )}
                                     </div>
@@ -1808,9 +1862,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px', borderTop: '1px dashed var(--border-light)', paddingTop: '16px' }}>
                                         <span>
                                             {t('checkout.totalPrice')}
-                                            {!selectedCountry && (
+                                            {shippingFee === null && (
                                                 <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, color: 'var(--text-secondary)' }}>
-                                                    excl. shipping — select a country to see the delivered total
+                                                    {selectedCountry ? 'excl. shipping — quote unavailable or loading' : 'excl. shipping — select a country to see the delivered total'}
                                                 </span>
                                             )}
                                         </span>
