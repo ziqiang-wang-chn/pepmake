@@ -1927,7 +1927,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         </div>
                                     )}
 
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px', borderTop: '1px dashed var(--border-light)', paddingTop: '16px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px', borderTop: '1px dashed var(--border-light)', paddingTop: '16px' }}>
                                         <span>
                                             {t('checkout.totalPrice')}
                                             {shippingFee === null && (
