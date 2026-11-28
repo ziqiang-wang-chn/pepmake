@@ -407,7 +407,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const discountedSubtotal = cartTotalPrice - discountAmount;
 
     const subtotalWithShipping = shippingFee !== null ? discountedSubtotal + shippingFee : discountedSubtotal;
-    const creditOffset = useCredit ? Math.min(partnerBalance, subtotalWithShipping) : 0;
+    // Commission is earned on goods only, so store credit can only offset goods:
+    // shipping is always paid by the customer.
+    const creditOffset = useCredit ? Math.min(partnerBalance, discountedSubtotal) : 0;
     const finalTotal = subtotalWithShipping - creditOffset;
 
     // Filter countries based on search term
@@ -1916,6 +1918,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             </div>
                                             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                                                 {useCredit ? t('checkout.creditRemovedCode') : t('checkout.creditFullPriceOnly')}
+                                            </div>
+                                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                                                {t('checkout.creditShippingNote')}
                                             </div>
                                         </div>
                                     )}

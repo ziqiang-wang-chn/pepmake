@@ -100,24 +100,35 @@ async function authenticateCreditPartner(request, env) {
     return authenticatePartnerSession(env, request);
 }
 
+async function availableCreditCents(env, partnerId) {
+    const row = await env.DB.prepare(`
+        SELECT MAX(0,
+            COALESCE((SELECT ROUND(SUM(partner_commission_amount) * 100) FROM orders
+                      WHERE partner_id = ? AND payment_status = 'Paid'), 0)
+            - COALESCE((SELECT ROUND(SUM(amount) * 100) FROM partner_deductions
+                        WHERE partner_id = ?), 0)
+        ) AS available
+    `).bind(partnerId, partnerId).first();
+    return Math.max(0, Math.round(Number(row?.available || 0)));
+}
+
 async function applyPartnerCredit(env, order, partnerId, requestedCents) {
     await env.DB.prepare(`DELETE FROM partner_deductions WHERE order_id = ?`).bind(order.order_number).run();
     if (!partnerId || requestedCents <= 0) return 0;
 
+    // Commission is earned on the goods subtotal, so credit can only spend on it:
+    // shipping is always the customer's own money. Clamp to what is actually
+    // available so a smaller balance still offsets partially instead of
+    // silently applying nothing.
+    const appliedCents = Math.min(requestedCents, await availableCreditCents(env, partnerId));
+    if (appliedCents <= 0) return 0;
+
     await env.DB.prepare(`
         INSERT INTO partner_deductions (partner_id, order_id, amount, method, status, created_at)
-        SELECT ?, ?, ?, 'Store Credit Offset', 'Applied', datetime('now')
-        WHERE ? <= (
-            SELECT MAX(0,
-                COALESCE((SELECT ROUND(SUM(partner_commission_amount) * 100) FROM orders
-                          WHERE partner_id = ? AND payment_status = 'Paid'), 0)
-                - COALESCE((SELECT ROUND(SUM(amount) * 100) FROM partner_deductions
-                            WHERE partner_id = ?), 0)
-            )
-        )
+        VALUES (?, ?, ?, 'Store Credit Offset', 'Applied', datetime('now'))
         ON CONFLICT(partner_id, order_id) DO UPDATE SET
             amount = excluded.amount, status = 'Applied', created_at = datetime('now')
-    `).bind(partnerId, order.order_number, dollars(requestedCents), requestedCents, partnerId, partnerId).run();
+    `).bind(partnerId, order.order_number, dollars(appliedCents)).run();
 
     const deduction = await env.DB.prepare(`
         SELECT amount FROM partner_deductions WHERE partner_id = ? AND order_id = ? LIMIT 1
@@ -319,7 +330,9 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         // not here: incrementing at creation let abandoned or failed checkouts burn the quota.
         await env.DB.batch(statements);
 
-        const requestedCreditCents = body.useCredit ? beforeCreditCents : 0;
+        // Credit can only offset the goods subtotal; shipping stays payable so
+        // partner commission never pays for logistics it was never charged on.
+        const requestedCreditCents = body.useCredit ? subtotalCents : 0;
         const appliedCreditCents = await applyPartnerCredit(env, order, creditPartnerId, requestedCreditCents);
         let finalCents = Math.max(0, beforeCreditCents - appliedCreditCents);
 

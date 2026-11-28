@@ -81,6 +81,7 @@ export const checkoutExtra = {
         'checkout.syncingBalance': 'Syncing balance from database...',
         'checkout.storeCreditApplied': 'Store Credit Applied:',
         'checkout.creditFullPriceOnly': 'Store credit can only pay for a full-price order. Selecting it removes any promo code or referral link.',
+    'checkout.creditShippingNote': 'Shipping is not covered by store credit — it is still charged on the total.',
         'checkout.creditRemovedCode': 'Store credit selected — promo code and referral link removed so no discount is applied.',
         'checkout.totalPrice': 'Total Price:',
         'checkout.mergeCartsTitle': 'Merge Shopping Carts?',

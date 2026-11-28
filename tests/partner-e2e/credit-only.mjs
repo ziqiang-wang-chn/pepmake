@@ -11,6 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const BASE = (process.env.BASE_URL || 'https://pepmake.com').replace(/[/]+$/, '');
@@ -92,22 +93,55 @@ async function submitOrder(page) {
   return captured;
 }
 
-const browser = await chromium.launch({ headless: true });
-const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
+function d1One(sql) {
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    const run = spawnSync('npx wrangler d1 execute pepmake-db --remote --json --command ' + JSON.stringify(sql), { shell: true, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
+    const out = (run.stdout || '') + (run.stderr || '');
+    const start = out.indexOf('[');
+    if (start >= 0) {
+      try {
+        const parsed = JSON.parse(out.slice(start));
+        const first = Array.isArray(parsed) ? parsed[0] : parsed;
+        if (first && first.success !== false) return (first.results || [])[0] || null;
+      } catch { /* retry */ }
+    }
+    if (attempt < 4) {
+      const until = Date.now() + 4000 * attempt;
+      while (Date.now() < until) { /* wait out the tunnel */ }
+    }
+  }
+  return null;
+}
+
+const browser = await chromium.launch({ headless: true });const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
 const page = await ctx.newPage();
 page.setDefaultTimeout(25000);
 page.setDefaultNavigationTimeout(45000);
 
 try {
   // ---- login as the test partner -------------------------------------------
-  await gotoPage(page, BASE + '/partner');
-  await page.locator('input[type="email"]').first().fill(EMAIL);
-  await page.locator('input[type="password"]').first().fill(PASSWORD);
-  await page.getByRole('button', { name: /log ?in|sign ?in/i }).first().click();
-  await page.waitForTimeout(2500);
-  const token = await page.evaluate(() => localStorage.getItem('pepmake_partner_session'));
-  if (!token || !token.startsWith('psk_')) throw new Error('partner session missing after login');
-  record('credit pre-step: partner logs in to the portal', 'PASS', 'session ' + token.slice(0, 8) + '…');
+  let token = process.env.PARTNER_TOKEN || '';
+  if (token) {
+    await gotoPage(page, BASE + '/');
+    await page.evaluate(({ t, email }) => {
+      localStorage.setItem('pepmake_partner_session', t);
+      localStorage.setItem('pepmake_partner_code', email);
+    }, { t: token, email: process.env.PARTNER_CODE || 'E2EPAR36' });
+    record('credit pre-step: partner session injected', 'PASS', 'token ' + token.slice(0, 8) + '…');
+  } else {
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      await gotoPage(page, BASE + '/partner');
+      await page.locator('input[type="email"]').first().fill(EMAIL);
+      await page.locator('input[type="password"]').first().fill(PASSWORD);
+      await page.getByRole('button', { name: /log ?in|sign ?in/i }).first().click();
+      await page.waitForTimeout(2500);
+      token = await page.evaluate(() => localStorage.getItem('pepmake_partner_session'));
+      if (token && token.startsWith('psk_')) break;
+      if (attempt === 1) await page.waitForTimeout(60000); // ride out the login rate limit
+    }
+    if (!token || !token.startsWith('psk_')) throw new Error('partner session missing after login');
+    record('credit pre-step: partner logs in to the portal', 'PASS', 'session ' + token.slice(0, 8) + '…');
+  }
 
   // ---- G1: referral discount present, credit strips it ---------------------
   try {
@@ -158,18 +192,38 @@ try {
     const label = await page.locator('label[for="apply-credit-cb"]').innerText();
     const totals = await page.evaluate(() => {
       const t = document.body.innerText.replace(/\s+/g, ' ');
-      const total = t.match(/Total Price:? *\$([0-9.,]+)/i);
-      const credit = t.match(/Store Credit[^$]*\$([0-9.,]+)/i);
-      return { total: total ? total[1] : null, credit: credit ? credit[1] : null };
+      const text = (re) => { const m = t.match(re); return m ? Number(m[1].replace(/,/g, '')) : null; };
+      const balance = (t.match(/Offset with Store Credit[^$]*\$([0-9.,]+)/i) || [])[1];
+      return {
+        total: text(/Total Price:? *\$([0-9.,]+)/i),
+        credit: text(/Store Credit Applied:? *-\$([0-9.,]+)/i),
+        shipping: text(/Shipping[^$]*\$([0-9.,]+)/i),
+        goods: text(/(?:Subtotal|Merchandise)[^$]*\$([0-9.,]+)/i),
+        balance: balance ? Number(balance.replace(/,/g, '')) : null,
+      };
     });
     await page.screenshot({ path: path.join(SHOTS, '31-g2-credit-order-summary.png'), fullPage: false });
     const { status, data } = await submitOrder(page);
     await page.screenshot({ path: path.join(SHOTS, '32-g2-credit-order-submitted.png'), fullPage: false }).catch(() => {});
     if (status === 401) throw new Error('401 partner session token not accepted for credit');
     if (status !== 200) throw new Error('submit status ' + status + ' ' + JSON.stringify(data).slice(0, 200));
-    if (data.payLink) throw new Error('order still needs payment (payLink present): ' + data.payLink + ' finalTotal=' + data.finalTotal);
-    record('G2 full-price order is covered by store credit', 'PASS',
-      'order ' + data.orderNumber + ' finalTotal=' + data.finalTotal + ' creditApplied=' + data.creditApplied + ' payLink=none label="' + label.replace(/\s+/g, ' ').slice(0, 60) + '" summary=' + JSON.stringify(totals));
+    // Ground truth comes from D1, not from scraping the page text.
+    const facts = d1One("SELECT subtotal, shipping_fee, credit_offset, final_total, payment_status FROM orders WHERE order_number='" + data.orderNumber + "'");
+    if (!facts) throw new Error('order ' + data.orderNumber + ' not readable in D1');
+    const goods = Number(facts.subtotal);
+    const shipping = Number(facts.shipping_fee);
+    const credit = Number(facts.credit_offset);
+    const finalTotal = Number(facts.final_total);
+    if (shipping <= 0) throw new Error('shipping_fee is 0, the case proves nothing');
+    if (credit > goods + 0.01) throw new Error('credit ' + credit + ' exceeded goods subtotal ' + goods + ' — shipping was offset too');
+    if (Math.abs(finalTotal - (goods + shipping - credit)) > 0.01) throw new Error('final_total ' + finalTotal + ' != goods+shipping-credit ' + (goods + shipping - credit));
+    if (Math.abs(finalTotal - shipping) > 0.01 && Math.abs(credit - goods) > 0.01) {
+      throw new Error('neither full goods credit nor shipping-only total: goods=' + goods + ' shipping=' + shipping + ' credit=' + credit + ' final=' + finalTotal);
+    }
+    if (!data.payLink) throw new Error('no payLink: shipping should still be payable (finalTotal ' + finalTotal + ')');
+    record('G2 store credit offsets goods only, shipping stays payable', 'PASS',
+      'order ' + data.orderNumber + ' goods=' + goods + ' shipping=' + shipping + ' creditApplied=' + credit
+      + ' finalTotal=' + finalTotal + ' payLink=' + data.payLink);
   } catch (err) {
     await page.screenshot({ path: path.join(SHOTS, '31-g2-failed.png') }).catch(() => {});
     record('G2 full-price order is covered by store credit', 'FAIL', err.message.slice(0, 260));

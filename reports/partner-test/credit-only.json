@@ -1,11 +1,11 @@
 {
-  "at": "2026-11-28T10:41:04.699Z",
+  "at": "2026-11-28T11:23:30.910Z",
   "base": "https://pepmake.com",
   "rows": [
     {
-      "name": "credit pre-step: partner logs in to the portal",
+      "name": "credit pre-step: partner session injected",
       "status": "PASS",
-      "detail": "session psk_d59b…"
+      "detail": "token psk_9411…"
     },
     {
       "name": "G1 credit is refused on a discounted order (code + link stripped, discount removed)",
@@ -13,9 +13,9 @@
       "detail": "promoBefore=\"E2EPAR36-E2E1RLU\" promoRowBefore=true → promoAfter=\"\" promoRowAfter=false pepmake_ref=null totalAfter=undefined creditRow=true"
     },
     {
-      "name": "G2 full-price order is covered by store credit",
+      "name": "G2 store credit offsets goods only, shipping stays payable",
       "status": "PASS",
-      "detail": "order PM-8D4ACDA6095B finalTotal=0 creditApplied=149 payLink=none label=\"Offset with Store Credit ($303.52)\" summary={\"total\":null,\"credit\":\"78.00\"}"
+      "detail": "order PM-65F584463FEF goods=78 shipping=71 creditApplied=78 finalTotal=71 payLink=https://pay.oxapay.com/11739336/107304981"
     }
   ]
 }

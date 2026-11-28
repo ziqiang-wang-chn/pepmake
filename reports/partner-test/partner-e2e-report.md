@@ -58,3 +58,19 @@ Run by `node tests/partner-e2e/credit-only.mjs` (headless Chromium, live site). 
 - Screenshots: `screens/30-g1-credit-strips-referral.png`, `screens/31-g2-credit-order-summary.png`, `screens/32-g2-credit-order-submitted.png`. Raw rows: `reports/partner-test/credit-only.json`.
 
 Known residue from probing: `PM-EEF666069F72` (Pending, $149) was the first attempt before the top-up was large enough — it stayed Pending with `credit_offset 0` and can be ignored/cancelled.
+
+## Store-credit shipping rule (plan A), 2026-03-28 11:38 UTC
+
+Changed: store credit may only offset the goods subtotal. Shipping is always the customer's money.
+
+- `functions/_utils/checkout-service.js` — `requestedCreditCents = body.useCredit ? subtotalCents : 0`, plus `availableCreditCents()` so a smaller balance partially offsets instead of silently applying nothing (the old "all or nothing" check is what made the first G2 attempt come back with `credit 0`).
+- `src/pages/Checkout.jsx` — `creditOffset = min(partnerBalance, discountedSubtotal)`; credit block now states shipping is not covered.
+- `src/i18n/checkoutExtra.js` — added `checkout.creditShippingNote`.
+
+Verification (`node tests/partner-e2e/credit-only.mjs`, now asserting against D1 facts):
+
+- **G1 PASS** — referral link + promo present → ticking credit clears `#co-promo`, drops the Promo Discount row, removes `pepmake_ref`.
+- **G2 PASS** — order `PM-65F584463FEF`: goods 78, shipping 71, `credit_offset 78`, `final_total 71`, payLink issued → shipping is still charged, credit never touches it.
+- Partial credit also proven: order `PM-7FA5B15969B2` with balance 25.52 produced `credit_offset 25.52 / final_total 123.48` (goods 78 + shipping 71 − 25.52), i.e. the balance is now clamped instead of rejected.
+
+Cleanup: all probe orders (`PM-8D4ACDA6095B`, `PM-7FA5B15969B2`, `PM-AEA250D0BF18`, `PM-65F584463FEF`, `PM-EEF666069F72`) are Cancelled, the temporary `Test Credit Grant` rows are deleted, and partner 29's `availableBalance` is back to its real 3.52.
