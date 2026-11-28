@@ -149,7 +149,7 @@ INSERT INTO product_specs (product_id, specification, price, original_price, cos
 ('NJ','1000mg/vial x 10 vials',66,NULL,260,0.12),
 ('ET','10mg/vial x 10 vials',44,NULL,175,0.12),
 ('ET','50mg/vial x 10 vials',140,NULL,550,0.12),
-('ET','100mg/vial x 10 vials',89,NULL,350,0.12),
+('ET','100mg/vial x 10 vials',259,NULL,1100,0.12),
 ('F410','10mg/vial x 10 vials',343,NULL,1350,0.12),
 ('TY','10mg/vial x 10 vials',58,NULL,230,0.12),
 ('TA','5mg/vial x 10 vials',76,NULL,300,0.12),

@@ -73,6 +73,49 @@ async function waitForLive(hash) {
     return false;
 }
 
+const CACHE_DIR = path.join(__dirname, '..', '.deploy-cache');
+const CACHE_SNAPSHOTS = path.join(CACHE_DIR, 'prerender');
+const CACHE_ROUTES = path.join(CACHE_DIR, 'prerender-routes.js');
+
+function copyDir(from, to) {
+    fs.mkdirSync(to, { recursive: true });
+    fs.cpSync(from, to, { recursive: true });
+}
+
+/**
+ * The deploy is two-phase: code first, snapshots second (snapshots must be rendered
+ * from the code that is already live). That leaves a window where the deployed asset
+ * set has no /prerender files, and the middleware then falls back to the bare SPA
+ * shell — every route loses its title, H1, body copy and structured data until the
+ * second deploy lands, and if prerender fails it stays that way.
+ *
+ * Carrying the previous snapshots forward closes that window: the code deploy always
+ * ships a complete, if slightly stale, snapshot set.
+ */
+function carryOverPreviousSnapshots(distDir) {
+    const target = path.join(distDir, 'prerender');
+    if (fs.existsSync(CACHE_SNAPSHOTS)) {
+        fs.rmSync(target, { recursive: true, force: true });
+        copyDir(CACHE_SNAPSHOTS, target);
+        const count = fs.readdirSync(target).filter(f => f.endsWith('.html')).length;
+        console.log(`↺ Carried ${count} previous snapshots into dist/prerender (prevents a shell-only deploy).`);
+    }
+    const routesFile = path.join(__dirname, '..', 'functions', '_utils', 'prerender-routes.js');
+    if (fs.existsSync(CACHE_ROUTES) && !fs.existsSync(routesFile)) {
+        fs.copyFileSync(CACHE_ROUTES, routesFile);
+        console.log('↺ Restored functions/_utils/prerender-routes.js from the deploy cache.');
+    }
+}
+
+function cacheSnapshots(distDir) {
+    const source = path.join(distDir, 'prerender');
+    if (!fs.existsSync(source)) return;
+    fs.rmSync(CACHE_SNAPSHOTS, { recursive: true, force: true });
+    copyDir(source, CACHE_SNAPSHOTS);
+    const routesFile = path.join(__dirname, '..', 'functions', '_utils', 'prerender-routes.js');
+    if (fs.existsSync(routesFile)) fs.copyFileSync(routesFile, CACHE_ROUTES);
+}
+
 async function main() {
     // 0. Content gate: every product page must have complete, consistent content
     run('node', ['scripts/validate-product-details.mjs']);
@@ -85,6 +128,18 @@ async function main() {
     const m = idx.match(/\/assets\/index-([A-Za-z0-9_-]+)\.js/);
     const hash = m ? m[1] : null;
     if (!hash) { console.error('✗ Could not find build asset hash in dist/index.html.'); process.exit(1); }
+
+    // 1b. Never ship an asset set without snapshots.
+    carryOverPreviousSnapshots(path.join(__dirname, '..', 'dist'));
+    const snapshotDir = path.join(__dirname, '..', 'dist', 'prerender');
+    let preDeployCount = 0;
+    try { preDeployCount = fs.readdirSync(snapshotDir).filter(f => f.endsWith('.html')).length; } catch (e) { preDeployCount = 0; }
+    if (!preDeployCount && process.env.ALLOW_EMPTY_PRERENDER !== '1') {
+        console.error('\n✗ dist/prerender has no snapshots. Deploying now would delete the live snapshots');
+        console.error('  and leave every route serving the bare SPA shell until prerender succeeds.');
+        console.error('  Run `npm run prerender` first, or set ALLOW_EMPTY_PRERENDER=1 for a bootstrap deploy.');
+        process.exit(1);
+    }
 
     // 2. Deploy code
     deploy();
@@ -108,6 +163,31 @@ async function main() {
 
     // 5. Deploy snapshots (bundles identical -> deduped; only /prerender updates)
     deploy();
+    cacheSnapshots(path.join(__dirname, '..', 'dist'));
+
+    // 6. Prove the live site is actually serving rendered HTML (not the SPA shell).
+    // A green deploy that leaves every route as a 3.6 KB shell is the worst failure
+    // mode this pipeline has, so check the artefact, not the exit code.
+    const probes = ['/', '/products/aod-9604', '/about'];
+    let shells = 0;
+    for (const route of probes) {
+        const url = BASE + route;
+        try {
+            const res = await fetch(url, { headers: { 'User-Agent': 'pepmake-deploy-check', 'Cache-Control': 'no-cache' } });
+            const html = await res.text();
+            const rendered = /<title[^>]*>\s*\S/.test(html) && html.length > 8000;
+            if (!rendered) shells++;
+            console.log(`${rendered ? '✓' : '✗'} ${route} — ${html.length} bytes${rendered ? '' : ' (SPA shell: snapshot missing)'}`);
+        } catch (error) {
+            shells++;
+            console.log(`✗ ${route} — probe failed: ${error.message}`);
+        }
+    }
+    if (shells) {
+        console.error('\n✗ Production is serving SPA shells for ' + shells + ' of ' + probes.length + ' probed routes.');
+        console.error('  Snapshots did not land. Re-run the prerender + snapshot deploy before announcing.');
+        process.exit(1);
+    }
 
     console.log(`\n✅ Deployed. Live at https://pepmake.com`);
 }

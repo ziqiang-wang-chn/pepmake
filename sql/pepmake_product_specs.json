@@ -74,7 +74,7 @@
   {"product_id":"NJ","specification":"1000mg/vial x 10 vials","price":66,"original_price":null,"cost_rmb":260,"unit_weight":0.12},
   {"product_id":"ET","specification":"10mg/vial x 10 vials","price":44,"original_price":null,"cost_rmb":175,"unit_weight":0.12},
   {"product_id":"ET","specification":"50mg/vial x 10 vials","price":140,"original_price":null,"cost_rmb":550,"unit_weight":0.12},
-  {"product_id":"ET","specification":"100mg/vial x 10 vials","price":89,"original_price":null,"cost_rmb":350,"unit_weight":0.12},
+  {"product_id":"ET","specification":"100mg/vial x 10 vials","price":259,"original_price":null,"cost_rmb":1100,"unit_weight":0.12},
   {"product_id":"F410","specification":"10mg/vial x 10 vials","price":343,"original_price":null,"cost_rmb":1350,"unit_weight":0.12},
   {"product_id":"TY","specification":"10mg/vial x 10 vials","price":58,"original_price":null,"cost_rmb":230,"unit_weight":0.12},
   {"product_id":"TA","specification":"5mg/vial x 10 vials","price":76,"original_price":null,"cost_rmb":300,"unit_weight":0.12},

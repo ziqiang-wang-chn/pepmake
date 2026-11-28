@@ -19,13 +19,22 @@ const SITE = 'https://pepmake.com';
 const CHECK_ONLY = process.argv.includes('--check');
 const today = new Date().toISOString().slice(0, 10);
 
+function isValidLastmod(value) {
+    if (!value) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    return value <= today;
+}
+
 function parseEntries(xml) {
     const entries = [];
     for (const block of xml.split('<url>').slice(1)) {
         const loc = block.match(/<loc>([^<]+)<\/loc>/);
         if (!loc) continue;
         const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/);
-        entries.push({ loc: loc[1].trim(), lastmod: (lastmod?.[1] || today).trim() });
+        // Never invent a date: a missing lastmod stays missing (Google ignores
+        // lastmod it cannot trust, and a fabricated one is worse than none).
+        const value = lastmod?.[1]?.trim() || null;
+        entries.push({ loc: loc[1].trim(), lastmod: isValidLastmod(value) ? value : null });
     }
     return entries;
 }
@@ -55,7 +64,9 @@ for (const entry of entries) {
 urls.sort((a, b) => a.pathname.localeCompare(b.pathname));
 
 const blocks = urls.map(({ pathname, lastmod }) =>
-    `  <url>\n    <loc>${SITE}${pathname}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
+    lastmod
+        ? `  <url>\n    <loc>${SITE}${pathname}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
+        : `  <url>\n    <loc>${SITE}${pathname}</loc>\n  </url>`);
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\n${blocks.join('\n\n')}\n\n</urlset>\n`;
 
