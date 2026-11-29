@@ -381,6 +381,8 @@ function App({ initialPage, initialProducts }) {
     useEffect(() => {
         if (!cartLoaded || pendingCheckedRef.current) return;
         pendingCheckedRef.current = true;
+        const params = new URLSearchParams(location.search);
+        if (location.pathname === '/checkout' && params.get('status') === 'return') return;
         fetch('/api/checkout/pending')
             .then(res => res.json())
             .then(data => {
@@ -390,6 +392,15 @@ function App({ initialPage, initialProducts }) {
             })
             .catch(() => {});
     }, [cartLoaded]);
+
+    // A return from the payment provider is already a payment-status surface.
+    // Never leave the stale "unpaid order" modal on top of a successful receipt.
+    useEffect(() => {
+        if (location.pathname !== '/checkout') return;
+        if (new URLSearchParams(location.search).get('status') === 'return') {
+            setPendingOrderModal(null);
+        }
+    }, [location.pathname, location.search]);
 
     const handleDeclineOrder = async () => {
         if (!pendingOrderModal) return;

@@ -82,6 +82,9 @@ export default function AdminQuote() {
     async function lookup(event) {
         event.preventDefault();
         setMessage('');
+        setRows([]);
+        setShipping(null);
+        setShippingServiceId('');
         const lines = input.trim().split(/\r?\n/).map(line => line.trim()).filter(Boolean);
         if (!lines.length || lines.length > 100) {
             setMessage('请输入 1 至 100 行商品，每行格式为「数量 简称」。');
