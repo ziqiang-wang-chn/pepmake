@@ -115,6 +115,11 @@ export const checkoutExtra = {
         'checkout.orderCannotContinue': 'Order {order} is {status}. It cannot be continued.',
         'checkout.loadOrderFailed': 'Failed to load order.',
         'checkout.paymentLinkError': 'Order saved, but the payment link could not be created. Please retry.',
+        'checkout.paymentLinkIssueTitle': 'Order saved — payment link needed',
+        'checkout.paymentLinkFailedNotice': 'The payment link was not created automatically.',
+        'checkout.paymentLinkIssueBody': 'Your order is saved and no second order is needed. Contact support and we will issue a payment link manually.',
+        'checkout.contactSupport': 'Contact support on WhatsApp',
+        'checkout.pricesUpdated': 'Prices were updated to the current catalogue. Please review the new totals before paying.',
         'checkout.gatewayLoading': 'Loading payment gateway for order {order}...',
     }
 };

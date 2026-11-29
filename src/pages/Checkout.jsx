@@ -113,6 +113,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const [paymentConfirmed, setPaymentConfirmed] = useState(false);
     const [returnOrderId, setReturnOrderId] = useState('');
     const [orderInfo, setOrderInfo] = useState(null);
+    const [paymentIssue, setPaymentIssue] = useState(null);
+    const [priceNotice, setPriceNotice] = useState('');
     const [ruoAccepted, setRuoAccepted] = useState(false);
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('OxaPay');
     const [showCryptoPrompt, setShowCryptoPrompt] = useState(false);
@@ -121,6 +123,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const randomWhatsAppRef = useRef(null);
     const [isLoadingPayment, setIsLoadingPayment] = useState(false);
     const checkoutAttemptRef = useRef(crypto.randomUUID());
+    const priceCheckedRef = useRef(false);
 
     useEffect(() => {
         cartRef.current = cart;
@@ -423,6 +426,61 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     // shipping is always paid by the customer.
     const creditOffset = useCredit ? Math.min(partnerBalance, discountedSubtotal) : 0;
     const finalTotal = subtotalWithShipping - creditOffset;
+
+    // The quote handoff intentionally carries a price snapshot so the customer
+    // sees the same number they just reviewed. The catalogue can change before
+    // they pay, though, and the server always charges the current price. Refresh
+    // the snapshot before the payment prompt and again immediately before the
+    // order is created; a change stops the flow once so the customer can review.
+    const refreshCartPrices = async () => {
+        const current = Array.isArray(cartRef.current) ? cartRef.current : [];
+        if (!current.length) return { changed: false, items: current };
+        try {
+            const response = await fetch(`/api/products?price_check=${Date.now()}`, { cache: 'no-store' });
+            const data = await response.json();
+            if (!response.ok || !Array.isArray(data.products)) return { changed: false, items: current };
+            const specMap = new Map();
+            for (const product of data.products) {
+                for (const spec of product.specs || []) {
+                    if (spec && spec.specId != null) specMap.set(String(spec.specId), spec);
+                }
+            }
+            let changed = false;
+            const next = current.map(item => {
+                const key = String(item.specId ?? item.spec_id ?? '');
+                const spec = specMap.get(key);
+                const price = Number(spec?.price);
+                if (!spec || !Number.isFinite(price)) return item;
+                const nextItem = {
+                    ...item,
+                    price,
+                    spec: spec.qty || item.spec,
+                    unitWeight: Number.isFinite(Number(spec.unitWeight)) ? Number(spec.unitWeight) : item.unitWeight,
+                };
+                if (Number(item.price) !== price || item.spec !== nextItem.spec || item.unitWeight !== nextItem.unitWeight) changed = true;
+                return nextItem;
+            });
+            if (changed) {
+                cartRef.current = next;
+                restoreCart(next);
+                const message = t('checkout.pricesUpdated') || 'Prices were updated to the current catalogue. Please review the new totals before paying.';
+                setPriceNotice(message);
+                showToast(message);
+            }
+            return { changed, items: next };
+        } catch {
+            return { changed: false, items: current };
+        }
+    };
+
+    useEffect(() => {
+        if (priceCheckedRef.current || !cart.length) return;
+        priceCheckedRef.current = true;
+        const timer = window.setTimeout(() => { refreshCartPrices(); }, 300);
+        return () => window.clearTimeout(timer);
+        // Run once per checkout visit after the cart has hydrated.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [cart.length]);
 
     // Filter countries based on search term
     const filteredCountries = countriesList.filter(c => 
@@ -749,7 +807,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         return () => clearTimeout(timer);
     }, [selectedCountry, appliedPromo, email, name, referrerCode, phone, address, postcode]);
 
-    const handleFormSubmit = (e) => {
+    const handleFormSubmit = async (e) => {
         e.preventDefault();
         if (!selectedCountry) {
             showToast("Please select your shipping destination from the list!");
@@ -767,12 +825,23 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             showToast(t('checkout.cartEmpty'));
             return;
         }
+        const refreshed = await refreshCartPrices();
+        if (refreshed.changed) return;
         // Step 1 complete — ask whether the customer accepts crypto before creating an order.
         setShowCryptoPrompt(true);
     };
 
     // Step 2: customer accepted crypto → create the order + OxaPay session.
     const submitOrder = async () => {
+        // Last check: the catalogue is authoritative. If any line changed after
+        // the review above, return to the cart instead of creating a different
+        // order than the customer just approved.
+        const refreshed = await refreshCartPrices();
+        if (refreshed.changed) {
+            setShowCryptoPrompt(false);
+            return;
+        }
+
         setIsLoadingPayment(true);
         setRedirectingModal({
             status: t('checkout.paymentStatusGenerating'),
@@ -782,11 +851,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
         // Submit order to backend
         try {
-            const syncCart = () => fetch('/api/cart/sync', {
+            const syncCart = items => fetch('/api/cart/sync', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    items: cart.map(item => ({
+                    items: items.map(item => ({
                         specId: item.specId || item.spec_id,
                         id: item.id,
                         spec: item.spec,
@@ -794,9 +863,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     })),
                 }),
             });
-            let cartResponse = await syncCart();
+            let cartResponse = await syncCart(refreshed.items);
             // The background cart save may have completed concurrently.
-            if (cartResponse.status === 409) cartResponse = await syncCart();
+            if (cartResponse.status === 409) cartResponse = await syncCart(refreshed.items);
             const savedCart = await cartResponse.json();
             if (!cartResponse.ok || !savedCart.success) {
                 throw new Error('Could not save your cart. Please try again before continuing to payment.');
@@ -836,6 +905,30 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     body: JSON.stringify(payload)
                 });
                 submitData = await res.json();
+            }
+
+            // OxaPay can fail after the order row is already committed (HTTP 502
+            // with orderSaved=true). Do not throw that away: show the real order
+            // number, amount and a support path so the customer can recover.
+            if ((submitData.orderSaved === true || (submitData.success && !submitData.payLink)) && submitData.orderNumber) {
+                const savedTotal = Number(submitData.finalTotal || finalTotal || 0);
+                setOrderId(submitData.orderNumber);
+                setOrderInfo({
+                    orderNumber: submitData.orderNumber,
+                    finalTotal: savedTotal,
+                    paymentMethod: 'OxaPay',
+                    paymentStatus: submitData.paymentStatus || 'Pending',
+                    customerName: name,
+                    shippingAddress: address,
+                    postalCode: postcode,
+                    shippingCountry: selectedCountry?.code,
+                });
+                setPaymentIssue(t('checkout.paymentLinkFailedNotice'));
+                setIsSubmitted(true);
+                setShowCryptoPrompt(false);
+                setIsLoadingPayment(false);
+                setRedirectingModal(null);
+                return;
             }
 
             if (!submitData.success) {
@@ -1121,15 +1214,45 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             <section className="checkout-page-section" style={{ padding: '60px 0', minHeight: '75vh' }}>
                 <div className="section-container" style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
                     <div className="card is-static success-card-panel" style={{ padding: '40px' }}>
-                        <div className="success-icon" style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: 'rgba(15, 118, 110, 0.1)', color: 'var(--accent-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', margin: '0 auto 24px auto' }}>✓</div>
+                        <div className="success-icon" style={{ width: '72px', height: '72px', borderRadius: '50%', backgroundColor: paymentIssue ? 'rgba(245, 158, 11, 0.12)' : 'rgba(15, 118, 110, 0.1)', color: paymentIssue ? '#b45309' : 'var(--accent-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', margin: '0 auto 24px auto' }}>{paymentIssue ? '!' : '✓'}</div>
                         <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
-                            {returnOrderId ? t('checkout.waitingConfirmTitle') : t('checkout.orderSubmittedTitle')}
+                            {paymentIssue ? t('checkout.paymentLinkIssueTitle') : (returnOrderId ? t('checkout.waitingConfirmTitle') : t('checkout.orderSubmittedTitle'))}
                         </h2>
                         <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '24px' }}>
                             {returnOrderId
                                 ? t('checkout.waitingConfirmBody', { order: orderId })
                                 : t('checkout.orderSavedBody', { order: orderId })}
                         </p>
+
+                        <div className="card is-static" style={{ textAlign: 'left', padding: '16px 18px', marginBottom: '22px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '0.85rem', marginBottom: '6px' }}>
+                                <span style={{ color: 'var(--text-muted)' }}>{t('checkout.orderReference')}</span>
+                                <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>{orderId}</span>
+                            </div>
+                            {(orderInfo?.finalTotal != null || finalTotal > 0) && (
+                                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '0.85rem' }}>
+                                    <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountDue')}</span>
+                                    <span style={{ fontWeight: 700 }}>${Number(orderInfo?.finalTotal ?? finalTotal).toFixed(2)} USD</span>
+                                </div>
+                            )}
+                        </div>
+
+                        {paymentIssue && (
+                            <div role="alert" style={{ textAlign: 'left', padding: '16px 18px', marginBottom: '22px', border: '1px solid #f0c36d', borderRadius: 'var(--border-radius-md)', background: '#fffbeb' }}>
+                                <div style={{ fontWeight: 800, color: '#92400e', marginBottom: '6px' }}>{paymentIssue}</div>
+                                <p style={{ fontSize: '0.85rem', color: '#78350f', lineHeight: 1.55, marginBottom: '12px' }}>
+                                    {t('checkout.paymentLinkIssueBody')}
+                                </p>
+                                <a
+                                    className="btn btn-primary btn-sm"
+                                    href={CONTACT_CONFIG.whatsapp.getChatUrl(`Order ${orderId} — payment link needed`, randomWhatsAppRef.current)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {t('checkout.contactSupport')}
+                                </a>
+                            </div>
+                        )}
 
                         {/* Referral sharing section */}
                         {customerRef && (
@@ -1461,6 +1584,11 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>{t('checkout.formHeading')}</h3>
                                 </div>
 
+                                {priceNotice && (
+                                    <div role="status" style={{ marginBottom: '16px', padding: '12px 14px', borderRadius: 'var(--border-radius-md)', border: '1px solid #f0c36d', background: '#fffbeb', color: '#78350f', fontSize: '0.85rem', lineHeight: 1.5 }}>
+                                        {priceNotice}
+                                    </div>
+                                )}
                                 <form className="inquiry-form" onSubmit={handleFormSubmit}>
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                                         <div className="form-group">

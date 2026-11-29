@@ -26,6 +26,12 @@ import './Quote.css';
 
 const COUNTRIES = countriesList.filter(country => country.code !== 'OTHER');
 const money1 = cents => `$${(Number(cents || 0) / 100).toFixed(1)}`;
+const transitText = (value, t) => {
+    const raw = String(value || '').trim();
+    if (!raw) return t('ship.transitPending');
+    const days = raw.replace(/\s*(?:business\s+|working\s+)?(?:days?|dias?|días?)\b.*$/i, '').trim();
+    return days && /\d/.test(days) ? t('ship.transitDays', { days }) : raw;
+};
 const DRAFT_KEY = 'pepmake_quote_draft_v2';
 const LANG_KEY = 'pepmake_quote_lang';
 const LANG_LOCK_KEY = 'pepmake_quote_lang_manual';
@@ -173,7 +179,16 @@ function decorateRow(row, catalog) {
     const product = row.productId ? catalog?.productsById.get(row.productId) : null;
     const options = product ? product.specs.filter(spec => spec.saleable) : [];
     const entry = row.selectedKey ? catalog?.entriesByKey.get(row.selectedKey) : null;
-    const selected = entry && entry.productId === row.productId && entry.saleable ? entry : null;
+    let selected = entry && entry.productId === row.productId && entry.saleable ? entry : null;
+    // A vial-based instruction ("3 vials RT20") still needs a box count, but the
+    // strength in the SKU must not be lost while the row is being confirmed.
+    // Recover it from the raw code if the stored row was saved without a key.
+    if (!selected && product && row.unit === 'vial') {
+        const inferredStrength = row.requestedStrength ?? lookupProduct(catalog, row.rawCode).strength;
+        const exact = inferredStrength != null ? findSpecByStrength(options, inferredStrength) : [];
+        if (exact.length === 1) selected = exact[0];
+        else if (options.length === 1) selected = options[0];
+    }
     const qty = parseQuantityToken(row.qtyText);
 
     let status = 'ready';
@@ -596,7 +611,7 @@ function ItemCard({ row, t, onPatch, onRemove, onAsk, onReplaceCode }) {
                         </label>
                         <div className="q-line-total">
                             <span>{t('list.lineTotal')}</span>
-                            <strong>{row.lineCents != null ? money(row.lineCents) : '—'}</strong>
+                            <strong>{row.lineCents != null ? money(row.lineCents) : (row.status === 'confirmBoxes' ? t('list.confirmBoxes') : '—')}</strong>
                         </div>
                     </div>
                     <div className="q-item-actions">
@@ -607,6 +622,9 @@ function ItemCard({ row, t, onPatch, onRemove, onAsk, onReplaceCode }) {
                                 className="q-btn q-btn-small q-btn-primary"
                                 onClick={() => onPatch(row.id, {
                                     unit: 'box',
+                                    selectedKey: row.selected?.key || row.selectedKey,
+                                    requestedStrength: row.selected?.strength ?? row.requestedStrength,
+                                    priceAtAdd: row.selected?.priceCents ?? row.priceAtAdd,
                                     vialCount: null,
                                     defaulted: false,
                                     priceUpdated: false,
@@ -736,6 +754,10 @@ export default function Quote() {
                 setCountryQuery(typeof saved.countryQuery === 'string' ? saved.countryQuery : '');
             }
             if (Array.isArray(saved.rows)) draftRowsRef.current = saved.rows;
+            if (typeof saved.selectedRateId === 'string') {
+                selectedRateRef.current = saved.selectedRateId;
+                setSelectedRateId(saved.selectedRateId);
+            }
         } catch {
             // A corrupted draft must never block the page.
         }
@@ -903,6 +925,7 @@ export default function Quote() {
                     input,
                     countryCode,
                     countryQuery,
+                    selectedRateId,
                     rows: rows.map(row => ({
                         id: row.id,
                         rawCode: row.rawCode,
@@ -920,7 +943,7 @@ export default function Quote() {
             }
         }, 350);
         return () => clearTimeout(timer);
-    }, [rows, countryCode, countryQuery, input, lang]);
+    }, [rows, countryCode, countryQuery, input, lang, selectedRateId]);
 
     // ---- Mobile keyboard: give the editor room -----------------------------
     useEffect(() => {
@@ -1030,9 +1053,10 @@ export default function Quote() {
     const rateData = rate && rate.query === shippingQuery ? rate.data : null;
     const { options: rateOptions, selected: selectedRate } = shippingSelection(rateData, selectedRateId);
     const selectedRateChannel = selectedRate?.channelName || rateData?.rule?.channelName || '';
-    const selectedRateTransit = selectedRate
-        ? (selectedRate.estimatedDays || t('ship.transitPending'))
-        : (rateData?.rule?.estimatedDays || t('ship.transitPending'));
+    const selectedRateTransit = transitText(
+        selectedRate ? selectedRate.estimatedDays : rateData?.rule?.estimatedDays,
+        t
+    );
     const selectedIncludesDuties = selectedRate ? Boolean(selectedRate.includesDuties) : Boolean(rateData?.rule?.includesDuties);
     const shippingFeeCents = selectedRate
         ? Math.round(Number(selectedRate.shippingFee) * 100)
@@ -1083,7 +1107,10 @@ export default function Quote() {
         if (mode === 'add' && rows.length) {
             setRows(previous => mergeRows(previous, built));
         } else {
-            setRows(built);
+            // A pasted list may mention the same SKU twice (e.g. two RT20 lines).
+            // Quote it as one line with the summed box count instead of two rows
+            // that look like a duplicate order.
+            setRows(mergeRows([], built));
         }
         if (parsed.country) setDestination(parsed.country);
         setStatus(null);
@@ -1797,7 +1824,7 @@ export default function Quote() {
                                                     </span>
                                                     <span className="q-ship-option-meta">
                                                         <strong>{money1(Math.round(Number(option.shippingFee) * 100))}</strong>
-                                                        <small>{option.estimatedDays || t('ship.transitPending')}</small>
+                                                        <small>{transitText(option.estimatedDays, t)}</small>
                                                         <small>{option.includesDuties ? t('ship.ddp') : t('ship.ddu')}</small>
                                                     </span>
                                                 </button>
@@ -1845,7 +1872,7 @@ export default function Quote() {
                                     <dl className="q-summary-lines">
                                         <div>
                                             <dt>{summarySubtotalLabel}</dt>
-                                            <dd>{money(subtotalCents)}</dd>
+                                            <dd>{subtotalCents > 0 ? money(subtotalCents) : (attentionCount > 0 ? '—' : money(0))}</dd>
                                         </div>
                                         {attentionCount > 0 && (
                                             <div className="q-summary-attention">
@@ -1951,7 +1978,7 @@ export default function Quote() {
             {rows.length > 0 && (
                 <div className={`q-bottom-bar ${keyboardOpen ? 'is-hidden' : ''}`} role="region" aria-label={t('summary.title')}>
                     <div className="q-bottom-amount">
-                        <strong>{rateData ? money1(totalCents) : money(subtotalCents)}</strong>
+                        <strong>{rateData ? money1(totalCents) : subtotalCents > 0 ? money(subtotalCents) : (attentionCount > 0 ? '—' : money(0))}</strong>
                         <span>{amountCaption}</span>
                     </div>
                     <div className="q-bottom-actions">
