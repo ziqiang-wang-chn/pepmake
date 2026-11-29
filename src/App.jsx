@@ -153,6 +153,7 @@ function App({ initialPage, initialProducts }) {
     const [cart, setCart] = useState([]);
     const [cartLoaded, setCartLoaded] = useState(false);
     const [cartVersion, setCartVersion] = useState(0);
+    const quoteHandoffApplied = useRef(false);
     const restoreCart = useCallback((items) => {
         if (Array.isArray(items)) setCart(items);
     }, []);
@@ -160,10 +161,12 @@ function App({ initialPage, initialProducts }) {
     // Load cart from D1 on mount. A quote can hand its confirmed lines straight
     // to this page through sessionStorage so /checkout opens already populated.
     useEffect(() => {
+        if (quoteHandoffApplied.current) return;
         try {
             const handoff = JSON.parse(sessionStorage.getItem('pepmake_quote_handoff') || 'null');
             sessionStorage.removeItem('pepmake_quote_handoff');
             if (handoff?.v === 1 && Array.isArray(handoff.items) && handoff.items.length) {
+                quoteHandoffApplied.current = true;
                 setCart(handoff.items);
                 setCartVersion(Number.isInteger(handoff.version) ? handoff.version : 0);
                 setCartLoaded(true);

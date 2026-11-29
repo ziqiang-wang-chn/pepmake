@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { Helmet } from 'react-helmet-async';
 import { countriesList } from '../config/shippingCountries.js';
 import { getWhatsAppChatUrl } from '../config/contactConfig.js';
-import { downloadImage } from '../lib/downloadQuoteImage.js';
+import { downloadQuoteTable } from '../lib/downloadQuoteImage.js';
+import { shippingSelection } from '../lib/shippingSelection.js';
 import { QUOTE_LANGS, quoteT } from '../config/quoteCopy.js';
 import {
     buildCatalog,
@@ -410,6 +411,38 @@ function CountryPicker({ code, query, onChange, onSelect, onClear, t, inputRef }
     );
 }
 
+function QuoteQuantity({ row, t, onPatch }) {
+    const setQuantity = qtyText => onPatch(row.id, {
+        qtyText, unit: 'box', vialCount: null, defaulted: false, priceUpdated: false,
+    });
+    const step = amount => {
+        const current = parseQuantityToken(row.qtyText);
+        setQuantity(String(current.valid ? Math.min(999, Math.max(1, current.value + amount)) : 1));
+    };
+
+    return (
+        <div className="q-stepper">
+            <button type="button" aria-label={`− ${t('unit.boxes')}`} onClick={() => step(-1)}>−</button>
+            <input
+                value={row.qtyText}
+                inputMode="numeric"
+                aria-label={row.product.name + ' — ' + t('unit.boxes')}
+                aria-invalid={row.status === 'qtyError' || row.status === 'addQty'}
+                title={row.defaulted ? t('list.defaultNote') : undefined}
+                onChange={event => setQuantity(event.target.value.replace(/[^\d.,]/g, '').slice(0, 6))}
+                onFocus={event => {
+                    if (window.innerWidth > 720) return;
+                    const field = event.currentTarget;
+                    setTimeout(() => {
+                        if (document.activeElement === field) field.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+                    }, 280);
+                }}
+            />
+            <button type="button" aria-label={`+ ${t('unit.boxes')}`} onClick={() => step(1)}>+</button>
+        </div>
+    );
+}
+
 function ItemCard({ row, t, onPatch, onRemove, onAsk, onReplaceCode }) {
     const [editing, setEditing] = useState(false);
     const [editValue, setEditValue] = useState(row.rawCode || '');
@@ -457,88 +490,25 @@ function ItemCard({ row, t, onPatch, onRemove, onAsk, onReplaceCode }) {
     const canChooseSpec = Boolean(row.product && row.options.length);
     const issue = row.status !== 'ready';
 
-    if (!issue) {
+    const compactQuantity = row.selected && row.unit === 'box' && ['qtyError', 'addQty'].includes(row.status);
+    if (!issue || compactQuantity) {
         const specification = packageText(row.selected, t);
-        const strength = strengthLabel(row.selected) || specification;
+        const lineTotal = row.lineCents == null ? '—' : money(row.lineCents);
         return (
-            <article className="q-item q-item-ready">
-                <div className="q-item-top">
-                    <div className="q-item-ident">
-                        <span className="q-item-avatar" aria-hidden="true">{row.product.code}</span>
-                        <div className="q-item-heading">
-                            <h3>{row.product.name}</h3>
-                            <div className="q-item-tags">
-                                <code className="q-code">{displayCode(row)}</code>
-                                <span className="q-pill q-pill-ok">{t('list.ready')}</span>
-                                {row.priceUpdated && <span className="q-pill q-pill-info">{t('list.priceUpdated')}</span>}
-                            </div>
-                        </div>
+            <article className={`q-item q-item-${row.status} q-item-compact`}>
+                <div className="q-compact-cells" tabIndex={0} aria-label={row.product.name}>
+                    <div className="q-compact-product">
+                        <code className="q-code">{displayCode(row)}</code>
+                        <strong title={row.product.name}>{row.product.name}</strong>
+                        {row.priceUpdated && <span className="q-pill q-pill-info">{t('list.priceUpdated')}</span>}
                     </div>
-                    <div className="q-item-price">
-                        <strong>{money(row.selected.priceCents)}</strong>
-                        <span>{t('list.perBox')}</span>
-                    </div>
+                    <span className="q-compact-spec" title={specification}>{specification}</span>
+                    <span>{money(row.selected.priceCents)} <small>{t('list.perBox')}</small></span>
+                    <QuoteQuantity row={row} t={t} onPatch={onPatch} />
+                    <strong className="q-compact-total" aria-label={t('list.lineTotal') + ': ' + lineTotal}>{lineTotal}</strong>
+                    <button type="button" className="q-text-btn q-text-btn-danger q-compact-remove" onClick={() => onRemove(row.id)}>{t('list.remove')}</button>
                 </div>
-
-                <p className="q-item-package">{specification}</p>
-
-                <div className="q-item-controls q-ready-controls">
-                    <div className="q-field q-field-static">
-                        <span className="q-field-label">{t('list.strength')}</span>
-                        <strong>{strength}</strong>
-                    </div>
-                    <label className="q-field q-field-qty">
-                        <span className="q-field-label">{t('unit.boxes')}</span>
-                        <div className="q-stepper">
-                            <button
-                                type="button"
-                                aria-label={`− ${t('unit.boxes')}`}
-                                onClick={() => {
-                                    const current = parseQuantityToken(row.qtyText);
-                                    const next = current.valid ? Math.max(1, current.value - 1) : 1;
-                                    onPatch(row.id, { qtyText: String(next), unit: 'box', vialCount: null, defaulted: false, priceUpdated: false });
-                                }}
-                            >
-                                −
-                            </button>
-                            <input
-                                value={row.qtyText}
-                                inputMode="numeric"
-                                aria-label={`${t('unit.boxes')} — ${row.product.name}`}
-                                onChange={event => onPatch(row.id, {
-                                    qtyText: event.target.value.replace(/[^\d.,]/g, '').slice(0, 6),
-                                    unit: 'box',
-                                    defaulted: false,
-                                    priceUpdated: false,
-                                })}
-                                onFocus={event => {
-                                    if (window.innerWidth <= 720) {
-                                        setTimeout(() => event.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 280);
-                                    }
-                                }}
-                            />
-                            <button
-                                type="button"
-                                aria-label={`+ ${t('unit.boxes')}`}
-                                onClick={() => {
-                                    const current = parseQuantityToken(row.qtyText);
-                                    const next = current.valid ? Math.min(999, current.value + 1) : 1;
-                                    onPatch(row.id, { qtyText: String(next), unit: 'box', vialCount: null, defaulted: false, priceUpdated: false });
-                                }}
-                            >
-                                +
-                            </button>
-                        </div>
-                    </label>
-                    <div className="q-line-total">
-                        <span>{t('list.lineTotal')}</span>
-                        <strong>{row.lineCents != null ? money(row.lineCents) : '—'}</strong>
-                    </div>
-                </div>
-
-                <div className="q-item-actions">
-                    <button type="button" className="q-text-btn q-text-btn-danger" onClick={() => onRemove(row.id)}>{t('list.remove')}</button>
-                </div>
+                {compactQuantity && <p className={`q-hint q-hint-${helperTone} q-compact-error`} role="status">{helper}</p>}
             </article>
         );
     }
@@ -622,46 +592,7 @@ function ItemCard({ row, t, onPatch, onRemove, onAsk, onReplaceCode }) {
                         </label>
                         <label className="q-field q-field-qty">
                             <span className="q-field-label">{t('unit.boxes')}</span>
-                            <div className="q-stepper">
-                                <button
-                                    type="button"
-                                    aria-label={`− ${t('unit.boxes')}`}
-                                    onClick={() => {
-                                        const current = parseQuantityToken(row.qtyText);
-                                        const next = current.valid ? Math.max(1, current.value - 1) : 1;
-                                        onPatch(row.id, { qtyText: String(next), unit: 'box', vialCount: null, defaulted: false, priceUpdated: false });
-                                    }}
-                                >
-                                    −
-                                </button>
-                                <input
-                                    value={row.qtyText}
-                                    inputMode="numeric"
-                                    aria-label={`${t('unit.boxes')} — ${row.product.name}`}
-                                    onChange={event => onPatch(row.id, {
-                                        qtyText: event.target.value.replace(/[^\d.,]/g, '').slice(0, 6),
-                                        unit: 'box',
-                                        defaulted: false,
-                                        priceUpdated: false,
-                                    })}
-                                    onFocus={event => {
-                                        if (window.innerWidth <= 720) {
-                                            setTimeout(() => event.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 280);
-                                        }
-                                    }}
-                                />
-                                <button
-                                    type="button"
-                                    aria-label={`+ ${t('unit.boxes')}`}
-                                    onClick={() => {
-                                        const current = parseQuantityToken(row.qtyText);
-                                        const next = current.valid ? Math.min(999, current.value + 1) : 1;
-                                        onPatch(row.id, { qtyText: String(next), unit: 'box', vialCount: null, defaulted: false, priceUpdated: false });
-                                    }}
-                                >
-                                    +
-                                </button>
-                            </div>
+                            <QuoteQuantity row={row} t={t} onPatch={onPatch} />
                         </label>
                         <div className="q-line-total">
                             <span>{t('list.lineTotal')}</span>
@@ -1077,10 +1008,7 @@ export default function Quote() {
                 const data = await response.json();
                 if (!data?.success || !Number.isFinite(data.shippingFee) || data.shippingFee < 0) throw new Error('shipping');
                 if (!controller.signal.aborted && sequence === shipSeq.current) {
-                    const options = Array.isArray(data.options) ? data.options : [];
-                    const chosen = options.some(option => option.id === selectedRateRef.current)
-                        ? selectedRateRef.current
-                        : (data.recommendedServiceId || options[0]?.id || '');
+                    const chosen = shippingSelection(data, selectedRateRef.current).selected?.id || '';
                     selectedRateRef.current = chosen;
                     setSelectedRateId(chosen);
                     setRate({ query: shippingQuery, data });
@@ -1100,8 +1028,7 @@ export default function Quote() {
     }, [shippingQuery, retryTick]);
 
     const rateData = rate && rate.query === shippingQuery ? rate.data : null;
-    const rateOptions = rateData?.options?.length ? rateData.options : [];
-    const selectedRate = rateOptions.find(option => option.id === selectedRateId) || rateOptions[0] || null;
+    const { options: rateOptions, selected: selectedRate } = shippingSelection(rateData, selectedRateId);
     const selectedRateChannel = selectedRate?.channelName || rateData?.rule?.channelName || '';
     const selectedRateTransit = selectedRate
         ? (selectedRate.estimatedDays || t('ship.transitPending'))
@@ -1352,28 +1279,32 @@ export default function Quote() {
         return t('wa.noQty');
     };
 
+    // Customer-facing exports use catalogue and amount fields only. Carrier
+    // labels, destinations and unmatched user input can disclose locations.
+    const exportTransit = rateData && /^\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?\s*(?:(?:business|working)\s+)?days?\s*$/i.test(selectedRateTransit)
+        ? selectedRateTransit.trim() : '';
+    const exportSummary = [
+        [allReady ? t('summary.subtotal') : t('summary.matched'), money(subtotalCents)],
+        ...(readyRows.length ? [[t('ship.weight'), `${weightKg.toFixed(2)} kg`]] : []),
+        ...(rateData ? [[t('ship.fee'), money(shippingFeeCents)]] : []),
+        ...(exportTransit ? [[t('ship.transit'), exportTransit]] : []),
+        [t('summary.total'), rateData ? money(totalCents) : t('summary.totalPending')],
+    ];
+    const exportRow = row => [
+        codeLabel(row.selected), row.product.name, packageText(row.selected, t),
+        money(row.selected.priceCents), String(row.qty.value), money(row.lineCents),
+    ];
     const buildQuoteText = ({ forInquiry = false } = {}) => {
         const lines = ['PEPMAKE quote'];
         derivedRows.forEach(row => {
             if (row.status === 'ready') {
-                lines.push(`${codeLabel(row.selected)} | ${row.product.name} | ${packageText(row.selected, t)} | ${money(row.selected.priceCents)} × ${row.qty.value} = ${money(row.lineCents)}`);
+                const [code, name, spec, unitPrice, quantity, amount] = exportRow(row);
+                lines.push(`${code} | ${name} | ${spec} | ${unitPrice} × ${quantity} = ${amount}`);
             } else {
-                lines.push(`${displayCode(row)} | ${statusDetail(row)}`);
+                lines.push(statusDetail(row));
             }
         });
-        if (selectedCountry) {
-            lines.push('', `${t('ship.destination')}: ${selectedCountry.name} (${selectedCountry.code})`);
-        }
-        lines.push(`${allReady ? t('summary.subtotal') : t('summary.matched')}: ${money(subtotalCents)}`);
-        if (readyRows.length) lines.push(`${t('ship.weight')}: ${weightKg.toFixed(2)} kg`);
-        if (rateData) {
-            lines.push(`${t('ship.method')}: ${selectedRateChannel || t('ship.method')}`);
-            lines.push(`${t('ship.fee')}: ${money1(shippingFeeCents)}`);
-            lines.push(`${t('ship.transit')}: ${selectedRateTransit}`);
-            lines.push(`${t('summary.total')}: ${money1(totalCents)}`);
-        } else {
-            lines.push(`${t('summary.total')}: ${t('summary.totalPending')}`);
-        }
+        lines.push('', ...exportSummary.map(([label, value]) => `${label}: ${value}`));
         if (attentionCount > 0 || forInquiry) lines.push('', t('summary.partial'));
         return lines.join('\n');
     };
@@ -1970,7 +1901,14 @@ export default function Quote() {
                                         disabled={!rateData}
                                         onClick={() => {
                                             try {
-                                                downloadImage(buildQuoteText().split('\n').slice(1));
+                                                downloadQuoteTable({
+                                                    columns: ['SKU', t('export.product'), t('export.specification'), t('export.unitPrice'), t('unit.boxes'), t('list.lineTotal')],
+                                                    title: t('export.title'),
+                                                    fromLabel: t('export.from'),
+                                                    toLabel: t('export.to'),
+                                                    rows: readyRows.map(exportRow),
+                                                    summary: exportSummary,
+                                                });
                                             } catch {
                                                 setStatus({ kind: 'error', text: t('wa.copyFail') });
                                             }

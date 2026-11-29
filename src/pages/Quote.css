@@ -842,60 +842,6 @@ body:has(.q-page) .floating-cart-fab {
     box-shadow: 0 2px 6px rgb(15 23 42 / 6%);
 }
 
-.q-item-ready .q-item-avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: #ccfbf1;
-    color: var(--q-blue-hover);
-    font-size: 14px;
-    font-weight: 700;
-}
-
-.q-item-ready .q-item-heading h3 {
-    margin-top: 0;
-    color: var(--q-ink);
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: -.01em;
-}
-
-.q-item-ready .q-item-price strong {
-    color: var(--q-blue-hover);
-    font-size: 20px;
-    font-weight: 600;
-}
-
-.q-ready-controls {
-    grid-template-columns: minmax(0, 1fr) minmax(118px, .6fr) auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--q-line-soft);
-}
-
-.q-field-static {
-    align-self: end;
-    gap: 4px;
-}
-
-.q-field-static strong {
-    min-height: 38px;
-    display: flex;
-    align-items: center;
-    padding: 0 12px;
-    border: 1px solid var(--q-line-soft);
-    border-radius: 6px;
-    background: rgb(255 255 255 / 72%);
-    color: var(--q-ink);
-    font-size: 14px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-
-.q-item-ready .q-item-actions {
-    margin-top: 10px;
-    padding-top: 8px;
-}
-
 .q-item.q-item-compact {
     padding: 0;
     border-radius: 8px;
@@ -903,7 +849,7 @@ body:has(.q-page) .floating-cart-fab {
 }
 .q-compact-cells {
     display: grid;
-    grid-template-columns: minmax(145px, 1.2fr) minmax(125px, 1fr) max-content max-content max-content;
+    grid-template-columns: minmax(128px, 1.2fr) minmax(105px, 1fr) max-content 106px max-content max-content;
     align-items: center;
     gap: 12px;
     padding: 9px 12px;
@@ -916,6 +862,11 @@ body:has(.q-page) .floating-cart-fab {
 .q-compact-product strong, .q-compact-spec { overflow: hidden; text-overflow: ellipsis; }
 .q-compact-spec, .q-compact-cells small { color: var(--q-gray); }
 .q-compact-total { color: var(--q-blue); }
+.q-compact-cells .q-stepper { height: 34px; }
+.q-compact-cells .q-stepper button { width: 32px; }
+.q-compact-cells .q-stepper input { min-width: 0; }
+.q-compact-cells .q-compact-remove { min-height: 34px; white-space: nowrap; }
+.q-compact-error { margin: 0 12px 8px; }
 
 .q-list .q-item:nth-of-type(2) { animation-delay: .03s; }
 .q-list .q-item:nth-of-type(3) { animation-delay: .06s; }

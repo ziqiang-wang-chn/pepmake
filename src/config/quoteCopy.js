@@ -10,6 +10,7 @@ export const QUOTE_LANGS = [
 
 export const QUOTE_COPY = {
     en: {
+        export: { title: 'Quotation', from: 'From', to: 'To', product: 'Product', specification: 'Specification', unitPrice: 'Unit price' },
         nav: { products: 'Products', whatsapp: 'WhatsApp', language: 'Language' },
         hero: {
             title: 'AI Peptide Quote',
@@ -216,6 +217,7 @@ export const QUOTE_COPY = {
     },
 
     pt: {
+        export: { title: 'Cotação', from: 'Remetente', to: 'Destinatário', product: 'Produto', specification: 'Especificação', unitPrice: 'Preço unitário' },
         nav: { products: 'Produtos', whatsapp: 'WhatsApp', language: 'Idioma' },
         hero: {
             title: 'Cotação de Peptídeos com IA',
@@ -422,6 +424,7 @@ export const QUOTE_COPY = {
     },
 
     es: {
+        export: { title: 'Cotización', from: 'Remitente', to: 'Destinatario', product: 'Producto', specification: 'Especificación', unitPrice: 'Precio unitario' },
         nav: { products: 'Productos', whatsapp: 'WhatsApp', language: 'Idioma' },
         hero: {
             title: 'Cotización de Péptidos con IA',

@@ -1,4 +1,5 @@
 import { countriesList } from '../config/shippingCountries.js';
+import { shippingSelection } from '../lib/shippingSelection.js';
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -377,10 +378,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
             .then(data => {
                 if (!data?.success || !Number.isFinite(data.shippingFee) || data.shippingFee < 0) throw new Error('Invalid shipping rate');
                 if (!controller.signal.aborted) {
-                    const options = Array.isArray(data.options) ? data.options : [];
-                    const chosen = options.some(option => option.id === shippingServiceRef.current)
-                        ? shippingServiceRef.current
-                        : (data.recommendedServiceId || options[0]?.id || '');
+                    const chosen = shippingSelection(data, shippingServiceRef.current).selected?.id || '';
                     shippingServiceRef.current = chosen;
                     setShippingServiceId(chosen);
                     setShippingInfo(data);
@@ -396,8 +394,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         };
     }, [selectedCountry, cartTotalPrice, totalWeight, appliedPromo, shippingRetry]);
 
-    const shippingOptions = Array.isArray(shippingInfo?.options) ? shippingInfo.options : [];
-    const selectedShipping = shippingOptions.find(option => option.id === shippingServiceId) || shippingOptions[0] || null;
+    const { options: shippingOptions, selected: selectedShipping } = shippingSelection(shippingInfo, shippingServiceId);
     const selectedShippingRule = selectedShipping
         ? {
             channelName: selectedShipping.channelName || selectedShipping.serviceName,
