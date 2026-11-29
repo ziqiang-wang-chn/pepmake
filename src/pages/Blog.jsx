@@ -640,6 +640,7 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             <input
                                 type="text" 
                                 className="unified-search-input"
+                                aria-label={t('blog.searchPlaceholder')}
                                 value={searchQuery}
                                 onChange={(e) => handleSearchChange(e.target.value)}
                                 placeholder={t('blog.searchPlaceholder')}

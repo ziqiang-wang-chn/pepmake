@@ -172,6 +172,9 @@ function orderResponse(order, extras = {}) {
         success: true,
         orderNumber: order.order_number,
         finalTotal: Number(order.final_total),
+        shippingFee: Number(order.shipping_fee || 0),
+        shippingService: order.shipping_service || null,
+        shippingCardKey: order.shipping_card_key || null,
         creditApplied: Number(order.credit_offset || 0),
         paymentStatus: order.payment_status,
         orderStatus: order.order_status,
@@ -245,7 +248,13 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         const discountCents = Math.round(baseSubtotalCents * promo.discountRate);
         const subtotalCents = baseSubtotalCents - discountCents;
         const totalWeight = Number(cartItems.reduce((sum, item) => sum + item.unitWeight * item.quantity, 0).toFixed(2));
-        const shippingCents = (await quoteShipping(env, country.value, totalWeight)).cents;
+        const shippingQuote = await quoteShipping(env, country.value, totalWeight, { cardKey: body.shippingService });
+        const shippingCents = shippingQuote.cents;
+        const shippingRule = shippingQuote.rule;
+        const shippingService = shippingRule?.channel_name
+            ? `${shippingRule.carrier_name && shippingRule.carrier_name !== shippingRule.channel_name ? `${shippingRule.carrier_name} · ` : ''}${shippingRule.channel_name}`
+            : null;
+        const shippingCardKey = shippingRule?.card_key || body.shippingService || null;
         const beforeCreditCents = subtotalCents + shippingCents;
         const commissionCents = promo.isSelfReferral ? 0 : Math.round(subtotalCents * promo.commissionRate);
 
@@ -270,18 +279,18 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                 INSERT OR IGNORE INTO orders (
                     order_number, customer_name, customer_email, customer_phone,
                     shipping_country, shipping_address, postal_code, total_weight,
-                    subtotal, shipping_fee, credit_offset, final_total,
+                    subtotal, shipping_fee, shipping_service, shipping_card_key, credit_offset, final_total,
                     partner_commission_amount, referrer_code, partner_id,
                     discount_amount, partner_discount_rate, partner_commission_rate,
                     self_referral_blocked, customer_ip,
                     payment_status, order_status, fulfillment_status,
                     session_id, checkout_attempt_id, payment_method, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                           'Pending', 'Pending', 'Unfulfilled', ?, ?, ?, datetime('now'), datetime('now'))
             `).bind(
                 orderNumber, name.value, email.value, phone.value,
                 country.value, address.value, postal.value, totalWeight,
-                dollars(subtotalCents), dollars(shippingCents), dollars(beforeCreditCents),
+                dollars(subtotalCents), dollars(shippingCents), shippingService, shippingCardKey, dollars(beforeCreditCents),
                 dollars(commissionCents), promo.campaignCode, promo.partnerId,
                 dollars(discountCents), promo.discountRate, promo.commissionRate,
                 promo.blockedReason ? 1 : 0, request.headers.get('CF-Connecting-IP') || null,
@@ -300,8 +309,8 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                 UPDATE orders SET
                     customer_name = ?, customer_email = ?, customer_phone = ?,
                     shipping_country = ?, shipping_address = ?, postal_code = ?,
-                    total_weight = ?, subtotal = ?, shipping_fee = ?, credit_offset = 0,
-                    final_total = ?, partner_commission_amount = ?, referrer_code = ?, partner_id = ?,
+                    total_weight = ?, subtotal = ?, shipping_fee = ?, shipping_service = ?, shipping_card_key = ?,
+                    credit_offset = 0, final_total = ?, partner_commission_amount = ?, referrer_code = ?, partner_id = ?,
                     discount_amount = ?, partner_discount_rate = ?, partner_commission_rate = ?,
                     self_referral_blocked = ?, customer_ip = ?,
                     payment_status = 'Pending', fulfillment_status = 'Unfulfilled',
@@ -310,8 +319,8 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
                 WHERE id = ? AND order_status = 'Pending'
             `).bind(
                 name.value, email.value, phone.value, country.value, address.value, postal.value,
-                totalWeight, dollars(subtotalCents), dollars(shippingCents), dollars(beforeCreditCents),
-                dollars(commissionCents), promo.campaignCode, promo.partnerId,
+                totalWeight, dollars(subtotalCents), dollars(shippingCents), shippingService, shippingCardKey,
+                dollars(beforeCreditCents), dollars(commissionCents), promo.campaignCode, promo.partnerId,
                 dollars(discountCents), promo.discountRate, promo.commissionRate,
                 promo.blockedReason ? 1 : 0, request.headers.get('CF-Connecting-IP') || null,
                 checkoutAttemptId, order.id,

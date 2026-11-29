@@ -307,8 +307,7 @@ export function orderCreatedEmail(order, items, actionUrl, creditApplied = 0, pa
         </div>` : null;
     const cryptoPerk = isManual ? null : `
         <div style="background:rgba(16,185,129,0.08);border-left:3px solid #10b981;padding:12px 15px;border-radius:6px;margin-bottom:16px;color:#a7f3d0;font-size:13px;line-height:1.7;">
-            ⚡ <strong>Crypto orders dispatch first</strong> for faster shipping.<br>
-            🎁 Enjoy a <strong>free BAC/diluent accessory kit</strong> with your crypto order.
+            ⚡ <strong>Crypto orders dispatch first</strong> for faster shipping.
         </div>`;
     const contentBody = [manualNote, cryptoPerk].filter(Boolean).join('');
 

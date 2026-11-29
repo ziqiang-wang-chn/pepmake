@@ -42,6 +42,7 @@ function htmlFilePath(route) {
 }
 
 async function main() {
+    const { isRenderedHtml } = await import('../functions/_utils/rendered-html.js');
     collectRoutes();
     const concurrency = Number(process.env.PRERENDER_CONCURRENCY || 2);
     if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
@@ -73,6 +74,7 @@ async function main() {
     // requests makes their CORS preflight fail.
     const context = await browser.newContext({
         viewport: { width: 1280, height: 900 },
+        locale: 'en-US',
     });
     const baseOrigin = new URL(baseUrl).origin;
     await context.route(`${baseOrigin}/**`, route => {
@@ -99,6 +101,7 @@ async function main() {
     const failed = [];
     async function renderRoute(page, route) {
         const url = `${baseUrl}/${route === '/' ? '' : route}`;
+        let stage = 'page load';
         try {
             const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
             if (!response?.ok()) {
@@ -110,6 +113,7 @@ async function main() {
                 throw new Error(`HTTP ${response?.status() || 'unavailable'}`);
             }
             // Every route is now English; wait for React to set <html lang="en">.
+            stage = 'English page language';
             const expectedLang = 'en';
             await page.waitForFunction(
                 lang => document.documentElement.lang === lang,
@@ -119,8 +123,13 @@ async function main() {
             // Helmet sets the title after the route component mounts. Waiting for
             // it prevents snapshots (shipping, faq, privacy, …) from shipping with
             // an empty <title> and no social/SEO metadata.
+            stage = 'page title';
             await page.waitForFunction(() => document.title.trim().length > 0, null, { timeout: 30000 });
-            if (/^blog\/[^/]+$/.test(route)) {
+            stage = 'page content';
+            if (route === 'quote') {
+                stage = 'quote guide';
+                await page.locator('#q-guide-title').waitFor({ timeout: 30000 });
+            } else if (/^blog\/[^/]+$/.test(route)) {
                 await page.waitForFunction(() => Boolean(window.__PEPMAKE_ARTICLE__?.content), null, { timeout: 30000 });
             } else if (/^blog$/.test(route)) {
                 await page.locator('.blog-article-card, .blog-empty').first().waitFor({ timeout: 30000 });
@@ -159,6 +168,7 @@ async function main() {
                     throw new Error('detail title did not render');
                 }
             }
+            stage = 'snapshot capture';
             await page.waitForTimeout(delayMs);
             const html = await page.evaluate(() => {
                 // Serialize a copy so the live React and analytics state stays untouched.
@@ -198,6 +208,7 @@ async function main() {
             // JS bundle is still downloading).
             const gateGuard = "<script>try{if(localStorage.getItem('pepmake_age_verified')!=='1'){document.documentElement.setAttribute('data-age-gate','')}}catch(e){document.documentElement.setAttribute('data-age-gate','')}</script><style>html[data-age-gate] #root{visibility:hidden}</style>";
             const finalHtml = html.replace(/<head([^>]*)>/i, '<head$1>' + gateGuard);
+            if (!isRenderedHtml(finalHtml)) throw new Error('Snapshot is missing a rendered heading or title, or contains the storefront shell');
             const file = htmlFilePath(route);
             fs.mkdirSync(path.dirname(file), { recursive: true });
             fs.writeFileSync(file, finalHtml);
@@ -206,8 +217,12 @@ async function main() {
             console.log(`[${done}/${ROUTES.length}] ${route} (${(finalHtml.length / 1024).toFixed(0)} KB)`);
             return true;
         } catch (err) {
-            console.error(`[PRERENDER] ${route}: ${err.message}`);
-            failed.push(route);
+            const metadata = await page.evaluate(() => ({
+                lang: document.documentElement.lang,
+                title: document.title,
+            })).catch(() => null);
+            const observed = metadata ? ` (lang=${JSON.stringify(metadata.lang)}, title=${JSON.stringify(metadata.title)})` : '';
+            console.error(`[PRERENDER] ${route} [${stage}]: ${err.message}${observed}`);
             return false;
         }
     }
@@ -219,6 +234,7 @@ async function main() {
                 const route = ROUTES[nextRoute++];
                 for (let attempt = 0; attempt < 2; attempt++) {
                     if (await renderRoute(page, route)) break;
+                    if (attempt === 1) failed.push(route);
                 }
             }
         }));

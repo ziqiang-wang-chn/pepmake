@@ -7,6 +7,7 @@
  */
 import { cleanProductName, slugifyProductName } from '../_utils/product-slug.js';
 import { getSiteUrl } from '../_utils/site-config.js';
+import { checkRateLimit } from '../_utils/rate-limit.js';
 import descriptions from '../../content/product-descriptions.json' with { type: 'json' };
 
 /** English labels for generated catalogue copy. */
@@ -22,6 +23,28 @@ export async function onRequestGet(context) {
         const siteUrl = await getSiteUrl(env);
         const url = new URL(request.url);
         const queryParam = (url.searchParams.get('q') || url.searchParams.get('search') || '').trim().toLowerCase();
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        if (queryParam.length > 64) {
+            return new Response(JSON.stringify({ success: false, error: 'Search query is too long.' }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+            });
+        }
+        // Typeahead is cheap for one customer and expensive when hammered. The
+        // full catalogue is only fetched once per page load.
+        const allowed = await checkRateLimit(
+            env,
+            queryParam ? 'products-search' : 'products-list',
+            ip,
+            queryParam ? 80 : 240,
+            60,
+        );
+        if (!allowed) {
+            return new Response(JSON.stringify({ success: false, error: 'Too many product requests. Please slow down.' }), {
+                status: 429,
+                headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Retry-After': '60' },
+            });
+        }
         const descriptionSet = descriptions;
 
         let productsStmt;

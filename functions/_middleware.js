@@ -8,6 +8,7 @@ import { articlePage, articleSitemap } from './_utils/article-pages.js';
  */
 import { getConfig } from './_utils/site-config.js';
 import { PRERENDER_BUILD, PRERENDER_ROUTES } from './_utils/prerender-routes.js';
+import { isRenderedHtml } from './_utils/rendered-html.js';
 import { LOCALE_PREFIX_PATTERN } from '../src/config/locales.js';
 
 
@@ -112,7 +113,7 @@ export async function onRequest(context) {
     // Blog article slugs are case-sensitive data (D1 stores them exactly as
     // authored), so only the /blog prefix is normalized here. A duplicate with a
     // different slug casing is 301'd by the article lookup once it resolves.
-    const CRAWLABLE_ROOT = /^\/(?:products|category|about|after-sales|contact|custom|faq|feedback|partner|partner-signup|privacy|quality|shipping|terms)(?:\/|$)/i;
+    const CRAWLABLE_ROOT = /^\/(?:products|category|about|after-sales|contact|custom|faq|feedback|partner|partner-signup|privacy|quality|quote|shipping|terms)(?:\/|$)/i;
     if (url.pathname !== '/') {
         const trimmed = url.pathname.replace(/\/+$/, '');
         let normalized = null;
@@ -135,7 +136,7 @@ export async function onRequest(context) {
     // Real 404 for unknown top-level routes (prevents soft-404 crawl-budget waste
     // and accidental indexing of empty SPA shells). Known structural routes
     // (/products/<slug>, /blog/<slug>, /category/<slug>, /es/*, assets, /api still pass).
-    const KNOWN_TOP = ['about','blog','blogadm','bossx','category','checkout','contact','custom','faq','feedback','partner','partner-signup','privacy','products','quality','shipping','signup','terms','admin','affiliate'];
+    const KNOWN_TOP = ['about','bj','blog','blogadm','bossx','category','checkout','contact','custom','faq','feedback','partner','partner-signup','privacy','products','quality','quote','shipping','signup','terms','admin','affiliate'];
     // Any top-level segment that carries at least one prerender route is a real page.
     // Derived from the route table so a new static page (e.g. /after-sales) is not
     // 404'd by the middleware just because nobody updated this list by hand.
@@ -190,11 +191,8 @@ export async function onRequest(context) {
     // else (the bare SPA shell, a truncated write) must never be served under a real
     // URL nor cached there — that is how /category/* once answered 200 with a 3.6 KB
     // page that had no title, no H1 and no content.
-    const SNAPSHOT_CACHE_VERSION = 2;
-    const looksLikeSnapshot = (html) => typeof html === 'string'
-        && html.length > 4096
-        && /<title[^>]*>\s*\S/i.test(html)
-        && html.includes('data-pepmake-snapshot');
+    const SNAPSHOT_CACHE_VERSION = 3;
+    const looksLikeSnapshot = html => html.includes('data-pepmake-snapshot') && isRenderedHtml(html);
 
     const servePage = async (allowSnapshot = true) => {
         // Serve prerendered snapshots to every client: browsers get instant first
@@ -342,7 +340,7 @@ export async function onRequest(context) {
 
     // Private surfaces are blocked in robots.txt, but that is advisory only.
     // Keep a header-level noindex so a robots.txt edit cannot expose them.
-    if (/^\/(?:blogadm(?:\/preview)?|admin|bossx)(?:\/.*)?\/?$/.test(url.pathname)) {
+    if (routeKey === 'bj' || /^\/(?:blogadm(?:\/preview)?|admin|bossx)(?:\/.*)?\/?$/.test(url.pathname)) {
         const headers = new Headers(response.headers);
         headers.set('X-Robots-Tag', 'noindex, nofollow');
         return new Response(response.body, { status: response.status, headers });

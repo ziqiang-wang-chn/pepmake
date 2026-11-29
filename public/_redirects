@@ -1,5 +1,4 @@
-# Cloudflare Pages SPA Fallback
-# All paths that don't match a static file route to index.html
+# Cloudflare Pages provides the SPA fallback for unmatched asset paths.
 #
 # Legacy / canonical URL normalization (SEO)
 # /product/{id}/  ->  /products/{id}  (old sitemap format, no such route)
@@ -21,5 +20,3 @@
 /partner/price /partner/wholesale?doc=price 302
 /partner/pepdoc /partner/wholesale?doc=pepdoc 302
 /partner/catalog /partner/wholesale?doc=wholesale 302
-
-/*    /index.html   200

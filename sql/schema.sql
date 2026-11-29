@@ -153,6 +153,32 @@ CREATE TABLE IF NOT EXISTS shipping_rates (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 9b. 物流渠道报价卡 (rate cards imported from carrier workbooks)
+CREATE TABLE IF NOT EXISTS shipping_rate_cards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    card_key TEXT NOT NULL UNIQUE,
+    country_code TEXT NOT NULL,
+    country_name TEXT NOT NULL,
+    carrier TEXT NOT NULL,
+    service_name TEXT NOT NULL,
+    zone_code TEXT,
+    base_weight REAL NOT NULL DEFAULT 0.5,
+    base_price_rmb REAL NOT NULL,
+    extra_weight_unit REAL NOT NULL DEFAULT 0.5,
+    extra_price_rmb REAL NOT NULL,
+    max_weight_kg REAL,
+    estimated_days TEXT,
+    includes_duties INTEGER NOT NULL DEFAULT 0,
+    notes TEXT,
+    source_sheet TEXT,
+    source_row INTEGER,
+    source_ref TEXT,
+    rate_version TEXT,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    priority INTEGER NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 10. 文章与研究指南表 (Articles CMS Table)
 CREATE TABLE IF NOT EXISTS articles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -289,6 +315,7 @@ CREATE INDEX IF NOT EXISTS idx_deductions_partner ON partner_deductions(partner_
 CREATE INDEX IF NOT EXISTS idx_clicks_partner ON traffic_clicks(partner_id);
 CREATE INDEX IF NOT EXISTS idx_clicks_code ON traffic_clicks(campaign_code);
 CREATE INDEX IF NOT EXISTS idx_shipping_rates_cc ON shipping_rates(country_code);
+CREATE INDEX IF NOT EXISTS idx_shipping_rate_cards_country ON shipping_rate_cards(country_code, is_active);
 CREATE INDEX IF NOT EXISTS idx_articles_slug ON articles(slug);
 CREATE INDEX IF NOT EXISTS idx_articles_cat ON articles(category);
 CREATE INDEX IF NOT EXISTS idx_carts_partner ON carts(linked_partner_id);

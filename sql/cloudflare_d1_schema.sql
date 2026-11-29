@@ -53,6 +53,8 @@ CREATE TABLE orders (
     total_weight REAL NOT NULL,
     subtotal REAL NOT NULL,
     shipping_fee REAL NOT NULL,
+    shipping_service TEXT,
+    shipping_card_key TEXT,
     credit_offset REAL DEFAULT 0.0,         -- Applied commission credit offset
     final_total REAL NOT NULL,              -- Actual amount client paid via OxaPay
     pay_link TEXT,                          -- OxaPay hosted checkout link
@@ -108,6 +110,30 @@ CREATE TABLE shipping_rates (
     free_shipping_threshold REAL DEFAULT 300.0,-- 免邮费门槛 (折后小计达到该金额免邮)
     estimated_days TEXT DEFAULT '3-5 Days',    -- 预计时效
     is_active BOOLEAN DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE shipping_rate_cards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    card_key TEXT NOT NULL UNIQUE,
+    country_code TEXT NOT NULL,
+    country_name TEXT NOT NULL,
+    carrier TEXT NOT NULL,
+    service_name TEXT NOT NULL,
+    zone_code TEXT,
+    base_weight REAL NOT NULL DEFAULT 0.5,
+    base_price_rmb REAL NOT NULL,
+    extra_weight_unit REAL NOT NULL DEFAULT 0.5,
+    extra_price_rmb REAL NOT NULL,
+    max_weight_kg REAL,
+    estimated_days TEXT,
+    includes_duties INTEGER NOT NULL DEFAULT 0,
+    notes TEXT,
+    source_sheet TEXT,
+    source_row INTEGER,
+    source_ref TEXT,
+    rate_version TEXT,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    priority INTEGER NOT NULL DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE articles (
@@ -223,6 +249,7 @@ CREATE INDEX idx_clicks_code ON traffic_clicks(campaign_code);
 CREATE INDEX idx_partners_email ON partners(email);
 CREATE INDEX idx_orders_status ON orders(payment_status);
 CREATE INDEX idx_shipping_rates_cc ON shipping_rates(country_code);
+CREATE INDEX idx_shipping_rate_cards_country ON shipping_rate_cards(country_code, is_active);
 CREATE INDEX idx_articles_slug ON articles(slug);
 CREATE INDEX idx_articles_cat ON articles(category);
 CREATE INDEX idx_carts_partner ON carts(linked_partner_id);

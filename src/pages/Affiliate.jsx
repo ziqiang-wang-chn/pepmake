@@ -253,7 +253,7 @@ export default function PartnerDashboard({ showToast }) {
                 <div className="section-container" style={{ maxWidth: '560px' }}>
                     <p className="page-eyebrow">Partner Portal</p>
                     <h1 className="page-title">Partner Portal</h1>
-                    <p className="page-subtitle">Enter your credential code to view your referral statistics</p>
+                    <p className="page-subtitle">Sign in with your partner email and password to view your referral statistics</p>
                 </div>
             </section>
             <section className="section-y">

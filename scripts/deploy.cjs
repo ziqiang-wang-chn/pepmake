@@ -40,6 +40,19 @@ function run(cmd, args, env = {}) {
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+async function fetchWithRetry(url, init = {}, tries = 3) {
+    let lastError;
+    for (let i = 0; i < tries; i++) {
+        try {
+            return await fetch(url, init);
+        } catch (error) {
+            lastError = error;
+            if (i < tries - 1) await sleep(1000);
+        }
+    }
+    throw lastError;
+}
+
 function deploy() { run('npx', ['wrangler', 'pages', 'deploy', 'dist', '--branch', BRANCH]); }
 
 async function waitForLive(hash) {
@@ -92,11 +105,21 @@ function copyDir(from, to) {
  * Carrying the previous snapshots forward closes that window: the code deploy always
  * ships a complete, if slightly stale, snapshot set.
  */
-function carryOverPreviousSnapshots(distDir) {
+function carryOverPreviousSnapshots(distDir, freshShell) {
     const target = path.join(distDir, 'prerender');
     if (fs.existsSync(CACHE_SNAPSHOTS)) {
         fs.rmSync(target, { recursive: true, force: true });
         copyDir(CACHE_SNAPSHOTS, target);
+        // Vite deletes the previous hashed chunks. Keep the snapshot's content
+        // and metadata, but load the current build's entry, styles and preloads.
+        const bundleTags = /<script\b(?=[^>]*\bsrc=["']\/assets\/)[^>]*>\s*<\/script>|<link\b(?=[^>]*\bhref=["']\/assets\/)(?=[^>]*\brel=["'](?:stylesheet|modulepreload)["'])[^>]*>/gi;
+        const currentTags = (freshShell.match(bundleTags) || []).join('\n');
+        for (const relative of fs.readdirSync(target, { recursive: true })) {
+            if (!relative.endsWith('.html')) continue;
+            const file = path.join(target, relative);
+            const html = fs.readFileSync(file, 'utf8');
+            fs.writeFileSync(file, html.replace(bundleTags, '').replace(/<\/head>/i, () => currentTags + '\n</head>'));
+        }
         const count = fs.readdirSync(target).filter(f => f.endsWith('.html')).length;
         console.log(`↺ Carried ${count} previous snapshots into dist/prerender (prevents a shell-only deploy).`);
     }
@@ -117,6 +140,7 @@ function cacheSnapshots(distDir) {
 }
 
 async function main() {
+    const { isRenderedHtml } = await import('../functions/_utils/rendered-html.js');
     // 0. Content gate: every product page must have complete, consistent content
     run('node', ['scripts/validate-product-details.mjs']);
 
@@ -130,7 +154,7 @@ async function main() {
     if (!hash) { console.error('✗ Could not find build asset hash in dist/index.html.'); process.exit(1); }
 
     // 1b. Never ship an asset set without snapshots.
-    carryOverPreviousSnapshots(path.join(__dirname, '..', 'dist'));
+    carryOverPreviousSnapshots(path.join(__dirname, '..', 'dist'), idx);
     const snapshotDir = path.join(__dirname, '..', 'dist', 'prerender');
     let preDeployCount = 0;
     try { preDeployCount = fs.readdirSync(snapshotDir).filter(f => f.endsWith('.html')).length; } catch (e) { preDeployCount = 0; }
@@ -162,20 +186,24 @@ async function main() {
     console.log(`\n✓ ${count} prerendered snapshots ready.`);
 
     // 5. Deploy snapshots (bundles identical -> deduped; only /prerender updates)
+    const probes = ['/', '/products/aod-9604', '/about', '/quote', '/blog'];
+    for (const route of probes) {
+        const file = path.join(snapshotDir, route === '/' ? 'index.html' : route.slice(1) + '.html');
+        if (!fs.existsSync(file) || !isRenderedHtml(fs.readFileSync(file, 'utf8'))) {
+            throw new Error(`Missing or invalid snapshot for ${route}`);
+        }
+    }
     deploy();
-    cacheSnapshots(path.join(__dirname, '..', 'dist'));
 
-    // 6. Prove the live site is actually serving rendered HTML (not the SPA shell).
-    // A green deploy that leaves every route as a 3.6 KB shell is the worst failure
-    // mode this pipeline has, so check the artefact, not the exit code.
-    const probes = ['/', '/products/aod-9604', '/about'];
+    // 6. Check the deployed document, including the quote guide.
     let shells = 0;
     for (const route of probes) {
         const url = BASE + route;
         try {
-            const res = await fetch(url, { headers: { 'User-Agent': 'pepmake-deploy-check', 'Cache-Control': 'no-cache' } });
+            const res = await fetchWithRetry(url, { headers: { 'User-Agent': 'pepmake-deploy-check', 'Cache-Control': 'no-cache' } });
             const html = await res.text();
-            const rendered = /<title[^>]*>\s*\S/.test(html) && html.length > 8000;
+            const rendered = res.ok && isRenderedHtml(html)
+                && (route !== '/quote' || html.includes('id="q-guide-title"'));
             if (!rendered) shells++;
             console.log(`${rendered ? '✓' : '✗'} ${route} — ${html.length} bytes${rendered ? '' : ' (SPA shell: snapshot missing)'}`);
         } catch (error) {
@@ -189,6 +217,7 @@ async function main() {
         process.exit(1);
     }
 
+    cacheSnapshots(path.join(__dirname, '..', 'dist'));
     console.log(`\n✅ Deployed. Live at https://pepmake.com`);
 }
 

@@ -1,12 +1,14 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import CONTACT_CONFIG from '../config/contactConfig';
 import { useI18n } from '../i18n';
 import { localePath } from '../config/locales';
 
 export default function Footer() {
     const { t, lang } = useI18n();
+    const { pathname } = useLocation();
     const p = (path) => localePath(lang, path);
+    const hidePartnerLink = pathname === '/checkout' || pathname.endsWith('/checkout');
     return (
         <footer className="footer">
             <div className="footer-container">
@@ -43,7 +45,7 @@ export default function Footer() {
                         <ul className="footer-nav-list">
                             <li><Link to={p('/blog')} className="footer-nav-link">{t('footer.blog')}</Link></li>
                             <li><Link to={p('/feedback')} className="footer-nav-link">{t('nav.blog')}</Link></li>
-                            <li><Link to={p('/partner')} className="footer-nav-link">{t('footer.partner')}</Link></li>
+                            {!hidePartnerLink && <li><Link to={p('/partner')} className="footer-nav-link">{t('footer.partner')}</Link></li>}
                             <li><Link to={p('/about')} className="footer-nav-link">{t('footer.about')}</Link></li>
                             <li><Link to={p('/faq')} className="footer-nav-link">{t('nav.faq')}</Link></li>
                             <li><Link to={p('/shipping')} className="footer-nav-link">{t('footer.shipping')}</Link></li>

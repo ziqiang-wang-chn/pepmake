@@ -512,6 +512,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                         <input
                             type="text"
                             className="unified-search-input"
+                            aria-label={t('products.searchPlaceholder')}
                             placeholder={t('products.searchPlaceholder')}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}

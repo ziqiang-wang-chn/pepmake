@@ -1,3 +1,4 @@
+import { countriesList } from '../config/shippingCountries.js';
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -5,6 +6,9 @@ import { useI18n } from '../i18n';
 import { localePath } from '../config/locales';
 import { CONTACT_CONFIG, MESSENGER_USERNAME, getRandomWhatsAppAgent } from '../config/contactConfig';
 import '../styles/pages/checkout.css';
+
+const CHECKOUT_SHIPPING_KEY = 'pepmake_checkout_shipping';
+const money1 = value => `$${Number(value || 0).toFixed(1)}`;
 
 // Remember the last paid order so a customer who refreshes /checkout (where the
 // cart has already been cleared) can still reach the success summary instead of
@@ -33,37 +37,7 @@ function readLastPaidOrder() {
 }
 
 // List of supported countries with shipping risk zones
-const countriesList = [
-    { code: 'US', name: 'United States', zone: 'standard' },
-    { code: 'CA', name: 'Canada', zone: 'standard' },
-    { code: 'GB', name: 'United Kingdom', zone: 'standard' },
-    { code: 'AU', name: 'Australia', zone: 'high-risk' },
-    { code: 'DE', name: 'Germany', zone: 'high-risk' },
-    { code: 'SE', name: 'Sweden', zone: 'high-risk' },
-    { code: 'NO', name: 'Norway', zone: 'high-risk' },
-    { code: 'NZ', name: 'New Zealand', zone: 'high-risk' },
-    { code: 'FR', name: 'France', zone: 'standard' },
-    { code: 'IT', name: 'Italy', zone: 'standard' },
-    { code: 'ES', name: 'Spain', zone: 'standard' },
-    { code: 'NL', name: 'Netherlands', zone: 'standard' },
-    { code: 'CH', name: 'Switzerland', zone: 'standard' },
-    { code: 'JP', name: 'Japan', zone: 'standard' },
-    { code: 'KR', name: 'South Korea', zone: 'standard' },
-    { code: 'FI', name: 'Finland', zone: 'high-risk' },
-    { code: 'DK', name: 'Denmark', zone: 'high-risk' },
-    { code: 'IE', name: 'Ireland', zone: 'standard' },
-    { code: 'PL', name: 'Poland', zone: 'standard' },
-    { code: 'BE', name: 'Belgium', zone: 'standard' },
-    { code: 'SG', name: 'Singapore', zone: 'standard' },
-    { code: 'MY', name: 'Malaysia', zone: 'other' },
-    { code: 'TH', name: 'Thailand', zone: 'other' },
-    { code: 'VN', name: 'Vietnam', zone: 'other' },
-    { code: 'IL', name: 'Israel', zone: 'other' },
-    { code: 'BR', name: 'Brazil', zone: 'high-risk' },
-    { code: 'MX', name: 'Mexico', zone: 'other' },
-    { code: 'ZA', name: 'South Africa', zone: 'other' },
-    { code: 'OTHER', name: 'Other / International (Stealth Clearance)', zone: 'other' }
-];
+
 
 // Removed static validReferrers and verifyReferrerCode
 // Promo validation is now handled dynamically via backend API
@@ -366,6 +340,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     const [isSummaryExpanded, setIsSummaryExpanded] = useState(false);
 
     const [shippingInfo, setShippingInfo] = useState(null);
+    const [shippingFailed, setShippingFailed] = useState(false);
+    const [shippingRetry, setShippingRetry] = useState(0);
+    const [shippingServiceId, setShippingServiceId] = useState('');
+    const shippingServiceRef = useRef('');
 
     // Calculate total weight (uses DB unitWeight from spec, fallback to 0.12)
     const totalWeight = cart.reduce((sum, item) => {
@@ -375,6 +353,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 
     // Fetch dynamic shipping fee & rule breakdown from D1 API
     useEffect(() => {
+        setShippingFailed(false);
         if (!selectedCountry) {
             setShippingInfo(null);
             return;
@@ -385,22 +364,58 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         const subtotal = Math.max(0, cartTotalPrice - discountAmt);
 
         const controller = new AbortController();
+        const deadline = setTimeout(() => {
+            controller.abort();
+            setShippingFailed(true);
+        }, 8000);
         setShippingInfo(null);
         fetch(`/api/shipping/rates?country=${encodeURIComponent(countryCode)}&subtotal=${subtotal}&weight=${totalWeight.toFixed(2)}`, { signal: controller.signal })
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('Shipping rate unavailable');
+                return res.json();
+            })
             .then(data => {
-                if (data.success) {
-                    if (!controller.signal.aborted) setShippingInfo(data);
+                if (!data?.success || !Number.isFinite(data.shippingFee) || data.shippingFee < 0) throw new Error('Invalid shipping rate');
+                if (!controller.signal.aborted) {
+                    const options = Array.isArray(data.options) ? data.options : [];
+                    const chosen = options.some(option => option.id === shippingServiceRef.current)
+                        ? shippingServiceRef.current
+                        : (data.recommendedServiceId || options[0]?.id || '');
+                    shippingServiceRef.current = chosen;
+                    setShippingServiceId(chosen);
+                    setShippingInfo(data);
                 }
             })
-            .catch(err => {
-                if (!controller.signal.aborted) console.error("Error loading shipping rates:", err);
-            });
-        return () => controller.abort();
-    }, [selectedCountry, cartTotalPrice, totalWeight, appliedPromo]);
+            .catch(() => {
+                if (!controller.signal.aborted) setShippingFailed(true);
+            })
+            .finally(() => clearTimeout(deadline));
+        return () => {
+            clearTimeout(deadline);
+            controller.abort();
+        };
+    }, [selectedCountry, cartTotalPrice, totalWeight, appliedPromo, shippingRetry]);
 
-    const shippingFee = shippingInfo?.countryCode === selectedCountry?.code
-        && shippingInfo?.weight === Number(totalWeight.toFixed(2)) ? shippingInfo.shippingFee : null;
+    const shippingOptions = Array.isArray(shippingInfo?.options) ? shippingInfo.options : [];
+    const selectedShipping = shippingOptions.find(option => option.id === shippingServiceId) || shippingOptions[0] || null;
+    const selectedShippingRule = selectedShipping
+        ? {
+            channelName: selectedShipping.channelName || selectedShipping.serviceName,
+            carrierName: selectedShipping.carrierName,
+            estimatedDays: selectedShipping.estimatedDays,
+            includesDuties: selectedShipping.includesDuties,
+        }
+        : shippingInfo?.rule;
+
+    const shippingFee = shippingInfo && selectedCountry
+        && (!shippingInfo.countryCode || shippingInfo.countryCode === selectedCountry.code)
+        && (shippingInfo.weight == null || Math.abs(Number(shippingInfo.weight) - Number(totalWeight.toFixed(2))) < 0.001)
+        ? (selectedShipping ? Number(selectedShipping.shippingFee) : shippingInfo.shippingFee)
+        : null;
+    const chooseShippingService = option => {
+        shippingServiceRef.current = option.id;
+        setShippingServiceId(option.id);
+    };
 
     // Calculate discounts dynamically
     const discountAmount = appliedPromo ? cartTotalPrice * appliedPromo.discountRate : 0;
@@ -430,13 +445,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
     // Show toast notification when shipping rate is loaded
     useEffect(() => {
         if (selectedCountry && shippingInfo) {
-            const feeMsg = shippingInfo.isFreeShipping 
-                ? `🎉 Free Shipping Applied for ${shippingInfo.rule.countryName}!`
-                : `Shipping calculated${shippingInfo.rule ? ` (${shippingInfo.rule.channelName})` : ''}: $${shippingInfo.shippingFee.toFixed(2)}`;
+            const method = selectedShipping?.channelName || shippingInfo.rule?.channelName;
+            const feeMsg = shippingInfo.isFreeShipping
+                ? `🎉 Free Shipping Applied for ${shippingInfo.rule?.countryName || selectedCountry.name}!`
+                : `Shipping selected${method ? ` (${method})` : ''}: ${money1(shippingFee ?? shippingInfo.shippingFee)}`;
             showToast(feeMsg);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedCountry, shippingInfo?.shippingFee]);
+    }, [selectedCountry, shippingInfo?.shippingFee, shippingServiceId, shippingFee]);
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -634,6 +650,34 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         } catch {}
     }, [showCryptoPrompt, name, email, phone, address, postcode, selectedCountry]);
 
+    // A quote handoff carries the destination the customer already chose. Apply
+    // it once, after the flow restore above, so the quote always wins over an
+    // older checkout draft. Ignore anything older than 30 minutes.
+    useEffect(() => {
+        try {
+            const raw = sessionStorage.getItem('pepmake_checkout_country');
+            sessionStorage.removeItem('pepmake_checkout_country');
+            const saved = JSON.parse(raw || 'null');
+            if (!saved || Date.now() - Number(saved.at || 0) > 30 * 60 * 1000) return;
+            const country = countriesList.find(item => item.code === saved.code);
+            if (country) {
+                setSelectedCountry(country);
+                setCountrySearch('');
+            }
+        } catch {}
+    }, []);
+
+    useEffect(() => {
+        try {
+            const raw = sessionStorage.getItem(CHECKOUT_SHIPPING_KEY);
+            sessionStorage.removeItem(CHECKOUT_SHIPPING_KEY);
+            const saved = JSON.parse(raw || 'null');
+            if (!saved?.id || Date.now() - Number(saved.at || 0) > 30 * 60 * 1000) return;
+            shippingServiceRef.current = saved.id;
+            setShippingServiceId(saved.id);
+        } catch {}
+    }, []);
+
     // GAP #34: Resume abandoned checkout from recovery link
     const resumeToken = searchParams.get('resume');
     useEffect(() => {
@@ -768,6 +812,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 shippingCountry: selectedCountry.code,
                 shippingAddress: address,
                 postalCode: postcode,
+                shippingService: selectedShipping?.cardKey || shippingInfo?.rule?.cardKey || shippingServiceId || null,
                 promoCode: appliedPromo && appliedPromo.valid ? appliedPromo.campaignCode : null,
                 useCredit: useCredit,
                 checkoutAttemptId: checkoutAttemptRef.current,
@@ -901,14 +946,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                             
                             <span dangerouslySetInnerHTML={{ __html: t('checkout.cryptoFaster') }} />
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 600 }}>
-                            
-                            <span dangerouslySetInnerHTML={{ __html: t('checkout.cryptoGift') }} />
-                        </div>
                     </div>
                     <div style={{ padding: '14px 20px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
                         <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>{t('checkout.orderTotal')}</span>
-                        <span style={{ fontSize: '1.25rem', fontWeight: 800 }}>${(Number(finalTotal) || 0).toFixed(2)} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>USD</span></span>
+                        <span style={{ fontSize: '1.25rem', fontWeight: 800 }}>${(Number(finalTotal) || 0).toFixed(1)} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>USD</span></span>
                     </div>
                     <button
                         type="button"
@@ -1012,7 +1053,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 {orderInfo?.finalTotal && (
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.85rem' }}>
                                         <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountPaid')}</span>
-                                        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>${parseFloat(orderInfo.finalTotal).toFixed(2)} USD</span>
+                                        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>${parseFloat(orderInfo.finalTotal).toFixed(1)} USD</span>
                                     </div>
                                 )}
                                 {orderInfo?.shippingCountry && (
@@ -1128,15 +1169,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                             </div>
                         )}
 
-                        {/* Become a partner nudge (if not already partner and no ref) */}
-                        {!customerRef && !isPartnerLogged && (
-                            <div style={{ margin: '0 0 28px 0', padding: '20px', backgroundColor: 'var(--bg-primary)', borderRadius: 'var(--border-radius-md)', border: '1px dashed var(--border-light)' }}>
-                                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
-                                    {t('checkout.partnerNudge')}
-                                </p>
-                                <Link to="/signup" className="btn btn-primary btn-sm">{t('checkout.joinPartner')}</Link>
-                            </div>
-                        )}
+                        {/* Partner program entry is intentionally not shown inside checkout. */}
 
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
                             <Link to="/products" className="btn btn-primary">{t('checkout.browseMore')}</Link>
@@ -1161,7 +1194,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         {pendingRecovery.orderId}
                     </p>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '24px' }}>
-                        {t('checkout.unpaidMeta', { amount: parseFloat(pendingRecovery.finalTotal || 0).toFixed(2), method: pendingRecovery.paymentMethod })}
+                        {t('checkout.unpaidMeta', { amount: parseFloat(pendingRecovery.finalTotal || 0).toFixed(1), method: pendingRecovery.paymentMethod })}
                         {pendingRecovery.paymentStatus === 'ProofSubmitted' ? t('checkout.awaitingReviewSuffix') : t('checkout.paymentPendingSuffix')}
                     </p>
                     <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -1297,7 +1330,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     </div>
                                     {redirectingModal.finalTotal && (
                                         <div style={{ color: 'var(--text-primary)', marginTop: '6px', fontWeight: 600 }}>
-                                            {t('checkout.amountDue')} ${redirectingModal.finalTotal.toFixed(2)} USD
+                                            {t('checkout.amountDue')} ${Number(redirectingModal.finalTotal).toFixed(1)} USD
                                         </div>
                                     )}
                                 </div>
@@ -1383,7 +1416,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             {t('checkout.unpaidBanner', {
                                                 order: pendingRecovery.orderId,
                                                 method: pendingRecovery.paymentMethod,
-                                                amount: parseFloat(pendingRecovery.finalTotal || 0).toFixed(2),
+                                                amount: parseFloat(pendingRecovery.finalTotal || 0).toFixed(1),
                                                 review: pendingRecovery.paymentStatus === 'ProofSubmitted' ? t('checkout.reviewShort') : '',
                                             })}
                                         </span>
@@ -1539,7 +1572,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                             }
                                                         }
                                                     }}
-                                                    value={isDropdownOpen ? countrySearch : (selectedCountry ? `${selectedCountry.flag || ''} ${selectedCountry.name.split(' (')[0]}` : '')}
+                                                    value={isDropdownOpen ? countrySearch : (selectedCountry ? `${selectedCountry.flag || ''} ${selectedCountry.name}`.trim() : '')}
                                                     onChange={(e) => {
                                                         setCountrySearch(e.target.value);
                                                         setCountryOption(-1);
@@ -1615,7 +1648,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                                 role="option"
                                                                 aria-selected={selectedCountry?.code === c.code}
                                                             >
-                                                                {c.name.split(' (')[0]} {c.zone === 'high-risk' && <span style={{ float: 'right', fontSize: '0.75rem', color: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>{t('checkout.stealth')}</span>}
+                                                                {c.name}
                                                             </div>
                                                         ))
                                                     )}
@@ -1652,6 +1685,66 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             />
                                         </div>
                                     </div>
+
+                                    {selectedCountry && shippingOptions.length > 0 && (
+                                        <div style={{ marginBottom: '16px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                                                <label className="form-label" style={{ margin: 0, fontSize: '0.85rem', fontWeight: 600 }}>Shipping method *</label>
+                                                {Number.isFinite(Number(shippingInfo?.exchangeRate)) && (
+                                                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                                                        FX USD/CNY {Number(shippingInfo.exchangeRate).toFixed(4)} · includes ${Number(shippingInfo.markupUsd ?? 5).toFixed(0)} handling
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div role="radiogroup" aria-label="Shipping method" style={{ display: 'grid', gap: '8px' }}>
+                                                {shippingOptions.map(option => {
+                                                    const selected = selectedShipping?.id === option.id;
+                                                    return (
+                                                        <button
+                                                            key={option.id}
+                                                            type="button"
+                                                            role="radio"
+                                                            aria-checked={selected}
+                                                            onClick={() => chooseShippingService(option)}
+                                                            style={{
+                                                                display: 'flex',
+                                                                flexDirection: isMobile ? 'column' : 'row',
+                                                                alignItems: isMobile ? 'flex-start' : 'center',
+                                                                justifyContent: 'space-between',
+                                                                gap: '10px',
+                                                                width: '100%',
+                                                                padding: '11px 13px',
+                                                                textAlign: 'left',
+                                                                cursor: 'pointer',
+                                                                borderRadius: '8px',
+                                                                border: selected ? '1px solid var(--text-primary)' : '1px solid var(--border-light)',
+                                                                boxShadow: selected ? '0 0 0 1px var(--text-primary) inset' : 'none',
+                                                                background: 'var(--bg-primary)',
+                                                                color: 'var(--text-primary)',
+                                                            }}
+                                                        >
+                                                            <span style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
+                                                                <span style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', fontSize: '0.82rem', fontWeight: 700 }}>
+                                                                    {option.carrierName}
+                                                                    {option.id === shippingInfo?.recommendedServiceId && (
+                                                                        <em style={{ padding: '2px 6px', borderRadius: '999px', background: 'var(--text-primary)', color: 'var(--bg-primary)', fontSize: '0.62rem', fontStyle: 'normal' }}>Recommended</em>
+                                                                    )}
+                                                                </span>
+                                                                {option.carrierName !== option.serviceName && (
+                                                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.72rem', overflowWrap: 'anywhere' }}>{option.serviceName}</small>
+                                                                )}
+                                                            </span>
+                                                            <span style={{ display: 'grid', justifyItems: isMobile ? 'start' : 'end', gap: '1px', flex: '0 0 auto', textAlign: isMobile ? 'left' : 'right' }}>
+                                                                <strong style={{ fontSize: '0.86rem' }}>{money1(option.shippingFee)}</strong>
+                                                                <small style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>{option.estimatedDays || 'Transit time to be confirmed'}</small>
+                                                                <small style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>{option.includesDuties ? 'Duties included' : 'Duties payable on delivery'}</small>
+                                                            </span>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
 
                                     {/* Row 4: Referral Code */}
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px', alignItems: 'center' }}>
@@ -1801,8 +1894,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         </h3>
                                     </div>
                                     {isMobile && (
-                                        <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 600 }}>
-                                            ${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })} {isSummaryExpanded ? '▴' : '▾'}
+                                        <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, marginLeft: 'auto' }}>
+                                            ${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} {isSummaryExpanded ? '▴' : '▾'}
                                         </span>
                                     )}
                                 </div>
@@ -1859,17 +1952,21 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         {shippingFee !== null ? (
                                             <div style={{ textAlign: 'right' }}>
                                                 <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
-                                                    {shippingInfo?.isFreeShipping ? t('checkout.free') : `$${shippingFee.toFixed(2)}`}
+                                                    {shippingInfo?.isFreeShipping ? t('checkout.free') : money1(shippingFee)}
                                                 </span>
-                                                {shippingInfo?.rule && (
+                                                {selectedShippingRule && (
                                                     <small style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem', marginTop: '2px' }}>
-                                                        {shippingInfo.rule.channelName} · {totalWeight.toFixed(2)} kg
+                                                        {selectedShippingRule.channelName} · {totalWeight.toFixed(2)} kg
                                                     </small>
                                                 )}
                                             </div>
                                         ) : (
                                             <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'right', maxWidth: '200px' }}>
-                                                {selectedCountry ? 'Shipping quote pending or unavailable' : t('checkout.selectCountryShipping')}
+                                                {selectedCountry ? shippingFailed ? (
+                                                    <button type="button" className="btn btn-secondary" onClick={() => setShippingRetry(value => value + 1)}>
+                                                        Retry shipping quote
+                                                    </button>
+                                                ) : 'Calculating shipping…' : t('checkout.selectCountryShipping')}
                                             </span>
                                         )}
                                     </div>
@@ -1941,25 +2038,10 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 </span>
                                             )}
                                         </span>
-                                        <span style={{ color: 'var(--text-primary)', whiteSpace: 'nowrap', flexShrink: 0, marginLeft: '16px' }}>${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                        <span style={{ color: 'var(--text-primary)', whiteSpace: 'nowrap', flexShrink: 0, marginLeft: '16px' }}>${finalTotal.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
                                     </div>
 
-                                    {!referrerCode.trim() && !loggedPartner && (
-                                        <div style={{
-                                            marginTop: '16px', padding: '16px',
-                                            border: '1px dashed var(--border-light)',
-                                            borderRadius: 'var(--border-radius-md)',
-                                            backgroundColor: 'var(--bg-primary)'
-                                        }}>
-                                            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                                                {t('checkout.becomePartnerTitle')}
-                                            </div>
-                                            <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '6px 0 12px' }}>
-                                                {t('checkout.becomePartnerBody')}
-                                            </p>
-                                            <Link to="/signup" className="btn btn-outline btn-sm">{t('checkout.becomePartnerCta')}</Link>
-                                        </div>
-                                    )}
+                                    {/* Partner program entry is intentionally not shown inside checkout. */}
                                 </div>
                             </div>
                         </div>
@@ -2085,21 +2167,12 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountPaid')}</span>
-                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${finalTotal?.toFixed(2) || '0.00'} USD</span>
+                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${Number(finalTotal || 0).toFixed(1)} USD</span>
                     </div>
                 </div>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.5, maxWidth: '400px', margin: '0 auto 24px auto' }}>
                     {t('checkout.orderPreparing')}
                 </p>
-                <div style={{ marginBottom: '16px', padding: '16px 18px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', textAlign: 'left', maxWidth: '400px', margin: '0 auto 16px auto' }}>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px' }}>{t('checkout.shareEarn')}</div>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 10px 0' }}>
-                        {t('checkout.shareEarnDesc')}
-                    </p>
-                    <a href="/partner" target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
-                        {t('checkout.becomePartner')}
-                    </a>
-                </div>
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.6 }}>
                     {t('checkout.reorder')}
                 </p>
@@ -2218,7 +2291,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                 {finalTotal && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountDue')}</span>
-                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${finalTotal.toFixed(2)} USD</span>
+                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${Number(finalTotal).toFixed(1)} USD</span>
                     </div>
                 )}
             </div>

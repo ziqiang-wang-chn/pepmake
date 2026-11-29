@@ -32,8 +32,12 @@ ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:2px}
         status: 404,
         headers: {
             'Content-Type': 'text/html; charset=utf-8',
+            'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            'X-Frame-Options': 'DENY',
             'X-Content-Type-Options': 'nosniff',
             'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+            'Referrer-Policy': 'strict-origin-when-cross-origin',
+            'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
             'X-Robots-Tag': 'noindex, follow',
             'Cache-Control': 'public, max-age=0, must-revalidate',
         },

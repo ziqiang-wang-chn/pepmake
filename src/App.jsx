@@ -29,6 +29,8 @@ const AfterSales = lazy(() => import('./pages/AfterSales'));
 const Feedback = lazy(() => import('./pages/Feedback'));
 const PartnerSignup = lazy(() => import('./pages/PartnerSignup'));
 const Admin = lazy(() => import('./pages/Admin'));
+const Quote = lazy(() => import('./components/AdminQuote'));
+const CustomerQuote = lazy(() => import('./pages/Quote'));
 const ArticleEditor = lazy(() => import('./pages/ArticleEditor'));
 const ArticlePreview = lazy(() => import('./pages/ArticleEditor').then(module => ({ default: module.ArticlePreview })));
 const LazyBlog = lazy(() => import('./pages/Blog'));
@@ -43,6 +45,7 @@ function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, sh
         <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
             <Routes>
                 <Route path="/" element={<Home addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
+                <Route path="/quote" element={<CustomerQuote />} />
                 <Route path="/products" element={<Products initialProducts={initialProducts} addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
                 <Route path="/products/:productId" element={<Products initialProducts={initialProducts} addToCart={addToCart} showToast={showToast} checkoutNow={checkoutNow} />} />
                 <Route path="/custom" element={<Custom />} />
@@ -154,8 +157,19 @@ function App({ initialPage, initialProducts }) {
         if (Array.isArray(items)) setCart(items);
     }, []);
 
-    // Load cart from D1 on mount
+    // Load cart from D1 on mount. A quote can hand its confirmed lines straight
+    // to this page through sessionStorage so /checkout opens already populated.
     useEffect(() => {
+        try {
+            const handoff = JSON.parse(sessionStorage.getItem('pepmake_quote_handoff') || 'null');
+            sessionStorage.removeItem('pepmake_quote_handoff');
+            if (handoff?.v === 1 && Array.isArray(handoff.items) && handoff.items.length) {
+                setCart(handoff.items);
+                setCartVersion(Number.isInteger(handoff.version) ? handoff.version : 0);
+                setCartLoaded(true);
+                return;
+            }
+        } catch {}
         const legacySession = localStorage.getItem('pepmake_cart_session');
         const headers = legacySession ? { 'X-Legacy-Cart-Session': legacySession } : undefined;
         fetch('/api/cart', { headers })
@@ -524,6 +538,19 @@ function App({ initialPage, initialProducts }) {
     // English-only canonical URL. Retired locale prefixes are redirected at
     // the edge, so no hreflang alternates are emitted any more.
     const basePath = stripLocale(currentPath).replace(/\/+$/, '') || '/';
+    if (currentPath.replace(/\/+$/, '') === '/bj') {
+        return (
+            <main className="quote-page">
+                <Helmet htmlAttributes={{ lang: 'zh-CN' }}>
+                    <title>客户报价 | PEPMAKE</title>
+                    <meta name="robots" content="noindex, nofollow" />
+                </Helmet>
+                <Suspense fallback={<p>正在加载报价台…</p>}>
+                    <Quote />
+                </Suspense>
+            </main>
+        );
+    }
     const canonicalUrl = SITE_URL + basePath;
     const pageSetsShareTitle = ['/','/faq','/feedback','/blog'].includes(basePath) || /^\/products\/[^/]+$/.test(basePath);
 

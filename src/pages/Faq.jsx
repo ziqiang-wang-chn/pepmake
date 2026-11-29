@@ -122,6 +122,7 @@ export default function Faq() {
                         <input
                             type="text"
                             className="unified-search-input"
+                            aria-label={t('faq.searchPlaceholder')}
                             placeholder={t('faq.searchPlaceholder')}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}

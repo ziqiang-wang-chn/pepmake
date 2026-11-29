@@ -60,7 +60,6 @@ export const checkoutExtra = {
         'checkout.dismiss': '✕ Dismiss',
         'checkout.selectCountry': 'Please Select Your Country *',
         'checkout.noCountry': 'No matching country found',
-        'checkout.stealth': 'Stealth Clearance',
         'checkout.validating': 'Validating...',
         'checkout.verifiedOff': '✓ Verified: {rate}% Off ({partner})',
         'checkout.invalidCode': '⚠ Invalid Code',

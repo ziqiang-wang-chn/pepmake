@@ -110,9 +110,14 @@ export async function articlePage(context, url, servePage) {
 export async function articleSitemap(context, base) {
     if (!base.ok || context.request.method === 'HEAD') return base;
     const { results } = await context.env.DB.prepare(
-        'SELECT slug FROM articles WHERE is_published = 1 AND indexable = 1 ORDER BY slug'
+        "SELECT slug, COALESCE(NULLIF(editor_updated_at, ''), NULLIF(published_at, ''), substr(created_at, 1, 10)) AS lastmod FROM articles WHERE is_published = 1 AND indexable = 1 ORDER BY slug"
     ).all();
-    const entries = results.map(({ slug }) => `  <url><loc>${site}/blog/${encodeURIComponent(slug)}</loc></url>`).join('\n');
+    const entries = results.map(({ slug, lastmod }) => {
+        const loc = `${site}/blog/${encodeURIComponent(slug)}`;
+        return lastmod
+            ? `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`
+            : `  <url><loc>${loc}</loc></url>`;
+    }).join('\n');
     const xml = (await base.text())
         .replace(/<url>\s*<loc>https:\/\/pepmake\.com\/blog\/[^<]+<\/loc>[\s\S]*?<\/url>/g, '')
         .replace('</urlset>', entries + '\n</urlset>');
