@@ -5,6 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
 import CONTACT_CONFIG from '../config/contactConfig';
 import coaManifest from '../../content/coa-manifest.json' with { type: 'json' };
+import labManifest from '../../content/coa-lab-reports.json' with { type: 'json' };
 import '../styles/pages/quality.css';
 
 const normalizeQuery = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -22,6 +23,7 @@ const CATEGORY_LABELS = {
     antioxidant: 'Antioxidant',
     nootropic: 'Nootropic',
     metabolic: 'Metabolic',
+    'longevity-research': 'Longevity Research',
     hormone: 'Hormone',
     cosmetic: 'Cosmetic',
     blends: 'Blends',
@@ -33,60 +35,51 @@ const titleCase = (slug) => CATEGORY_LABELS[slug] || String(slug || 'Other')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
-function normalizePdf(item) {
-    return {
-        id: item.key,
-        source: 'pdf',
-        productId: null,
-        productName: item.name,
-        abbreviation: null,
-        category: null,
-        coaCode: item.name,
-        strength: null,
-        batch: null,
-        purityNote: null,
-        purity: null,
-        netContent: null,
-        reported: item.uploaded || null,
-        verified: true,
-        reviewReason: null,
-        title: item.name,
-        url: item.url,
-        size: item.size || 0,
-    };
-}
-
 export default function Quality() {
     const { t } = useI18n();
     const { hash } = useLocation();
 
     useEffect(() => {
         if (!hash) return;
-        const frame = requestAnimationFrame(() => {
-            document.getElementById(hash.slice(1))?.scrollIntoView();
-        });
-        return () => cancelAnimationFrame(frame);
+        const timer = setTimeout(() => {
+            document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+        return () => clearTimeout(timer);
     }, [hash]);
 
     const [batchQuery, setBatchQuery] = useState('');
-    const [playingVideoId, setPlayingVideoId] = useState(null);
-    const [coaRecords, setCoaRecords] = useState(coaManifest.coas);
+    const fallbackCoas = useMemo(() => [
+        ...(coaManifest.coas || []),
+        ...(labManifest.coas || []),
+    ].map(coa => ({
+        ...coa,
+        reportType: coa.reportType || 'factory_coa',
+        lab: coa.lab || null,
+        labReportId: coa.labReportId || null,
+        labResult: coa.labResult || null,
+        claimEvidence: coa.claimEvidence !== false,
+    })), []);
+    const [imageCoas, setImageCoas] = useState(fallbackCoas);
     const [loadingCoas, setLoadingCoas] = useState(true);
-    const [selectedId, setSelectedId] = useState(coaManifest.coas[0]?.id || null);
+    const [selectedId, setSelectedId] = useState(fallbackCoas[0]?.id || null);
     const [categoryFilter, setCategoryFilter] = useState('all');
+    const [labFilter, setLabFilter] = useState('all');
 
-    // Live PDF library remains available when the R2 API returns records.
-    // The bundled image manifest keeps this section usable in local preview.
+    const coaRecords = imageCoas;
+
+    // Backend serves factory COAs and independent laboratory reports.
+    // Bundled manifests remain the local/offline fallback.
     useEffect(() => {
-        fetch('/api/coa-list')
+        fetch('/api/coa-manifest')
             .then(res => res.json())
             .then(data => {
                 if (data.success && Array.isArray(data.coas) && data.coas.length > 0) {
-                    setCoaRecords(prev => [...prev, ...data.coas.map(normalizePdf)]);
+                    setImageCoas(data.coas);
+                    setSelectedId(previous => data.coas.some(item => item.id === previous) ? previous : data.coas[0].id);
                 }
-                setLoadingCoas(false);
             })
-            .catch(() => setLoadingCoas(false));
+            .catch(() => {})
+            .finally(() => setLoadingCoas(false));
     }, []);
 
     const categories = useMemo(() => {
@@ -94,10 +87,22 @@ export default function Quality() {
         return slugs.sort((a, b) => titleCase(a).localeCompare(titleCase(b)));
     }, [coaRecords]);
 
+    const labFilters = useMemo(() => [
+        { id: 'all', label: 'All reports' },
+        { id: 'factory_coa', label: 'Factory COA' },
+        { id: 'Janoshik', label: 'Janoshik (JANO)' },
+        { id: 'Freedom Diagnostics', label: 'Freedom Diagnostics' },
+    ], []);
+
     const filteredCoas = useMemo(() => {
         const query = normalizeQuery(batchQuery);
         return coaRecords.filter(item => {
             if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
+            if (labFilter !== 'all') {
+                const isFactory = item.reportType === 'factory_coa' || !item.lab;
+                const labMatches = labFilter === 'factory_coa' ? isFactory : item.lab === labFilter;
+                if (!labMatches) return false;
+            }
             if (!query) return true;
             const haystack = normalizeQuery([
                 item.productName,
@@ -105,10 +110,13 @@ export default function Quality() {
                 item.coaCode,
                 item.strength,
                 item.title,
+                item.lab,
+                item.labReportId,
+                item.labResult,
             ].join(' '));
             return haystack.includes(query);
         });
-    }, [batchQuery, categoryFilter, coaRecords]);
+    }, [batchQuery, categoryFilter, labFilter, coaRecords]);
 
     const groupedCoas = useMemo(() => {
         const groups = new Map();
@@ -140,6 +148,9 @@ export default function Quality() {
         { label: 'Purity', value: activeCoa.purity || activeCoa.purityNote },
         { label: 'Net peptide content', value: activeCoa.netContent },
         { label: 'Reported', value: activeCoa.reported },
+        { label: 'Laboratory', value: activeCoa.lab },
+        { label: 'Lab report ID', value: activeCoa.labReportId },
+        { label: 'Lab result', value: activeCoa.labResult },
     ].filter(row => row.value) : [];
 
     return (
@@ -161,7 +172,6 @@ export default function Quality() {
                 </div>
             </section>
 
-            {/* 2. BATCH COA CERTIFICATES - searchable master-detail library */}
             <section id="batch-certificates" className="coa-showcase-section section-y">
                 <div className="section-container">
                     <h2>{t('quality.lookupTitle')}</h2>
@@ -169,11 +179,6 @@ export default function Quality() {
                         {t('quality.lookupIntro')}{' '}
                         <Link to="/products">Browse the research peptide catalog</Link>.
                     </p>
-                    <div className="coa-section-links" aria-label="Quality page sections">
-                        <a href="#production-process">View production process</a>
-                        <a href="#factory-videos">Watch factory videos</a>
-                    </div>
-
                     <div className="coa-toolbar">
                         <div className="unified-search-wrapper coa-search-wrapper">
                             <input
@@ -216,6 +221,19 @@ export default function Quality() {
                         </div>
                     )}
 
+                    <div className="coa-category-row coa-lab-row" role="tablist" aria-label="Filter certificates by laboratory">
+                        {labFilters.map(option => (
+                            <button
+                                key={option.id}
+                                type="button"
+                                className={labFilter === option.id ? 'coa-chip is-active' : 'coa-chip'}
+                                onClick={() => setLabFilter(option.id)}
+                            >
+                                {option.label}
+                            </button>
+                        ))}
+                    </div>
+
                     {/* Mobile pills */}
                     <div className="coa-mobile-selector">
                         <span className="coa-selector-label">Select batch certificate</span>
@@ -254,7 +272,7 @@ export default function Quality() {
                                                             <span className="coa-item-name">{c.productName}</span>
                                                             <span className="coa-item-code">{c.coaCode}</span>
                                                         </span>
-                                                        <span className="coa-item-size">{c.strength || c.source.toUpperCase()}</span>
+                                                        <span className="coa-item-size">{c.strength || c.lab || c.source.toUpperCase()}</span>
                                                     </button>
                                                 );
                                             })}
@@ -265,16 +283,18 @@ export default function Quality() {
                         </div>
 
                         {/* Right: certificate viewer */}
-                        <div className="coa-pdf-viewer">
+                        <div className={activeCoa?.source === 'pdf' ? 'coa-pdf-viewer is-pdf' : 'coa-pdf-viewer'}>
                             {activeCoa ? (
                                 <>
                                     <div className="coa-viewer-head">
                                         <div className="coa-viewer-heading">
                                             <h3 className="coa-viewer-title">{activeCoa.title}</h3>
                                             <span className="coa-viewer-sub">
-                                                Certificate of analysis ({activeCoa.source === 'pdf' ? 'PDF' : 'image'})
+                                                {activeCoa.lab
+                                                    ? `${activeCoa.lab} independent laboratory report`
+                                                    : `Factory certificate of analysis (${activeCoa.source === 'pdf' ? 'PDF' : 'image'})`}
                                             </span>
-                                            {activeCoa.productId && activeCoa.verified && (
+                                            {activeCoa.productId && activeCoa.catalogLinked !== false && activeCoa.verified && (
                                                 <Link className="coa-viewer-link" to={`/products/${encodeURIComponent(activeCoa.productId)}`}>
                                                     View product pack specifications
                                                 </Link>
@@ -356,44 +376,25 @@ export default function Quality() {
 
             <ProductionProcess />
 
-            {/* 1b. FACILITY & LABORATORY VIDEO TOUR */}
+            {/* 1b. FACILITY & LABORATORY VIDEO TOUR — opens on YouTube directly */}
             <section id="factory-videos" className="section-y facility-videos-section">
                 <div className="section-container">
                     <div className="video-grid">
-                        {CONTACT_CONFIG.factoryVideos.map((video, idx) => {
-                            const isPlaying = playingVideoId === video.id;
-                            const youtubeThumbnail = video.poster;
-
-                            return (
-                                <div key={video.id} className="card video-card">
-                                    {isPlaying ? (
-                                        <div className="video-frame">
-                                            <iframe
-                                                className="video-embed"
-                                                src={'https://www.youtube.com/embed/' + video.youtubeId + '?autoplay=1&rel=0'}
-                                                title={'PEPMAKE Factory Video ' + (idx + 1)}
-                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                                allowFullScreen
-                                            />
-                                            <button type="button" className="video-close" onClick={() => setPlayingVideoId(null)}>
-                                                Close
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            className="video-cover"
-                                            onClick={() => setPlayingVideoId(video.id)}
-                                            aria-label={'Play PEPMAKE factory video ' + (idx + 1)}
-                                        >
-                                            <img src={youtubeThumbnail} alt={'Video ' + (idx + 1)} />
-                                            <span className="video-play" aria-hidden="true">&#9654;</span>
-                                            <span className="video-num">Video #{idx + 1}</span>
-                                        </button>
-                                    )}
-                                </div>
-                            );
-                        })}
+                        {CONTACT_CONFIG.factoryVideos.map((video, idx) => (
+                            <a
+                                key={video.id}
+                                className="card video-card video-cover"
+                                href={video.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={'Open PEPMAKE factory video ' + (idx + 1) + ': ' + video.title}
+                            >
+                                <img src={video.poster} alt={video.title} />
+                                <span className="video-play" aria-hidden="true">&#9654;</span>
+                                <span className="video-num">Video #{idx + 1}</span>
+                                <span className="video-cover-title">{video.title}</span>
+                            </a>
+                        ))}
                     </div>
                 </div>
             </section>

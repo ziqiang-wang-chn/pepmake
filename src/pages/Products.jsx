@@ -20,6 +20,8 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const [products, setProducts] = useState(() => initialProducts || []);
     const [loading, setLoading] = useState(!initialProducts);
     const [selectedSpecs, setSelectedSpecs] = useState({});
+    const [backendReports, setBackendReports] = useState([]);
+    const [reportsLoading, setReportsLoading] = useState(false);
 
     useEffect(() => {
         fetch('/api/products')
@@ -58,6 +60,25 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const activeSpec = activeProduct?.specs?.[activeSpecIndex];
     const detailImage = activeProduct ? productPhoto(activeProduct, activeSpec) : null;
     const pageUrl = activeProduct ? 'https://pepmake.com' + catalogPath + '/' + (activeProduct.slug || activeProduct.id) : null;
+    const activeProductId = activeProduct?.id;
+
+    useEffect(() => {
+        if (!activeProductId) {
+            setBackendReports([]);
+            setReportsLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setReportsLoading(true);
+        fetch(`/api/coa-manifest?product=${encodeURIComponent(activeProductId)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (!cancelled && data.success) setBackendReports(data.coas || []);
+            })
+            .catch(() => {})
+            .finally(() => { if (!cancelled) setReportsLoading(false); });
+        return () => { cancelled = true; };
+    }, [activeProductId]);
 
     useEffect(() => {
         setLightboxImage(null);
@@ -239,6 +260,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         const priceValidUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
         const imageUrl = detailImage && new URL(detailImage, pageUrl).href;
         const specCoa = coaForPack(productDetails, activeSpec?.qty);
+        const reportCount = backendReports.length;
         const batchDocsTitle = activeProduct.id === 'DS' ? 'DSIP COA & Lot Documentation' : t('products.batchDocs');
         const qaSubject = encodeURIComponent(`Lot documentation request for ${activeProduct.name} (${activeProduct.id})`);
         const qaBody = encodeURIComponent(`Hello PEPMAKE QA,\r\n\r\nPlease confirm the available documentation for this product.\r\n\r\nProduct: ${activeProduct.name} (${activeProduct.id})\r\nPack: ${activeSpec?.qty || '[enter pack]'}\r\nLot number, if known: [enter lot]\r\n`);
@@ -427,7 +449,14 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                 )}
                                 <div id="batch-documentation" className="detail-batch-documentation">
                                     <h2>{batchDocsTitle}</h2>
-                                    {specCoa && (
+                                    {reportsLoading ? (
+                                        <p>Loading reports…</p>
+                                    ) : reportCount > 0 ? (
+                                        <p className="detail-coa-summary">
+                                            {reportCount} certificate{reportCount === 1 ? '' : 's'} available in the{' '}
+                                            <a href="#product-coa-reports">COA &amp; Laboratory Reports</a> section below.
+                                        </p>
+                                    ) : specCoa && (
                                         <p>
                                             <a href={specCoa.url} target="_blank" rel="noopener noreferrer">{pdfLinkLabel}</a>
                                             {specCoa.lot ? ' · ' + t('products.testedLot', { lot: specCoa.lot }) : ' · ' + t('products.lotUnavailable')}
@@ -446,6 +475,8 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                     product={activeProduct}
                     products={products}
                     selectedSpecIndex={activeSpecIndex}
+                    backendReports={backendReports}
+                    reportsLoading={reportsLoading}
                 />
 
                 {imagePreview}

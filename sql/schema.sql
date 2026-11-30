@@ -57,6 +57,36 @@ CREATE TABLE IF NOT EXISTS product_specs (
     FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
 );
 
+-- 4b. COA certificate records (D1-backed quality documentation)
+CREATE TABLE IF NOT EXISTS coa_records (
+    id TEXT PRIMARY KEY,
+    source TEXT NOT NULL DEFAULT 'image',
+    product_id TEXT,
+    product_name TEXT NOT NULL,
+    abbreviation TEXT,
+    category TEXT,
+    coa_code TEXT NOT NULL,
+    strength TEXT,
+    batch TEXT,
+    purity_note TEXT,
+    purity TEXT,
+    net_content TEXT,
+    reported TEXT,
+    verified INTEGER NOT NULL DEFAULT 1,
+    catalog_linked INTEGER NOT NULL DEFAULT 0,
+    report_type TEXT NOT NULL DEFAULT 'factory_coa',
+    lab TEXT,
+    lab_report_id TEXT,
+    lab_result TEXT,
+    claim_evidence INTEGER NOT NULL DEFAULT 1,
+    review_reason TEXT,
+    title TEXT NOT NULL,
+    url TEXT NOT NULL,
+    sort_order INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE SET NULL
+);
+
 -- 5. 订单主表 (Orders)
 CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

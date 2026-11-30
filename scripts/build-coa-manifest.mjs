@@ -15,12 +15,12 @@ const EXPLICIT = {
   '5AM': { productId: 'AM', strength: '5mg/vial' },
   'BB20': { productId: 'BB', strength: '20mg/vial' },
   'BB20-2': { productId: 'BB', strength: '20mg/vial', batch: '2' },
-  'BB20-98%': { productId: 'BB', strength: '20mg/vial', purityNote: '98% release variant' },
+  'BB20-98pct': { productId: 'BB', strength: '20mg/vial', purityNote: '98% release variant' },
   'BC10': { productId: 'BPC', strength: '10mg/vial' },
   'BT10': { productId: 'TB', strength: '10mg/vial' },
   'CGL10': { productId: 'CGL', strength: '10mg/vial' },
   'CGL5': { productId: 'CGL', strength: '5mg/vial' },
-  'CP10-98%': { productId: 'CP', strength: '10mg/vial', purityNote: '98% release variant' },
+  'CP10-98pct': { productId: 'CP', strength: '10mg/vial', purityNote: '98% release variant' },
   'CP20': { productId: 'CP', strength: '20mg/vial' },
   'CU100': { productId: 'CU', strength: '100mg/vial' },
   'CU50': { productId: 'CU', strength: '50mg/vial' },
@@ -30,12 +30,12 @@ const EXPLICIT = {
   'KPV10': { productId: 'KP', strength: '10mg/vial' },
   'KPV10-2': { productId: 'KP', strength: '10mg/vial', batch: '2' },
   'KPV5': { productId: 'KP', strength: '5mg/vial' },
-  'MAX20': { productId: 'ADA', strength: '20mg/vial', verified: false, reviewReason: 'Supplier code MAX20; confirm product identity and 20mg specification.' },
+  'MAX20': { productId: null, productName: 'Prostamax', category: 'longevity-research', strength: '20mg/vial', verified: true },
   'MS40': { productId: 'MS', strength: '40mg/vial' },
   'NJ500': { productId: 'NJ', strength: '500mg/vial' },
-  'P41': { productId: 'F410', strength: '10mg/vial', verified: false, reviewReason: 'Supplier code P41; confirm FOXO4-DRI mapping.' },
-  'P41-2': { productId: 'F410', strength: '10mg/vial', batch: '2', verified: false, reviewReason: 'Supplier code P41; confirm FOXO4-DRI mapping.' },
-  'PA20': { productId: 'NP8', strength: '20mg/vial', verified: false, reviewReason: 'Supplier code PA20; confirm SNAP-8 mapping.' },
+  'P41': { productId: 'PT', strength: '10mg/vial', verified: true },
+  'P41-2': { productId: 'PT', strength: '10mg/vial', batch: '2', verified: true },
+  'PA20': { productId: null, productName: 'Pancragen', category: 'longevity-research', strength: '20mg/vial', verified: true },
   'RT5': { productId: 'RT', strength: '5mg/vial' },
   'RT10': { productId: 'RT', strength: '10mg/vial' },
   'RT15': { productId: 'RT', strength: '15mg/vial' },
@@ -82,19 +82,22 @@ if (missing.length) {
 const coas = files.map(file => {
   const code = path.basename(file, '.webp');
   const entry = EXPLICIT[code];
-  const product = productById.get(entry.productId);
-  if (!product) throw new Error(`Unknown productId ${entry.productId} for ${code}`);
+  const product = entry.productId ? productById.get(entry.productId) : null;
+  if (entry.productId && !product) throw new Error(`Unknown productId ${entry.productId} for ${code}`);
 
+  const productName = entry.productName || product.name;
+  const abbreviation = entry.abbreviation || product?.abbreviation || product?.id || null;
+  const category = entry.category || product.category;
   const batchLabel = entry.batch ? ` (batch ${entry.batch})` : '';
-  const title = `${product.name} — ${entry.strength}${batchLabel}`;
+  const title = `${productName} — ${entry.strength}${batchLabel}`;
 
   return {
     id: `coa-${code.toLowerCase()}`,
     source: 'image',
-    productId: product.id,
-    productName: product.name,
-    abbreviation: product.abbreviation || product.id,
-    category: product.category,
+    productId: product?.id || null,
+    productName,
+    abbreviation,
+    category,
     coaCode: code,
     strength: entry.strength,
     batch: entry.batch || null,
@@ -103,6 +106,7 @@ const coas = files.map(file => {
     netContent: METADATA[code]?.netContent || null,
     reported: METADATA[code]?.reported || null,
     verified: entry.verified !== false,
+    catalogLinked: Boolean(product?.id),
     reviewReason: entry.reviewReason || null,
     title,
     url: `/r2/coa/webp/${file}`,

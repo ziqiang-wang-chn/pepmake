@@ -22,9 +22,12 @@ const FILES = [
     'migrate-article-publication-en-only.sql',
     'migrate-article-publication-en-only-cleanup.sql',
     'migrate-article-seo-keywords.sql',
+    'migrate-coa-records.sql',
+    'migrate-coa-lab-fields.sql',
     'seed-site-config.sql',
     'import_products_only.sql',
     'import_specs_only.sql',
+    'seed-coa-records.sql',
     'content_batch_final.sql',
 ];
 

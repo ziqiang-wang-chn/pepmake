@@ -18,7 +18,7 @@ import {
  * and article relations. Every row, price and COA link is derived from the
  * product record itself — nothing is copied into per-product prose.
  */
-export default function ProductResearchDetails({ product, products = [], selectedSpecIndex = 0 }) {
+export default function ProductResearchDetails({ product, products = [], selectedSpecIndex = 0, backendReports = [], reportsLoading = false }) {
     const details = getProductDetails(product.id);
     const [articles, setArticles] = useState([]);
 
@@ -56,6 +56,14 @@ export default function ProductResearchDetails({ product, products = [], selecte
     const unassignedReports = details?.coa?.filter((report) => report.spec === null) || [];
     const identityRows = specSheetRows(product);
     const faqs = [...productPackFaqs(product, selectedSpec), ...specSheetFaqs(product)];
+    const formatReportMeta = (report) => [
+        report.strength,
+        report.batch ? `Batch ${report.batch}` : null,
+        report.purity,
+        report.netContent,
+        report.reported,
+        report.labReportId ? `Report ${report.labReportId}` : null,
+    ].filter(Boolean).join(' · ');
 
     return (
         <div className="section-container product-research-details">
@@ -106,7 +114,28 @@ export default function ProductResearchDetails({ product, products = [], selecte
                 {details?.identityNote && <p className="identity-note">{details.identityNote}</p>}
             </section>
 
-            {unassignedReports.length > 0 && (
+            {backendReports.length > 0 && (
+                <section aria-labelledby="product-coa-reports">
+                    <h2 id="product-coa-reports">COA &amp; Laboratory Reports</h2>
+                    <ul className="detail-coa-report-list">
+                        {backendReports.map((report) => {
+                            const reportMeta = formatReportMeta(report);
+                            return (
+                                <li key={report.id} className="detail-coa-report">
+                                    <div className="detail-coa-report-head">
+                                        <a href={report.url} target="_blank" rel="noopener noreferrer">{report.title}</a>
+                                        <span className="detail-coa-report-badge">{report.lab || 'Factory COA'}</span>
+                                    </div>
+                                    {reportMeta && <div className="detail-coa-report-meta">{reportMeta}</div>}
+                                    {report.labResult && <p className="detail-coa-report-result">{report.labResult}</p>}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+            )}
+
+            {!backendReports.length && !reportsLoading && unassignedReports.length > 0 && (
                 <section aria-labelledby="archived-sample-reports">
                     <h2 id="archived-sample-reports">Archived Sample Reports</h2>
                     {unassignedReports.map((report) => (

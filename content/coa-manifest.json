@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T03:55:43.759Z",
+  "generatedAt": "2026-11-30T07:08:43.203Z",
   "count": 49,
   "coas": [
     {
@@ -17,6 +17,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "5-Amino-1MQ — 5mg/vial",
       "url": "/r2/coa/webp/5AM.webp"
@@ -36,28 +37,10 @@
       "netContent": "56.80mg",
       "reported": "2026-10-31",
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "5-Amino-1MQ — 50mg/vial",
       "url": "/r2/coa/webp/50AM.webp"
-    },
-    {
-      "id": "coa-max20",
-      "source": "image",
-      "productId": "ADA",
-      "productName": "Adamax",
-      "abbreviation": "ADA",
-      "category": "nootropic",
-      "coaCode": "MAX20",
-      "strength": "20mg/vial",
-      "batch": null,
-      "purityNote": null,
-      "purity": "99.25%",
-      "netContent": "21.65mg",
-      "reported": "2026-08-10",
-      "verified": false,
-      "reviewReason": "Supplier code MAX20; confirm product identity and 20mg specification.",
-      "title": "Adamax — 20mg/vial",
-      "url": "/r2/coa/webp/MAX20.webp"
     },
     {
       "id": "coa-bb20-2",
@@ -74,18 +57,19 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "BPC+TB Blend — 20mg/vial (batch 2)",
       "url": "/r2/coa/webp/BB20-2.webp"
     },
     {
-      "id": "coa-bb20-98%",
+      "id": "coa-bb20-98pct",
       "source": "image",
       "productId": "BB",
       "productName": "BPC+TB Blend",
       "abbreviation": "BB",
       "category": "blends",
-      "coaCode": "BB20-98%",
+      "coaCode": "BB20-98pct",
       "strength": "20mg/vial",
       "batch": null,
       "purityNote": "98% release variant",
@@ -93,9 +77,10 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "BPC+TB Blend — 20mg/vial",
-      "url": "/r2/coa/webp/BB20-98%.webp"
+      "url": "/r2/coa/webp/BB20-98pct.webp"
     },
     {
       "id": "coa-bb20",
@@ -112,6 +97,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "BPC+TB Blend — 20mg/vial",
       "url": "/r2/coa/webp/BB20.webp"
@@ -131,6 +117,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "BPC157 — 10mg/vial",
       "url": "/r2/coa/webp/BC10.webp"
@@ -150,6 +137,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Cagrilintide — 5mg/vial",
       "url": "/r2/coa/webp/CGL5.webp"
@@ -169,18 +157,19 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Cagrilintide — 10mg/vial",
       "url": "/r2/coa/webp/CGL10.webp"
     },
     {
-      "id": "coa-cp10-98%",
+      "id": "coa-cp10-98pct",
       "source": "image",
       "productId": "CP",
       "productName": "CJC+Ipamorelin Blend",
       "abbreviation": "CP",
       "category": "blends",
-      "coaCode": "CP10-98%",
+      "coaCode": "CP10-98pct",
       "strength": "10mg/vial",
       "batch": null,
       "purityNote": "98% release variant",
@@ -188,9 +177,10 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "CJC+Ipamorelin Blend — 10mg/vial",
-      "url": "/r2/coa/webp/CP10-98%.webp"
+      "url": "/r2/coa/webp/CP10-98pct.webp"
     },
     {
       "id": "coa-cp20",
@@ -207,6 +197,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "CJC+Ipamorelin Blend — 20mg/vial",
       "url": "/r2/coa/webp/CP20.webp"
@@ -226,47 +217,10 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "DSIP — 10mg/vial",
       "url": "/r2/coa/webp/DS10.webp"
-    },
-    {
-      "id": "coa-p41-2",
-      "source": "image",
-      "productId": "F410",
-      "productName": "FOXO4-DRI",
-      "abbreviation": "F410",
-      "category": "anti-aging",
-      "coaCode": "P41-2",
-      "strength": "10mg/vial",
-      "batch": "2",
-      "purityNote": null,
-      "purity": "99.03%",
-      "netContent": "11.05mg",
-      "reported": "2026-11-09",
-      "verified": false,
-      "reviewReason": "Supplier code P41; confirm FOXO4-DRI mapping.",
-      "title": "FOXO4-DRI — 10mg/vial (batch 2)",
-      "url": "/r2/coa/webp/P41-2.webp"
-    },
-    {
-      "id": "coa-p41",
-      "source": "image",
-      "productId": "F410",
-      "productName": "FOXO4-DRI",
-      "abbreviation": "F410",
-      "category": "anti-aging",
-      "coaCode": "P41",
-      "strength": "10mg/vial",
-      "batch": null,
-      "purityNote": null,
-      "purity": "99.28%",
-      "netContent": "10.92mg",
-      "reported": "2026-11-02",
-      "verified": false,
-      "reviewReason": "Supplier code P41; confirm FOXO4-DRI mapping.",
-      "title": "FOXO4-DRI — 10mg/vial",
-      "url": "/r2/coa/webp/P41.webp"
     },
     {
       "id": "coa-cu50",
@@ -283,6 +237,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "GHK-CU — 50mg/vial",
       "url": "/r2/coa/webp/CU50.webp"
@@ -302,6 +257,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "GHK-CU — 100mg/vial",
       "url": "/r2/coa/webp/CU100.webp"
@@ -321,6 +277,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Ipamorelin — 5mg/vial",
       "url": "/r2/coa/webp/IP5.webp"
@@ -340,6 +297,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "KLOW Blend — 80mg/vial",
       "url": "/r2/coa/webp/KLOW80.webp"
@@ -359,6 +317,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "KPV — 5mg/vial",
       "url": "/r2/coa/webp/KPV5.webp"
@@ -378,6 +337,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "KPV — 10mg/vial (batch 2)",
       "url": "/r2/coa/webp/KPV10-2.webp"
@@ -397,6 +357,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "KPV — 10mg/vial",
       "url": "/r2/coa/webp/KPV10.webp"
@@ -416,6 +377,7 @@
       "netContent": "43.28mg",
       "reported": "2026-11-02",
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "MOTS-C — 40mg/vial",
       "url": "/r2/coa/webp/MS40.webp"
@@ -435,9 +397,90 @@
       "netContent": "528.60mg",
       "reported": "2026-08-10",
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "NAD+ — 500mg/vial",
       "url": "/r2/coa/webp/NJ500.webp"
+    },
+    {
+      "id": "coa-pa20",
+      "source": "image",
+      "productId": null,
+      "productName": "Pancragen",
+      "abbreviation": null,
+      "category": "longevity-research",
+      "coaCode": "PA20",
+      "strength": "20mg/vial",
+      "batch": null,
+      "purityNote": null,
+      "purity": "99.76%",
+      "netContent": "22.14mg",
+      "reported": "2026-08-02",
+      "verified": true,
+      "catalogLinked": false,
+      "reviewReason": null,
+      "title": "Pancragen — 20mg/vial",
+      "url": "/r2/coa/webp/PA20.webp"
+    },
+    {
+      "id": "coa-max20",
+      "source": "image",
+      "productId": null,
+      "productName": "Prostamax",
+      "abbreviation": null,
+      "category": "longevity-research",
+      "coaCode": "MAX20",
+      "strength": "20mg/vial",
+      "batch": null,
+      "purityNote": null,
+      "purity": "99.25%",
+      "netContent": "21.65mg",
+      "reported": "2026-08-10",
+      "verified": true,
+      "catalogLinked": false,
+      "reviewReason": null,
+      "title": "Prostamax — 20mg/vial",
+      "url": "/r2/coa/webp/MAX20.webp"
+    },
+    {
+      "id": "coa-p41-2",
+      "source": "image",
+      "productId": "PT",
+      "productName": "PT-141",
+      "abbreviation": "PT",
+      "category": "melanocortin",
+      "coaCode": "P41-2",
+      "strength": "10mg/vial",
+      "batch": "2",
+      "purityNote": null,
+      "purity": "99.03%",
+      "netContent": "11.05mg",
+      "reported": "2026-11-09",
+      "verified": true,
+      "catalogLinked": true,
+      "reviewReason": null,
+      "title": "PT-141 — 10mg/vial (batch 2)",
+      "url": "/r2/coa/webp/P41-2.webp"
+    },
+    {
+      "id": "coa-p41",
+      "source": "image",
+      "productId": "PT",
+      "productName": "PT-141",
+      "abbreviation": "PT",
+      "category": "melanocortin",
+      "coaCode": "P41",
+      "strength": "10mg/vial",
+      "batch": null,
+      "purityNote": null,
+      "purity": "99.28%",
+      "netContent": "10.92mg",
+      "reported": "2026-11-02",
+      "verified": true,
+      "catalogLinked": true,
+      "reviewReason": null,
+      "title": "PT-141 — 10mg/vial",
+      "url": "/r2/coa/webp/P41.webp"
     },
     {
       "id": "coa-rt5",
@@ -454,6 +497,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 5mg/vial",
       "url": "/r2/coa/webp/RT5.webp"
@@ -473,6 +517,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 10mg/vial",
       "url": "/r2/coa/webp/RT10.webp"
@@ -492,6 +537,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 15mg/vial (batch 2)",
       "url": "/r2/coa/webp/RT15-2.webp"
@@ -511,6 +557,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 15mg/vial",
       "url": "/r2/coa/webp/RT15.webp"
@@ -530,6 +577,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 20mg/vial (batch 2)",
       "url": "/r2/coa/webp/RT20-2.webp"
@@ -549,6 +597,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 20mg/vial",
       "url": "/r2/coa/webp/RT20.webp"
@@ -568,6 +617,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 30mg/vial",
       "url": "/r2/coa/webp/RT30.webp"
@@ -587,6 +637,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 40mg/vial",
       "url": "/r2/coa/webp/RT40.webp"
@@ -606,6 +657,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 50mg/vial",
       "url": "/r2/coa/webp/RT50.webp"
@@ -625,6 +677,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Retatrutide — 60mg/vial",
       "url": "/r2/coa/webp/RT60.webp"
@@ -644,6 +697,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Selank — 10mg/vial",
       "url": "/r2/coa/webp/SK10.webp"
@@ -663,6 +717,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Semax — 5mg/vial",
       "url": "/r2/coa/webp/XA5.webp"
@@ -682,6 +737,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Sermorelin — 10mg/vial (batch 2)",
       "url": "/r2/coa/webp/SMO10-2.webp"
@@ -701,28 +757,10 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Sermorelin — 10mg/vial",
       "url": "/r2/coa/webp/SMO10.webp"
-    },
-    {
-      "id": "coa-pa20",
-      "source": "image",
-      "productId": "NP8",
-      "productName": "SNAP-8",
-      "abbreviation": "NP8",
-      "category": "cosmetic",
-      "coaCode": "PA20",
-      "strength": "20mg/vial",
-      "batch": null,
-      "purityNote": null,
-      "purity": "99.76%",
-      "netContent": "22.14mg",
-      "reported": "2026-08-02",
-      "verified": false,
-      "reviewReason": "Supplier code PA20; confirm SNAP-8 mapping.",
-      "title": "SNAP-8 — 20mg/vial",
-      "url": "/r2/coa/webp/PA20.webp"
     },
     {
       "id": "coa-bt10",
@@ -739,6 +777,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "TB4 — 10mg/vial",
       "url": "/r2/coa/webp/BT10.webp"
@@ -758,6 +797,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tesamorelin — 10mg/vial",
       "url": "/r2/coa/webp/TSM10.webp"
@@ -777,6 +817,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tesamorelin — 20mg/vial",
       "url": "/r2/coa/webp/TSM20.webp"
@@ -796,6 +837,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tirzepatide — 5mg/vial",
       "url": "/r2/coa/webp/TR5.webp"
@@ -815,6 +857,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tirzepatide — 10mg/vial",
       "url": "/r2/coa/webp/TR10.webp"
@@ -834,6 +877,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tirzepatide — 15mg/vial",
       "url": "/r2/coa/webp/TR15.webp"
@@ -853,6 +897,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tirzepatide — 20mg/vial",
       "url": "/r2/coa/webp/TR20.webp"
@@ -872,6 +917,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tirzepatide — 30mg/vial",
       "url": "/r2/coa/webp/TR30.webp"
@@ -891,6 +937,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tirzepatide — 40mg/vial",
       "url": "/r2/coa/webp/TR40.webp"
@@ -910,6 +957,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tirzepatide — 50mg/vial",
       "url": "/r2/coa/webp/TR50.webp"
@@ -929,6 +977,7 @@
       "netContent": null,
       "reported": null,
       "verified": true,
+      "catalogLinked": true,
       "reviewReason": null,
       "title": "Tirzepatide — 60mg/vial",
       "url": "/r2/coa/webp/TR60.webp"

@@ -73,11 +73,11 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
 
     useEffect(() => {
         const controller = new AbortController();
-        fetch('/api/coa-list', { signal: controller.signal })
+        fetch('/api/coa-manifest', { signal: controller.signal })
             .then((response) => response.ok ? response.json() : null)
             .then((data) => {
                 const first = data?.success && data.coas?.[0];
-                if (first?.name && first.url?.startsWith('/r2/coa/')) setCertificate(first);
+                if (first?.url?.startsWith('/r2/coa/')) setCertificate({ name: first.title || first.productName, url: first.url });
             })
             .catch(() => {});
         return () => controller.abort();
