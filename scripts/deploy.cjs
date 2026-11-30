@@ -175,9 +175,11 @@ async function main() {
     run('node', ['scripts/prerender.cjs'], { PRERENDER_BASE_URL: BASE });
 
     // Fail-fast: no snapshots -> don't ship a bundle that empties the site for crawlers.
+    // Count recursively: most snapshots live in subdirectories (blog/, products/,
+    // category/), so a top-level readdirSync reported 12 when 128 were produced.
     const dir = path.join(__dirname, '..', 'dist', 'prerender');
     let count = 0;
-    try { count = fs.readdirSync(dir).filter(f => f.endsWith('.html')).length; } catch {}
+    try { count = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.html')).length; } catch {}
     if (!count) {
         console.error('\n✗ No prerendered snapshots produced. Aborting the snapshot deploy.');
         console.error('  Check that ' + BASE + ' is reachable and Chrome/Playwright is installed locally.');

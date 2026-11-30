@@ -169,6 +169,26 @@ function syncLocalSitemap(baseUrl) {
     console.log(`[PRERENDER] Local sitemap synced from live sitemap (${urls.length} URLs). Commit public/sitemap.xml to keep the repo in sync.`);
 }
 
+// Warm up the just-deployed site before rendering. The opening routes of a
+// run used to hit a cold Worker + cold edge cache: the bundle and the
+// /api/products + /api/articles calls were slow, so the first routes failed
+// while later ones succeeded. A failed warm-up never aborts the run — the
+// render waits and retries below are the real safety net.
+async function warmUp(baseUrl) {
+    for (const target of [`${baseUrl}/`, `${baseUrl}/api/products`, `${baseUrl}/api/articles?locale=en`]) {
+        try {
+            const res = await fetch(target, {
+                signal: AbortSignal.timeout(20000),
+                headers: { 'User-Agent': 'pepmake-prerender-warmup' },
+            });
+            await res.body?.cancel();
+            console.log(`[PRERENDER] Warm-up ${target}: HTTP ${res.status}`);
+        } catch (error) {
+            console.warn(`[PRERENDER] Warm-up ${target} failed (${error.message}); continuing anyway.`);
+        }
+    }
+}
+
 // (C) Route list from the previous run, for the new-snapshot diff. Read before
 // this run overwrites the file; the deploy cache holds the last deployed copy.
 function readPreviousRoutes() {
@@ -202,6 +222,7 @@ async function main() {
         console.log(`[PRERENDER] Dry run: ${ROUTES.length} routes collected from ${sitemapSource} sitemap; exiting before rendering.`);
         return;
     }
+    await warmUp(baseUrl);
     const concurrency = Number(process.env.PRERENDER_CONCURRENCY || 2);
     if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
         throw new Error('PRERENDER_CONCURRENCY must be a positive integer.');
@@ -269,6 +290,19 @@ async function main() {
                 }
                 throw new Error(`HTTP ${response?.status() || 'unavailable'}`);
             }
+            // The shell already has a non-empty <title>, so a title wait alone
+            // passes on the unmounted shell. Wait for React to actually mount
+            // first: the boot-shell placeholder must be gone and #root must
+            // have rendered children. Without this, a slow bundle (cold
+            // deploy) gets captured as the bare shell — exactly what happened
+            // to /, /about and /after-sales in the 2026-11-30 deploy, where
+            // the captured title was still the shell's
+            // "PepMake | Research Peptides & Laboratory Supplies".
+            stage = 'react mount';
+            await page.waitForFunction(() => {
+                const root = document.getElementById('root');
+                return root && root.children.length > 0 && !root.querySelector('.boot-shell');
+            }, null, { timeout: 30000 });
             // Every route is now English; wait for React to set <html lang="en">.
             stage = 'English page language';
             const expectedLang = 'en';
@@ -401,6 +435,21 @@ async function main() {
                 }
             }
         }));
+        // Cold-start retry: routes that failed while the site was still
+        // warming up get one more attempt after everything else has
+        // rendered, instead of failing the run on a transient slow load.
+        if (failed.length) {
+            const retryRoutes = [...new Set(failed)];
+            failed.length = 0;
+            console.log(`[PRERENDER] Retrying ${retryRoutes.length} failed route(s) once more: ${retryRoutes.join(', ')}`);
+            let retryNext = 0;
+            await Promise.all(pages.map(async page => {
+                while (retryNext < retryRoutes.length) {
+                    const route = retryRoutes[retryNext++];
+                    if (!await renderRoute(page, route)) failed.push(route);
+                }
+            }));
+        }
     } finally {
         await browser.close();
     }
@@ -414,8 +463,12 @@ async function main() {
 
     // Remove snapshots that this run did not produce (retired locales, old
     // article slugs). Without this, deleted routes keep shipping stale HTML.
+    // Routes that FAILED to render keep their previous snapshot, though: a
+    // transient failure (cold deploy, slow API) must not delete the homepage
+    // snapshot and then fail the deploy probe — a stale snapshot beats the
+    // bare shell, and the next run refreshes it.
     const prerenderDir = path.join(outDir, 'prerender');
-    const keep = new Set(produced.map(htmlFilePath));
+    const keep = new Set([...produced, ...failed].map(htmlFilePath));
     const listHtml = dir => {
         if (!fs.existsSync(dir)) return [];
         return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -429,12 +482,20 @@ async function main() {
             console.log(`[PRERENDER] removed stale snapshot ${path.relative(outDir, file)}`);
         }
     }
+    const keptStale = [...new Set(failed)].filter(route => fs.existsSync(htmlFilePath(route)));
+    if (keptStale.length) {
+        console.warn(`[PRERENDER] Kept previous snapshot for ${keptStale.length} failed route(s): ${keptStale.join(', ')} — re-run to refresh them.`);
+    }
 
     // Generate the route list consumed by functions/_middleware.js. Include the
     // snapshot bytes, not just the shell, so a snapshot-only change (title/meta)
     // gets a new edge-cache key instead of serving the previous HTML for 10 min.
+    // Registered routes are the freshly produced ones plus failed routes whose
+    // previous snapshot was kept above — a route with no file on disk must not
+    // be registered, or the middleware would serve a missing asset as a snapshot.
+    const registered = [...new Set([...produced, ...failed])].filter(route => fs.existsSync(htmlFilePath(route)));
     const buildHash = createHash('sha256').update(fs.readFileSync(path.join(outDir, 'index.html')));
-    for (const route of produced) {
+    for (const route of registered) {
         buildHash.update(route);
         buildHash.update(fs.readFileSync(htmlFilePath(route)));
     }
@@ -442,7 +503,7 @@ async function main() {
     const routesSource = `// Auto-generated by scripts/prerender.cjs — do not edit manually.\n` +
         `export const PRERENDER_BUILD = ${JSON.stringify(buildKey)};\n` +
         `export const PRERENDER_ROUTES = new Set([\n` +
-        produced.map(r => `    ${JSON.stringify(r)}`).join(',\n') +
+        registered.map(r => `    ${JSON.stringify(r)}`).join(',\n') +
         `\n]);\n`;
     fs.writeFileSync('functions/_utils/prerender-routes.js', routesSource);
 
@@ -467,7 +528,7 @@ async function main() {
     if (skipped.length) {
         console.warn(`Skipped ${skipped.length} route(s) with no live page: ${skipped.join(', ')}`);
     }
-    console.log(`Done: ${done} snapshots, ${produced.length} routes registered.`);
+    console.log(`Done: ${done} snapshots, ${registered.length} routes registered.`);
 }
 
 main().catch(err => { console.error(err); process.exit(1); });
