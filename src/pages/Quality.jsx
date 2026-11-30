@@ -1,10 +1,60 @@
 import ProductionProcess from '../components/ProductionProcess';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
 import CONTACT_CONFIG from '../config/contactConfig';
+import coaManifest from '../../content/coa-manifest.json' with { type: 'json' };
 import '../styles/pages/quality.css';
+
+const normalizeQuery = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+const CATEGORY_LABELS = {
+    'glp-1-agonists': 'GLP-1 Agonists',
+    'recovery-peptides': 'Recovery Peptides',
+    'copper-peptides': 'Copper Peptides',
+    'growth-hormone': 'Growth Hormone',
+    mitochondrial: 'Mitochondrial',
+    'anti-aging': 'Anti-Aging',
+    melanocortin: 'Melanocortin',
+    neuropeptide: 'Neuropeptide',
+    antimicrobial: 'Antimicrobial',
+    antioxidant: 'Antioxidant',
+    nootropic: 'Nootropic',
+    metabolic: 'Metabolic',
+    hormone: 'Hormone',
+    cosmetic: 'Cosmetic',
+    blends: 'Blends',
+    supplies: 'Lab Supplies',
+};
+
+const titleCase = (slug) => CATEGORY_LABELS[slug] || String(slug || 'Other')
+    .split('-')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
+function normalizePdf(item) {
+    return {
+        id: item.key,
+        source: 'pdf',
+        productId: null,
+        productName: item.name,
+        abbreviation: null,
+        category: null,
+        coaCode: item.name,
+        strength: null,
+        batch: null,
+        purityNote: null,
+        purity: null,
+        netContent: null,
+        reported: item.uploaded || null,
+        verified: true,
+        reviewReason: null,
+        title: item.name,
+        url: item.url,
+        size: item.size || 0,
+    };
+}
 
 export default function Quality() {
     const { t } = useI18n();
@@ -17,40 +67,80 @@ export default function Quality() {
         });
         return () => cancelAnimationFrame(frame);
     }, [hash]);
+
     const [batchQuery, setBatchQuery] = useState('');
     const [playingVideoId, setPlayingVideoId] = useState(null);
-    const [coaList, setCoaList] = useState([]);
+    const [coaRecords, setCoaRecords] = useState(coaManifest.coas);
     const [loadingCoas, setLoadingCoas] = useState(true);
-    const [selectedId, setSelectedId] = useState(null);
-    const [activePdfUrl, setActivePdfUrl] = useState(null);
+    const [selectedId, setSelectedId] = useState(coaManifest.coas[0]?.id || null);
+    const [categoryFilter, setCategoryFilter] = useState('all');
 
-    // Fetch COA list from R2 bucket
+    // Live PDF library remains available when the R2 API returns records.
+    // The bundled image manifest keeps this section usable in local preview.
     useEffect(() => {
         fetch('/api/coa-list')
             .then(res => res.json())
             .then(data => {
-                if (data.success && data.coas && data.coas.length > 0) {
-                    setCoaList(data.coas);
-                    setSelectedId(data.coas[0].key);
-                    setActivePdfUrl(data.coas[0].url);
+                if (data.success && Array.isArray(data.coas) && data.coas.length > 0) {
+                    setCoaRecords(prev => [...prev, ...data.coas.map(normalizePdf)]);
                 }
                 setLoadingCoas(false);
             })
             .catch(() => setLoadingCoas(false));
     }, []);
 
-    const handleSelectCoa = (coaItem) => {
-        setSelectedId(coaItem.key);
-        setActivePdfUrl(coaItem.url);
-    };
+    const categories = useMemo(() => {
+        const slugs = [...new Set(coaRecords.map(item => item.category).filter(Boolean))];
+        return slugs.sort((a, b) => titleCase(a).localeCompare(titleCase(b)));
+    }, [coaRecords]);
 
-    const filteredCoas = coaList.filter(c => {
-        const query = batchQuery.toLowerCase().trim();
-        if (!query) return true;
-        return (c.name || '').toLowerCase().includes(query);
-    });
+    const filteredCoas = useMemo(() => {
+        const query = normalizeQuery(batchQuery);
+        return coaRecords.filter(item => {
+            if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
+            if (!query) return true;
+            const haystack = normalizeQuery([
+                item.productName,
+                item.abbreviation,
+                item.coaCode,
+                item.strength,
+                item.title,
+            ].join(' '));
+            return haystack.includes(query);
+        });
+    }, [batchQuery, categoryFilter, coaRecords]);
 
-    const activeCoa = coaList.find(c => c.key === selectedId);
+    const groupedCoas = useMemo(() => {
+        const groups = new Map();
+        filteredCoas.forEach(item => {
+            const key = item.category || 'other';
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(item);
+        });
+        return [...groups.entries()].sort(([a], [b]) => titleCase(a).localeCompare(titleCase(b)));
+    }, [filteredCoas]);
+
+    const activeCoa = coaRecords.find(item => item.id === selectedId) || filteredCoas[0] || null;
+
+    useEffect(() => {
+        if (activeCoa && activeCoa.id !== selectedId) setSelectedId(activeCoa.id);
+    }, [activeCoa, selectedId]);
+
+    const activeIndex = filteredCoas.findIndex(item => item.id === activeCoa?.id);
+    const prevCoa = activeIndex > 0 ? filteredCoas[activeIndex - 1] : null;
+    const nextCoa = activeIndex >= 0 && activeIndex < filteredCoas.length - 1 ? filteredCoas[activeIndex + 1] : null;
+
+    const handleSelectCoa = (coaItem) => setSelectedId(coaItem.id);
+
+    const metaRows = activeCoa ? [
+        { label: 'Product', value: activeCoa.productName },
+        { label: 'Catalog code', value: activeCoa.coaCode },
+        { label: 'Pack size', value: activeCoa.strength },
+        { label: 'Batch', value: activeCoa.batch ? `Batch ${activeCoa.batch}` : null },
+        { label: 'Purity', value: activeCoa.purity || activeCoa.purityNote },
+        { label: 'Net peptide content', value: activeCoa.netContent },
+        { label: 'Reported', value: activeCoa.reported },
+    ].filter(row => row.value) : [];
 
     return (
         <>
@@ -71,98 +161,180 @@ export default function Quality() {
                 </div>
             </section>
 
-            {/* 2. BATCH COA CERTIFICATES - Dynamic from R2 */}
+            {/* 2. BATCH COA CERTIFICATES - searchable master-detail library */}
             <section id="batch-certificates" className="coa-showcase-section section-y">
                 <div className="section-container">
-
                     <h2>{t('quality.lookupTitle')}</h2>
                     <p className="coa-lookup-intro">
                         {t('quality.lookupIntro')}{' '}
                         <Link to="/products">Browse the research peptide catalog</Link>.
                     </p>
-                    <div className="unified-search-wrapper">
-                        <input
-                            type="text"
-                            className="unified-search-input"
-                            placeholder="Search certificate titles…"
-                            aria-label="Search certificate titles"
-                            value={batchQuery}
-                            onChange={(e) => setBatchQuery(e.target.value)}
-                        />
-                        {batchQuery && (
-                            <button type="button" className="unified-search-clear"
-                                onClick={() => setBatchQuery('')} aria-label="Clear search">&#10005;</button>
-                        )}
+                    <div className="coa-section-links" aria-label="Quality page sections">
+                        <a href="#production-process">View production process</a>
+                        <a href="#factory-videos">Watch factory videos</a>
                     </div>
+
+                    <div className="coa-toolbar">
+                        <div className="unified-search-wrapper coa-search-wrapper">
+                            <input
+                                type="text"
+                                className="unified-search-input"
+                                placeholder="Search by product, code or pack size…"
+                                aria-label="Search certificate titles"
+                                value={batchQuery}
+                                onChange={(e) => setBatchQuery(e.target.value)}
+                            />
+                            {batchQuery && (
+                                <button type="button" className="unified-search-clear"
+                                    onClick={() => setBatchQuery('')} aria-label="Clear search">&#10005;</button>
+                            )}
+                        </div>
+                        <div className="coa-count" aria-live="polite">
+                            {filteredCoas.length} {filteredCoas.length === 1 ? 'certificate' : 'certificates'}
+                        </div>
+                    </div>
+
+                    {categories.length > 0 && (
+                        <div className="coa-category-row" role="tablist" aria-label="Filter certificates by category">
+                            <button
+                                type="button"
+                                className={categoryFilter === 'all' ? 'coa-chip is-active' : 'coa-chip'}
+                                onClick={() => setCategoryFilter('all')}
+                            >
+                                All
+                            </button>
+                            {categories.map(slug => (
+                                <button
+                                    key={slug}
+                                    type="button"
+                                    className={categoryFilter === slug ? 'coa-chip is-active' : 'coa-chip'}
+                                    onClick={() => setCategoryFilter(slug)}
+                                >
+                                    {titleCase(slug)}
+                                </button>
+                            ))}
+                        </div>
+                    )}
 
                     {/* Mobile pills */}
                     <div className="coa-mobile-selector">
                         <span className="coa-selector-label">Select batch certificate</span>
                         <div className="coa-pill-row">
                             {filteredCoas.map(c => (
-                                <button key={c.key} type="button" onClick={() => handleSelectCoa(c)}
-                                    className={selectedId === c.key ? 'pill is-active coa-pill' : 'pill coa-pill'}>
-                                    {c.name}
+                                <button key={c.id} type="button" onClick={() => handleSelectCoa(c)}
+                                    className={selectedId === c.id ? 'pill is-active coa-pill' : 'pill coa-pill'}>
+                                    {c.title}
                                 </button>
                             ))}
                         </div>
                     </div>
 
                     <div className="coa-layout-grid">
-
-                        {/* Left: COA list */}
+                        {/* Left: grouped scrollable list */}
                         <div className="coa-sidebar">
                             <h3 className="sidebar-group-title">Batch COA Library</h3>
                             {loadingCoas ? (
                                 <p className="coa-sidebar-note">Loading certificates...</p>
-                            ) : filteredCoas.length === 0 ? (
+                            ) : groupedCoas.length === 0 ? (
                                 <p className="coa-sidebar-note">
-                                    {coaList.length === 0 ? t('quality.noCerts') : t('quality.noFiltered')}
+                                    {coaRecords.length === 0 ? t('quality.noCerts') : t('quality.noFiltered')}
                                 </p>
                             ) : (
-                                <div className="coa-menu-links">
-                                    {filteredCoas.map(c => {
-                                        const isActive = selectedId === c.key;
-                                        const sizeMb = c.size ? (c.size / 1024 / 1024).toFixed(1) : '?';
-                                        return (
-                                            <button key={c.key} type="button" onClick={() => handleSelectCoa(c)}
-                                                className={isActive ? 'coa-item is-active' : 'coa-item'}
-                                                aria-current={isActive ? 'true' : undefined}>
-                                                <span className="coa-item-name">{c.name}</span>
-                                                <span className="coa-item-size">{sizeMb} MB</span>
-                                            </button>
-                                        );
-                                    })}
+                                <div className="coa-menu-links coa-menu-scroll">
+                                    {groupedCoas.map(([slug, items]) => (
+                                        <div key={slug} className="coa-group">
+                                            <div className="coa-group-title">{titleCase(slug)}</div>
+                                            {items.map(c => {
+                                                const isActive = selectedId === c.id;
+                                                return (
+                                                    <button key={c.id} type="button" onClick={() => handleSelectCoa(c)}
+                                                        className={isActive ? 'coa-item is-active' : 'coa-item'}
+                                                        aria-current={isActive ? 'true' : undefined}>
+                                                        <span className="coa-item-main">
+                                                            <span className="coa-item-name">{c.productName}</span>
+                                                            <span className="coa-item-code">{c.coaCode}</span>
+                                                        </span>
+                                                        <span className="coa-item-size">{c.strength || c.source.toUpperCase()}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    ))}
                                 </div>
                             )}
                         </div>
 
-                        {/* Right: PDF Viewer - 85vh desktop, stacked on mobile */}
+                        {/* Right: certificate viewer */}
                         <div className="coa-pdf-viewer">
-                            {activePdfUrl ? (
+                            {activeCoa ? (
                                 <>
                                     <div className="coa-viewer-head">
-                                        <div>
-                                            <h3 className="coa-viewer-title">{activeCoa?.name || 'COA'}</h3>
-                                            <span className="coa-viewer-sub">Certificate of analysis (PDF)</span>
+                                        <div className="coa-viewer-heading">
+                                            <h3 className="coa-viewer-title">{activeCoa.title}</h3>
+                                            <span className="coa-viewer-sub">
+                                                Certificate of analysis ({activeCoa.source === 'pdf' ? 'PDF' : 'image'})
+                                            </span>
+                                            {activeCoa.productId && activeCoa.verified && (
+                                                <Link className="coa-viewer-link" to={`/products/${encodeURIComponent(activeCoa.productId)}`}>
+                                                    View product pack specifications
+                                                </Link>
+                                            )}
                                         </div>
-                                        <a href={activePdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-                                            Download PDF
+                                        <a href={activeCoa.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+                                            {activeCoa.source === 'pdf' ? 'Download PDF' : 'Open certificate'}
                                         </a>
                                     </div>
-                                    {/* Desktop: inline iframe */}
-                                    <iframe src={activePdfUrl + '#toolbar=0&navpanes=0'}
-                                        className="coa-pdf-iframe"
-                                        title="COA PDF Viewer" />
-                                    {/* Mobile: direct open button (Safari blocks iframe PDFs) */}
-                                    <div className="coa-pdf-mobile-fallback">
-                                        <div>
-                                            <h4 className="coa-empty-title">{activeCoa?.name || 'COA'}</h4>
-                                            <p className="coa-empty-text">Tap below to view the certificate</p>
-                                            <a href={activePdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-                                                View COA PDF
-                                            </a>
+
+                                    {!activeCoa.verified && (
+                                        <div className="coa-review-banner" role="note">
+                                            <strong>Mapping pending QA.</strong>{' '}
+                                            <span>{activeCoa.reviewReason || 'Confirm the product identity before using this COA externally.'}</span>
                                         </div>
+                                    )}
+
+                                    {metaRows.length > 0 && (
+                                        <dl className="coa-meta-grid">
+                                            {metaRows.map(row => (
+                                                <div key={row.label} className="coa-meta-item">
+                                                    <dt>{row.label}</dt>
+                                                    <dd>{row.value}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    )}
+
+                                    {activeCoa.source === 'pdf' ? (
+                                        <>
+                                            <iframe src={activeCoa.url + '#toolbar=0&navpanes=0'}
+                                                className="coa-pdf-iframe"
+                                                title="COA PDF Viewer" />
+                                            <div className="coa-pdf-mobile-fallback">
+                                                <div>
+                                                    <h4 className="coa-empty-title">{activeCoa.title}</h4>
+                                                    <p className="coa-empty-text">Tap below to view the certificate</p>
+                                                    <a href={activeCoa.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                                                        View COA PDF
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div className="coa-doc-stage">
+                                            <img src={activeCoa.url} alt={`COA for ${activeCoa.title}`} className="coa-doc-image" />
+                                        </div>
+                                    )}
+
+                                    <div className="coa-viewer-nav">
+                                        {prevCoa ? (
+                                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleSelectCoa(prevCoa)}>
+                                                ← {prevCoa.title}
+                                            </button>
+                                        ) : <span />}
+                                        {nextCoa ? (
+                                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleSelectCoa(nextCoa)}>
+                                                {nextCoa.title} →
+                                            </button>
+                                        ) : <span />}
                                     </div>
                                 </>
                             ) : (
@@ -178,7 +350,6 @@ export default function Quality() {
                                 </div>
                             )}
                         </div>
-
                     </div>
                 </div>
             </section>
@@ -186,7 +357,7 @@ export default function Quality() {
             <ProductionProcess />
 
             {/* 1b. FACILITY & LABORATORY VIDEO TOUR */}
-            <section className="section-y facility-videos-section">
+            <section id="factory-videos" className="section-y facility-videos-section">
                 <div className="section-container">
                     <div className="video-grid">
                         {CONTACT_CONFIG.factoryVideos.map((video, idx) => {
