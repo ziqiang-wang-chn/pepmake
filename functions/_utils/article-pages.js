@@ -110,7 +110,7 @@ export async function articlePage(context, url, servePage) {
 export async function articleSitemap(context, base) {
     if (!base.ok || context.request.method === 'HEAD') return base;
     const { results } = await context.env.DB.prepare(
-        "SELECT slug, COALESCE(NULLIF(editor_updated_at, ''), NULLIF(published_at, ''), substr(created_at, 1, 10)) AS lastmod FROM articles WHERE is_published = 1 AND indexable = 1 ORDER BY slug"
+        "SELECT slug, substr(COALESCE(NULLIF(editor_updated_at, ''), NULLIF(published_at, ''), substr(created_at, 1, 10)), 1, 10) AS lastmod FROM articles WHERE is_published = 1 AND indexable = 1 ORDER BY slug"
     ).all();
     const entries = results.map(({ slug, lastmod }) => {
         const loc = `${site}/blog/${encodeURIComponent(slug)}`;

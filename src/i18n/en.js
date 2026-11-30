@@ -724,6 +724,7 @@ export default {
 
     // ---------- SEO titles (page <title>, kept separate from on-page headings) ----------
     'seo.homeTitle': 'PEPMAKE | Research Peptides, Custom Synthesis & COAs',
+    'seo.homeDesc': 'Browse research peptides, request a custom synthesis quote, or consult available batch certificates of analysis for laboratory research materials.',
     'seo.faqTitle': 'FAQ — Research Peptides, Shipping, Quality & Ordering | PEPMAKE',
     'seo.checkoutTitle': 'Secure Checkout | PEPMAKE — Complete Your Peptide Order',
     'seo.faqDesc': 'Find answers to common questions about research peptides — purity testing, shipping, custom synthesis, payment methods, storage protocols, compliance, and more.',

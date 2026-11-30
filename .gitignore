@@ -88,3 +88,15 @@ reports/**/screens/
 reports/**/shots-after/
 *.png at repo root are probe captures
 /*.png
+
+# Audit runs, DB dumps and local data exports (evidence stays on this machine)
+/audit/
+/backups/
+/data/
+.nettest.mjs
+
+# Generated probe scripts / captures inside reports (hand-written *.md stays)
+reports/**/*.mjs
+reports/**/*.ps1
+reports/**/*.html
+reports/**/*.png

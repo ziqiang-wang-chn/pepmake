@@ -185,8 +185,24 @@ const getRelatedProducts = (article) => {
     return raw.split(',').map(s => {
         const name = s.trim();
         return { name, id: name };
-    }).filter(p => p.name);
+    }).filter(p => p.name && p.name.toLowerCase() !== 'none');
 };
+
+// SEO: link related products to their clean canonical page (/products/bpc-157),
+// not to /products?detail=…&q=… — query URLs are not the canonical product page,
+// so they pass no internal-link value to it and can be crawled as duplicates.
+// Slug rules must match functions/_utils/product-slug.js (slugifyProductName),
+// which is also what the sitemap / validate script use.
+const productSlug = (name) => String(name || '')
+    .toLowerCase()
+    .replace(/\+/g, ' plus ')
+    .replace(/([a-z])(\d)/g, '$1-$2')
+    .replace(/(\d)([a-z])/g, '$1-$2')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+const productLink = (name) => `/products/${productSlug(name)}`;
 
 const safeParseJson = (value) => {
     try {
@@ -530,9 +546,9 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             {getRelatedProducts(activeArticle).map((comp, idx) => (
                                 <Link
                                     key={idx}
-                                    to={`/products?detail=${encodeURIComponent(comp.name)}&q=${encodeURIComponent(comp.name)}`}
+                                    to={productLink(comp.name)}
                                     className="pill"
-                                    title={`Order in-stock ${comp.name} (CAS ${comp.cas}) sample`}
+                                    title={`View ${comp.name} in the research catalog`}
                                 >
                                     <span>{comp.name}</span>
                                     <span style={{ fontSize: '0.65rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{t('blog.inStock')}</span>
@@ -735,9 +751,9 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                                 {getRelatedProducts(art).map((comp, cIdx) => (
                                                     <Link
                                                         key={cIdx}
-                                                        to={`/products?detail=${encodeURIComponent(comp.name)}&q=${encodeURIComponent(comp.name)}`}
+                                                        to={productLink(comp.name)}
                                                         className="pill"
-                                                        title={`Order in-stock ${comp.name} (CAS ${comp.cas}) sample`}
+                                                        title={`View ${comp.name} in the research catalog`}
                                                     >
                                                         <span>{comp.name}</span>
                                                         <span className="blog-instock">{t('blog.inStock')}</span>

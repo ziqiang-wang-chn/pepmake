@@ -149,7 +149,12 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                 <title>{t('seo.homeTitle')}</title>
                 <meta property="og:title" content={t('seo.homeTitle')} />
                 <meta name="twitter:title" content={t('seo.homeTitle')} />
-                <meta name="description" content={t('home.heroSubtitle')} />
+                {/* Meta description is intentionally separate from the on-page hero
+                    subtitle: the hero line is short by design, the meta description
+                    carries the buy-intent keywords (purity, HPLC, COA, top compounds). */}
+                <meta name="description" content={t('seo.homeDesc')} />
+                <meta property="og:description" content={t('seo.homeDesc')} />
+                <meta name="twitter:description" content={t('seo.homeDesc')} />
             </Helmet>
             {/* Hero Section */}
             <section className="hero">

@@ -23,16 +23,164 @@ const { createHash } = require('node:crypto');
 
 const ROUTES = [];
 const outDir = process.env.PRERENDER_OUT_DIR || 'dist';
+// Canonical origin for sitemap URLs. Preview deployments render the same
+// pages under another host, but the sitemap itself always names this origin.
+const CANONICAL_ORIGIN = 'https://pepmake.com';
+// Which sitemap the route list came from: 'live' (fetched) or 'local' (fallback).
+let sitemapSource = 'local';
+// Parsed live-sitemap entries, kept for the local write-back in (B).
+let liveSitemapEntries = null;
 
+function pathnameOf(loc) {
+    const path = new URL(loc).pathname;
+    return path === '/' ? '/' : path.replace(/\/+$/, '');
+}
 
-function collectRoutes() {
-    const xml = fs.readFileSync('public/sitemap.xml', 'utf8');
-    const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-    for (const loc of locs) {
-        const url = new URL(loc);
-        const route = url.pathname === '/' ? '/' : url.pathname.replace(/^\//, '').replace(/\/$/, '');
+function parseSitemapEntries(xml) {
+    const entries = [];
+    for (const block of xml.split('<url>').slice(1)) {
+        const loc = block.match(/<loc>([^<]+)<\/loc>/);
+        if (!loc) continue;
+        const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/);
+        entries.push({ loc: loc[1].trim(), lastmod: lastmod ? lastmod[1].trim() : null });
+    }
+    return entries;
+}
+
+function addRoutes(entries) {
+    for (const { loc } of entries) {
+        const route = pathnameOf(loc) === '/' ? '/' : pathnameOf(loc).replace(/^\//, '');
         if (!ROUTES.includes(route)) ROUTES.push(route);
     }
+}
+
+// (A) The live sitemap is the merged truth: the static repo file plus the
+// D1 articles that are published and indexable. Reading it here is what lets
+// a newly published article enter the next snapshot run; the repo file alone
+// only knows about articles someone copied into it by hand.
+async function fetchLiveSitemap(baseUrl) {
+    const sitemapUrl = `${baseUrl}/sitemap.xml`;
+    const res = await fetch(sitemapUrl, {
+        signal: AbortSignal.timeout(15000),
+        headers: { 'User-Agent': 'pepmake-prerender' },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} from ${sitemapUrl}`);
+    const xml = await res.text();
+    if (!/<urlset[\s>]/.test(xml) || !/<loc>/.test(xml)) {
+        throw new Error(`${sitemapUrl} did not return a sitemap XML document`);
+    }
+    const entries = parseSitemapEntries(xml);
+    if (entries.length < 50) {
+        throw new Error(`live sitemap has only ${entries.length} URLs (expected at least 50)`);
+    }
+    // A preview deployment's sitemap still names the canonical production
+    // origin, so both origins are allowed here. The pathnames are what we
+    // take; the pages themselves are always visited under baseUrl.
+    const allowedOrigins = new Set([new URL(CANONICAL_ORIGIN).origin, new URL(baseUrl).origin]);
+    for (const { loc } of entries) {
+        let origin;
+        try { origin = new URL(loc).origin; } catch { throw new Error(`unparseable <loc> ${loc}`); }
+        if (!allowedOrigins.has(origin)) throw new Error(`<loc> origin not allowed: ${loc}`);
+    }
+    const paths = new Set(entries.map(({ loc }) => pathnameOf(loc)));
+    for (const core of ['/', '/products', '/blog']) {
+        if (!paths.has(core)) throw new Error(`live sitemap is missing core entry ${core}`);
+    }
+    return entries;
+}
+
+async function collectRoutes(baseUrl) {
+    try {
+        const entries = await fetchLiveSitemap(baseUrl);
+        liveSitemapEntries = entries;
+        sitemapSource = 'live';
+        console.log(`[PRERENDER] Using live sitemap from ${baseUrl}/sitemap.xml (${entries.length} URLs).`);
+        addRoutes(entries);
+    } catch (error) {
+        // Fall back to the repo file so a sitemap outage does not block a deploy —
+        // but say so plainly: this run cannot confirm new articles were included.
+        console.warn(`[PRERENDER] Live sitemap unavailable (${error.message}); falling back to local public/sitemap.xml — new articles cannot be confirmed included in this run.`);
+        const xml = fs.readFileSync('public/sitemap.xml', 'utf8');
+        addRoutes(parseSitemapEntries(xml));
+        sitemapSource = 'local';
+    }
+}
+
+// D1 timestamps arrive as "2026-11-26 01:39:06"; a sitemap lastmod must be a
+// plain date. Anything missing, malformed or in the future is dropped rather
+// than written out — Google ignores a lastmod it cannot trust.
+function normalizeLastmod(value) {
+    if (!value) return null;
+    const date = value.trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    if (date > new Date().toISOString().slice(0, 10)) return null;
+    return date;
+}
+
+// (B) Write the validated live sitemap back to the repo file so the repo stops
+// drifting from production. The candidate is checked first and only replaces
+// the file via a temp file; a failed check leaves public/sitemap.xml untouched.
+// This only ever runs after a live fetch on the production base URL — never on
+// fallback, never from a preview deployment — and it only affects the NEXT
+// build: the sitemap already shipped in dist/ is not touched by this run.
+function syncLocalSitemap(baseUrl) {
+    if (sitemapSource !== 'live' || !liveSitemapEntries) return;
+    if (new URL(baseUrl).origin !== new URL(CANONICAL_ORIGIN).origin) {
+        console.log('[PRERENDER] Preview base URL — skipping local sitemap write-back.');
+        return;
+    }
+    const seen = new Set();
+    const urls = [];
+    for (const { loc, lastmod } of liveSitemapEntries) {
+        const canonical = `${CANONICAL_ORIGIN}${pathnameOf(loc)}`;
+        if (seen.has(canonical)) continue;
+        seen.add(canonical);
+        urls.push({ loc: canonical, lastmod: normalizeLastmod(lastmod) });
+    }
+    const paths = new Set(urls.map(({ loc }) => pathnameOf(loc)));
+    for (const core of ['/', '/products', '/quote', '/blog']) {
+        if (!paths.has(core)) {
+            console.warn(`[PRERENDER] Write-back skipped: candidate sitemap is missing core entry ${core}.`);
+            return;
+        }
+    }
+    if (urls.length < 100 || urls.length > 2000) {
+        console.warn(`[PRERENDER] Write-back skipped: candidate sitemap has ${urls.length} URLs (expected 100–2000).`);
+        return;
+    }
+    // No static-route loss: a non-blog URL present in the local file must
+    // survive the sync, otherwise a local change that has not deployed yet
+    // would be silently deleted.
+    let localEntries = [];
+    try { localEntries = parseSitemapEntries(fs.readFileSync('public/sitemap.xml', 'utf8')); } catch {}
+    const missing = localEntries
+        .filter(({ loc }) => !pathnameOf(loc).startsWith('/blog') && !paths.has(pathnameOf(loc)))
+        .map(({ loc }) => loc);
+    if (missing.length) {
+        console.warn(`[PRERENDER] Write-back skipped: ${missing.length} non-blog URL(s) in the local sitemap are not in the live sitemap: ${missing.join(', ')}`);
+        return;
+    }
+    const body = urls.map(({ loc, lastmod }) =>
+        `\n  <url>\n    <loc>${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n  </url>`).join('\n');
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+    const tmp = 'public/sitemap.xml.tmp';
+    fs.writeFileSync(tmp, xml);
+    fs.renameSync(tmp, 'public/sitemap.xml');
+    console.log(`[PRERENDER] Local sitemap synced from live sitemap (${urls.length} URLs). Commit public/sitemap.xml to keep the repo in sync.`);
+}
+
+// (C) Route list from the previous run, for the new-snapshot diff. Read before
+// this run overwrites the file; the deploy cache holds the last deployed copy.
+function readPreviousRoutes() {
+    for (const file of ['functions/_utils/prerender-routes.js', '.deploy-cache/prerender-routes.js']) {
+        try {
+            const src = fs.readFileSync(file, 'utf8');
+            const block = src.match(/PRERENDER_ROUTES = new Set\(\[([\s\S]*?)\]\)/);
+            if (!block) continue;
+            return new Set([...block[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => JSON.parse(`"${m[1]}"`)));
+        } catch {}
+    }
+    return new Set();
 }
 
 function htmlFilePath(route) {
@@ -43,7 +191,17 @@ function htmlFilePath(route) {
 
 async function main() {
     const { isRenderedHtml } = await import('../functions/_utils/rendered-html.js');
-    collectRoutes();
+    const baseUrl = (process.env.PRERENDER_BASE_URL || 'https://pepmake.com').replace(/\/+$/, '');
+    const previousRoutes = readPreviousRoutes();
+    await collectRoutes(baseUrl);
+    syncLocalSitemap(baseUrl);
+    // Dry run: collect + validate + sync the route list without launching a
+    // browser. Used to verify the sitemap flow (live fetch, fallback, write-back)
+    // without rendering 130+ pages.
+    if (process.env.PRERENDER_DRY_RUN === '1') {
+        console.log(`[PRERENDER] Dry run: ${ROUTES.length} routes collected from ${sitemapSource} sitemap; exiting before rendering.`);
+        return;
+    }
     const concurrency = Number(process.env.PRERENDER_CONCURRENCY || 2);
     if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
         throw new Error('PRERENDER_CONCURRENCY must be a positive integer.');
@@ -51,7 +209,6 @@ async function main() {
     const pageCount = Math.min(concurrency, ROUTES.length);
     console.log(`Prerendering ${ROUTES.length} routes with ${pageCount} parallel pages...`);
 
-    const baseUrl = (process.env.PRERENDER_BASE_URL || 'https://pepmake.com').replace(/\/+$/, '');
     const delayMs = Number(process.env.PRERENDER_DELAY_MS || 1500);
     const channel = process.env.PRERENDER_CHROME_CHANNEL || 'chrome';
     // Chrome follows the Windows system proxy by default. A dead local proxy
@@ -166,6 +323,12 @@ async function main() {
                         return true;
                     }
                     throw new Error('detail title did not render');
+                }
+                stage = 'product report status';
+                await page.locator('#batch-documentation:is([data-reports-state="ready"], [data-reports-state="empty"], [data-reports-state="error"])')
+                    .waitFor({ timeout: 8000 });
+                if (await page.locator('#batch-documentation').getAttribute('data-reports-state') === 'error') {
+                    console.warn(`[PRERENDER] ${route}: COA request failed; using available report information`);
                 }
             }
             stage = 'snapshot capture';
@@ -282,6 +445,24 @@ async function main() {
         produced.map(r => `    ${JSON.stringify(r)}`).join(',\n') +
         `\n]);\n`;
     fs.writeFileSync('functions/_utils/prerender-routes.js', routesSource);
+
+    // (C) New-snapshot diff: what this run actually produced that the previous
+    // run did not have. Articles that were in the sitemap but failed to render
+    // get their own line — they have no snapshot despite being discoverable.
+    if (previousRoutes.size > 0) {
+        const added = [...new Set(produced)].filter(route => !previousRoutes.has(route));
+        if (added.length) {
+            console.log(`[PRERENDER] New snapshots in this run (${added.length}): ${added.join(', ')}`);
+        } else {
+            console.log('[PRERENDER] No new snapshots in this run.');
+        }
+    } else {
+        console.log('[PRERENDER] No previous route list found; skipping new-snapshot diff.');
+    }
+    const failedArticles = [...new Set(failed)].filter(route => route.startsWith('blog/'));
+    if (failedArticles.length) {
+        console.warn(`[PRERENDER] Articles found in the sitemap but failed to render (${failedArticles.length}): ${failedArticles.join(', ')} — these have no snapshot; see the errors above.`);
+    }
 
     if (skipped.length) {
         console.warn(`Skipped ${skipped.length} route(s) with no live page: ${skipped.join(', ')}`);

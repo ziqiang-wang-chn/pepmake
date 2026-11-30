@@ -20,8 +20,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const [products, setProducts] = useState(() => initialProducts || []);
     const [loading, setLoading] = useState(!initialProducts);
     const [selectedSpecs, setSelectedSpecs] = useState({});
-    const [backendReports, setBackendReports] = useState([]);
-    const [reportsLoading, setReportsLoading] = useState(false);
+    const [reportResult, setReportResult] = useState(null);
 
     useEffect(() => {
         fetch('/api/products')
@@ -56,28 +55,47 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         [p.slug, p.id, p.name].some((value) => value?.toLowerCase() === productKey));
     const productDetails = getProductDetails(activeProduct?.id);
     const description = productDetails?.description || activeProduct?.desc;
+    const isLabSupply = activeProduct?.category === 'lab-supplies';
+    const seoTitle = activeProduct
+        ? `${activeProduct.name} | ${t(isLabSupply ? 'products.labSupply' : 'products.researchCatalog')} | PEPMAKE`
+        : null;
     const activeSpecIndex = selectedSpecs[activeProduct?.id] || 0;
     const activeSpec = activeProduct?.specs?.[activeSpecIndex];
     const detailImage = activeProduct ? productPhoto(activeProduct, activeSpec) : null;
     const pageUrl = activeProduct ? 'https://pepmake.com' + catalogPath + '/' + (activeProduct.slug || activeProduct.id) : null;
     const activeProductId = activeProduct?.id;
+    const activeReportResult = reportResult?.productId === activeProductId ? reportResult : null;
+    const backendReports = activeReportResult?.records || [];
+    const reportsLoading = Boolean(activeProductId && !activeReportResult);
+    const reportsState = reportsLoading ? 'loading' : activeReportResult?.state || 'empty';
 
     useEffect(() => {
         if (!activeProductId) {
-            setBackendReports([]);
-            setReportsLoading(false);
+            setReportResult(null);
             return;
         }
-        let cancelled = false;
-        setReportsLoading(true);
-        fetch(`/api/coa-manifest?product=${encodeURIComponent(activeProductId)}`)
-            .then(res => res.json())
-            .then(data => {
-                if (!cancelled && data.success) setBackendReports(data.coas || []);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => {
+            setReportResult({ productId: activeProductId, state: 'error' });
+            controller.abort();
+        }, 7000);
+        fetch(`/api/coa-manifest?product=${encodeURIComponent(activeProductId)}`, { signal: controller.signal })
+            .then(res => {
+                if (!res.ok) throw new Error('COA request failed');
+                return res.json();
             })
-            .catch(() => {})
-            .finally(() => { if (!cancelled) setReportsLoading(false); });
-        return () => { cancelled = true; };
+            .then(data => {
+                if (!data?.success || !Array.isArray(data.coas)) throw new Error('Invalid COA response');
+                if (!controller.signal.aborted) setReportResult({ productId: activeProductId, state: data.coas.length ? 'ready' : 'empty', records: data.coas });
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setReportResult({ productId: activeProductId, state: 'error' });
+            })
+            .finally(() => clearTimeout(timeout));
+        return () => {
+            clearTimeout(timeout);
+            controller.abort();
+        };
     }, [activeProductId]);
 
     useEffect(() => {
@@ -268,13 +286,14 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
         return (
             <>
                 <Helmet>
-                    <title>{`${activeProduct.name} | ${activeProduct.category === 'lab-supplies' ? t('products.labSupply') : t('products.researchCatalog')} | PEPMAKE`}</title>
+                    <title>{seoTitle}</title>
                     <meta name="description" content={description} />
-                    <meta property="og:title" content={activeProduct.name + ' | PEPMAKE'} />
+                    <meta property="og:title" content={seoTitle} />
                     <meta property="og:description" content={description} />
                     <meta property="og:url" content={pageUrl} />
                     {imageUrl && <meta property="og:image" content={imageUrl} />}
-                    <meta name="twitter:title" content={activeProduct.name + ' | PEPMAKE'} />
+                    <meta name="twitter:title" content={seoTitle} />
+                    <meta name="twitter:description" content={description} />
                     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
                     <script type="application/ld+json">
                         {JSON.stringify({
@@ -447,7 +466,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                 ) : (
                                     <p className="detail-photo-unavailable">{t('products.noPhoto')}</p>
                                 )}
-                                <div id="batch-documentation" className="detail-batch-documentation">
+                                <div id="batch-documentation" className="detail-batch-documentation" data-reports-state={reportsState}>
                                     <h2>{batchDocsTitle}</h2>
                                     {reportsLoading ? (
                                         <p>Loading reports…</p>

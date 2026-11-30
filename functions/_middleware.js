@@ -96,6 +96,21 @@ export async function onRequest(context) {
         });
     }
 
+    // #5: /signup is the canonical registration URL (in the sitemap and in the
+    // page's own canonical tag). The two legacy aliases must not answer 200
+    // with the same page — send them to /signup permanently, same reason as
+    // /cart above: _redirects runs after this middleware.
+    if (url.pathname === '/partner-signup' || url.pathname === '/partner-signup/'
+        || url.pathname === '/partner/signup' || url.pathname === '/partner/signup/') {
+        return new Response(null, {
+            status: 301,
+            headers: {
+                Location: `https://${url.host}/signup${url.search}`,
+                'Cache-Control': 'public, max-age=86400',
+            },
+        });
+    }
+
     // Serve prerendered HTML snapshots at their original URLs (no redirects).
     // Direct access to the /prerender/ tree is blocked to prevent duplicate indexing.
     if (url.pathname.startsWith('/prerender/')) {
@@ -158,6 +173,28 @@ export async function onRequest(context) {
         // ASSET_PREFIX directory, so an unknown top-level name now 404s.
         const isAsset = ASSET_PREFIX.some(p => url.pathname.startsWith(p)) || STATIC_FILES.includes(url.pathname);
         if (!isAsset && known && !KNOWN_TOP.includes(known)) {
+            return notFoundPage(context.request);
+        }
+    }
+
+    // #7: the KNOWN_TOP check above only looks at the first segment, so
+    // /about/anything, /quote/anything, /products/a/b etc. used to pass it and
+    // fall through to the SPA shell (200 + homepage) — a soft 404. Static pages
+    // have no sub-routes, and detail pages have exactly one slug segment, so
+    // anything outside the shapes below is a real 404 here, before the shell
+    // is ever served. Exceptions that must keep passing:
+    //   /partner/wholesale[/<action>] — a Pages Function (portal + PDFs);
+    //   /partner/price, /partner/pepdoc, /partner/catalog — _redirects 302s
+    //   that run after this middleware, so they must not 404 here either;
+    //   /blogadm/preview — the article editor preview;
+    //   /api/*, assets and the static files above.
+    if (!url.pathname.startsWith('/api/')) {
+        const cleanPath = url.pathname.replace(/\/+$/, '') || '/';
+        const isStaticFile = ASSET_PREFIX.some(p => url.pathname.startsWith(p))
+            || STATIC_FILES.includes(url.pathname);
+        const ALLOWED_PAGE = /^(?:\/(?:about|after-sales|bj|blog|blogadm(?:\/preview)?|bossx|checkout|contact|custom|faq|feedback|partner|privacy|products|quality|quote|shipping|signup|terms)\/?|\/(?:products|category)\/[a-z0-9_-]+\/?|\/blog\/[A-Za-z0-9_-]+\/?|\/partner\/(?:wholesale(?:\/.*)?|price|pepdoc|catalog)\/?)$/;
+        if (!isStaticFile && cleanPath !== '/' && !ALLOWED_PAGE.test(cleanPath)
+            && !PRERENDER_ROUTES.has(cleanPath.replace(/^\//, ''))) {
             return notFoundPage(context.request);
         }
     }

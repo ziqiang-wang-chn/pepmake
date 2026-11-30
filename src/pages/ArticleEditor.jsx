@@ -187,7 +187,14 @@ function ArticleWorkspace({ onLogout }) {
                 const { publication: current } = await requestArticle('?publication=' + encodeURIComponent(publicationId));
                 if (cancelled) return;
                 setPublication(current);
-                if (current.status === 'published') await refreshList();
+                // Publish truly succeeded (this branch only runs for a submitted
+                // publication, never for a draft save): the article is live in
+                // D1, but it only gets a prerendered snapshot on the next
+                // successful deploy.
+                if (current.status === 'published') {
+                    setMessage('文章已上线。下一次成功部署会尝试生成快照。');
+                    await refreshList();
+                }
                 if (['published', 'failed'].includes(current.status)) {
                     setSubmittingPublication(false);
                     return;

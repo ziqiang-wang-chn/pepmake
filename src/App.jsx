@@ -1,5 +1,5 @@
 import React, { useState, useEffect, Suspense, lazy, useRef, useCallback } from 'react';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -36,8 +36,11 @@ const ArticlePreview = lazy(() => import('./pages/ArticleEditor').then(module =>
 const LazyBlog = lazy(() => import('./pages/Blog'));
 const About = lazy(() => import('./pages/About'));
 const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, showToast, checkoutNow, initialPage, initialProducts }) {
+    const { search, hash } = useLocation();
+    const signupDestination = { pathname: '/signup', search, hash };
     const Blog = initialPage?.name === 'blog' ? initialPage.Component : LazyBlog;
     const Faq = initialPage?.name === 'faq' ? initialPage.Component : LazyFaq;
     const Products = initialPage?.name === 'products' ? initialPage.Component : LazyProducts;
@@ -55,8 +58,10 @@ function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, sh
                 <Route path="/checkout" element={<Checkout cart={cart} cartTotalPrice={cartTotalPrice} clearCart={clearCart} restoreCart={restoreCart} showToast={showToast} />} />
                 <Route path="/partner" element={<PartnerDashboard showToast={showToast} />} />
                 <Route path="/signup" element={<PartnerSignup showToast={showToast} />} />
-                <Route path="/partner-signup" element={<PartnerSignup showToast={showToast} />} />
-                <Route path="/partner/signup" element={<PartnerSignup showToast={showToast} />} />
+                {/* #5: legacy signup aliases. Direct access is 301'd to /signup by the
+                    edge middleware; these client-side redirects cover in-app navigation. */}
+                <Route path="/partner-signup" element={<Navigate to={signupDestination} replace />} />
+                <Route path="/partner/signup" element={<Navigate to={signupDestination} replace />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/shipping" element={<Shipping />} />
@@ -69,8 +74,8 @@ function AppRoutes({ addToCart, cart, cartTotalPrice, clearCart, restoreCart, sh
                 <Route path="/blog/:slug" element={<Blog />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/category/:category" element={<CategoryPage />} />
-                {/* Catch-all: redirect unknown paths to home */}
-                <Route path="*" element={<Home />} />
+                {/* #7: unknown paths render a real 404 page (noindex) instead of the homepage. */}
+                <Route path="*" element={<NotFound />} />
             </Routes>
         </Suspense>
     );
