@@ -181,7 +181,6 @@ export function PressMarquee() {
                         referrerPolicy="no-referrer"
                         loading="lazy"
                         className="press-logo-img"
-                        onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
                     />
                     <span className="press-logo-name">{m.name}</span>
                 </div>

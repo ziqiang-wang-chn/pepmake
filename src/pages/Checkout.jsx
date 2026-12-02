@@ -6,11 +6,10 @@ import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
 import { localePath } from '../config/locales';
 import { CONTACT_CONFIG, MESSENGER_USERNAME, getRandomWhatsAppAgent } from '../config/contactConfig';
-import { formatMoney } from '../data/productDetails.js';
 import '../styles/pages/checkout.css';
 
 const CHECKOUT_SHIPPING_KEY = 'pepmake_checkout_shipping';
-const money1 = value => formatMoney(Number(value || 0));
+const money1 = value => `$${Number(value || 0).toFixed(1)}`;
 
 // Remember the last paid order so a customer who refreshes /checkout (where the
 // cart has already been cleared) can still reach the success summary instead of
@@ -380,16 +379,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 return res.json();
             })
             .then(data => {
-                if (!data?.success) throw new Error('Invalid shipping rate');
-                if (data.manualQuote && !controller.signal.aborted) {
-                    // No rate card covers this destination or weight: ask for a manual quote
-                    // instead of showing a number that was never quoted.
-                    shippingServiceRef.current = '';
-                    setShippingServiceId('');
-                    setShippingInfo({ ...data, shippingFee: null, options: [], recommendedServiceId: null, selectedServiceId: null });
-                    return;
-                }
-                if (!Number.isFinite(data.shippingFee) || data.shippingFee < 0) throw new Error('Invalid shipping rate');
+                if (!data?.success || !Number.isFinite(data.shippingFee) || data.shippingFee < 0) throw new Error('Invalid shipping rate');
                 if (!controller.signal.aborted) {
                     const chosen = shippingSelection(data, shippingServiceRef.current).selected?.id || '';
                     shippingServiceRef.current = chosen;
@@ -997,9 +987,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                 .filter(Boolean).join(' ');
             const qty = Number(item.qty || 1);
             const price = Number(item.price || item.unitPrice || 0);
-            return `${i + 1}. ${label.trim()} × ${qty} @ ${formatMoney(price)}`;
+            return `${i + 1}. ${label.trim()} × ${qty} @ $${price.toFixed(2)}`;
         }).join('\n');
-        const total = Number(cartTotalPrice || 0).toFixed(0);
+        const total = Number(cartTotalPrice || 0).toFixed(2);
         const info = [
             name ? `Name: ${name}` : '',
             email ? `Email: ${email}` : '',
@@ -1018,7 +1008,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
         if (randomWhatsAppRef.current == null) randomWhatsAppRef.current = getRandomWhatsAppAgent();
         const orderText = buildOrderText();
         const contactChannels = [
-            { label: t('checkout.chWhatsApp'), desc: t('checkout.chWhatsAppDesc'), icon: <WhatsAppIcon />, url: CONTACT_CONFIG.whatsapp.getChatUrl(orderText, randomWhatsAppRef.current), primary: true },
+            { label: t('checkout.chWhatsApp'), desc: t('checkout.chWhatsAppDesc'), icon: <WhatsAppIcon />, url: CONTACT_CONFIG.whatsapp.getChatUrl(orderText, randomWhatsAppRef.current) },
             { label: t('checkout.chTelegram'), desc: t('checkout.chTelegramDesc'), icon: <TelegramIcon />, url: CONTACT_CONFIG.telegram.getChatUrl(orderText) },
             { label: t('checkout.chMessenger'), desc: t('checkout.chMessengerDesc'), icon: <MessengerIcon />, url: `https://m.me/${MESSENGER_USERNAME}?text=${encodeURIComponent(orderText)}` },
         ];
@@ -1049,14 +1039,14 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                     </div>
                     <div style={{ padding: '14px 20px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
                         <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>{t('checkout.orderTotal')}</span>
-                        <span style={{ fontSize: '1.25rem', fontWeight: 800 }}>{formatMoney(Number(finalTotal) || 0)} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>USD</span></span>
+                        <span style={{ fontSize: '1.25rem', fontWeight: 800 }}>${(Number(finalTotal) || 0).toFixed(1)} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>USD</span></span>
                     </div>
                     <button
                         type="button"
                         className="btn btn-primary"
                         onClick={submitOrder}
-                        disabled={isLoadingPayment || shippingFee === null}
-                        style={{ padding: '14px 32px', fontSize: '1rem', fontWeight: 700, cursor: (isLoadingPayment || shippingFee === null) ? 'not-allowed' : 'pointer', width: '100%', opacity: (isLoadingPayment || shippingFee === null) ? 0.6 : 1 }}
+                        disabled={isLoadingPayment}
+                        style={{ padding: '14px 32px', fontSize: '1rem', fontWeight: 700, cursor: isLoadingPayment ? 'not-allowed' : 'pointer', width: '100%', opacity: isLoadingPayment ? 0.75 : 1 }}
                     >
                         {isLoadingPayment ? t('checkout.processing') : t('checkout.yesPayCrypto')}
                     </button>
@@ -1078,14 +1068,13 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     href={c.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', backgroundColor: 'var(--bg-primary)', border: c.primary ? '1.5px solid #25D366' : '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', textDecoration: 'none', color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.9rem' }}
+                                    style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 'var(--border-radius-md)', textDecoration: 'none', color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.9rem' }}
                                 >
                                     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '34px', height: '34px', borderRadius: '8px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }}>{c.icon}</span>
-                                    <span style={{ textAlign: 'left', flex: 1 }}>
+                                    <span style={{ textAlign: 'left' }}>
                                         <span style={{ display: 'block' }}>{c.label}</span>
                                         <span style={{ display: 'block', fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 500 }}>{c.desc}</span>
                                     </span>
-                                    {c.primary && <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#25D366' }}>{t('checkout.whatsappAltPay')}</span>}
                                 </a>
                             ))}
                         </div>
@@ -1154,7 +1143,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 {orderInfo?.finalTotal && (
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.85rem' }}>
                                         <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountPaid')}</span>
-                                        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{formatMoney(parseFloat(orderInfo.finalTotal))} USD</span>
+                                        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>${parseFloat(orderInfo.finalTotal).toFixed(1)} USD</span>
                                     </div>
                                 )}
                                 {orderInfo?.shippingCountry && (
@@ -1243,7 +1232,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                             {(orderInfo?.finalTotal != null || finalTotal > 0) && (
                                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '0.85rem' }}>
                                     <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountDue')}</span>
-                                    <span style={{ fontWeight: 700 }}>${formatMoney(Number(orderInfo?.finalTotal ?? finalTotal))} USD</span>
+                                    <span style={{ fontWeight: 700 }}>${Number(orderInfo?.finalTotal ?? finalTotal).toFixed(2)} USD</span>
                                 </div>
                             )}
                         </div>
@@ -1325,7 +1314,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                         {pendingRecovery.orderId}
                     </p>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '24px' }}>
-                        {t('checkout.unpaidMeta', { amount: formatMoney(parseFloat(pendingRecovery.finalTotal || 0)), method: pendingRecovery.paymentMethod })}
+                        {t('checkout.unpaidMeta', { amount: parseFloat(pendingRecovery.finalTotal || 0).toFixed(1), method: pendingRecovery.paymentMethod })}
                         {pendingRecovery.paymentStatus === 'ProofSubmitted' ? t('checkout.awaitingReviewSuffix') : t('checkout.paymentPendingSuffix')}
                     </p>
                     <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -1461,7 +1450,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     </div>
                                     {redirectingModal.finalTotal && (
                                         <div style={{ color: 'var(--text-primary)', marginTop: '6px', fontWeight: 600 }}>
-                                            {t('checkout.amountDue')} {formatMoney(Number(redirectingModal.finalTotal))} USD
+                                            {t('checkout.amountDue')} ${Number(redirectingModal.finalTotal).toFixed(1)} USD
                                         </div>
                                     )}
                                 </div>
@@ -1547,7 +1536,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             {t('checkout.unpaidBanner', {
                                                 order: pendingRecovery.orderId,
                                                 method: pendingRecovery.paymentMethod,
-                                                amount: formatMoney(parseFloat(pendingRecovery.finalTotal || 0)),
+                                                amount: parseFloat(pendingRecovery.finalTotal || 0).toFixed(1),
                                                 review: pendingRecovery.paymentStatus === 'ProofSubmitted' ? t('checkout.reviewShort') : '',
                                             })}
                                         </span>
@@ -1600,7 +1589,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         {priceNotice}
                                     </div>
                                 )}
-                                <form className="inquiry-form" onSubmit={handleFormSubmit} noValidate>
+                                <form className="inquiry-form" onSubmit={handleFormSubmit}>
                                     <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                                         <div className="form-group">
                                             <label className="form-label" htmlFor="co-name" style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', fontWeight: 600 }}>{t('checkout.name')} *</label>
@@ -1834,8 +1823,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                             </div>
                                             <div role="radiogroup" aria-label="Shipping method" style={{ display: 'grid', gap: '8px' }}>
                                                 {shippingOptions.map(option => {
-                                                    const suspended = option.available === false;
-                                                    const selected = !suspended && selectedShipping?.id === option.id;
+                                                    const selected = selectedShipping?.id === option.id;
                                                     return (
                                                         <button
                                                             key={option.id}
@@ -1843,8 +1831,6 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                             role="radio"
                                                             aria-checked={selected}
                                                             onClick={() => chooseShippingService(option)}
-                                                            disabled={suspended}
-                                                            aria-disabled={suspended}
                                                             style={{
                                                                 display: 'flex',
                                                                 flexDirection: isMobile ? 'column' : 'row',
@@ -1857,7 +1843,6 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                                 cursor: 'pointer',
                                                                 borderRadius: '8px',
                                                                 border: selected ? '1px solid var(--text-primary)' : '1px solid var(--border-light)',
-                                                                opacity: suspended ? 0.55 : 1,
                                                                 boxShadow: selected ? '0 0 0 1px var(--text-primary) inset' : 'none',
                                                                 background: 'var(--bg-primary)',
                                                                 color: 'var(--text-primary)',
@@ -1866,10 +1851,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                             <span style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
                                                                 <span style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', fontSize: '0.82rem', fontWeight: 700 }}>
                                                                     {option.carrierName}
-                                                                    {suspended && (
-                                                                        <em style={{ padding: '2px 6px', borderRadius: '999px', border: '1px solid var(--border-light)', color: 'var(--text-muted)', fontSize: '0.62rem', fontStyle: 'normal' }}>Temporarily unavailable</em>
-                                                                    )}
-                                                                    {!suspended && option.id === shippingInfo?.recommendedServiceId && (
+                                                                    {option.id === shippingInfo?.recommendedServiceId && (
                                                                         <em style={{ padding: '2px 6px', borderRadius: '999px', background: 'var(--text-primary)', color: 'var(--bg-primary)', fontSize: '0.62rem', fontStyle: 'normal' }}>Recommended</em>
                                                                     )}
                                                                 </span>
@@ -1878,11 +1860,9 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                                 )}
                                                             </span>
                                                             <span style={{ display: 'grid', justifyItems: isMobile ? 'start' : 'end', gap: '1px', flex: '0 0 auto', textAlign: isMobile ? 'left' : 'right' }}>
-                                                                <strong style={{ fontSize: '0.86rem' }}>{suspended ? '—' : money1(option.shippingFee)}</strong>
+                                                                <strong style={{ fontSize: '0.86rem' }}>{money1(option.shippingFee)}</strong>
                                                                 <small style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>{option.estimatedDays || 'Transit time to be confirmed'}</small>
-                                                                {option.packageCount > 1 && (
-                                                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>{`${option.packageCount} parcels · up to ${option.packageMaxWeightKg} kg each`}</small>
-                                                                )}
+                                                                <small style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>{option.includesDuties ? 'Duties included' : 'Duties payable on delivery'}</small>
                                                             </span>
                                                         </button>
                                                     );
@@ -1991,7 +1971,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                         <button 
                                             type="submit" 
                                             className="btn btn-primary" 
-                                            disabled={isLoadingPayment || shippingFee === null}
+                                            disabled={isLoadingPayment}
                                             style={{ 
                                                 width: '100%', 
                                                 maxWidth: '360px', 
@@ -2000,8 +1980,8 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 display: 'flex', 
                                                 alignItems: 'center', 
                                                 justifyContent: 'center',
-                                                cursor: (isLoadingPayment || shippingFee === null) ? 'not-allowed' : 'pointer',
-                                                opacity: (isLoadingPayment || shippingFee === null) ? 0.55 : 1
+                                                cursor: isLoadingPayment ? 'not-allowed' : 'pointer',
+                                                opacity: isLoadingPayment ? 0.75 : 1
                                             }}
                                         >
                                             {isLoadingPayment ? (
@@ -2065,7 +2045,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 </div>
                                                 <div style={{ textAlign: 'right', minWidth: '80px' }}>
                                                     <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.9rem' }}>
-                                                        ${formatMoney(item.price * item.qty)}
+                                                        ${(item.price * item.qty).toFixed(2)}
                                                     </div>
                                                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                                                         {item.qty} &times; ${item.price}
@@ -2080,12 +2060,12 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                 <div className="table-footer-summary" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                                         <span>{t('checkout.cartSubtotal')}</span>
-                                        <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{formatMoney(cartTotalPrice)}</span>
+                                        <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>${cartTotalPrice.toFixed(2)}</span>
                                     </div>
                                     {appliedPromo && discountAmount > 0 && (
                                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-primary)' }}>
                                             <span>{t('checkout.promoDiscount', { rate: Math.round(appliedPromo.discountRate * 100) })}</span>
-                                            <span style={{ fontWeight: 600 }}>-{formatMoney(discountAmount)}</span>
+                                            <span style={{ fontWeight: 600 }}>-${discountAmount.toFixed(2)}</span>
                                         </div>
                                     )}
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
@@ -2102,15 +2082,12 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 {selectedShippingRule && (
                                                     <small style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem', marginTop: '2px' }}>
                                                         {selectedShippingRule.channelName} · {totalWeight.toFixed(2)} kg
-                                                        {selectedShipping?.packageCount > 1 ? ` · ${selectedShipping.packageCount} parcels` : ''}
                                                     </small>
                                                 )}
                                             </div>
                                         ) : (
                                             <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'right', maxWidth: '200px' }}>
-                                                {selectedCountry ? shippingInfo?.manualQuote ? (
-                                                    <span>{t('checkout.manualShippingQuote')}</span>
-                                                ) : shippingFailed ? (
+                                                {selectedCountry ? shippingFailed ? (
                                                     <button type="button" className="btn btn-secondary" onClick={() => setShippingRetry(value => value + 1)}>
                                                         Retry shipping quote
                                                     </button>
@@ -2132,7 +2109,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                                 <label htmlFor="apply-credit-cb" style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                     {t('checkout.offsetCredit')}
                                                     {partnerBalanceLoaded ? (
-                                                        <span>({partnerBalance > 0 ? `$${formatMoney(partnerBalance)}` : t('checkout.noBalance')})</span>
+                                                        <span>({partnerBalance > 0 ? `$${partnerBalance.toFixed(2)}` : t('checkout.noBalance')})</span>
                                                     ) : (
                                                         <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>{t('checkout.loadingBalance')}</span>
                                                     )}
@@ -2173,7 +2150,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
                                     {useCredit && creditOffset > 0 && (
                                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 600 }}>
                                             <span>{t('checkout.storeCreditApplied')}</span>
-                                            <span>-{formatMoney(creditOffset)}</span>
+                                            <span>-${creditOffset.toFixed(2)}</span>
                                         </div>
                                     )}
 
@@ -2239,7 +2216,7 @@ export default function Checkout({ cart = [], cartTotalPrice = 0, clearCart, res
 // PollingPaymentContent — shows pay link + polls every 5s for payment status
 function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, onClose, showToast, clearCart }) {
     const { t } = useI18n();
-    const [paymentStatus, setPaymentStatus] = useState('polling'); // polling | paid | failed | notfound
+    const [paymentStatus, setPaymentStatus] = useState('polling'); // polling | paid | failed
     const pollRef = useRef(null);
 
     useEffect(() => {
@@ -2247,15 +2224,8 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
         const poll = async () => {
             try {
                 const res = await fetch(`/api/checkout/status?orderId=${encodeURIComponent(orderNumber)}&accessToken=${encodeURIComponent(accessToken || '')}`);
-                const data = await res.json().catch(() => ({}));
+                const data = await res.json();
                 if (!mounted) return;
-                // Unknown / invalid order or a cancelled draft: stop polling instead
-                // of lingering on the previous order's "waiting payment" screen.
-                if (res.status === 404 || res.status === 400) {
-                    setPaymentStatus('notfound');
-                    if (pollRef.current) clearInterval(pollRef.current);
-                    return;
-                }
                 if (data.success) {
                     const status = data.order.paymentStatus;
                     if (status === 'Paid' || status === 'Completed') {
@@ -2322,7 +2292,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountPaid')}</span>
-                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${formatMoney(Number(finalTotal || 0))} USD</span>
+                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${Number(finalTotal || 0).toFixed(1)} USD</span>
                     </div>
                 </div>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.5, maxWidth: '400px', margin: '0 auto 24px auto' }}>
@@ -2360,36 +2330,6 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                 </h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
                     {t('checkout.paymentFailedBody', { order: orderNumber })}
-                </p>
-                <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={onClose}
-                    style={{ padding: '12px 32px', fontSize: '0.95rem', cursor: 'pointer' }}
-                >
-                    {t('checkout.close')}
-                </button>
-            </div>
-        );
-    }
-
-    if (paymentStatus === 'notfound') {
-        return (
-            <div style={{ padding: '36px 24px', textAlign: 'center' }}>
-                <div style={{
-                    width: '64px', height: '64px', borderRadius: '50%',
-                    backgroundColor: 'rgba(100, 116, 139, 0.12)',
-                    color: 'var(--text-muted)', fontSize: '2rem',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    margin: '0 auto 20px auto'
-                }}>
-                    ?
-                </div>
-                <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-                    {t('checkout.orderNotFound')}
-                </h3>
-                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
-                    {t('checkout.orderNotFoundLong', { order: orderNumber })}
                 </p>
                 <button
                     type="button"
@@ -2476,7 +2416,7 @@ function PollingPaymentContent({ orderNumber, finalTotal, payLink, accessToken, 
                 {finalTotal && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span style={{ color: 'var(--text-muted)' }}>{t('checkout.amountDue')}</span>
-                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${formatMoney(Number(finalTotal))} USD</span>
+                        <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1.1rem' }}>${Number(finalTotal).toFixed(1)} USD</span>
                     </div>
                 )}
             </div>

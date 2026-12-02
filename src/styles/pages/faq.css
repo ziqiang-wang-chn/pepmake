@@ -80,14 +80,6 @@
     padding-bottom: 4px;
     margin-bottom: 24px;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-}
-
-@media (max-width: 600px) {
-    .faq-tabs {
-        mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-        -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-    }
 }
 
 .faq-tabs .pill {

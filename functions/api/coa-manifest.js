@@ -5,7 +5,6 @@
  * should read the coa_records table.
  */
 import { jsonResponse, handleOptions } from '../_utils/response.js';
-import { cleanProductName, slugifyProductName } from '../_utils/product-slug.js';
 import fallbackFactory from '../../content/coa-manifest.json' with { type: 'json' };
 import fallbackLab from '../../content/coa-lab-reports.json' with { type: 'json' };
 
@@ -26,11 +25,9 @@ const recordFromRow = (row) => ({
   source: row.source || 'image',
   productId: row.product_id || null,
   productName: row.live_name || row.product_name,
-  productSlug: row.live_name ? slugifyProductName(cleanProductName(row.live_name)) : null,
   abbreviation: row.live_abbreviation || row.abbreviation || null,
   category: row.live_category || row.category || null,
   coaCode: row.coa_code,
-  specSku: row.spec_sku || null,
   strength: row.strength,
   batch: row.batch,
   purityNote: row.purity_note,
@@ -63,30 +60,29 @@ export async function onRequestGet({ request, env }) {
       const query = productFilter
         ? `SELECT
             c.id, c.source, c.product_id, c.product_name, c.abbreviation, c.category,
-            c.coa_code, c.spec_sku, c.strength, c.batch, c.purity_note, c.purity, c.net_content,
+            c.coa_code, c.strength, c.batch, c.purity_note, c.purity, c.net_content,
             c.reported, c.verified, c.catalog_linked, c.report_type, c.lab,
             c.lab_report_id, c.lab_result, c.claim_evidence, c.review_reason,
             c.title, c.url,
             p.name AS live_name, p.abbreviation AS live_abbreviation, p.category AS live_category
          FROM coa_records c
          LEFT JOIN products p ON p.id = c.product_id
-         WHERE c.product_id = ? AND c.is_available = 1
+         WHERE c.product_id = ?
          ORDER BY c.sort_order ASC, c.strength ASC`
         : `SELECT
             c.id, c.source, c.product_id, c.product_name, c.abbreviation, c.category,
-            c.coa_code, c.spec_sku, c.strength, c.batch, c.purity_note, c.purity, c.net_content,
+            c.coa_code, c.strength, c.batch, c.purity_note, c.purity, c.net_content,
             c.reported, c.verified, c.catalog_linked, c.report_type, c.lab,
             c.lab_report_id, c.lab_result, c.claim_evidence, c.review_reason,
             c.title, c.url,
             p.name AS live_name, p.abbreviation AS live_abbreviation, p.category AS live_category
          FROM coa_records c
          LEFT JOIN products p ON p.id = c.product_id
-         WHERE c.is_available = 1
          ORDER BY c.sort_order ASC, c.product_name ASC, c.strength ASC`;
       const prepared = productFilter ? env.DB.prepare(query).bind(productFilter) : env.DB.prepare(query);
       const { results } = await prepared.all();
 
-      if (Array.isArray(results)) {
+      if (Array.isArray(results) && results.length > 0) {
         coas = results.map(recordFromRow);
         source = 'database';
       }

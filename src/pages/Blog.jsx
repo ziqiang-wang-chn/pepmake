@@ -202,24 +202,7 @@ const productSlug = (name) => String(name || '')
     .replace(/[^a-z0-9-]/g, '')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
-
-// Legacy nicknames / renamed blends whose slugified form does not match a real
-// catalog slug. Map them to the canonical product page.
-const PRODUCT_SLUG_ALIASES = {
-    'reta': 'retatrutide',
-    'bpc-157-plus-tb-500-blend': 'bpc-5-mg-plus-tb-5-mg',
-    'melanotan-ii': 'mt-2-melanotan-2-acetate',
-};
-
-// Related names with no matching catalog listing; render as a plain pill
-// instead of a link that would 404.
-const PRODUCT_UNRESOLVABLE = new Set(['bacteriostatic-water']);
-
-function resolveProduct(name) {
-    const slug = productSlug(name);
-    if (PRODUCT_UNRESOLVABLE.has(slug)) return { name, href: null };
-    return { name, href: `/products/${PRODUCT_SLUG_ALIASES[slug] || slug}` };
-}
+const productLink = (name) => `/products/${productSlug(name)}`;
 
 const safeParseJson = (value) => {
     try {
@@ -560,27 +543,17 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                     <div className="card" style={{ marginBottom: '30px', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                         <span className="section-tag" style={{ margin: 0 }}>{t('blog.relatedStock')}</span>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                            {getRelatedProducts(activeArticle).map((comp, idx) => {
-                                const resolved = resolveProduct(comp.name);
-                                const inner = (
-                                    <>
-                                        <span>{resolved.name}</span>
-                                        <span style={{ fontSize: '0.65rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{t('blog.inStock')}</span>
-                                    </>
-                                );
-                                return resolved.href ? (
-                                    <Link
-                                        key={idx}
-                                        to={resolved.href}
-                                        className="pill"
-                                        title={`View ${resolved.name} in the research catalog`}
-                                    >
-                                        {inner}
-                                    </Link>
-                                ) : (
-                                    <span key={idx} className="pill" aria-disabled="true">{inner}</span>
-                                );
-                            })}
+                            {getRelatedProducts(activeArticle).map((comp, idx) => (
+                                <Link
+                                    key={idx}
+                                    to={productLink(comp.name)}
+                                    className="pill"
+                                    title={`View ${comp.name} in the research catalog`}
+                                >
+                                    <span>{comp.name}</span>
+                                    <span style={{ fontSize: '0.65rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{t('blog.inStock')}</span>
+                                </Link>
+                            ))}
                         </div>
                     </div>
 
@@ -591,7 +564,6 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                             alt={activeArticle.coverAlt ?? activeArticle.title}
                             className="article-card-cover"
                             style={{ width: '100%', aspectRatio: '2 / 1', maxHeight: '420px', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
-                            onError={(e) => { e.currentTarget.src = DEFAULT_ARTICLE_COVER; }}
                             onClick={() => setLightboxImage(activeArticle.image)}
                         />
                     </div>
@@ -752,7 +724,6 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                                 src={art.image}
                                                 alt={art.coverAlt ?? art.title}
                                                 style={{ cursor: 'zoom-in' }}
-                                                onError={(e) => { e.currentTarget.src = DEFAULT_ARTICLE_COVER; }}
                                                 onClick={(e) => { e.stopPropagation(); setLightboxImage(art.image); }}
                                             />}
                                             <span className="pill blog-article-category">
@@ -777,27 +748,17 @@ const categories = ['All', 'Peptide Science', 'Research Guides', "Buyer's Guides
                                             {/* Related Products Tag Bar */}
                                             <div className="blog-related-row">
                                                 <span className="blog-related-label">{t('blog.relatedProducts')}</span>
-                                                {getRelatedProducts(art).map((comp, cIdx) => {
-                                                    const resolved = resolveProduct(comp.name);
-                                                    const inner = (
-                                                        <>
-                                                            <span>{resolved.name}</span>
-                                                            <span className="blog-instock">{t('blog.inStock')}</span>
-                                                        </>
-                                                    );
-                                                    return resolved.href ? (
-                                                        <Link
-                                                            key={cIdx}
-                                                            to={resolved.href}
-                                                            className="pill"
-                                                            title={`View ${resolved.name} in the research catalog`}
-                                                        >
-                                                            {inner}
-                                                        </Link>
-                                                    ) : (
-                                                        <span key={cIdx} className="pill" aria-disabled="true">{inner}</span>
-                                                    );
-                                                })}
+                                                {getRelatedProducts(art).map((comp, cIdx) => (
+                                                    <Link
+                                                        key={cIdx}
+                                                        to={productLink(comp.name)}
+                                                        className="pill"
+                                                        title={`View ${comp.name} in the research catalog`}
+                                                    >
+                                                        <span>{comp.name}</span>
+                                                        <span className="blog-instock">{t('blog.inStock')}</span>
+                                                    </Link>
+                                                ))}
                                             </div>
 
                                             {/* Article Action Footer */}

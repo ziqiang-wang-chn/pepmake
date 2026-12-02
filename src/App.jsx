@@ -9,17 +9,8 @@ import { SUPPORT_EMAIL } from './config/contactConfig';
 import { localePath, stripLocale } from './config/locales';
 import { useI18n } from './i18n';
 import Home from './pages/Home';
-import { formatMoney } from './data/productDetails.js';
 
 const SITE_URL = 'https://pepmake.com';
-
-// localStorage throws when storage is disabled (Safari private mode, policy
-// blocks). Every read/write goes through this shim so the app still renders.
-const storage = {
-    get(key) { try { return window.localStorage.getItem(key); } catch { return null; } },
-    set(key, value) { try { window.localStorage.setItem(key, value); } catch { /* ignored */ } },
-    remove(key) { try { window.localStorage.removeItem(key); } catch { /* ignored */ } },
-};
 
 // Lazy-loaded page components (code-split per route)
 // Note: Home is intentionally eager (landing page) to avoid a Suspense fallback
@@ -118,9 +109,9 @@ function App({ initialPage, initialProducts }) {
                         .then(res => res.json())
                         .then(data => {
                             if (data.success && data.valid) {
-                                storage.set('pepmake_ref', cleanCode);
+                                localStorage.setItem('pepmake_ref', cleanCode);
                             } else {
-                                storage.remove('pepmake_ref');
+                                localStorage.removeItem('pepmake_ref');
                             }
                         })
                         .catch(() => {
@@ -151,12 +142,12 @@ function App({ initialPage, initialProducts }) {
 
     // Theme State
     const [theme, setTheme] = useState(() => {
-        return storage.get('pepmake_theme') || 'light';
+        return localStorage.getItem('pepmake_theme') || 'light';
     });
 
     useEffect(() => {
         document.body.classList.toggle('dark-theme', theme === 'dark');
-        storage.set('pepmake_theme', theme);
+        localStorage.setItem('pepmake_theme', theme);
     }, [theme]);
 
     const toggleTheme = () => {
@@ -166,14 +157,7 @@ function App({ initialPage, initialProducts }) {
     // Cart state is hydrated from D1. The anonymous cart identity lives in an HttpOnly cookie.
     const [cart, setCart] = useState([]);
     const [cartLoaded, setCartLoaded] = useState(false);
-    // Mirror the server version in a ref: a second cart mutation can fire before
-    // React re-renders, and sending a stale version made /api/cart/sync answer
-    // 409 and merge the quantity back down.
-    const cartVersionRef = useRef(0);
-    const applyCartVersion = (value) => {
-        const next = Number(value || 0);
-        cartVersionRef.current = next;
-    };
+    const [cartVersion, setCartVersion] = useState(0);
     const quoteHandoffApplied = useRef(false);
     const restoreCart = useCallback((items) => {
         if (Array.isArray(items)) setCart(items);
@@ -189,20 +173,20 @@ function App({ initialPage, initialProducts }) {
             if (handoff?.v === 1 && Array.isArray(handoff.items) && handoff.items.length) {
                 quoteHandoffApplied.current = true;
                 setCart(handoff.items);
-                applyCartVersion(Number.isInteger(handoff.version) ? handoff.version : 0);
+                setCartVersion(Number.isInteger(handoff.version) ? handoff.version : 0);
                 setCartLoaded(true);
                 return;
             }
         } catch {}
-        const legacySession = storage.get('pepmake_cart_session');
+        const legacySession = localStorage.getItem('pepmake_cart_session');
         const headers = legacySession ? { 'X-Legacy-Cart-Session': legacySession } : undefined;
         fetch('/api/cart', { headers })
             .then(res => res.json())
             .then(data => {
                 if (data.success && Array.isArray(data.items)) {
                     setCart(data.items);
-                    applyCartVersion(Number(data.version || 0));
-                    storage.remove('pepmake_cart_session');
+                    setCartVersion(Number(data.version || 0));
+                    localStorage.removeItem('pepmake_cart_session');
                 }
                 setCartLoaded(true);
             })
@@ -228,16 +212,16 @@ function App({ initialPage, initialProducts }) {
                             spec: item.spec,
                             qty: item.qty,
                         })),
-                        version: cartVersionRef.current
+                        version: cartVersion
                     })
                 });
                 const data = await res.json();
                 if (data.success && data.version) {
-                    applyCartVersion(data.version);
+                    setCartVersion(data.version);
                 } else if (data.error === 'VERSION_CONFLICT') {
                     const merged = mergeCartItems(cart, data.serverItems);
                     setCart(merged);
-                    applyCartVersion(data.serverVersion);
+                    setCartVersion(data.serverVersion);
                 }
             } catch {}
         }, 300);
@@ -452,7 +436,7 @@ function App({ initialPage, initialProducts }) {
                 return;
             }
             setCart(data.cart.items || []);
-            applyCartVersion(Number(data.cart.version || 0));
+            setCartVersion(Number(data.cart.version || 0));
             setPendingOrderModal(null);
             navigate(localePath(lang, '/checkout') + `?renew=${data.order.orderNumber}`, { state: { pendingOrder: data.order } });
         } catch {
@@ -601,7 +585,7 @@ function App({ initialPage, initialProducts }) {
                 <meta property="og:locale" content="en_US" />
                 <meta property="og:site_name" content="PEPMAKE" />
                 {!pageSetsShareTitle && <meta property="og:title" content="PEPMAKE | Research Peptides & Custom Synthesis" />}
-                <meta property="og:description" content="Research-grade peptides with batch HPLC & mass spectrometry verification, documented batch COAs and custom synthesis to your specification." />
+                <meta property="og:description" content="Research-grade peptides with batch HPLC & mass spectrometry verification, batch COAs and custom synthesis from partner GMP manufacturers." />
                 <meta property="og:image" content="https://pepmake.com/r2/images/hero_pepmake_lab_kit.webp" />
                 <meta property="og:url" content={canonicalUrl} />
 
@@ -618,18 +602,9 @@ function App({ initialPage, initialProducts }) {
                         "@type": "Organization",
                         "@id": "https://pepmake.com/#organization",
                         "name": "PEPMAKE",
-                        "legalName": "YiTai Global Technology Co., Ltd.",
-                        "alternateName": ["YiTai Global Technology", "PEPMAKE"],
                         "url": "https://pepmake.com",
                         "logo": "https://pepmake.com/r2/favicon.svg",
                         "email": SUPPORT_EMAIL,
-                        "address": {
-                            "@type": "PostalAddress",
-                            "streetAddress": "Bao'an District",
-                            "addressLocality": "Shenzhen",
-                            "addressRegion": "Guangdong",
-                            "addressCountry": "CN"
-                        },
                         "description": "Premium research peptides (>99% purity) with HPLC & Mass Spectrometry verification. Custom synthesis, GMP-grade lyophilized powders.",
                         "contactPoint": {
                             "@type": "ContactPoint",
@@ -729,7 +704,7 @@ function App({ initialPage, initialProducts }) {
                                                     <span style={{ color: 'var(--text-muted)' }}> × {item.qty}</span>
                                                 </span>
                                                 <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                                                    ${formatMoney(item.price * item.qty)}
+                                                    ${(item.price * item.qty).toFixed(2)}
                                                 </span>
                                             </div>
                                         ))}
@@ -739,7 +714,7 @@ function App({ initialPage, initialProducts }) {
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
                                         <span style={{ color: 'var(--text-primary)' }}>{t('order.totalDue')}</span>
                                         <span style={{ color: 'var(--accent-color)', fontSize: '1.1rem' }}>
-                                            ${formatMoney(parseFloat(pendingOrderModal.finalTotal))} USD
+                                            ${parseFloat(pendingOrderModal.finalTotal).toFixed(2)} USD
                                         </span>
                                     </div>
                                 )}
@@ -792,12 +767,12 @@ function App({ initialPage, initialProducts }) {
                             <div className="cart-items-list">
                                 {cart.map((item, idx) => (
                                     <div key={idx} className="cart-item-row">
-                                        <img src={item.image} alt={item.name} className="cart-item-img" width="60" height="60" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+                                        <img src={item.image} alt={item.name} className="cart-item-img" width="60" height="60" />
                                         <div className="cart-item-info">
                                             <h4 className="cart-item-name">{item.name}</h4>
                                             <span className="cart-item-spec">{item.chemical} ({item.spec})</span>
                                             <div className="cart-item-price-row">
-                                                <span className="cart-item-price">${formatMoney(item.price * item.qty)}</span>
+                                                <span className="cart-item-price">${(item.price * item.qty).toLocaleString()}</span>
                                             </div>
                                             <div className="cart-item-qty-adjuster">
                                                 <button type="button" className="qty-btn" onClick={() => updateCartQty(idx, -1)}>-</button>
@@ -860,7 +835,7 @@ function App({ initialPage, initialProducts }) {
                         <div className="cart-drawer-footer">
                             <div className="cart-total-row">
                                 <span className="total-lbl">{t('cart.total')}</span>
-                                <span className="total-val">${formatMoney(cartTotalPrice)}</span>
+                                <span className="total-val">${cartTotalPrice.toLocaleString()}</span>
                             </div>
                             <div className="checkout-btn-wrap" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginTop: '8px' }}>
                                 <button

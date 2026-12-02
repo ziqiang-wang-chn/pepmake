@@ -199,16 +199,6 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         }
         await ensurePaymentCartSchema(env);
         const body = await request.json();
-
-        // Store credit is a partner-only payment method. Authenticate before any
-        // field validation so an anonymous request always gets the documented
-        // 401 instead of a generic "Required field is empty." 400.
-        let creditPartnerId = null;
-        if (body.useCredit) {
-            creditPartnerId = await authenticateCreditPartner(request, env);
-            if (!creditPartnerId) return errorResponse('Partner authentication is required to use credit.', 401);
-        }
-
         const session = await getCartSession(request, env);
         const checkoutAttemptId = String(body.checkoutAttemptId || '').trim();
         if (!/^[A-Fa-f0-9-]{16,64}$/.test(checkoutAttemptId)) {
@@ -233,19 +223,8 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         // Crypto only: Wise/PayPal manual payments were retired (frontend no longer offers them).
         // Legacy manual-proof uploads are still handled by /api/checkout/upload-proof.
         const paymentMethod = 'OxaPay';
-        // Field-by-field errors: the generic "Required field is empty." text made
-        // it impossible to tell which input the server rejected (CHK-006).
-        const FIELD_LABELS = {
-            name: 'Name', email: 'Email', phone: 'Phone',
-            country: 'Country', address: 'Address', postal: 'Postal code',
-        };
-        for (const [field, result] of Object.entries({ name, email, phone, country, address, postal })) {
-            if (!result.valid) {
-                const error = result.error === 'Required field is empty.'
-                    ? `${FIELD_LABELS[field]} is required.`
-                    : result.error;
-                return appendCartCookie(errorResponse(error, 400), session.setCookie);
-            }
+        for (const result of [name, email, phone, country, address, postal]) {
+            if (!result.valid) return appendCartCookie(errorResponse(result.error, 400), session.setCookie);
         }
 
         const cartItems = await loadCheckoutCart(env, session.sessionId);
@@ -270,11 +249,6 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         const subtotalCents = baseSubtotalCents - discountCents;
         const totalWeight = Number(cartItems.reduce((sum, item) => sum + item.unitWeight * item.quantity, 0).toFixed(2));
         const shippingQuote = await quoteShipping(env, country.value, totalWeight, { cardKey: body.shippingService });
-        // No rate card covers this destination or weight: park the order for a manual quote
-        // instead of charging an invented amount.
-        if (shippingQuote.manualQuote) {
-            return appendCartCookie(errorResponse('Shipping to this destination needs a manual quote. Contact us and we will confirm the freight before payment.', 409), session.setCookie);
-        }
         const shippingCents = shippingQuote.cents;
         const shippingRule = shippingQuote.rule;
         const shippingService = shippingRule?.channel_name
@@ -284,6 +258,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
         const beforeCreditCents = subtotalCents + shippingCents;
         const commissionCents = promo.isSelfReferral ? 0 : Math.round(subtotalCents * promo.commissionRate);
 
+        let creditPartnerId = null;
         if (body.useCredit) {
             // Store credit is commission, not a discount channel: refuse to stack it
             // on a promo code or referral link so credit cannot buy discounted goods.
@@ -294,6 +269,7 @@ export async function processCheckout(context, { requestedOrderNumber = null } =
             });
             if (!guard.ok) return appendCartCookie(errorResponse(guard.error, 400), session.setCookie);
 
+            creditPartnerId = await authenticateCreditPartner(request, env);
             if (!creditPartnerId) return appendCartCookie(errorResponse('Partner authentication is required to use credit.', 401), session.setCookie);
         }
 

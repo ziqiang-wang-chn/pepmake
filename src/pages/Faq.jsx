@@ -133,7 +133,7 @@ export default function Faq() {
                         )}
                     </div>
 
-                    <div className="faq-tabs" role="tablist" aria-label="FAQ categories">
+                    <div className="faq-tabs">
                         {categories.map(cat => {
                             const isSelected = activeCategory === cat.id;
                             return (

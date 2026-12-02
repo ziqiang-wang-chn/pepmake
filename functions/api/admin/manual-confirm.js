@@ -11,12 +11,6 @@ import { authenticateAdmin } from '../../_utils/admin-auth.js';
 import { sendEmail, manualApprovedEmail, manualRejectedEmail } from '../../_utils/email.js';
 import { loadCart, replaceCartItems } from '../../_utils/cart.js';
 
-export async function onRequestGet({ request, env }) {
-    const auth = await authenticateAdmin(request, env);
-    if (!auth.authenticated) return errorResponse(auth.error, 401);
-    return errorResponse('Method not allowed.', 405);
-}
-
 export async function onRequestPost({ request, env, waitUntil }) {
     try {
         const auth = await authenticateAdmin(request, env);

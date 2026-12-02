@@ -1,7 +1,9 @@
+import ProductionProcess from '../components/ProductionProcess';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useI18n } from '../i18n';
+import CONTACT_CONFIG from '../config/contactConfig';
 import coaManifest from '../../content/coa-manifest.json' with { type: 'json' };
 import labManifest from '../../content/coa-lab-reports.json' with { type: 'json' };
 import '../styles/pages/quality.css';
@@ -73,11 +75,7 @@ export default function Quality() {
             .then(data => {
                 if (data.success && Array.isArray(data.coas) && data.coas.length > 0) {
                     setImageCoas(data.coas);
-                    const requested = new URLSearchParams(window.location.search).get('report');
-                    setSelectedId(previous => {
-                        if (data.coas.some(item => item.id === requested)) return requested;
-                        return data.coas.some(item => item.id === previous) ? previous : data.coas[0].id;
-                    });
+                    setSelectedId(previous => data.coas.some(item => item.id === previous) ? previous : data.coas[0].id);
                 }
             })
             .catch(() => {})
@@ -141,6 +139,19 @@ export default function Quality() {
     const nextCoa = activeIndex >= 0 && activeIndex < filteredCoas.length - 1 ? filteredCoas[activeIndex + 1] : null;
 
     const handleSelectCoa = (coaItem) => setSelectedId(coaItem.id);
+
+    const metaRows = activeCoa ? [
+        { label: 'Product', value: activeCoa.productName },
+        { label: 'Catalog code', value: activeCoa.coaCode },
+        { label: 'Pack size', value: activeCoa.strength },
+        { label: 'Batch', value: activeCoa.batch ? `Batch ${activeCoa.batch}` : null },
+        { label: 'Purity', value: activeCoa.purity || activeCoa.purityNote },
+        { label: 'Net peptide content', value: activeCoa.netContent },
+        { label: 'Reported', value: activeCoa.reported },
+        { label: 'Laboratory', value: activeCoa.lab },
+        { label: 'Lab report ID', value: activeCoa.labReportId },
+        { label: 'Lab result', value: activeCoa.labResult },
+    ].filter(row => row.value) : [];
 
     return (
         <>
@@ -284,7 +295,7 @@ export default function Quality() {
                                                     : `Factory certificate of analysis (${activeCoa.source === 'pdf' ? 'PDF' : 'image'})`}
                                             </span>
                                             {activeCoa.productId && activeCoa.catalogLinked !== false && activeCoa.verified && (
-                                                <Link className="coa-viewer-link" to={`/products/${encodeURIComponent(activeCoa.productSlug || activeCoa.productId.toLowerCase())}`}>
+                                                <Link className="coa-viewer-link" to={`/products/${encodeURIComponent(activeCoa.productId)}`}>
                                                     View product pack specifications
                                                 </Link>
                                             )}
@@ -299,6 +310,17 @@ export default function Quality() {
                                             <strong>Mapping pending QA.</strong>{' '}
                                             <span>{activeCoa.reviewReason || 'Confirm the product identity before using this COA externally.'}</span>
                                         </div>
+                                    )}
+
+                                    {metaRows.length > 0 && (
+                                        <dl className="coa-meta-grid">
+                                            {metaRows.map(row => (
+                                                <div key={row.label} className="coa-meta-item">
+                                                    <dt>{row.label}</dt>
+                                                    <dd>{row.value}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
                                     )}
 
                                     {activeCoa.source === 'pdf' ? (
@@ -348,6 +370,31 @@ export default function Quality() {
                                 </div>
                             )}
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            <ProductionProcess />
+
+            {/* 1b. FACILITY & LABORATORY VIDEO TOUR — opens on YouTube directly */}
+            <section id="factory-videos" className="section-y facility-videos-section">
+                <div className="section-container">
+                    <div className="video-grid">
+                        {CONTACT_CONFIG.factoryVideos.map((video, idx) => (
+                            <a
+                                key={video.id}
+                                className="card video-card video-cover"
+                                href={video.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={'Open PEPMAKE factory video ' + (idx + 1) + ': ' + video.title}
+                            >
+                                <img src={video.poster} alt={video.title} />
+                                <span className="video-play" aria-hidden="true">&#9654;</span>
+                                <span className="video-num">Video #{idx + 1}</span>
+                                <span className="video-cover-title">{video.title}</span>
+                            </a>
+                        ))}
                     </div>
                 </div>
             </section>

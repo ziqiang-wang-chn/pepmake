@@ -82,22 +82,6 @@
     margin-bottom: 64px;
 }
 
-@media (min-width: 993px) {
-    .hero .hero-actions {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .hero .hero-actions .btn-primary {
-        grid-column: 1 / -1;
-    }
-
-    .hero .hero-actions .btn {
-        justify-content: center;
-        text-align: center;
-    }
-}
-
 .hero-features {
     display: flex;
     justify-content: flex-start;
@@ -2164,24 +2148,7 @@
     max-width: 1120px;
     margin-inline: auto;
     padding-block: 4px 10px;
-}
-
-@media (max-width: 1023px) {
-    #hot-peptides .hot-peptides-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 799px) {
-    #hot-peptides .hot-peptides-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 412px) {
-    #hot-peptides .hot-peptides-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    overflow-x: auto;
 }
 
 #hot-peptides .compact-card {

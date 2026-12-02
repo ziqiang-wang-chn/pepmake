@@ -289,9 +289,8 @@ export default function Contact() {
                                                 onChange={e => { setMessage(e.target.value); setFieldErrors(prev => ({ ...prev, message: '' })); }} />
                                             {fieldErrors.message && <div className="contact-field-error" id="contact-message-error" role="alert">{fieldErrors.message}</div>}
                                         </div>
-                                        {submitError && <div className="contact-form-error" role="alert">{submitError}</div>}
-                                        <button type="submit" className="btn btn-primary contact-submit" disabled={isSubmitting}>
-                                            {isSubmitting ? t('common.loading') : t('contact.submit')}
+                                        <button type="submit" className="btn btn-primary contact-submit">
+                                            {t('contact.submit')}
                                         </button>
                                     </form>
                                 </>

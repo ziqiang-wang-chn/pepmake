@@ -173,20 +173,6 @@ export async function onRequestPost(context) {
                 order, attempt, trackId, status, currency, payloadHash, provider,
             });
 
-        // Successful (and accepted-but-flagged) callbacks also leave an audit
-        // trail in the debug table, so a processed callback is distinguishable
-        // from one that never reached the function at all.
-        const acceptedHit = recordWebhookHit(env, request, {
-            signature,
-            matched: matchedSecret,
-            reason: `accepted:${result.reason || status}`,
-            orderNumber,
-            trackId,
-            status,
-            body: rawBody,
-        });
-        if (context.waitUntil) context.waitUntil(acceptedHit);
-
         console.log(JSON.stringify({
             event: 'oxapay_webhook_processed',
             orderNumber,

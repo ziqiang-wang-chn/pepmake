@@ -10,23 +10,6 @@ import { getConfig } from './_utils/site-config.js';
 import { PRERENDER_BUILD, PRERENDER_ROUTES } from './_utils/prerender-routes.js';
 import { isRenderedHtml } from './_utils/rendered-html.js';
 import { LOCALE_PREFIX_PATTERN } from '../src/config/locales.js';
-import categoryMeta from '../content/category-meta.json' with { type: 'json' };
-import { catalogById } from '../src/data/catalogProducts.js';
-
-const legacyCatalogSkus = {
-    adipotide: 'AP5',
-    'aod-9604': '5AD',
-    'cagrilintide-plus-semaglutide-blend': 'CS5',
-    'cjc-1295-plus-ipamorelin-blend': 'CP10',
-    'cjc-1295-with-dac': 'CD2',
-    epithalon: 'ET10',
-    'glow-blend': 'BBG70',
-    'klow-blend': 'KLOW80',
-    'retatrutide-plus-cagrilintide-blend': 'RC10',
-    semaglutide: 'SM5',
-    'semax-plus-selank-blend': 'XS20',
-    'tesamorelin-plus-ipamorelin-blend': 'TIP10',
-};
 
 
 let _origin = null;
@@ -225,20 +208,7 @@ export async function onRequest(context) {
     if (url.pathname === '/sitemap.xml' && context.env.DB) {
         const base = await context.next();
         try {
-            const sitemap = await articleSitemap(context, base.clone());
-            if (!sitemap.ok || context.request.method === 'HEAD') return sitemap;
-            const { results } = await context.env.DB.prepare('SELECT name, category FROM products').all();
-            const paths = new Set(results.flatMap(({ name, category }) => [
-                '/products/' + slugifyProductName(cleanProductName(name)),
-                ...(Object.hasOwn(categoryMeta.en, category) ? ['/category/' + category] : []),
-            ]));
-            const entries = [...paths].sort().map(path =>
-                `  <url><loc>https://pepmake.com${path}</loc></url>`
-            ).join('\n');
-            const xml = (await sitemap.text())
-                .replace(/<url>\s*<loc>https:\/\/pepmake\.com\/(?:products|category)\/[^<]+<\/loc>[\s\S]*?<\/url>/g, '')
-                .replace('</urlset>', entries + '\n</urlset>');
-            return new Response(xml, { headers: sitemap.headers });
+            return await articleSitemap(context, base);
         } catch (error) {
             console.error('[ARTICLE SITEMAP]', error);
             return base;
@@ -258,7 +228,7 @@ export async function onRequest(context) {
     // else (the bare SPA shell, a truncated write) must never be served under a real
     // URL nor cached there — that is how /category/* once answered 200 with a 3.6 KB
     // page that had no title, no H1 and no content.
-    const SNAPSHOT_CACHE_VERSION = 8;
+    const SNAPSHOT_CACHE_VERSION = 3;
     const looksLikeSnapshot = html => html.includes('data-pepmake-snapshot') && isRenderedHtml(html);
 
     const servePage = async (allowSnapshot = true) => {
@@ -334,44 +304,22 @@ export async function onRequest(context) {
     };
 
     // Static routes need no database round-trip: serve the snapshot immediately.
-    if (staticRoute && !bypassSnapshot && !isBlogAdmin && !/^\/(?:blog|products)\//.test(url.pathname)) {
+    if (staticRoute && !bypassSnapshot && !isBlogAdmin && !/^\/blog\//.test(url.pathname)) {
         return await servePage();
     }
 
     // A live product can exist before its first snapshot has been generated.
     const productDetail = url.pathname.match(/^\/products\/([a-z0-9-]+)$/);
-    if (productDetail && context.env.DB) {
+    if (productDetail && !staticRoute && context.env.DB) {
         const key = productDetail[1];
         try {
             const { results } = await context.env.DB.prepare('SELECT id, name FROM products').all();
-            const product = results.find(({ id, name }) => {
+            const exists = results.some(({ id, name }) => {
                 const cleanName = cleanProductName(name);
                 return String(id).toLowerCase() === key || cleanName.toLowerCase() === key ||
                     slugifyProductName(cleanName) === key;
             });
-            if (product) {
-                const page = await servePage(staticRoute);
-                const catalog = catalogById.get(product.id);
-                if (!catalog || !page.ok || context.request.method === 'HEAD') return page;
-                const escape = value => value.replace(/[&<>"']/g, char => ({
-                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-                })[char]);
-                return new HTMLRewriter()
-                    .on('head title, head meta[name="description"]', { element(node) { node.remove(); } })
-                    .on('head', {
-                        element(node) {
-                            node.append(`<title>${escape(catalog.seoTitle)}</title><meta name="description" content="${escape(catalog.metaDescription)}">`, { html: true });
-                        },
-                    })
-                    .transform(page);
-            }
-            const sku = Object.hasOwn(legacyCatalogSkus, key) && legacyCatalogSkus[key];
-            const replacement = sku && results.find(({ id }) => id === `catalog-${sku}`);
-            if (replacement) {
-                url.pathname = '/products/' + slugifyProductName(cleanProductName(replacement.name));
-                return Response.redirect(url.toString(), 301);
-            }
-            return notFoundPage(context.request);
+            return exists ? servePage(false) : notFoundPage(context.request);
         } catch (error) {
             console.error('[PRODUCT PAGE]', error);
             return new Response('Service Unavailable', { status: 503 });
@@ -405,7 +353,6 @@ export async function onRequest(context) {
     // or /blog/<anything> falls through to the SPA shell, which answers 200 with
     // an empty <title> — an infinite soft-404 space crawlers can index.
     const detail = url.pathname.match(/^\/(products|category|blog)\/([^/]+)$/);
-    if (detail?.[1] === 'category' && Object.hasOwn(categoryMeta.en, detail[2])) return servePage();
     if (detail && !PRERENDER_ROUTES.has(routeKey)) {
         return notFoundPage(context.request, detail[1] === 'blog');
     }
@@ -444,11 +391,7 @@ export async function onRequest(context) {
         headers.set('Access-Control-Allow-Origin', origin);
         headers.set('X-Content-Type-Options', 'nosniff');
         headers.set('X-Frame-Options', 'DENY');
-        // Preserve an endpoint-specific policy (the WhatsApp redirect needs
-        // no-referrer so the number never travels in a Referer header).
-        if (!headers.has('Referrer-Policy')) headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        // The WhatsApp redirect must never leak the agent number through Referer.
-        if (url.pathname === '/api/whatsapp') headers.set('Referrer-Policy', 'no-referrer');
+        headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
         headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
         headers.set('X-XSS-Protection', '0');
 

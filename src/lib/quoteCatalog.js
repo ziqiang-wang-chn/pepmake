@@ -33,11 +33,11 @@ export const isSaleableSpec = spec =>
 export function specMeta(spec) {
     const text = String(spec?.qty ?? '').trim();
     const strengthMatch = text.match(/(\d+(?:[.,]\d+)?)/);
-    const strength = spec?.catalogCode ? spec.quantityPerVial ?? null : strengthMatch ? Number(strengthMatch[1].replace(',', '.')) : null;
+    const strength = strengthMatch ? Number(strengthMatch[1].replace(',', '.')) : null;
     const unitMatch = text.match(/\d+(?:[.,]\d+)?\s*(mg|mcg|ml|iu|g)\b/i);
-    const strengthUnit = spec?.unit?.toLowerCase() || (unitMatch ? unitMatch[1].toLowerCase() : 'mg');
+    const strengthUnit = unitMatch ? unitMatch[1].toLowerCase() : 'mg';
     const packMatch = text.match(/\bx\s*(\d+)\s*vials?/i) || text.match(/(\d+)\s*vials?/i);
-    const vials = spec?.vialsPerPack ?? (packMatch ? Number(packMatch[1]) : null);
+    const vials = packMatch ? Number(packMatch[1]) : null;
     return { strength, strengthUnit, vials, text };
 }
 
@@ -63,8 +63,6 @@ export function buildCatalog(products) {
     const entries = [];
     const productsById = new Map();
     const productByKey = new Map();
-    const entriesBySku = new Map();
-    const familyCandidates = new Map();
 
     for (const product of Array.isArray(products) ? products : []) {
         if (!product || !product.id) continue;
@@ -93,7 +91,6 @@ export function buildCatalog(products) {
                 chemical: record.chemical,
                 image: record.image,
                 specId: spec.specId ?? null,
-                sku: spec.catalogCode || null,
                 specLabel: String(spec.qty || ''),
                 strength: meta.strength,
                 strengthUnit: meta.strengthUnit,
@@ -105,26 +102,11 @@ export function buildCatalog(products) {
             };
             entries.push(entry);
             record.specs.push(entry);
-            if (entry.sku) entriesBySku.set(normalizeCode(entry.sku), entry);
-            if (entry.sku && meta.strength != null) {
-                const sku = normalizeCode(entry.sku);
-                const size = String(meta.strength);
-                const family = sku.endsWith(size) ? sku.slice(0, -size.length)
-                    : sku.startsWith(size) ? sku.slice(size.length) : '';
-                if (family && !/^\d+$/.test(family)) {
-                    const owners = familyCandidates.get(family) || new Set();
-                    owners.add(record);
-                    familyCandidates.set(family, owners);
-                }
-            }
         }
     }
 
     const entriesByKey = new Map(entries.map(entry => [entry.key, entry]));
-    for (const [family, owners] of familyCandidates) {
-        if (owners.size === 1 && !productByKey.has(family)) productByKey.set(family, owners.values().next().value);
-    }
-    return { entries, productsById, productByKey, entriesByKey, entriesBySku };
+    return { entries, productsById, productByKey, entriesByKey };
 }
 
 /**
@@ -136,8 +118,6 @@ export function lookupProduct(catalog, rawToken) {
     const raw = String(rawToken ?? '').trim();
     if (!raw || !catalog) return { product: null, strength: null };
     const key = normalizeCode(raw);
-    const entry = catalog.entriesBySku?.get(key);
-    if (entry) return { product: catalog.productsById.get(entry.productId), strength: entry.strength, entry };
 
     const direct = catalog.productByKey.get(key);
     if (direct) return { product: direct, strength: null };
@@ -151,8 +131,7 @@ export function lookupProduct(catalog, rawToken) {
     // "<code><strength>" such as RT20 or BPC157.
     const suffix = key.match(/^(.*?)(\d+(?:\.\d+)?)$/);
     if (suffix && suffix[1]) {
-        const product = catalog.productByKey.get(suffix[1])
-            || catalog.productByKey.get(normalizeCode(PRODUCT_ALIASES[suffix[1]]));
+        const product = catalog.productByKey.get(suffix[1]);
         if (product) return { product, strength: Number(suffix[2]) };
         // Code may itself contain digits: retry by trimming one character groups.
         for (let cut = key.length - 1; cut >= 3; cut -= 1) {
@@ -256,11 +235,7 @@ export function strengthLabel(entry) {
 
 export function codeLabel(entry) {
     if (!entry) return '';
-    return entry.sku || entry.code + (entry.strength != null ? String(entry.strength) : '');
-}
-
-export function quoteProductLine(quantity, code) {
-    return `${String(quantity).padStart(2, '0')} ${String(code).trim().toUpperCase()}`;
+    return entry.code + (entry.strength != null ? String(entry.strength) : '');
 }
 
 export const moneyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });

@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import { stripLocale, localePath } from '../config/locales';
 import { categoryName } from '../data/categoryMeta';
-import { formatMoney } from '../data/productDetails.js';
 
 export default function Header({ currentPath, cartCount = 0, onCartClick, theme, onThemeToggle }) {
     const { t, lang } = useI18n();
@@ -23,7 +22,6 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
     const isBlog = navPath.startsWith('/blog');
     const isFeedback = navPath.startsWith('/feedback');
     const isFaq = navPath.startsWith('/faq');
-    const isAbout = navPath.startsWith('/about');
     const isContact = navPath.startsWith('/contact');
 
     // 100% Dynamic & Asynchronous search directly against D1 Database API (/api/products?q=...)
@@ -33,13 +31,9 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
         setIsSearching(true);
         const timer = setTimeout(() => {
             const query = searchQuery.trim();
-            // An empty box must not show a dozen unrelated best-sellers.
-            if (!query) {
-                setSearchResults([]);
-                setIsSearching(false);
-                return;
-            }
-            const url = `/api/products?q=${encodeURIComponent(query)}`;
+            const url = query
+                ? `/api/products?q=${encodeURIComponent(query)}`
+                : '/api/products';
 
             fetch(url)
                 .then(res => res.json())
@@ -182,10 +176,8 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             </summary>
                             <div className="header-resources-links">{resourceLinks}</div>
                         </details>
-                        <Link to={p('/about')} className={`nav-link ${isAbout ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.about')}</Link>
                         <div className="header-drawer-tools">
                             {resourceLinks}
-                            <Link to={p('/about')} className={`nav-link ${isAbout ? 'active' : ''}`} onClick={handleLinkClick}>{t('nav.about')}</Link>
                             {contactLink}
                             <div className="header-drawer-settings">
                                 {themeButton}
@@ -334,7 +326,7 @@ export default function Header({ currentPath, cartCount = 0, onCartClick, theme,
                             ) : (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                     {searchResults.map(item => {
-                                        const displayPrice = item.specs && item.specs[0] ? formatMoney(item.specs[0].price) : formatMoney(item.price || 98);
+                                        const displayPrice = item.specs && item.specs[0] ? `$${item.specs[0].price}` : (item.price || '$98.00');
 
                                         return (
                                             <div 

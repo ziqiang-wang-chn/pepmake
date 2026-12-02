@@ -823,7 +823,6 @@ body:has(.q-page) .floating-cart-fab {
     border-radius: var(--q-radius);
     background: #fff;
     box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
-    opacity: 1;
     animation: q-rise .45s var(--q-ease) both;
     transition: border-color .2s ease, box-shadow .25s var(--q-ease), transform .25s var(--q-ease);
 }
@@ -850,7 +849,7 @@ body:has(.q-page) .floating-cart-fab {
 }
 .q-compact-cells {
     display: grid;
-    grid-template-columns: minmax(128px, 1.2fr) minmax(105px, 1fr) 13ch 106px 13ch 9ch;
+    grid-template-columns: minmax(128px, 1.2fr) minmax(105px, 1fr) max-content 106px max-content max-content;
     align-items: center;
     gap: 12px;
     padding: 9px 12px;
@@ -863,7 +862,7 @@ body:has(.q-page) .floating-cart-fab {
 .q-compact-product strong, .q-compact-spec { overflow: hidden; text-overflow: ellipsis; }
 .q-compact-spec { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.35; }
 .q-compact-spec, .q-compact-cells small { color: var(--q-gray); }
-.q-compact-total { color: var(--q-blue); text-align: right; }
+.q-compact-total { color: var(--q-blue); }
 .q-compact-cells .q-stepper { height: 34px; }
 .q-compact-cells .q-stepper button { width: 32px; }
 .q-compact-cells .q-stepper input { min-width: 0; }
@@ -1442,12 +1441,6 @@ body:has(.q-page) .floating-cart-fab {
 .q-ship-option.is-selected {
     border-color: var(--q-ink);
     box-shadow: 0 0 0 1px var(--q-ink) inset;
-}
-
-/* A suspended line stays visible so the buyer knows it exists, but cannot be picked. */
-.q-ship-option.is-unavailable {
-    opacity: 0.55;
-    cursor: not-allowed;
 }
 
 .q-ship-option-main {

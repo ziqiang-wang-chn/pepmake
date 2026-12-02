@@ -135,13 +135,7 @@ export async function onRequestPost({ request, env }) {
             return errorResponse('Order not found.', 404);
         }
 
-        // Only confirmed, paid, unfulfilled orders can move into fulfillment.
-        if (order.fulfillment_status === 'Shipped' || order.fulfillment_status === 'Delivered') {
-            return errorResponse(
-                `Order already fulfilled (${order.fulfillment_status}); refusing to overwrite tracking.`,
-                409
-            );
-        }
+        // Only confirmed, paid orders can move into fulfillment.
         if (order.payment_status !== 'Paid' || order.order_status !== 'Confirmed') {
             return errorResponse(
                 `Order must be confirmed and paid before shipping. Current status: "${order.order_status}/${order.payment_status}".`,
@@ -154,7 +148,6 @@ export async function onRequestPost({ request, env }) {
             UPDATE orders
             SET fulfillment_status = 'Shipped', carrier = ?, tracking_number = ?, updated_at = datetime('now')
             WHERE order_number = ? AND order_status = 'Confirmed' AND payment_status = 'Paid'
-              AND COALESCE(fulfillment_status, 'Unfulfilled') = 'Unfulfilled'
         `).bind(carrier.trim(), trackingNumber.trim(), orderNumber).run();
 
         if (updateResult.meta.changes === 0) {

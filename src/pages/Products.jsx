@@ -9,7 +9,7 @@ import '../styles/pages/products.css';
 import { useI18n } from '../i18n';
 import { localePath } from '../config/locales';
 import { CATEGORY_SLUGS, categoryName } from '../data/categoryMeta';
-import { getProductDetails, coaForPack, parseSpec, formatMoney, formatRate, productPhotoSources, productPackFaqs, specSheetFaqs, specSheetProperties } from '../data/productDetails';
+import { getProductDetails, coaForPack, parseSpec, formatMoney, productPhoto, productPackFaqs, specSheetFaqs, specSheetProperties } from '../data/productDetails';
 
 export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const { t, lang } = useI18n();
@@ -57,24 +57,17 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
     const description = productDetails?.description || activeProduct?.desc;
     const isLabSupply = activeProduct?.category === 'lab-supplies';
     const seoTitle = activeProduct
-        ? (() => {
-            const base = productDetails?.seoTitle || `${activeProduct.name} | ${t(isLabSupply ? 'products.labSupply' : 'products.researchCatalog')}`;
-            return /PEPMAKE/i.test(base) ? base : `${base} | PEPMAKE`;
-        })()
+        ? `${activeProduct.name} | ${t(isLabSupply ? 'products.labSupply' : 'products.researchCatalog')} | PEPMAKE`
         : null;
     const activeSpecIndex = selectedSpecs[activeProduct?.id] || 0;
     const activeSpec = activeProduct?.specs?.[activeSpecIndex];
-    const detailPhoto = activeProduct ? productPhotoSources(activeProduct, activeSpec) : null;
-    const detailImage = detailPhoto?.src;
+    const detailImage = activeProduct ? productPhoto(activeProduct, activeSpec) : null;
     const pageUrl = activeProduct ? 'https://pepmake.com' + catalogPath + '/' + (activeProduct.slug || activeProduct.id) : null;
     const activeProductId = activeProduct?.id;
     const activeReportResult = reportResult?.productId === activeProductId ? reportResult : null;
-    const backendReports = (activeReportResult?.records || []).filter(report =>
-        !activeSpec?.catalogCode || report.specSku === activeSpec.catalogCode
-    );
+    const backendReports = activeReportResult?.records || [];
     const reportsLoading = Boolean(activeProductId && !activeReportResult);
-    const reportsState = reportsLoading ? 'loading' : activeReportResult?.state === 'error'
-        ? 'error' : backendReports.length ? 'ready' : 'empty';
+    const reportsState = reportsLoading ? 'loading' : activeReportResult?.state || 'empty';
 
     useEffect(() => {
         if (!activeProductId) {
@@ -294,15 +287,13 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
             <>
                 <Helmet>
                     <title>{seoTitle}</title>
-                    <link rel="canonical" href={pageUrl} />
-                    <meta name="description" content={productDetails?.metaDescription || description} />
+                    <meta name="description" content={description} />
                     <meta property="og:title" content={seoTitle} />
-                    <meta property="og:description" content={productDetails?.metaDescription || description} />
+                    <meta property="og:description" content={description} />
                     <meta property="og:url" content={pageUrl} />
-                    <meta property="og:type" content="product" />
                     {imageUrl && <meta property="og:image" content={imageUrl} />}
                     <meta name="twitter:title" content={seoTitle} />
-                    <meta name="twitter:description" content={productDetails?.metaDescription || description} />
+                    <meta name="twitter:description" content={description} />
                     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
                     <script type="application/ld+json">
                         {JSON.stringify({
@@ -318,7 +309,6 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                             brand: { '@type': 'Brand', name: 'PEPMAKE' },
                             offers: prices.length ? {
                                 '@type': 'AggregateOffer',
-                                price: Math.min(...prices),
                                 lowPrice: Math.min(...prices),
                                 highPrice: Math.max(...prices),
                                 offerCount: prices.length,
@@ -405,7 +395,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                                 );
                                         })}
                                         {activePack.perVial != null && (
-                                            <p className="detail-pack-unit-price">{formatRate(activePack.perVial)} / {t('products.perVial')}{activePack.perUnit != null && ` · ${formatRate(activePack.perUnit, activePack.unit === 'IU' ? 4 : 2)} / ${activePack.unit}`}</p>
+                                            <p className="detail-pack-unit-price">{formatMoney(activePack.perVial)} / {t('products.perVial')}{activePack.perUnit != null && ` · ${formatMoney(activePack.perUnit, activePack.unit === 'IU' ? 4 : 2)} / ${activePack.unit}`}</p>
                                         )}
                                     </fieldset>
                                 )}
@@ -468,8 +458,8 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                             <div className="detail-image-box" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                                 {detailImage ? (
                                     <figure className="detail-product-photo">
-                                        <button type="button" className="detail-photo-preview" onClick={() => setLightboxImage(detailPhoto.full)} aria-label={t('products.enlargePhoto', { name: activeProduct.name })}>
-                                            <img src={detailImage} srcSet={detailPhoto.srcSet} sizes="(max-width: 480px) calc(100vw - 80px), 400px" alt={t('products.packagingAlt', { name: activeProduct.name })} className="detail-main-image" fetchPriority="high" width="1200" height="1200" onError={(e) => { e.currentTarget.src = '/images/placeholder.svg'; e.currentTarget.removeAttribute('srcset'); }} />
+                                        <button type="button" className="detail-photo-preview" onClick={() => setLightboxImage(detailImage)} aria-label={t('products.enlargePhoto', { name: activeProduct.name })}>
+                                            <img src={detailImage} alt={t('products.packagingAlt', { name: activeProduct.name })} className="detail-main-image" fetchPriority="high" width="1200" height="1200" />
                                         </button>
                                         <figcaption>{imageCaption}</figcaption>
                                     </figure>
@@ -621,24 +611,24 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                     const activeSpecIndex = selectedSpecs[prod.id] || 0;
                                     const activeSpec = prod.specs ? (prod.specs[activeSpecIndex] || prod.specs[0]) : { qty: '', price: 0 };
                                     if (!activeSpec) return null;
-                                    const { src: photo, srcSet: photoSrcSet } = productPhotoSources(prod, activeSpec);
+                                    const photo = productPhoto(prod, activeSpec);
+                                    const photoBase = photo && photo.includes('/r2/product/') ? photo.replace(/\?.*$/, '').replace(/\.webp$/, '') : '';
 
                                     return (
                                         <div key={prod.id} className="product-card compact-card">
                                             <div
-                                                className="product-image-wrapper compact-image-wrapper catalog-photo-frame"
+                                                className="product-image-wrapper compact-image-wrapper"
                                                 style={{ cursor: 'zoom-in' }}
                                                 title="Click image to enlarge • Click card to view details"
                                             >
                                                 {photo ? <img
-                                                    src={photo} srcSet={photoSrcSet} sizes="240px"
+                                                    src={photo} srcSet={photoBase ? `${photoBase}-192.webp 192w, ${photoBase}-384.webp 384w, ${photo} 512w` : undefined} sizes="240px"
                                                     alt={`${prod.name} ${prod.chemical || ''}`}
                                                     className="product-card-image"
                                                     width="300"
                                                     height="300"
                                                     loading="lazy"
                                                     decoding="async"
-                                                    onError={(e) => { e.currentTarget.src = '/images/placeholder.svg'; }}
                                                     onClick={(e) => { e.stopPropagation(); setLightboxImage(photo); }}
                                                 /> : <span className="muted">{t('products.noPhoto')}</span>}
                                             </div>
@@ -678,7 +668,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                                      >
                                                          {prod.specs && prod.specs.map((spec, idx) => (
                                                              <option key={idx} value={idx}>
-                                                                 {spec.qty} — {formatMoney(spec.price)}
+                                                                 {spec.qty} — ${spec.price}
                                                              </option>
                                                          ))}
                                                      </select>
@@ -689,7 +679,7 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                              <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                                                  <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Price:</span>
                                                  <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
-                                                     {formatMoney(activeSpec.price)}
+                                                     ${activeSpec.price}
                                                  </span>
                                                  <small className="price-unit" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                                                      / {activeSpec.qty && activeSpec.qty.split('x')[1] ? activeSpec.qty.split('x')[1].trim() : activeSpec.qty}
@@ -718,26 +708,24 @@ export default function Products({ addToCart, checkoutNow, initialProducts }) {
                                 })}
                             </div>
 
-                            {/* Infinite scroll sentinel + explicit control for users
-                                who do not scroll (and for keyboard/screen-reader use). */}
+                            {/* Infinite Scroll Sentinel Indicator (Scroll-to-load-more) */}
                             {visibleCount < filteredProducts.length ? (
-                                <div
-                                    ref={sentinelRef}
-                                    style={{
-                                        textAlign: 'center',
-                                        padding: '28px 0 8px',
-                                        color: 'var(--text-muted)',
-                                        fontSize: '0.88rem',
+                                <div 
+                                    ref={sentinelRef} 
+                                    style={{ 
+                                        textAlign: 'center', 
+                                        padding: '36px 0', 
+                                        color: 'var(--text-muted)', 
+                                        fontSize: '0.88rem', 
                                         fontWeight: 600,
+                                        display: 'flex', 
+                                        alignItems: 'center', 
+                                        justifyContent: 'center', 
+                                        gap: '10px' 
                                     }}
                                 >
-                                    <button
-                                        type="button"
-                                        className="btn btn-secondary"
-                                        onClick={() => setVisibleCount(prev => prev + 12)}
-                                    >
-                                        Load More ({visibleProducts.length} of {filteredProducts.length})
-                                    </button>
+                                    <div className="pulse-dot" style={{ width: '10px', height: '10px' }}></div>
+                                    <span>Loading more products as you scroll… ({visibleProducts.length} of {filteredProducts.length})</span>
                                 </div>
                             ) : (
                                 filteredProducts.length > 0 && (

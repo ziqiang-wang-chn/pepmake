@@ -32,18 +32,6 @@ export default function ProductResearchDetails({ product, products = [], selecte
     }, [product.id]);
 
     const relatedArticles = useMemo(() => {
-        if (details?.basicInfo) {
-            const bySlug = new Map(articles.map(article => [article.slug, article]));
-            return {
-                items: details.relatedArticles.map(link => ({
-                    ...bySlug.get(link.slug),
-                    slug: link.slug,
-                    title: link.title || bySlug.get(link.slug)?.title,
-                    note: link.reason,
-                })),
-                general: false,
-            };
-        }
         const specific = articles
             .filter((article) => articleMatchesProduct(article, product, details))
             .map((article) => ({ ...article, note: details?.articles?.[article.slug] || article.legacy_slugs?.map(slug => details?.articles?.[slug]).find(Boolean) || article.search_description || article.excerpt }));
@@ -112,40 +100,23 @@ export default function ProductResearchDetails({ product, products = [], selecte
                     )}
                     <div>
                         <dt>Catalog category</dt>
-                        <dd>{details?.category || categoryLabel(product.category)}</dd>
+                        <dd>{categoryLabel(product.category)}</dd>
                     </div>
+                    {details?.sources?.length > 0 && <div>
+                        <dt>Source references</dt>
+                        <dd>
+                            {details.sources.map((source) => (
+                                <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                            ))}
+                        </dd>
+                    </div>}
                 </dl>
                 {details?.identityNote && <p className="identity-note">{details.identityNote}</p>}
-                {details?.productIdentity?.components?.length > 0 && (
-                    <ul>
-                        {details.productIdentity.components.map((component, index) => (
-                            <li key={index}>{[component.compound, component.cas && `CAS ${component.cas}`].filter(Boolean).join(' · ')}</li>
-                        ))}
-                    </ul>
-                )}
-                {details?.usageStatement && <p>{details.usageStatement}</p>}
             </section>
-
-            {details?.sources?.length > 0 && (
-                <section aria-labelledby="product-source-references">
-                    <h2 id="product-source-references">Source references</h2>
-                    <ul>
-                        {details.sources.map((source, index) => (
-                            <li key={index}>
-                                {/^https?:\/\//i.test(source.url)
-                                    ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title || source.label}</a>
-                                    : source.title || source.label}
-                                {source.reference && <span> · {source.reference}</span>}
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            )}
 
             {backendReports.length > 0 && (
                 <section aria-labelledby="product-coa-reports">
                     <h2 id="product-coa-reports">COA &amp; Laboratory Reports</h2>
-                    <p>Results apply to the samples and lot numbers identified in each report. Ask for the COA for your lot before ordering.</p>
                     <ul className="detail-coa-report-list">
                         {backendReports.map((report) => {
                             const reportMeta = formatReportMeta(report);
@@ -153,7 +124,6 @@ export default function ProductResearchDetails({ product, products = [], selecte
                                 <li key={report.id} className="detail-coa-report">
                                     <div className="detail-coa-report-head">
                                         <a href={report.url} target="_blank" rel="noopener noreferrer">{report.title}</a>
-                                        <Link to={`/quality?report=${encodeURIComponent(report.id)}#batch-certificates`}>View in COA library</Link>
                                         <span className="detail-coa-report-badge">{report.lab || 'Factory COA'}</span>
                                     </div>
                                     {reportMeta && <div className="detail-coa-report-meta">{reportMeta}</div>}

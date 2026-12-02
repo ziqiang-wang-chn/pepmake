@@ -31,17 +31,15 @@ export async function onRequestGet({ request, env }) {
         const weight = Math.min(9999, Math.max(0, parseFloat(url.searchParams.get('weight') || '0.1') || 0.1));
         const service = (url.searchParams.get('service') || '').trim().slice(0, 120);
 
-        const quote = await quoteShipping(env, countryCode, weight, { cardKey: service });
-        const { cents, rule: rateRule, options, recommendedId, selectedId, exchangeRate, exchangeRateSource, exchangeRateTime, exchangeRateStale, markupUsd } = quote;
+        const { cents, rule: rateRule, options, recommendedId, selectedId, exchangeRate, exchangeRateSource, exchangeRateTime, exchangeRateStale, markupUsd } =
+            await quoteShipping(env, countryCode, weight, { cardKey: service });
 
         return jsonResponse({
             success: true,
             countryCode,
             weight,
             subtotal,
-            shippingFee: quote.manualQuote ? null : cents / 100,
-            manualQuote: Boolean(quote.manualQuote),
-            manualQuoteReason: quote.reason || null,
+            shippingFee: cents / 100,
             isFreeShipping: false,
             freeShippingThreshold: null,
             amountNeededForFreeShipping: null,
@@ -57,24 +55,13 @@ export async function onRequestGet({ request, env }) {
                 estimatedDays: option.estimatedDays,
                 includesDuties: Boolean(option.includesDuties),
                 notes: option.notes || null,
-                available: option.available !== false,
-                unavailableReason: option.unavailableReason || null,
-                // Never expose the forwarder's internal source name (专线BAXI,
-                // QIAOCHI…) to the browser; the card key already identifies the rate.
-                sourceRef: null,
+                sourceRef: option.sourceRef || null,
                 effectiveDate: option.effectiveDate || null,
                 priority: option.priority || 0,
                 maxWeightKg: option.maxWeightKg == null ? null : option.maxWeightKg,
-                carrierCode: option.carrierCode || null,
-                packageCount: option.packageCount || 1,
-                packageMaxWeightKg: option.packageMaxWeightKg == null ? null : option.packageMaxWeightKg,
-                packageWeightKg: option.packageWeightKg == null ? null : option.packageWeightKg,
             })),
             recommendedServiceId: recommendedId || null,
             selectedServiceId: selectedId || null,
-            // Echo whether the buyer's requested cardKey actually won selection;
-            // false means the request was ignored (e.g. unavailable for weight).
-            requestedServiceAccepted: service ? selectedId === service : true,
             markupUsd: Number.isFinite(markupUsd) ? markupUsd : 5,
             exchangeRate,
             exchangeRateSource,
@@ -92,13 +79,10 @@ export async function onRequestGet({ request, env }) {
                 estimatedDays: rateRule.estimated_days,
                 includesDuties: Boolean(rateRule.includes_duties),
                 notes: rateRule.notes || null,
-                sourceRef: null,
+                sourceRef: rateRule.source_ref || null,
                 effectiveDate: rateRule.effective_date || null,
                 cardKey: rateRule.card_key || null,
-                carrierCode: rateRule.carrier_code || null,
-                packageCount: rateRule.package_count || 1,
-                packageMaxWeight: rateRule.package_max_weight == null ? null : rateRule.package_max_weight,
-                rateSource: rateRule.rate_source || 'shipping_rate_cards'
+                rateSource: rateRule.rate_source || 'shipping_rates'
             } : null
         });
 

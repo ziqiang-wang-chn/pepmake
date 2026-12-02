@@ -33,7 +33,7 @@ try {
 
 // The snapshot remains visible while the first route's module is downloaded.
 // React will create its own head elements when it replaces the snapshot.
-document.head.querySelectorAll('[data-pepmake-snapshot],[data-pepmake-fallback]').forEach(node => node.remove())
+document.head.querySelectorAll('[data-pepmake-snapshot]').forEach(node => node.remove())
 
 createRoot(appRoot).render(
   <StrictMode>

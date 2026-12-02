@@ -68,7 +68,7 @@ export default function Footer() {
             {/* Bottom Bar */}
             <div className="footer-bottom">
                 <div className="footer-bottom-container">
-                    <p className="copyright">&copy; 2026 YiTai Global Technology Co., Ltd. {t('footer.ruo')}</p>
+                    <p className="copyright">&copy; 2026 PEPMAKE Bio-Chemicals Inc. {t('footer.ruo')}</p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                         <div className="footer-legal">
                             <Link to={p('/privacy')} className="legal-link">{t('footer.privacy')}</Link>

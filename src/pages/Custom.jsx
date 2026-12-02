@@ -92,7 +92,7 @@ export default function Custom() {
                         "serviceType": "Custom peptide synthesis (GMP-grade, HPLC verified)",
                         "provider": { "@type": "Organization", "@id": "https://pepmake.com/#organization", "name": "PEPMAKE" },
                         "areaServed": "Worldwide",
-                        "description": "Bespoke peptide synthesis from milligram to kilogram scale, purity tiers from crude to >99%, HPLC & mass spectrometry QC, and COA available on request; large orders can be arranged for on-site inspection.",
+                        "description": "Bespoke peptide synthesis from milligram to kilogram scale, purity tiers from crude to >99%, HPLC & mass spectrometry QC, and COA available on request. Produced by our partner GMP manufacturers; large orders can be arranged for on-site inspection.",
                     })}
                 </script>
             </Helmet>
