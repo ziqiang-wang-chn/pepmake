@@ -142,7 +142,7 @@ function cacheSnapshots(distDir) {
 async function main() {
     const { isRenderedHtml } = await import('../functions/_utils/rendered-html.js');
     // 0. Content gate: every product page must have complete, consistent content
-    run('node', ['scripts/validate-product-details.mjs']);
+    run('node', ['scripts/validate-import-catalog.mjs']);
 
     // 1. Build
     run('npx', ['vite', 'build']);
@@ -188,7 +188,7 @@ async function main() {
     console.log(`\n✓ ${count} prerendered snapshots ready.`);
 
     // 5. Deploy snapshots (bundles identical -> deduped; only /prerender updates)
-    const probes = ['/', '/products/aod-9604', '/about', '/quote', '/blog'];
+    const probes = ['/', '/products/retatrutide', '/about', '/quote', '/blog'];
     for (const route of probes) {
         const file = path.join(snapshotDir, route === '/' ? 'index.html' : route.slice(1) + '.html');
         if (!fs.existsSync(file) || !isRenderedHtml(fs.readFileSync(file, 'utf8'))) {
@@ -207,6 +207,7 @@ async function main() {
             const rendered = res.ok && isRenderedHtml(html)
                 && (route !== '/quote' || html.includes('id="q-guide-title"'));
             if (!rendered) shells++;
+            if (!rendered) console.log(`✗ ${route} — ${html.length} bytes (rendered=${rendered})`);
             console.log(`${rendered ? '✓' : '✗'} ${route} — ${html.length} bytes${rendered ? '' : ' (SPA shell: snapshot missing)'}`);
         } catch (error) {
             shells++;

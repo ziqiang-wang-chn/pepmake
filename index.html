@@ -9,12 +9,12 @@
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0f172a" />
     <!-- Fallback head for routes that are not prerendered (/checkout, /signup, …).
-         Marked data-pepmake-snapshot so src/main.jsx removes it before React Helmet
+         Marked data-pepmake-fallback so src/main.jsx removes it before React Helmet
          renders the real tags: no duplicate <title>, but a no-JS client still sees
          a title and description instead of a blank document. -->
-    <title data-pepmake-snapshot>PepMake | Research Peptides &amp; Laboratory Supplies</title>
-    <meta data-pepmake-snapshot name="description" content="PepMake supplies research-grade peptides and laboratory consumables with third-party certificates of analysis, worldwide shipping and batch-level documentation." />
-    <style data-pepmake-snapshot>
+    <title data-pepmake-fallback>PepMake | Research Peptides &amp; Laboratory Supplies</title>
+    <meta data-pepmake-fallback name="description" content="PepMake supplies research-grade peptides and laboratory consumables with third-party certificates of analysis, worldwide shipping and batch-level documentation." />
+    <style data-pepmake-fallback>
       /* Boot skeleton: visible until React replaces it, so a slow or failed script
          load is not a blank white page (previously /checkout rendered an empty div). */
       .boot-shell{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:4rem 1.5rem;font-family:Inter,Outfit,system-ui,sans-serif;color:#334155}

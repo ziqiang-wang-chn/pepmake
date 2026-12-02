@@ -5,12 +5,24 @@ import { useI18n } from '../i18n';
 import { localePath } from '../config/locales';
 import feedback from '../data/feedback';
 import CustomerMap from '../components/CustomerMap';
+import ProductionProcess from '../components/ProductionProcess';
 import { pickFeedbackText } from '../lib/feedbackText';
+import { productPhotoSources, money } from '../data/productDetails.js';
+
+// Popular-card prices are quoted with cents (HOT-003); the rest of the site
+// keeps whole-dollar card pricing, so this stays local to Home.
+const money2 = (value) => (Number.isFinite(Number(value))
+    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value))
+    : '—');
 import '../styles/pages/home.css';
 
 const featuredFeedback = feedback.filter(({ id }) => ['fb-br-20261126', 'fb-001', 'fb-003', 'fb-004'].includes(id));
 
-const batchImages = Array.from({ length: 15 }, (_, index) => `/r2/coa-preview/home-batch-${index + 1}.webp`);
+const fallbackBatchImages = [
+    'RT5.webp', 'RT10.webp', 'RT15.webp', 'RT20.webp', 'RT30.webp',
+    'RT40.webp', 'BB20.webp', 'BC10.webp', 'CU50.webp', 'CU100.webp',
+    'TR10.webp', 'TR20.webp', 'TR30.webp', 'MS40.webp', 'MAX20.webp',
+].map(name => `/r2/coa/webp/${name}`);
 
 const hotProductsData = [
     {
@@ -69,6 +81,32 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
     // Feedback copy is plain English; legacy { en, es } rows still fall back cleanly.
     const pick = (field) => pickFeedbackText(field, lang);
     const [batchIndex, setBatchIndex] = useState(0);
+    const [batchImages, setBatchImages] = useState(fallbackBatchImages);
+    const [failedBatches, setFailedBatches] = useState(() => new Set());
+    const markBatchFailed = (i) => setFailedBatches((prev) => {
+        if (prev.has(i)) return prev;
+        const next = new Set(prev);
+        next.add(i);
+        return next;
+    });
+
+    // Populate the COA preview carousel with real, live certificate images
+    // from the manifest. Bundled local webps remain the offline fallback.
+    useEffect(() => {
+        let mounted = true;
+        fetch('/api/coa-manifest')
+            .then(res => res.json())
+            .then(data => {
+                if (!mounted || !data.success || !Array.isArray(data.coas)) return;
+                const images = data.coas
+                    .filter(c => c.lab === 'Janoshik' && c.source !== 'pdf' && c.url)
+                    .slice(0, fallbackBatchImages.length)
+                    .map(c => c.url);
+                if (images.length > 0) setBatchImages(images);
+            })
+            .catch(() => {});
+        return () => { mounted = false; };
+    }, []);
     const [certificate, setCertificate] = useState(null);
 
     useEffect(() => {
@@ -76,8 +114,8 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
         fetch('/api/coa-manifest', { signal: controller.signal })
             .then((response) => response.ok ? response.json() : null)
             .then((data) => {
-                const first = data?.success && data.coas?.[0];
-                if (first?.url?.startsWith('/r2/coa/')) setCertificate({ name: first.title || first.productName, url: first.url });
+                const first = data?.success && data.coas?.find(c => c.lab === 'Janoshik' && c.source !== 'pdf');
+                if (first?.url?.startsWith('/r2/coa/')) setCertificate({ name: first.title || first.productName, id: first.id });
             })
             .catch(() => {});
         return () => controller.abort();
@@ -209,9 +247,11 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                 }}
                             >
                                 <picture>
-                                    <source srcSet="/images/hero_pepmake_lab_kit.webp" type="image/webp" />
+                                    <source srcSet="/images/hero_pepmake_lab_kit.webp 600w, /images/hero_pepmake_lab_kit.webp 1200w" sizes="(max-width: 900px) 92vw, 600px" type="image/webp" />
                                     <img
                                         src="/images/hero_pepmake_lab_kit.webp"
+                                        srcSet="/images/hero_pepmake_lab_kit.webp 600w, /images/hero_pepmake_lab_kit.webp 1200w"
+                                        sizes="(max-width: 900px) 92vw, 600px"
                                         alt="Representative image of PEPMAKE research peptide kit packaging"
                                         className="hero-3d-img"
                                         width="600"
@@ -245,23 +285,36 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             <div className="home-certificate">
                                 <span>{t('home.certAvailable')}</span>
                                 <strong>{certificate.name}</strong>
-                                <a href={certificate.url}>{t('home.certOpen')}</a>
+                                <Link to={localized(`/quality?report=${encodeURIComponent(certificate.id)}#batch-certificates`)}>View Janoshik report</Link>
                             </div>
                         )}
                         <div className="home-section-links">
                             <Link className="btn btn-primary" to={localized('/quality#batch-certificates')}>
                                 {t('home.certBrowse')}
                             </Link>
-                            <Link to={localized('/quality#production-process')}>
+                            <Link to={localized('/quality#production-process')} onClick={(event) => {
+                                // The walkthrough now lives on this page; jump in place instead of leaving for COAs.
+                                const target = document.getElementById('production-process');
+                                if (target) {
+                                    event.preventDefault();
+                                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                }
+                            }}>
                                 {t('home.certProcess')}
                             </Link>
                         </div>
                     </div>
                     <figure className="home-batch-preview">
-                        <a href={batchImages[batchIndex]} target="_blank" rel="noreferrer">
-                            <img src={batchImages[batchIndex]} loading="lazy" decoding="async"
+                        {failedBatches.has(batchIndex) ? (
+                            <img src="/images/placeholder.svg" loading="lazy" decoding="async"
                                 alt={t('home.batchAlt')} />
-                        </a>
+                        ) : (
+                            <a href={batchImages[batchIndex]} target="_blank" rel="noreferrer">
+                                <img src={batchImages[batchIndex]} loading="lazy" decoding="async"
+                                    alt={t('home.batchAlt')}
+                                    onError={() => markBatchFailed(batchIndex)} />
+                            </a>
+                        )}
                         <figcaption>
                             <button type="button" aria-label={t('home.prevReport')}
                                 onClick={() => setBatchIndex(index => (index + batchImages.length - 1) % batchImages.length)}>←</button>
@@ -286,19 +339,20 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                             const activeSpecIndex = hotSelectedSpecs[prod.id] || 0;
                             const activeSpec = (prod.specs && prod.specs[activeSpecIndex]) ? prod.specs[activeSpecIndex] : (prod.specs ? prod.specs[0] : { qty: '10vials', price: 0 });
                             const detailUrl = localized("/products/" + (prod.slug || prod.id));
-                            const imageBase = String(prod.image || '').replace(/\?.*$/, '').replace(/\.webp$/, '');
+                            const photo = productPhotoSources(prod, activeSpec);
 
                             return (
                                 <div key={prod.id} className="product-card compact-card">
                                     <Link className="product-image-wrapper compact-image-wrapper" to={detailUrl}>
-                                        <img 
-                                            src={prod.image} srcSet={imageBase ? `${imageBase}-192.webp 192w, ${imageBase}-384.webp 384w, ${prod.image} 512w` : undefined} sizes="240px"
-                                            alt={`${prod.name} ${prod.chemical}`} 
-                                            className="product-card-image" 
-                                            width="300" 
-                                            height="300" 
-                                            loading="lazy" 
-                                            decoding="async" 
+                                        <img
+                                            src={photo.src || prod.image} srcSet={photo.srcSet} sizes="240px"
+                                            alt={`${prod.name} ${prod.chemical}`}
+                                            className="product-card-image"
+                                            width="300"
+                                            height="300"
+                                            loading="lazy"
+                                            decoding="async"
+                                            onError={(e) => { e.currentTarget.src = '/images/placeholder.svg'; e.currentTarget.removeAttribute('srcset'); }}
                                         />
                                     </Link>
                                     <div className="compact-card-body">
@@ -336,7 +390,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                                 >
                                                     {prod.specs && prod.specs.map((spec, idx) => (
                                                         <option key={idx} value={idx}>
-                                                            {spec.qty} — ${typeof spec.price === 'number' ? spec.price.toFixed(2) : spec.price}
+                                                            {spec.qty} — {money(spec.price)}
                                                         </option>
                                                     ))}
                                                 </select>
@@ -347,7 +401,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                                         <div className="product-price-row compact-price" style={{ marginTop: 'auto', marginBottom: '10px', paddingTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                                             <span className="price-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('hot.price')}:</span>
                                             <span className="price-val" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
-                                                ${typeof activeSpec.price === 'number' ? activeSpec.price.toFixed(2) : activeSpec.price}
+                                                {money2(activeSpec.price)}
                                             </span>
                                             <small className="price-unit" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                                                 / {activeSpec.qty && activeSpec.qty.split('x')[1] ? activeSpec.qty.split('x')[1].trim() : activeSpec.qty}
@@ -385,6 +439,10 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                 </div>
             </section>
 
+            {/* Visualized Process — the five-step synthesis walkthrough, shown right
+                after the trending catalogue. */}
+            <ProductionProcess />
+
             <section className="home-inquiry">
                 <div className="section-container home-inquiry-row">
                     <div>
@@ -392,7 +450,7 @@ export default function Home({ addToCart, showToast, checkoutNow }) {
                         <p>{t('home.inquiryDesc')}</p>
                     </div>
                     <div className="home-section-links">
-                        <Link className="btn btn-primary" to={localized('/custom#custom-quote')}>{t('home.inquiryQuote')}</Link>
+                        <Link className="btn btn-primary" to={localized('/custom')}>{t('home.inquiryQuote')}</Link>
                         <Link to={localized('/contact?tab=partner')}>{t('home.inquiryPartner')}</Link>
                     </div>
                 </div>

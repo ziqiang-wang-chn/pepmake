@@ -7,7 +7,13 @@ export default defineConfig({
     port: 8080,
     strictPort: true,
     proxy: {
-      '^/api/pepadm(?:\\?|$)': process.env.PEPADM_API_ORIGIN || 'http://127.0.0.1:8788'
+      '^/api/pepadm(?:\\?|$)': process.env.PEPADM_API_ORIGIN || 'http://127.0.0.1:8788',
+      // Media lives on the production R2 bucket and is only reachable through
+      // the live /r2 route; without this the About/COA photos 404 in dev.
+      '/r2': {
+        target: process.env.PEPMAKE_R2_ORIGIN || 'https://pepmake.com',
+        changeOrigin: true
+      }
     }
   },
   build: {

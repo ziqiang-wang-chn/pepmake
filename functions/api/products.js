@@ -9,6 +9,7 @@ import { cleanProductName, slugifyProductName } from '../_utils/product-slug.js'
 import { getSiteUrl } from '../_utils/site-config.js';
 import { checkRateLimit } from '../_utils/rate-limit.js';
 import descriptions from '../../content/product-descriptions.json' with { type: 'json' };
+import { catalogById } from '../../src/data/catalogProducts.js';
 
 /** English labels for generated catalogue copy. */
 const CHEMICAL_LABELS = {
@@ -49,13 +50,16 @@ export async function onRequestGet(context) {
 
         let productsStmt;
         if (queryParam) {
-            const rawQ = `%${queryParam}%`;
+            // SQLite's LIKE rejects patterns longer than 50 bytes
+            // ("LIKE or GLOB pattern too complex"), so a 50+ character search
+            // used to 500. instr() has no such limit and matches the same way
+            // (substring, case-insensitive after lower()).
             productsStmt = env.DB.prepare(
                 `SELECT id, name, abbreviation, description, category, purity, purity_image, tag, is_powder
                  FROM products
-                 WHERE lower(name) LIKE ? OR lower(abbreviation) LIKE ? OR lower(id) LIKE ? OR lower(category) LIKE ? OR lower(description) LIKE ?
+                 WHERE instr(lower(name), ?) > 0 OR instr(lower(abbreviation), ?) > 0 OR instr(lower(id), ?) > 0 OR instr(lower(category), ?) > 0 OR instr(lower(description), ?) > 0
                  ORDER BY rowid`
-            ).bind(rawQ, rawQ, rawQ, rawQ, rawQ);
+            ).bind(queryParam, queryParam, queryParam, queryParam, queryParam);
         } else {
             productsStmt = env.DB.prepare(
                 `SELECT id, name, abbreviation, description, category, purity, purity_image, tag, is_powder
@@ -101,7 +105,11 @@ export async function onRequestGet(context) {
 
         // Merge products with specs and resolve image URLs
         const result = products.results.map(p => {
-            const imageUrl = `/r2/product/${p.id}.webp?v=3`;
+            const catalog = catalogById.get(p.id);
+            const variantsByLabel = new Map(catalog?.basicInfo.variants.map(variant => [variant.label, variant]));
+            const imageUrl = catalog
+                ? `/r2/product/${catalog.basicInfo.variants[0].catalogCode}-512.webp`
+                : `/r2/product/${p.id}.webp?v=3`;
             const cleanName = cleanProductName(p.name);
             const cleanAbbr = (p.abbreviation || '').replace(/[一-龥]/g, '').trim();
             const isSupply = p.category === 'lab-supplies';
@@ -129,7 +137,9 @@ export async function onRequestGet(context) {
                         ? ['Blend', 'RUO']
                         : ['Research', 'RUO'],
                 purityImage: p.purity_image ? `/r2/images/${p.purity_image}` : null,
-                specs: (specsByProduct[p.id] || []).map(s => ({
+                specs: (specsByProduct[p.id] || []).map(s => {
+                    const variant = variantsByLabel.get(s.qty);
+                    return {
                     specId: s.specId,
                     qty: s.qty,
                     price: s.price,
@@ -138,7 +148,16 @@ export async function onRequestGet(context) {
                     stockStatus: s.stockStatus,
                     abbreviation: p.abbreviation || '',
                     image: null,
-                })),
+                    ...(variant && {
+                        catalogCode: variant.catalogCode,
+                        quantityPerVial: variant.quantityPerVial,
+                        unit: variant.unit,
+                        vialsPerPack: variant.vialsPerPack,
+                        currency: variant.currency,
+                        form: variant.form,
+                    }),
+                    };
+                }),
             };
         });
 

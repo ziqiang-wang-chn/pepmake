@@ -62,6 +62,8 @@ CREATE TABLE IF NOT EXISTS coa_records (
     id TEXT PRIMARY KEY,
     source TEXT NOT NULL DEFAULT 'image',
     product_id TEXT,
+    spec_sku TEXT,
+    is_available INTEGER NOT NULL DEFAULT 1,
     product_name TEXT NOT NULL,
     abbreviation TEXT,
     category TEXT,
@@ -133,7 +135,7 @@ CREATE TABLE IF NOT EXISTS orders (
 CREATE TABLE IF NOT EXISTS order_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL,
-    spec_id INTEGER NOT NULL,
+    spec_id INTEGER,
     product_name TEXT NOT NULL,
     specification TEXT NOT NULL,
     unit_price REAL NOT NULL,

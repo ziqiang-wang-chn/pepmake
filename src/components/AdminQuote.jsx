@@ -1,32 +1,30 @@
 import { downloadImage } from '../lib/downloadQuoteImage.js';
 import { useEffect, useState } from 'react';
 import { countriesList } from '../config/shippingCountries.js';
+import { buildCatalog, codeLabel, findSpecByStrength, lookupProduct, quoteProductLine } from '../lib/quoteCatalog.js';
 import './AdminQuote.css';
 
 const blank = { code: '', name: '', spec: '', price: '', quantity: 1, weight: '' };
 const usd = cents => 'USD ' + (cents / 100).toFixed(2);
 const usd1 = cents => 'USD ' + (cents / 100).toFixed(1);
 const cents = value => Math.round(Number(value) * 100);
-const normalize = value => String(value ?? '').toLowerCase().replace(/\s/g, '');
 const quoteCountries = countriesList.filter(item => item.code !== 'OTHER');
 const fields = [
     ['code', '简称'], ['name', '全称'], ['spec', '规格'], ['price', '单价 USD'],
     ['quantity', '数量'], ['weight', '单件 kg'],
 ];
 
-function catalogEntries(products) {
-    return products.flatMap(product => product.specs.map(spec => {
-        const code = product.abbreviation || product.id;
-        const size = String(spec.qty).match(/^\s*(\d+(?:\.\d+)?)/)?.[1];
-        return {
-            code: size ? code + size : code,
-            name: product.name,
-            spec: spec.qty,
-            price: spec.price,
-            weight: Number(spec.unitWeight) || 0.12,
-            keys: [code, product.id, spec.specId, size && code + size, size && product.id + size]
-                .filter(Boolean).map(normalize),
-        };
+function quoteMatches(catalog, code) {
+    const { product, strength, entry } = lookupProduct(catalog, code);
+    const specs = entry ? [entry]
+        : !product ? catalog.entries.filter(spec => String(spec.specId) === code)
+        : strength == null ? product.specs : findSpecByStrength(product.specs, strength);
+    return specs.filter(spec => spec.saleable).map(spec => ({
+        code: codeLabel(spec),
+        name: spec.name,
+        spec: spec.specLabel,
+        price: spec.priceCents / 100,
+        weight: spec.unitWeight,
     }));
 }
 
@@ -100,10 +98,10 @@ export default function AdminQuote() {
             const response = await fetch('/api/products', { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw Error();
-            const entries = catalogEntries(data.products);
+            const catalog = buildCatalog(data.products);
             setRows(parsed.map(([, quantity, code]) => {
-                const matches = entries.filter(entry => entry.keys.includes(normalize(code)));
-                const base = { ...blank, id: crypto.randomUUID(), code, quantity: Number(quantity) };
+                const matches = quoteMatches(catalog, code);
+                const base = { ...blank, id: crypto.randomUUID(), code, inputCode: code, quantity: Number(quantity) };
                 return matches.length === 1 ? { ...base, ...matches[0] } : { ...base, matches };
             }));
         } catch {
@@ -132,6 +130,11 @@ export default function AdminQuote() {
         'Shipping: ' + channel + ' · ' + usd1(selectedShippingCents),
         'Estimated transit: ' + delivery,
         'Total: ' + usd1(total),
+    ];
+    const copyLines = [
+        ...lines.slice(0, 2),
+        ...rows.map(row => quoteProductLine(row.quantity, row.inputCode || row.code)),
+        ...lines.slice(2 + rows.length),
     ];
 
     return (
@@ -166,7 +169,9 @@ export default function AdminQuote() {
                             {fields.map(([key, label]) => <td key={key} data-label={label}>
                                 <input aria-label={label} type={['quantity', 'weight', 'price'].includes(key) ? 'number' : 'text'}
                                     min={key === 'quantity' ? 1 : 0} step={key === 'quantity' ? 1 : 'any'} value={row[key]}
-                                    onChange={event => edit(row.id, { [key]: event.target.value })} />
+                                    onChange={event => edit(row.id, key === 'code'
+                                        ? { code: event.target.value, inputCode: event.target.value }
+                                        : { [key]: event.target.value })} />
                                 {key === 'code' && row.matches?.length === 0 && <small>未匹配</small>}
                                 {key === 'spec' && row.matches?.length > 0 && (
                                     <select aria-label="选择匹配规格" defaultValue="" onChange={event => {
@@ -226,7 +231,7 @@ export default function AdminQuote() {
             <div className="admin-quote-actions">
             <button className="btn btn-primary" disabled={!rate} onClick={async () => {
                 try {
-                    await navigator.clipboard.writeText('PEPMAKE\n' + lines.join('\n'));
+                    await navigator.clipboard.writeText('PEPMAKE\n' + copyLines.join('\n'));
                     setMessage('已复制报价文字。');
                 } catch {
                     setMessage('剪贴板不可用，请手动复制下方预览。');
@@ -235,7 +240,7 @@ export default function AdminQuote() {
             <button className="btn btn-secondary" disabled={!rate} onClick={() => downloadImage(lines)}>下载报价 PNG</button>
             </div>
             {message && <p role="status">{message}</p>}
-            {rate && <details><summary>查看报价文字</summary><pre>{'PEPMAKE\n' + lines.join('\n')}</pre></details>}
+            {rate && <details><summary>查看报价文字</summary><pre>{'PEPMAKE\n' + copyLines.join('\n')}</pre></details>}
             </div>
         </section>
     );

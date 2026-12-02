@@ -915,6 +915,20 @@ body.is-mobile-device .product-card.compact-card {
 .product-research-details ul { padding-inline-start: 20px; }
 .product-research-details li { margin-block: 8px; }
 
+.product-image-wrapper.compact-image-wrapper.catalog-photo-frame {
+    height: auto !important;
+    aspect-ratio: 3 / 2;
+    padding: 0;
+    background: transparent;
+}
+
+.catalog-photo-frame .product-card-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 /* ===== Per-product identity, pack table, Q&A, related blocks ===== */
 .product-research-details .identity-grid {
     display: grid;

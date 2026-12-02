@@ -1,33 +1,320 @@
 /* PEPMAKE About Page Specific Styles
    Page shell, hero and section rhythm come from the shared primitives
-   (.page-hero / .section-y / .section-head); only partner cards are local. */
+   (.page-hero / .section-y / .section-head); only the company-specific
+   blocks live here. Facade colours come from the global tokens in
+   src/index.css — no local palette. */
 
-.about-partner-card {
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
+/* --------------------------------------------------------------------------
+   1. Hero — company lockup + a single wide facility frame
+   -------------------------------------------------------------------------- */
+
+.about-hero {
+    padding-bottom: 0;
+    border-bottom: 0;
 }
 
-.about-partner-name {
+.about-hero .page-title {
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+    white-space: nowrap;
+}
+
+.about-hero-media {
+    max-width: 1200px;
+    margin: 44px auto 0;
+    padding: 0 24px;
+}
+
+.about-hero-media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    background-color: var(--bg-tertiary);
+}
+
+.about-hero-media figcaption {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   2. Identity — prose plus a four-row fact plate
+   -------------------------------------------------------------------------- */
+
+.about-prose {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+.about-prose p {
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.about-prose p + p {
+    margin-top: 14px;
+}
+
+.about-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    background-color: var(--border-light);
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+}
+
+.about-facts li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 24px;
+    background-color: var(--bg-primary);
+}
+
+.about-facts span {
     font-family: var(--font-heading);
-    font-size: 1.1rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.about-facts strong {
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   3. What we do — three capability cards
+   -------------------------------------------------------------------------- */
+
+.about-capability-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.about-capability {
+    padding: 28px 26px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-md);
+    background-color: var(--bg-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.about-capability-title {
+    font-family: var(--font-heading);
+    font-size: 1.02rem;
     font-weight: 700;
     line-height: 1.3;
     color: var(--text-primary);
-    margin: 0 0 8px;
+    margin: 0 0 10px;
 }
 
-.about-partner-address {
-    font-size: 0.88rem;
-    line-height: 1.65;
+.about-capability-body {
+    font-size: 0.9rem;
+    line-height: 1.7;
     color: var(--text-secondary);
-    margin: 0 0 16px;
+    margin: 0;
 }
 
-.about-partner-map {
-    border: 0;
-    border-radius: var(--border-radius-sm);
+/* --------------------------------------------------------------------------
+   4. Inside the facility — a 2x2 frame of four portraits
+   -------------------------------------------------------------------------- */
+
+.about-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Four frames, one rhythm: a plain 2x2 grid with every cell at the source
+   3:4 crop. An asymmetric 3-column mosaic left two ragged half-empty rows. */
+.about-gallery-card {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-md);
+    background-color: var(--bg-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.about-gallery-card img {
+    display: block;
     width: 100%;
-    height: 180px;
-    margin-top: auto;
+    height: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+}
+
+.about-gallery-card figcaption,
+.about-release-card figcaption {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.2;
+}
+
+.about-note {
+    max-width: var(--prose-width);
+    margin: 18px auto 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   5. QC & release — three release-room frames
+   -------------------------------------------------------------------------- */
+
+.about-release-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.about-release-card {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-md);
+    background-color: var(--bg-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.about-release-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+}
+
+/* --------------------------------------------------------------------------
+   6b. Walkthrough — four clips on one row, titles always visible
+   -------------------------------------------------------------------------- */
+
+.about-videos .video-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* The shared cover pins its poster to 16:9 and lets the caption flow under
+   it; at a quarter of the container the caption needs that fixed box, or
+   the card clips it. */
+.about-videos .video-cover {
+    display: block;
+    min-height: 0;
+    background-color: var(--bg-primary);
+}
+
+/* Fixed-height poster so the caption below it is never squeezed out. */
+.about-videos .video-cover img {
+    display: block;
+    width: 100%;
+    height: 155px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    opacity: 1;
+}
+
+.about-videos .video-cover-title {
+    display: block;
+    padding: 12px 14px 14px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+
+@media (max-width: 1080px) {
+    .about-videos .video-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .about-videos .video-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* At this width the poster is too narrow to carry both a play button
+       and a two-line category chip; the caption underneath already names
+       the clip, so drop the chip. */
+    .about-videos .video-num {
+        display: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   7. Contact CTA
+   -------------------------------------------------------------------------- */
+
+.about-cta .section-head {
+    margin-bottom: 28px;
+}
+
+.about-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 560px) {
+    /* The company lockup cannot fit a phone width on one line. */
+    .about-hero .page-title {
+        white-space: normal;
+    }
+}
+
+@media (max-width: 860px) {
+    .about-gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .about-gallery-card img {
+        aspect-ratio: 4 / 3;
+    }
+
+    .about-hero-media {
+        margin-top: 32px;
+        padding: 0 16px;
+    }
 }

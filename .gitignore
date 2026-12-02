@@ -100,3 +100,18 @@ reports/**/*.mjs
 reports/**/*.ps1
 reports/**/*.html
 reports/**/*.png
+
+# QA evidence, generated run artifacts and local Windows junk
+/runs/
+/qa-results/
+/.acl-report/
+/.tmpgen/
+/nohup.out
+/CON
+/nul
+/public/_sdkprobe.txt
+/reports/qa-*/
+/reports/recheck-*/
+/reports/audit-*/
+/reports/coa-*
+

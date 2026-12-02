@@ -64,21 +64,26 @@ export async function onRequestGet({ request, params, env }) {
         }
     }
 
-    // 2. Fallback to Cloudflare Pages static assets in public/ (dist/)
+    // 2. Fallback to Cloudflare Pages static assets in public/ (dist/).
+    //    Bundled assets live under public/r2/..., so check both the bare key
+    //    and the original /r2/<key> path.
     if (!r2OnlyImage && env.ASSETS) {
-        try {
-            const url = new URL(request.url);
-            const staticAssetUrl = new URL(`/${key}`, url.origin);
-            const staticAssetResponse = await env.ASSETS.fetch(new Request(staticAssetUrl, request));
-            // Only serve a real file. Pages answers unmatched paths with the SPA
-            // shell (index.html, status 200), which would turn a missing R2 object
-            // into a fake 200 HTML page instead of a 404.
-            const assetType = staticAssetResponse.headers.get('Content-Type') || '';
-            if (staticAssetResponse.status === 200 && !assetType.includes('text/html')) {
-                return staticAssetResponse;
+        const url = new URL(request.url);
+        const staticPaths = [`/${key}`, `/r2/${key}`];
+        for (const assetPath of staticPaths) {
+            try {
+                const staticAssetUrl = new URL(assetPath, url.origin);
+                const staticAssetResponse = await env.ASSETS.fetch(new Request(staticAssetUrl, request));
+                // Only serve a real file. Pages answers unmatched paths with the SPA
+                // shell (index.html, status 200), which would turn a missing R2 object
+                // into a fake 200 HTML page instead of a 404.
+                const assetType = staticAssetResponse.headers.get('Content-Type') || '';
+                if (staticAssetResponse.status === 200 && !assetType.includes('text/html')) {
+                    return staticAssetResponse;
+                }
+            } catch (err) {
+                console.warn(`[R2] Static asset fallback failed (${assetPath}): ${err.message}`);
             }
-        } catch (err) {
-            console.warn(`[R2] Static asset fallback failed: ${err.message}`);
         }
     }
 
@@ -87,6 +92,9 @@ export async function onRequestGet({ request, params, env }) {
         headers: {
             'X-Content-Type-Options': 'nosniff',
             'Access-Control-Allow-Origin': '*',
+            // Never let a missing object be cached at the edge; a later upload
+            // must not keep serving a stale 404.
+            'Cache-Control': 'no-store',
         },
     });
 }

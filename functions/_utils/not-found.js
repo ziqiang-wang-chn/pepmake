@@ -12,6 +12,7 @@ export function notFoundPage(request, article = false) {
         : [
             ['/products', 'Peptide catalog'],
             ['/quality', 'Certificates of analysis'],
+            ['/blog', 'Research library'],
             ['/faq', 'FAQ'],
         ];
     const links = quickLinks
@@ -19,6 +20,7 @@ export function notFoundPage(request, article = false) {
         .join('');
     const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} | PEPMAKE</title>
 <style>
@@ -38,7 +40,7 @@ ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:2px}
             'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
             'Referrer-Policy': 'strict-origin-when-cross-origin',
             'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-            'X-Robots-Tag': 'noindex, follow',
+            'X-Robots-Tag': 'noindex, nofollow',
             'Cache-Control': 'public, max-age=0, must-revalidate',
         },
     });

@@ -13,6 +13,7 @@ import {
     findSpecByStrength,
     money,
     codeLabel,
+    quoteProductLine,
     strengthLabel,
     normalizeCode,
 } from '../lib/quoteCatalog.js';
@@ -25,7 +26,11 @@ import {
 import './Quote.css';
 
 const COUNTRIES = countriesList.filter(country => country.code !== 'OTHER');
-const money1 = cents => `$${(Number(cents || 0) / 100).toFixed(1)}`;
+// Catalogue prices are whole dollars; keep two decimals only when a total really has cents.
+const money1 = cents => {
+    const dollars = Math.round(Number(cents || 0)) / 100;
+    return `$${Number.isInteger(dollars) ? dollars : dollars.toFixed(2)}`;
+};
 const transitText = (value, t) => {
     const raw = String(value || '').trim();
     if (!raw) return t('ship.transitPending');
@@ -39,8 +44,8 @@ const SESSION_KEY = 'pepmake_quote_session';
 const HANDOFF_KEY = 'pepmake_quote_handoff';
 const CHECKOUT_COUNTRY_KEY = 'pepmake_checkout_country';
 const CHECKOUT_SHIPPING_KEY = 'pepmake_checkout_shipping';
-const MAX_INPUT = 1200;
-const MAX_LINES = 20;
+const MAX_INPUT = 4000;
+const MAX_LINES = 50;
 
 function detectBrowserLang() {
     const values = [navigator.language, ...(navigator.languages || [])].filter(Boolean);
@@ -134,7 +139,9 @@ function createRow(item, catalog) {
 
     if (product) {
         const options = product.specs.filter(spec => spec.saleable);
-        if (requestedStrength != null) {
+        if (found.entry?.saleable && (item.strength == null || item.strength === found.entry.strength)) {
+            selectedKey = found.entry.key;
+        } else if (requestedStrength != null) {
             const exact = findSpecByStrength(options, requestedStrength);
             if (exact.length === 1) selectedKey = exact[0].key;
         } else if (options.length === 1) {
@@ -1325,8 +1332,7 @@ export default function Quote() {
         const lines = ['PEPMAKE quote'];
         derivedRows.forEach(row => {
             if (row.status === 'ready') {
-                const [code, name, spec, unitPrice, quantity, amount] = exportRow(row);
-                lines.push(`${code} | ${name} | ${spec} | ${unitPrice} × ${quantity} = ${amount}`);
+                lines.push(quoteProductLine(row.qty.value, row.rawCode || codeLabel(row.selected)));
             } else {
                 lines.push(statusDetail(row));
             }
@@ -1812,20 +1818,22 @@ export default function Quote() {
                                                     type="button"
                                                     role="radio"
                                                     aria-checked={selectedRate?.id === option.id}
-                                                    className={`q-ship-option${selectedRate?.id === option.id ? ' is-selected' : ''}`}
+                                                    className={`q-ship-option${option.available !== false && selectedRate?.id === option.id ? ' is-selected' : ''}${option.available === false ? ' is-unavailable' : ''}`}
                                                     onClick={() => chooseRate(option)}
+                                                    disabled={option.available === false}
+                                                    aria-disabled={option.available === false}
                                                 >
                                                     <span className="q-ship-option-main">
                                                         <span className="q-ship-option-carrier">
                                                             {option.carrierName}
-                                                            {option.id === rateData.recommendedServiceId && <em>{t('ship.recommended')}</em>}
+                                                            {option.available === false ? <em>{t('ship.unavailable')}</em> : option.id === rateData.recommendedServiceId && <em>{t('ship.recommended')}</em>}
                                                         </span>
                                                         {option.carrierName !== option.serviceName && <span className="q-ship-option-service">{option.serviceName}</span>}
                                                     </span>
                                                     <span className="q-ship-option-meta">
-                                                        <strong>{money1(Math.round(Number(option.shippingFee) * 100))}</strong>
+                                                        <strong>{option.available === false ? '—' : money1(Math.round(Number(option.shippingFee) * 100))}</strong>
                                                         <small>{transitText(option.estimatedDays, t)}</small>
-                                                        <small>{option.includesDuties ? t('ship.ddp') : t('ship.ddu')}</small>
+                                                        {option.packageCount > 1 && <small>{`${option.packageCount} parcels · up to ${option.packageMaxWeightKg} kg each`}</small>}
                                                     </span>
                                                 </button>
                                             ))}

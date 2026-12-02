@@ -114,7 +114,53 @@ export async function settlePaidAttempt(context, env, {
     ];
     const results = await env.DB.batch(batch);
     if (!results[0]?.meta?.changes) return { settled: false, reason: 'duplicate', eventKey };
-    if (!results[2]?.meta?.changes) return { settled: false, reason: 'order_not_pending', eventKey };
+
+    if (!results[2]?.meta?.changes) {
+        // Already settled on a prior callback: nothing to do.
+        if (order.payment_status === 'Paid' || order.order_status === 'Confirmed') {
+            return { settled: false, reason: 'already_settled', eventKey };
+        }
+        // The order is Pending but a newer payment attempt exists (order was
+        // renewed/re-priced): leave it to the newer attempt's callback.
+        if (order.order_status === 'Pending') {
+            return { settled: false, reason: 'superseded_attempt', eventKey };
+        }
+        // Late payment on an abandoned / expired / cancelled draft. Do not
+        // resurrect the order silently: flag it for manual review and alert
+        // staff so the customer is either confirmed or refunded.
+        try {
+            await env.DB.prepare(`
+                UPDATE orders
+                SET payment_status = 'ManualPending', payment_id = ?, updated_at = datetime('now')
+                WHERE id = ?
+            `).bind(trackId, order.id).run();
+            await env.DB.prepare(`
+                UPDATE payment_attempts SET status = 'Paid', updated_at = datetime('now') WHERE id = ?
+            `).bind(attempt.id).run();
+
+            const alertHtml = `
+                <div style="font-family:monospace;max-width:520px;margin:20px auto;padding:20px;background:#0f172a;border:1px solid #ef4444;border-radius:8px;color:#cbd5e1;font-size:13px;">
+                    <h2 style="color:#ef4444;margin-top:0;">Late Payment on Non-Pending Order</h2>
+                    <p>Order: <strong style="color:#f8fafc;">${order.order_number}</strong></p>
+                    <p>Previous status: <strong>${order.order_status} / ${order.payment_status}</strong></p>
+                    <p>Expected: <strong>$${dollars(expected)}</strong></p>
+                    <p>Paid: <strong style="color:#10b981;">$${dollars(amountCents)}</strong></p>
+                    <p>Track ID: <strong>${trackId}</strong></p>
+                    <p>Customer: ${order.customer_name || ''} (${order.customer_email || ''})</p>
+                    <p style="color:#94a3b8;">Order was held for manual review. Confirm the match or arrange a refund.</p>
+                </div>`;
+            sendStaffNotification(context, env,
+                `[STAFF] Late payment - ${order.order_number} $${dollars(amountCents)} on ${order.order_status} order`,
+                alertHtml);
+        } catch (err) {
+            console.error(JSON.stringify({
+                event: 'manual_review_escalation_failed',
+                orderNumber: order.order_number,
+                error: err.message,
+            }));
+        }
+        return { settled: false, reason: 'manual_review', eventKey };
+    }
 
     // Limited-use campaign codes are counted only once the payment has been
     // confirmed (and only on the call that actually flipped the order), so

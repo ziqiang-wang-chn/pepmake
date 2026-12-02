@@ -529,7 +529,7 @@
    -------------------------------------------------------------------------- */
 
 .spec-container {
-    max-width: 960px;
+    max-width: 1200px;
 }
 
 .spec-card {
@@ -576,7 +576,7 @@
 
 .spec-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 20px;
     margin-bottom: 20px;
 }

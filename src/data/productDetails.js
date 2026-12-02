@@ -1,5 +1,7 @@
 import rawDetails from '../../content/product-details.json' with { type: 'json' };
 import rawSpecSheets from '../../content/product-spec-sheets.json' with { type: 'json' };
+import specPhotos from '../../content/product-spec-photos.json' with { type: 'json' };
+import { catalogById, catalogIdBySku } from './catalogProducts.js';
 
 /**
  * Per-product content layer for the product detail page.
@@ -40,6 +42,8 @@ const SPEC_SHEET_INDEX = (() => {
 /** Identity sheet for a product record, matched on id, abbreviation or name. */
 export function getSpecSheet(product) {
     if (!product) return null;
+    const catalog = catalogById.get(product.id);
+    if (catalog) return { ...catalog.productIdentity, faqs: catalog.faq };
     return [product.id, product.abbreviation, product.name]
         .map(sheetKey)
         .filter(Boolean)
@@ -51,8 +55,11 @@ const SPEC_SHEET_FIELDS = [
     ['compound', 'Compound'],
     ['cas', 'CAS number'],
     ['molecularWeight', 'Molecular weight'],
+    ['molecularFormula', 'Molecular formula'],
     ['form', 'Form'],
     ['storage', 'Storage'],
+    ['material', 'Material'],
+    ['capacity', 'Capacity'],
 ];
 
 /** Rows for the identity grid; unpublished fields are skipped. */
@@ -98,7 +105,21 @@ export const CATEGORY_LABELS = {
     'lab-supplies': 'Lab Supplies',
 };
 
-export const getProductDetails = (id) => (id && PRODUCT_DETAILS[id]) || null;
+export function getProductDetails(id) {
+    const catalog = catalogById.get(id);
+    if (!catalog) return PRODUCT_DETAILS[id] || null;
+    return {
+        ...catalog,
+        catalogCode: catalog.basicInfo.catalogCode,
+        aliases: catalog.basicInfo.aliases || [],
+        identityNote: catalog.productIdentity.identityNote,
+        related: [...new Map(catalog.relatedProducts
+            .map(item => [catalogIdBySku.get(item.catalogCode), item.reason])
+            .filter(([relatedId]) => relatedId && relatedId !== id))]
+            .map(([relatedId, reason]) => ({ id: relatedId, reason })),
+        articles: Object.fromEntries(catalog.relatedArticles.map(item => [item.slug, item.reason])),
+    };
+}
 
 export const categoryLabel = (slug) => CATEGORY_LABELS[slug] || (slug ? String(slug).replace(/-/g, ' ') : 'Catalog');
 
@@ -113,19 +134,26 @@ export function parseSpec(spec) {
     const label = typeof spec === 'string' ? spec : spec?.qty;
     const price = spec?.price == null || spec.price === '' ? null : Number(spec.price);
     const match = String(label || '').match(/^\s*(\d+(?:\.\d+)?)\s*(mg|ml|iu)\s*(?:\/\s*vial\s*)?[x×*]\s*(\d+)\s*vials?\s*$/i);
-    const amount = match ? Number(match[1]) : null;
-    const unit = match ? ({ mg: 'mg', ml: 'mL', iu: 'IU' })[match[2].toLowerCase()] : null;
-    const vials = match ? Number(match[3]) : null;
+    const amount = spec?.quantityPerVial ?? (match ? Number(match[1]) : null);
+    const unit = spec?.unit ?? (match ? ({ mg: 'mg', ml: 'mL', iu: 'IU' })[match[2].toLowerCase()] : null);
+    const vials = spec?.vialsPerPack ?? (match ? Number(match[3]) : null);
     const perVial = price != null && vials ? price / vials : null;
     const total = amount && vials ? amount * vials : null;
     const perUnit = price != null && total ? price / total : null;
     return { label, price, amount, unit, vials, perVial, perUnit, total };
 }
 
-export const formatMoney = (value, digits = 2) =>
+// Catalogue prices are whole US dollars: render them without cents everywhere.
+export const formatMoney = (value, digits = 0) =>
     Number.isFinite(value) ? new Intl.NumberFormat('en-US', {
-        style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits,
+        style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: digits,
     }).format(value) : '—';
+
+/** Whole-dollar price for cards, dropdowns and cart rows. */
+export const money = (value) => formatMoney(Number(value));
+
+/** Per-vial / per-mg figures are derived, so they keep up to two decimals. */
+export const formatRate = (value, digits = 2) => formatMoney(Number(value), digits);
 
 /** Archived sample report for this exact pack label. */
 export function coaForPack(details, specLabel) {
@@ -137,11 +165,32 @@ export function productPhoto(product, spec) {
     return spec?.image || (!photoPack || photoPack === spec?.qty ? product.image : null);
 }
 
+export function productPhotoSources(product, spec) {
+    const { amount, unit } = parseSpec(spec);
+    const sku = spec?.catalogCode || (unit && specPhotos[product.id]?.[`${amount}${unit.toLowerCase()}`]);
+    if (sku) {
+        const base = `/r2/product/${sku}`;
+        return {
+            src: `${base}-512.webp`,
+            srcSet: [192, 384, 512].map(width => `${base}-${width}.webp ${width}w`).join(', '),
+            full: `${base}.webp`,
+        };
+    }
+
+    const src = productPhoto(product, spec);
+    const base = src?.startsWith('/r2/product/') && src.split('?')[0].replace(/\.webp$/, '');
+    return {
+        src,
+        srcSet: base ? `${base}-192.webp 192w, ${base}-384.webp 384w, ${src} 512w` : undefined,
+        full: src,
+    };
+}
+
 export function productPackFaqs(product, spec) {
     const { label, price, vials, perVial } = parseSpec(spec);
     const pricing = Number.isFinite(price) ? [{
         q: 'What does the selected box cost?',
-        a: `${product.name} (${label}) is ${formatMoney(price)} per box${vials ? `, with ${vials} vials at ${formatMoney(perVial)} per vial` : ''}.`,
+        a: `${product.name} (${label}) is ${formatMoney(price)} per box${vials ? `, with ${vials} vials at ${formatRate(perVial)} per vial` : ''}.`,
     }] : [];
     return [...pricing, {
         q: 'How can I verify the batch documentation?',

@@ -4,6 +4,12 @@ name = "pepmake"
 pages_build_output_dir = "dist"
 compatibility_date = "2024-03-28"
 
+# Keep this aligned with the Pages project settings in the Cloudflare dashboard.
+# Currently disabled there; flip to true if Workers Logs are needed for incident
+# diagnosis (payment webhooks, checkout 5xx).
+[observability]
+enabled = false
+
 # Cloudflare D1 Database (for orders, partners, and metrics persistent storage)
 [[d1_databases]]
 binding = "DB"

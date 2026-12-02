@@ -72,6 +72,7 @@ export const checkoutExtra = {
         'checkout.estimatedShipping': 'Estimated Shipping:',
         'checkout.free': 'FREE',
         'checkout.selectCountryShipping': '[Please select country to calculate shipping]',
+    'checkout.manualShippingQuote': 'This destination needs a manual shipping quote — contact us on WhatsApp and we will confirm the freight.',
         'checkout.offsetCredit': 'Offset with Store Credit',
         'checkout.noBalance': 'No balance',
         'checkout.loadingBalance': 'Loading from D1...',

@@ -1,4 +1,5 @@
 import { getCartSession, getLegacyCartSession } from './cart-session.js';
+import { catalogById } from '../../src/data/catalogProducts.js';
 
 function slugifyProductName(name) {
     return String(name || '')
@@ -10,6 +11,13 @@ function slugifyProductName(name) {
         .replace(/[^a-z0-9-]/g, '')
         .replace(/-+/g, '-')
         .replace(/^-|-$/g, '');
+}
+
+function cartImageFor(productId) {
+    const catalog = catalogById.get(productId);
+    const code = catalog?.basicInfo?.variants?.[0]?.catalogCode;
+    if (code) return `/r2/product/${code}-512.webp`;
+    return `/r2/product/${productId}.webp`;
 }
 
 function toCartItem(row) {
@@ -25,7 +33,7 @@ function toCartItem(row) {
         unitWeight: Number(row.unit_weight || 0.12),
         abbreviation: row.abbreviation || '',
         chemical: '',
-        image: `/r2/product/${row.product_id}.webp`,
+        image: cartImageFor(row.product_id),
     };
 }
 

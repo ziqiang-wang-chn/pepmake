@@ -2635,6 +2635,20 @@ body.is-mobile-device .nav-menu {
 
 body.is-mobile-device .nav-menu.active {
     transform: translateX(0) !important; /* Slide into view — GPU-accelerated */
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+/* Hardened fallback for narrow viewports where the body.mobile class is absent
+   (e.g. desktop DevTools emulation). Keep the drawer anchored to the right edge. */
+@media (max-width: 960px) {
+    .header .nav-menu.active {
+        transform: translateX(0) !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        right: 0 !important;
+        left: auto !important;
+    }
 }
 
 body.is-mobile-device .nav-link {
