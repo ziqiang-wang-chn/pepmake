@@ -83,7 +83,7 @@ export default {
 
     // ---------- Products ----------
     'products.catalogTitle': 'Research Peptide Catalog | PEPMAKE',
-    'products.catalogDesc': 'Compare research peptides, blends and laboratory supplies by catalog code, pack size and box price. Product pages list available sample reports and provide a contact for lot documentation.',
+    'products.catalogDesc': 'Compare research peptides, peptide blends and laboratory supplies by catalog code (SKU), pack size and box price. Product pages list available sample reports and provide a contact for lot documentation.',
     'products.catalogH1': 'Research Peptide Catalog',
     'products.searchPlaceholder': 'Search by peptide name, abbreviation, chemical, or tag (e.g. BPC-157, RET, SEMA, Epitalon)...',
     'products.vialNote': '💊 Vial cap colors are for reference only. Actual colors vary by production batch.',
@@ -127,11 +127,11 @@ export default {
     'category.browseAll': 'Browse all research peptides →',
 
     // ---------- Blog ----------
-    'blog.listTitle': 'Scientific Articles & Peptide Research Library',
+    'blog.listTitle': 'Peptide Research Library & Scientific Articles',
     'blog.loading': 'Loading article…',
     'blog.retry': 'Retry',
     'blog.versionUnavailable': 'This article version is unavailable.',
-    'blog.listSubtitle': 'Peptide research overviews, laboratory protocols, and analytical methodologies.',
+    'blog.listSubtitle': 'Peptide research overviews, laboratory protocols, and peptide analysis methods.',
     'blog.listDesc': 'Explore peer-reviewed peptide research articles, HPLC analytical methodologies, synthesis protocols, and biochemical studies published by PEPMAKE.',
     'blog.searchPlaceholder': 'Search by peptide name, topic, author, or keyword…',
     'blog.back': 'Back to Research Library',
@@ -153,14 +153,14 @@ export default {
 
     // ---------- Quality / About / Contact / Custom ----------
     'quality.title': 'Peptide COA Library & Batch Documentation | PEPMAKE',
-    'quality.desc': 'Search PEPMAKE’s peptide COA library by certificate title and find out how to request documentation for the specific lot you’re reviewing.',
+    'quality.desc': 'Search the PEPMAKE library of peptide certificates of analysis (COAs) by certificate title and find out how to request documentation for the specific lot you’re reviewing.',
     'quality.h1': 'Peptide COA Library & Batch Documentation',
     'quality.lookupTitle': 'Peptide COA Lookup',
     'quality.lookupIntro': 'Search by certificate title. Check the product, pack size and lot on the certificate before using it for verification. For current-lot documentation, open the product page and use its lot documentation contact.',
-    'about.title': 'About Us | PEPMAKE — Premium Peptide Quality & Research Standards',
+    'about.title': 'About PEPMAKE | Research Peptide Quality & Standards',
     'about.desc': 'PEPMAKE is a research peptide supplier offering batch-tested compounds with HPLC & MS certificates of analysis, custom synthesis to specification, and worldwide cold-chain logistics.',
     'contact.title': 'Contact PEPMAKE Support | Global Peptide Synthesis & Research Assistance',
-    'contact.desc': 'Contact PEPMAKE for custom peptide synthesis inquiries, technical support, COA verification, and B2B procurement.',
+    'contact.desc': 'Contact PEPMAKE for custom peptide synthesis inquiries, technical support, peptide COA verification, and B2B procurement.',
     'contact.h1': 'Contact Support & Direct Channels',
     'contact.tabCompany': 'Contact the Company',
     'contact.tabPartner': 'Request Regional Partner Contact',
@@ -183,7 +183,7 @@ export default {
     'contact.partnerError': 'Failed to submit the request. Please try again.',
     'contact.atLeastOneContact': 'Please provide your WhatsApp or Telegram number.',
     'custom.title': 'Custom Peptide Synthesis Services & Quotes | PEPMAKE',
-    'custom.desc': 'Request a custom peptide synthesis quote and tell PEPMAKE about your research project, documentation and packaging needs.',
+    'custom.desc': 'Request a custom peptide synthesis quote and share your research project, documentation and packaging requirements with PEPMAKE.',
     'custom.h1': 'Custom Peptide Synthesis',
     'custom.cta': 'Request a Custom Synthesis Quote',
 
@@ -351,7 +351,7 @@ export default {
     'quality.spec.reconBody': 'Every product we ship reconstitutes; test it before dispatch if you want proof. AOD9604 5 mg and 10 mg form a gel roughly two hours after dissolving in 3 ml of water — that is the molecule, not the batch. Everything else stays clear in solution for at least a month in our hands. If your protocol needs a defined clarity window, tell us at order and we test before the box leaves.',
 
     // ---------- After-sales page ----------
-    'aftersales.title': 'After-Sales & Claims | PEPMAKE',
+    'aftersales.title': 'After-Sales Support & Order Claims | PEPMAKE',
     'aftersales.desc': 'How PEPMAKE settles content, purity, appearance, cap and quantity claims — the standard applied, the evidence required, and the compensation schedule.',
     'aftersales.kicker': 'AFTER-SALES POLICY',
     'aftersales.h1': 'After-sales & claims',
@@ -443,7 +443,7 @@ export default {
     // Terms page
     'terms.kicker': 'PEPMAKE COMPLIANCE',
     'terms.h1': 'Legal & Regulatory Policies',
-    'terms.subtitle': 'Please review our research guidelines, usage terms, and security protocols.',
+    'terms.subtitle': 'Review PEPMAKE’s research use guidelines, terms of use, and security protocols.',
     'terms.tabTerms': 'Terms of Service',
     'terms.tabPrivacy': 'Privacy Policy',
     'terms.tabRuo': 'Research Use Only (RUO)',
@@ -475,7 +475,7 @@ export default {
     'privacy.h1': 'Privacy Policy',
     'privacy.updated': 'Last updated: July 22, 2026 · Effective immediately',
     'privacy.s1': '1. Information We Collect',
-    'privacy.s1intro': 'When you place an order or register as a partner on PEPMAKE, we collect the following personal information necessary to fulfill your order and provide our services:',
+    'privacy.s1intro': 'When you place an order or register as a partner on PEPMAKE, we collect the following personal information needed to fulfill orders and provide PEPMAKE services:',
     'privacy.s1li1': '<strong>Contact Information:</strong> Full name / institution name, email address, phone number.',
     'privacy.s1li2': '<strong>Shipping Information:</strong> Delivery address, postal code, and destination country.',
     'privacy.s1li3': '<strong>Order Information:</strong> Products purchased, quantities, order totals, and payment status.',
@@ -550,7 +550,7 @@ export default {
     'agegate.terms': 'By continuing you confirm you are 21+ and accept our <a href="/terms" style="color:var(--accent-ink)">Terms</a> and research-use policy.',
     // Shipping page
     'shipping.kicker': 'PEPMAKE LOGISTICS',
-    'shipping.h1': 'Shipping & Logistics Policy',
+    'shipping.h1': 'Shipping, Tracking & Delivery Policy',
     'shipping.intro': 'How your order is prepared, packed, shipped and tracked — and what happens if something is damaged in transit.',
     'shipping.howHeading': 'How Delivery Works',
     'shipping.how1': '<strong>Order confirmed</strong> — your order is received and processing begins.',
@@ -589,7 +589,7 @@ export default {
 
     // ---------- Customer feedback (/feedback) ----------
     'feedback.title': "Research Peptide Customer Feedback | PEPMAKE",
-    'feedback.desc': "Read customer feedback on research peptide sample testing, parcel condition and first-order delivery, with redacted WhatsApp screenshots.",
+    'feedback.desc': "Read customer feedback on research peptide sample testing, parcel condition and first-order shipping, with redacted WhatsApp screenshots.",
     'feedback.kicker': 'CUSTOMER FEEDBACK',
     'feedback.h1': "Research peptide customer feedback",
     'feedback.intro': "Read what buyers shared about sample testing and delivery. Each case includes a corresponding screenshot with identifying details removed.",
@@ -725,10 +725,10 @@ export default {
 
     // ---------- SEO titles (page <title>, kept separate from on-page headings) ----------
     'seo.homeTitle': 'PEPMAKE | Research Peptides, Custom Synthesis & COAs',
-    'seo.homeDesc': 'Browse research peptides, request a custom synthesis quote, or consult available batch certificates of analysis for laboratory research materials.',
+    'seo.homeDesc': 'Browse research peptides, request a custom peptide synthesis quote, or review available batch certificates of analysis (COAs) for laboratory research materials.',
     'seo.faqTitle': 'FAQ — Research Peptides, Shipping, Quality & Ordering | PEPMAKE',
     'seo.checkoutTitle': 'Secure Checkout | PEPMAKE — Complete Your Peptide Order',
-    'seo.faqDesc': 'Find answers to common questions about research peptides — purity testing, shipping, custom synthesis, payment methods, storage protocols, compliance, and more.',
+    'seo.faqDesc': 'Find answers to common questions about research peptides — peptide purity testing, shipping, custom peptide synthesis, payment methods, storage protocols, compliance, and more.',
 
     // ---------- FAQ page furniture ----------
     'faq.partnerBadge': 'Partner program',

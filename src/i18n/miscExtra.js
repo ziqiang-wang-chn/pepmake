@@ -11,7 +11,7 @@ export const miscExtra = {
         'products.unavailableTitle': 'Product unavailable',
         'products.catalogEyebrow': 'Catalog',
         'products.enlargePhoto': 'Enlarge photo of {name}',
-        'products.packagingAlt': '{name} packaging',
+        'products.packagingAlt': '{name} product packaging',
         'cookie.necessaryOnly': 'Necessary only',
         'cookie.savePreferences': 'Save preferences',
         'cookie.necessaryTitle': 'Strictly necessary',

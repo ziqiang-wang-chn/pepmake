@@ -261,6 +261,30 @@ export async function onRequest(context) {
     const SNAPSHOT_CACHE_VERSION = 8;
     const looksLikeSnapshot = html => html.includes('data-pepmake-snapshot') && isRenderedHtml(html);
 
+    const serveLivePage = async () => {
+        const page = await context.next();
+        if (routeKey !== 'products' || !page.ok || !page.headers.get('Content-Type')?.includes('text/html')) {
+            return page;
+        }
+
+        // The SPA shell needs catalog metadata when a prerendered snapshot is unavailable.
+        return new HTMLRewriter()
+            .on('head title, head meta[name="description"]', { element(node) { node.remove(); } })
+            .on('head', {
+                element(node) {
+                    node.append(`
+                        <title data-pepmake-fallback>Research Peptide Catalog | PEPMAKE</title>
+                        <meta data-pepmake-fallback name="description" content="Compare research peptides, blends and laboratory supplies by catalog code, pack size and box price.">
+                        <meta data-pepmake-fallback property="og:title" content="Research Peptide Catalog | PEPMAKE">
+                        <meta data-pepmake-fallback property="og:description" content="Compare research peptides, blends and laboratory supplies by catalog code, pack size and box price.">
+                        <meta data-pepmake-fallback property="og:image" content="https://pepmake.com/r2/images/hero_pepmake_lab_kit.webp">
+                        <meta data-pepmake-fallback property="og:url" content="https://pepmake.com/products">
+                    `, { html: true });
+                },
+            })
+            .transform(page);
+    };
+
     const servePage = async (allowSnapshot = true) => {
         // Serve prerendered snapshots to every client: browsers get instant first
         // paint from the static HTML, then React mounts over it. The snapshot embeds
@@ -298,7 +322,7 @@ export async function onRequest(context) {
                     const html = await asset.text();
                     if (!looksLikeSnapshot(html)) {
                         console.error(`[PRERENDER] snapshot for ${routeKey} is not a rendered page; serving the live shell`);
-                        return context.next();
+                        return serveLivePage();
                     }
                     const documentHeaders = applyDocumentHeaders(new Headers({
                         'Content-Type': 'text/html; charset=utf-8',
@@ -330,7 +354,7 @@ export async function onRequest(context) {
             }
         }
 
-        return context.next();
+        return serveLivePage();
     };
 
     // Static routes need no database round-trip: serve the snapshot immediately.
