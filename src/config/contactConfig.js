@@ -94,7 +94,7 @@ export const CONTACT_CONFIG = {
         partner: SUPPORT_EMAIL
     },
     social: {
-        facebook: 'https://www.facebook.com/com.pepmake', // Facebook: /com.pepmake
+        facebook: 'https://www.facebook.com/pepmakeofficial',
         instagram: 'https://instagram.com/com.pepmake',   // Instagram: @com.pepmake
         tiktok: 'https://tiktok.com/@pepmake.com',        // TikTok: @pepmake.com
     },
