@@ -115,3 +115,4 @@ reports/**/*.png
 /reports/audit-*/
 /reports/coa-*
 
+/qa_test_task.md
