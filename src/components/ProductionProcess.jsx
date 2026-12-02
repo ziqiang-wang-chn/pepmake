@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useI18n } from '../i18n';
 import '../styles/pages/home.css';
 
@@ -37,14 +37,8 @@ const processSteps = [
 
 export default function ProductionProcess() {
     const { t } = useI18n();
-    const [activeStep, setActiveStep] = useState(0);
+    const [activeStep, setActiveStep] = useState(3);
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setActiveStep((prev) => (prev + 1) % processSteps.length);
-        }, 6000);
-        return () => clearInterval(interval);
-    }, []);
 
     const renderActiveSVG = () => {
         if (activeStep === 0) {
